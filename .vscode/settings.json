@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "*.vim": "vimrc",
+        "aperture.h": "c",
+        "config.h": "c"
+    }
+}

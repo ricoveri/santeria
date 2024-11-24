@@ -1,0 +1,67 @@
+# CMakeLists.txt
+# ~~~
+# libiris: root build file
+
+# Essentials
+# ###########################
+cmake_minimum_required(VERSION 3.20)
+set(APERTURE_SRC_DIR src)
+set(APERTURE_INCLUDE_DIR include)
+set(APERTURE_PROJ_NAME aperture)
+set(APERTURE_LIB_NAME "${APERTURE_PROJ_NAME}")
+
+# Project name
+project(APERTURE_PROJ_NAME)
+
+# Always export compile_commands.json
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# FIXME: correct this
+set(CMAKE_C_STANDARD 17)
+
+# Main library configuration
+# ##############################
+add_library(${APERTURE_LIB_NAME} STATIC
+    src/hello.c
+)
+
+# Headers
+# ###########################
+include_directories(${APERTURE_INCLUDE_DIR} PUBLIC)
+target_include_directories(${APERTURE_PROJ_NAME} PRIVATE ${APERTURE_SRC_DIR})
+
+# Libraries
+# ###########################
+target_link_libraries(${APERTURE_PROJ_NAME} PRIVATE ${APERTURE_LIBS})
+
+# Detect compiler
+# ###########################
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    set(APERTURE_COMPILER_CLANG 1)
+endif()
+
+# Compiler flags
+# ###########################
+if(APERTURE_COMPILER_CLANG)
+    # using Clang
+    target_compile_options(${APERTURE_PROJ_NAME} PRIVATE
+        -Weverything
+        -Werror # Treat warning as errors (strict mode from now on)
+    )
+else()
+    message(FATAL_ERROR "clang is the only compiler supported (compiler id: ${CMAKE_CXX_COMPILER_ID})")
+endif()
+
+# FIXME: enable me when ready
+# Unit tests
+# ##############################
+# enable_testing() # we need to enable them at this point
+# add_subdirectory(test)
+
+# # Benchmarks
+# # ##############################
+# add_subdirectory(perf)
+
+# # Examples
+# # ##############################
+add_subdirectory(examples)
