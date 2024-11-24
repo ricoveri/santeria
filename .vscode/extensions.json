@@ -1,5 +1,10 @@
 {
     "recommendations": [
-        "ziglang.vscode-zig"
+        // CMake
+        "ms-vscode.cmake-tools",
+        "josetr.cmake-language-support-vscode",
+
+        // C/C++
+        "llvm-vs-code-extensions.vscode-clangd",
     ]
 }

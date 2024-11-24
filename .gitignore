@@ -1,2 +1,32 @@
-zig-cache/
-zig-out/
+#
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.so
+*.dll
+*.dylib
+*.lib
+*.pdb
+*.idb
+*.DS_Store
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
+*.
+
+# Cmake
+CMakeFiles/
+CMakeCache.txt
+CMakeScripts/
+CMakeLists.txt.user
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+build/
+
+# clangd
+.cache
