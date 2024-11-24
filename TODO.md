@@ -1,3 +1,0 @@
-- clang format
-- clang linting
-- is it gonna be conan or vcpkg this time?

@@ -1,7 +1,7 @@
 #ifndef APERTURE_H
 #define APERTURE_H
 
-// FIXME: This is a dummy function
+// FIXME: replace me with actual code when the time comes
 void aperture_hello(void);
 
-#endif // APERTURE_H
+#endif  // APERTURE_H

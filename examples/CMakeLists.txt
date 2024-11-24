@@ -4,7 +4,7 @@
 
 set(examples
 
-    # FIXME
+    # FIXME: replace me with actual examples when ready
     hello
 )
 
