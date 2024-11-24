@@ -1,5 +1,3 @@
-- set up build environment with cmake
-- clangd (language server)
 - clang format
 - clang linting
 - is it gonna be conan or vcpkg this time?

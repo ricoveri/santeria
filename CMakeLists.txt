@@ -1,6 +1,6 @@
 # CMakeLists.txt
 # ~~~
-# libiris: root build file
+# libaperture: root build file
 
 # Essentials
 # ###########################
@@ -14,9 +14,10 @@ set(APERTURE_LIB_NAME "${APERTURE_PROJ_NAME}")
 project(APERTURE_PROJ_NAME)
 
 # Always export compile_commands.json
+# This is useful for clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# FIXME: correct this
+# C17 as the standard
 set(CMAKE_C_STANDARD 17)
 
 # Main library configuration
