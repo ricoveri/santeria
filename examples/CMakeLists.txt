@@ -4,8 +4,8 @@
 
 set(examples
 
-    # FIXME: replace me with actual examples when ready
-    hello
+    # Entry point + Basic window
+    window
 )
 
 # Generate example target
@@ -16,7 +16,7 @@ endfunction()
 
 # Take all examples from this directory and make them targets
 foreach(exampleName IN LISTS examples)
-    set(exampleExeName "e_${exampleName}")
-    set(exampleSourceFile "example_${exampleName}.c")
+    set(exampleExeName "ex_${exampleName}")
+    set(exampleSourceFile "ex_${exampleName}.c")
     CreateExample(${exampleName} ${exampleExeName} ${exampleSourceFile})
 endforeach()
