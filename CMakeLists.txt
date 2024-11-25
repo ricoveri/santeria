@@ -13,6 +13,11 @@ set(APERTURE_LIB_NAME "${APERTURE_PROJ_NAME}")
 # Project name
 project(APERTURE_PROJ_NAME)
 
+# Dependencies
+# See: vcpkg.json
+# ###########################
+find_package(sdl2 CONFIG REQUIRED)
+
 # Always export compile_commands.json
 # This is useful for clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -33,7 +38,9 @@ target_include_directories(${APERTURE_PROJ_NAME} PRIVATE ${APERTURE_SRC_DIR})
 
 # Libraries
 # ###########################
-target_link_libraries(${APERTURE_PROJ_NAME} PRIVATE ${APERTURE_LIBS})
+target_link_libraries(
+    ${APERTURE_LIB_NAME} PRIVATE
+    SDL2::SDL2 SDL2::SDL2main)
 
 # Detect compiler
 # ###########################
