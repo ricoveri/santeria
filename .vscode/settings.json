@@ -1,9 +1,10 @@
 {
     "files.associations": {
         "*.vim": "vimrc",
-        "aperture.h": "c",
-        "config.h": "c",
-        "stdio.h": "c"
+        "*.h": "c",
     },
     "C_Cpp.intelliSenseEngine": "disabled",
+    "cmake.configureArgs": [
+        "-DCMAKE_TOOLCHAIN_FILE=${workspaceFolder}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+    ]
 }
