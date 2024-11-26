@@ -92,4 +92,4 @@ target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})
 
 # # Examples
 # # ##############################
-# add_subdirectory(examples)
+add_subdirectory(examples)
