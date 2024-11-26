@@ -80,11 +80,10 @@ target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})
 
 # -------------------------------------------------------
 
-# FIXME: enable me when ready
 # Unit tests
 # ##############################
-# enable_testing() # we need to enable them at this point
-# add_subdirectory(test)
+enable_testing() # we need to enable them at this point
+add_subdirectory(test)
 
 # # Benchmarks
 # # ##############################

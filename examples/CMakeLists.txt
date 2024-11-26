@@ -22,6 +22,8 @@ function(CreateExample exampleName exampleExeName exampleSourceFile)
     # 2. Sets the include directories for the target to include the ../src directory.
     target_include_directories(${exampleExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../src)
 
+    # FIXME: should I include the same CC flags as in the main library?
+
     # 3. Links the target with the Aperture library.
     target_link_libraries(${exampleExeName} ${APERTURE_LIB_NAME})
 endfunction()

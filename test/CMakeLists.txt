@@ -1,0 +1,43 @@
+# CMakeLists.txt
+# ~~~
+# test units
+
+set(testCases
+
+    # FIXME: remove me
+    hello # t_hello.c
+)
+
+# Generate test target
+# Creates a test case with the specified name, executable name, and source file.
+#
+# Arguments:
+# testCaseName        - The name of the test case.
+# testCaseExeName     - The name of the executable to be created for the test case.
+# testCaseSourceFile  - The source file for the test case.
+#
+function(CreateTest testCaseName testCaseExeName testCaseSourceFile)
+    # 1. Adds an executable target with the specified executable name and source file.
+    add_executable(${testCaseExeName} ${testCaseSourceFile} unity/unity.c)
+
+    # 2. Links the executable target with the APERTURE_LIB_NAME library.
+    target_link_libraries(${testCaseExeName} ${APERTURE_LIB_NAME})
+
+    # 3. Sets the include directories for the executable target to include the 'unity' directory.
+    target_include_directories(${testCaseExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../src)
+
+    # FIXME: should I include the same CC flags as in the main library?
+
+    # 4. Registers the executable as a test with the specified test case name.
+    add_test(NAME ${testCaseName} COMMAND $<TARGET_FILE:${testCaseExeName}>)
+endfunction()
+
+# This CMake script iterates over a list of test case names (testCases) and performs the following actions for each test case:
+# 1. Constructs the executable name for the test case by prefixing the test case name with "t_".
+# 2. Constructs the source file name for the test case by appending ".c" to the test case name prefixed with "t_".
+# 3. Calls the CreateTest function with the test case name, executable name, and source file name as arguments.
+foreach(testCaseName IN LISTS testCases)
+    set(testCaseExeName "t_${testCaseName}")
+    set(testCaseSourceFile "t_${testCaseName}.c")
+    CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
+endforeach()
