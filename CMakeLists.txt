@@ -1,22 +1,16 @@
 # CMakeLists.txt
 # ~~~
-# libaperture: root build file
+# aperture: root build file
 
 # Essentials
 # ###########################
 cmake_minimum_required(VERSION 3.20)
-set(APERTURE_SRC_DIR src)
-set(APERTURE_INCLUDE_DIR include)
 set(APERTURE_PROJ_NAME aperture)
-set(APERTURE_LIB_NAME "${APERTURE_PROJ_NAME}")
+set(APERTURE_LIB_NAME "lib${APERTURE_PROJ_NAME}")
+set(APERTURE_EXE_NAME "${APERTURE_PROJ_NAME}")
 
 # Project name
 project(APERTURE_PROJ_NAME)
-
-# Dependencies
-# See: vcpkg.json
-# ###########################
-find_package(sdl2 CONFIG REQUIRED)
 
 # Always export compile_commands.json
 # This is useful for clangd
@@ -25,46 +19,83 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # C17 as the standard
 set(CMAKE_C_STANDARD 17)
 
-# Main library configuration
-# ##############################
-add_library(${APERTURE_LIB_NAME} STATIC
-    src/hello.c
-)
-
-# Headers
-# ###########################
-include_directories(${APERTURE_INCLUDE_DIR} PUBLIC)
-target_include_directories(${APERTURE_PROJ_NAME} PRIVATE ${APERTURE_SRC_DIR})
-
-# Libraries
-# ###########################
-target_link_libraries(
-    ${APERTURE_LIB_NAME} PRIVATE
-    SDL2::SDL2 SDL2::SDL2main)
-
 # Detect compiler
 # ###########################
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     set(APERTURE_COMPILER_CLANG 1)
-endif()
-
-# Compiler flags
-# ###########################
-if(APERTURE_COMPILER_CLANG)
-    # using Clang
-    target_compile_options(${APERTURE_PROJ_NAME} PRIVATE
-        -Weverything
-        -Werror # Treat warning as errors (strict mode from now on)
-    )
 else()
     message(FATAL_ERROR "clang is the only compiler supported (compiler id: ${CMAKE_CXX_COMPILER_ID})")
 endif()
 
-# FIXME: enable me when ready
+# Dependencies
+# See: vcpkg.json
+# ###########################
+find_package(sdl2 CONFIG REQUIRED)
+
+# Utility functions
+# -------------------------------------------------------
+
+# Function to set compiler flags for a given target.
+#
+# This function sets the necessary compiler flags for the specified target.
+#
+# Parameters:
+# target - The name of the target for which to set the compiler flags.
+function(Aperture_SetCompilerFlags target)
+    if(APERTURE_COMPILER_CLANG)
+        # using Clang
+        # see: https://clang.llvm.org/docs/UsersManual.html
+        target_compile_options(${target} PRIVATE
+            -Weverything # Enable all diagnostics
+            -Werror # Treat warning as errors (strict mode from now on)
+        )
+    endif()
+endfunction()
+
+# -------------------------------------------------------
+
+# Main library configuration
+# -------------------------------------------------------
+
+# Source files
+set(APERTURE_SRC_BASE
+    src/hello.c
+)
+
+# Define the library target
+add_library(${APERTURE_LIB_NAME} STATIC
+    ${APERTURE_SRC_BASE}
+)
+
+# Compiler flags
+Aperture_SetCompilerFlags(${APERTURE_LIB_NAME})
+
+# Libraries and dependencies
+# FIXME: Patch this to make sure it's linking against the static library of SDL2
+target_link_libraries(
+    ${APERTURE_LIB_NAME} PRIVATE
+    SDL2::SDL2 SDL2::SDL2main)
+
+# -------------------------------------------------------
+
+# Executable configuration
+# -------------------------------------------------------
+
+# Define the executable target
+add_executable(${APERTURE_EXE_NAME} src/main.c)
+
+# Compiler flags
+Aperture_SetCompilerFlags(${APERTURE_EXE_NAME})
+
+# Link the executable with the library
+target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})
+
+# -------------------------------------------------------
+
 # Unit tests
 # ##############################
-# enable_testing() # we need to enable them at this point
-# add_subdirectory(test)
+enable_testing() # we need to enable them at this point
+add_subdirectory(test)
 
 # # Benchmarks
 # # ##############################

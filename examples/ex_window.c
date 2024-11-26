@@ -1,4 +1,4 @@
-#include "aperture/aperture.h"
+#include "aperture.h"
 
 int main(void) {
     aperture_hello();
