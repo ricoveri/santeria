@@ -23,7 +23,6 @@ set(CMAKE_C_STANDARD 17)
 # ###########################
 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     set(APERTURE_COMPILER_CLANG 1)
-    set(APERTURE_COMPILER_FLAGS -Weverything -Werror)
 else()
     message(FATAL_ERROR "clang is the only compiler supported (compiler id: ${CMAKE_CXX_COMPILER_ID})")
 endif()
@@ -32,6 +31,28 @@ endif()
 # See: vcpkg.json
 # ###########################
 find_package(sdl2 CONFIG REQUIRED)
+
+# Utility functions
+# -------------------------------------------------------
+
+# Function to set compiler flags for a given target.
+#
+# This function sets the necessary compiler flags for the specified target.
+#
+# Parameters:
+# target - The name of the target for which to set the compiler flags.
+function(Aperture_SetCompilerFlags target)
+    if(APERTURE_COMPILER_CLANG)
+        # using Clang
+        # see: https://clang.llvm.org/docs/UsersManual.html
+        target_compile_options(${target} PRIVATE
+            -Weverything # Enable all diagnostics
+            -Werror # Treat warning as errors (strict mode from now on)
+        )
+    endif()
+endfunction()
+
+# -------------------------------------------------------
 
 # Main library configuration
 # -------------------------------------------------------
@@ -47,14 +68,10 @@ add_library(${APERTURE_LIB_NAME} STATIC
 )
 
 # Compiler flags
-if(APERTURE_COMPILER_CLANG)
-    # using Clang
-    target_compile_options(${APERTURE_LIB_NAME} PRIVATE
-        ${APERTURE_COMPILER_FLAGS}
-    )
-endif()
+Aperture_SetCompilerFlags(${APERTURE_LIB_NAME})
 
 # Libraries and dependencies
+# FIXME: Patch this to make sure it's linking against the static library of SDL2
 target_link_libraries(
     ${APERTURE_LIB_NAME} PRIVATE
     SDL2::SDL2 SDL2::SDL2main)
@@ -68,12 +85,7 @@ target_link_libraries(
 add_executable(${APERTURE_EXE_NAME} src/main.c)
 
 # Compiler flags
-if(APERTURE_COMPILER_CLANG)
-    # using Clang
-    target_compile_options(${APERTURE_EXE_NAME} PRIVATE
-        ${APERTURE_COMPILER_FLAGS}
-    )
-endif()
+Aperture_SetCompilerFlags(${APERTURE_EXE_NAME})
 
 # Link the executable with the library
 target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})

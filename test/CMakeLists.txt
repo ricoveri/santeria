@@ -16,7 +16,7 @@ set(testCases
 # testCaseExeName     - The name of the executable to be created for the test case.
 # testCaseSourceFile  - The source file for the test case.
 #
-function(CreateTest testCaseName testCaseExeName testCaseSourceFile)
+function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     # 1. Adds an executable target with the specified executable name and source file.
     add_executable(${testCaseExeName} ${testCaseSourceFile} unity/unity.c)
 
@@ -25,8 +25,6 @@ function(CreateTest testCaseName testCaseExeName testCaseSourceFile)
 
     # 3. Sets the include directories for the executable target to include the 'unity' directory.
     target_include_directories(${testCaseExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../src)
-
-    # FIXME: should I include the same CC flags as in the main library?
 
     # 4. Registers the executable as a test with the specified test case name.
     add_test(NAME ${testCaseName} COMMAND $<TARGET_FILE:${testCaseExeName}>)
@@ -39,5 +37,5 @@ endfunction()
 foreach(testCaseName IN LISTS testCases)
     set(testCaseExeName "t_${testCaseName}")
     set(testCaseSourceFile "t_${testCaseName}.c")
-    CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
+    Aperture_CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
 endforeach()
