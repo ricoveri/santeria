@@ -2,6 +2,5 @@ If:
     PathMatch: .*
     PathExclude:
         - test/.*\.h
-        - perf/nonius.hpp
 CompileFlags:
     CompilationDatabase: build
