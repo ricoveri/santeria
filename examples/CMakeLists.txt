@@ -20,7 +20,7 @@ function(Aperture_CreateExample exampleName exampleExeName exampleSourceFile)
     add_executable(${exampleExeName} ${exampleSourceFile})
 
     # 2. Sets the include directories for the target to include the ../src directory.
-    target_include_directories(${exampleExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../src)
+    target_include_directories(${exampleExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
 
     # 3. Sets the compiler flags for the executable target.
     Aperture_SetCompilerFlags(${exampleExeName})
