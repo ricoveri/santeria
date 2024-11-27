@@ -1,8 +1,10 @@
+# see: https://clang.llvm.org/extra/clang-tidy/checks/list.html
 Checks: >
+  llvm-header-guard,
+  llvm-include-order,
   clang-analyzer-*,
   bugprone-*,
   cert-*,
-  cppcoreguidelines-*,
   misc-*,
   modernize-*,
   performance-*,
