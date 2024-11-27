@@ -1,2 +1,4 @@
 - Milestone #1: get the most basic API for a getting a window shown up rendering a corny blue color (SDL + OpenGL)
-- Provide a license and put the license on top of all source files
+- Insert LICENSE file
+- Insert license in every source and header file
+- Reconsider cppcoreguidelines-\* rules in clang-tidy. Isn't there something for C17?.

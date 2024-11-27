@@ -1,5 +1,8 @@
 #include <stddef.h>
 
+// FIXME: doc me
+// FIXME: insert license
+
 #include "aperture/pal/pal.h"
 
 #define WINDOW_WIDTH 640
@@ -18,7 +21,7 @@ int main(void) {
     // Create a graphics context.
     ap_gfx_ctx_create(&ctx, WINDOW_WIDTH, WINDOW_HEIGHT, "Example Window");
 
-    // Alice blue
+    // Set clear color to Alice Blue.
     ap_gfx_clear(ctx, COLOR_ALICE_BLUE_R, COLOR_ALICE_BLUE_G,
                  COLOR_ALICE_BLUE_B);
 
