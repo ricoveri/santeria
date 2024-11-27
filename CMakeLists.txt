@@ -58,9 +58,8 @@ endfunction()
 # -------------------------------------------------------
 
 # Source files
-set(APERTURE_SRC_BASE
-    src/pal/pal_gfx.c
-)
+file(GLOB_RECURSE APERTURE_SRC_BASE src/*.c)
+list(REMOVE_ITEM APERTURE_SRC_BASE ${CMAKE_CURRENT_SOURCE_DIR}/src/main.c) # remove main.c since it's not part of the library but part of the executable
 
 # Define the library target
 add_library(${APERTURE_LIB_NAME} STATIC
