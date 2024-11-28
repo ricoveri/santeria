@@ -12,27 +12,40 @@
 /////////////////////
 
 // Initialize the platform abstraction layer.
-AP_Result ap_pal_init(void);
+apResult ap_pal_init(void);
 
 // Shutdown the platform abstraction layer.
-void ap_pal_shutdown(void);
+void ap_pal_shutDown(void);
 
 /////////////////////
 // Graphics functionality
 /////////////////////
 
 // FIXME: why this syntax?
-typedef struct AP_GfxCtx AP_GfxCtx;
+typedef struct ap_gfx_ctx apGfxCtx;
+
+typedef struct {
+    apUInt8 red;
+    apUInt8 green;
+    apUInt8 blue;
+} apColor;
+
+typedef struct {
+    apUInt16 width;
+    apUInt16 height;
+    const char *title;
+} apGfxCtxOpts;
 
 // Create a graphics context.
-AP_Result ap_gfx_ctx_create(AP_GfxCtx **ctx, AP_UInt16 width, AP_UInt16 height,
-                            const char *title);
+apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
 
 // Destroy a graphics context.
-AP_Result ap_gfx_ctx_destroy(AP_GfxCtx *ctx);
+apResult ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
 
 // Set clear color for the graphics context.
-AP_Result ap_gfx_clear(AP_GfxCtx *ctx, AP_UInt8 red, AP_UInt8 green,
-                       AP_UInt8 blue);
+apResult ap_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
+
+// Display the graphics context.
+apResult ap_pal_gfxCtxDisplay(apGfxCtx *ctx);
 
 #endif  // AP_PAL_H

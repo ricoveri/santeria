@@ -13,18 +13,19 @@
 #define COLOR_ALICE_BLUE_B 0xFF
 
 int main(void) {
-    AP_GfxCtx *ctx = NULL;
+    apGfxCtx *ctx = NULL;
 
     // Initialize the platform abstraction layer.
     ap_pal_init();
 
     // Create a graphics context.
-    ap_gfx_ctx_create(&ctx, WINDOW_WIDTH, WINDOW_HEIGHT, "Example Window");
+    ap_pal_gfxCtxNew(&ctx, &(apGfxCtxOpts){.width = WINDOW_WIDTH,
+                                           .height = WINDOW_HEIGHT,
+                                           .title = "Hello, world!"});
 
-    // Set clear color to Alice Blue.
-    ap_gfx_clear(ctx, COLOR_ALICE_BLUE_R, COLOR_ALICE_BLUE_G,
-                 COLOR_ALICE_BLUE_B);
+    // Show the window.
+    ap_pal_gfxCtxDisplay(ctx);
 
-    ap_pal_shutdown();
+    ap_pal_shutDown();
     return 0;
 }

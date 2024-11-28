@@ -1,6 +1,9 @@
 #ifndef APERTURE_H
 #define APERTURE_H
 
+// FIXME: doc me
+// FIXME: implement me
+
 /* Finds current compiler */
 #if defined(__clang__)
 #define APERTURE_COMPILER_CLANG
