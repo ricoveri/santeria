@@ -5,6 +5,7 @@
 // FIXME: doc me
 // FIXME: implement me
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "prereqs.h"
@@ -20,14 +21,14 @@ typedef uint16_t apUInt16;
 typedef uint32_t apUInt32;
 typedef uint64_t apUInt64;
 
-// typedef bool AP_Bool;
-// FIXME: implement boolean
+// Boolean type
+typedef bool apBool;
 
 // error type
 // FIXME: implement error types
 typedef enum {
     AP_OK = 0,
-    AP_ERROR = 1,
+    AP_ERR_PAL_INIT,  // PAL could not be initialized
 } apResult;
 
 #endif
