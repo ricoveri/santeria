@@ -30,7 +30,7 @@ endif()
 # Dependencies
 # See: vcpkg.json
 # ###########################
-find_package(sdl2 CONFIG REQUIRED)
+find_package(SDL2 CONFIG REQUIRED)
 
 # Utility functions
 # -------------------------------------------------------
@@ -74,7 +74,7 @@ target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
 
 # Libraries and dependencies
 target_link_libraries(
-    ${APERTURE_LIB_NAME} PRIVATE SDL2::SDL2main)
+    ${APERTURE_LIB_NAME} PRIVATE SDL2::SDL2)
 
 # -------------------------------------------------------
 
