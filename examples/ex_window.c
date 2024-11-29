@@ -1,4 +1,7 @@
 /*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
  * arising from the use of this software.
@@ -16,14 +19,10 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-/**
- * @file ex_window.c
- * @brief Example program demonstrating window creation using the Aperture
- * engine.
- *
- * This file contains the main function which serves as the entry point for the
- * example program. It demonstrates how to create and manage a window using the
- * Aperture library.
+/*
+ * ex_window.c
+ * ---------------
+ * Example of creating a graphics context using the PAL.
  */
 
 #include "aperture/pal/pal.h"
@@ -35,6 +34,7 @@
 
 static apGfxCtx *ctx = NULL;  // graphics context
 
+// ---------------------------------------------------------
 static void shutDown(void) {
     // Destroy the graphics context.
     if (ctx != NULL) {
@@ -45,6 +45,7 @@ static void shutDown(void) {
     ap_pal_shutDown();
 }
 
+// ---------------------------------------------------------
 int main(void) {
     apResult err;  // err
 
