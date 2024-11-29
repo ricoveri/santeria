@@ -6,5 +6,9 @@
     "C_Cpp.intelliSenseEngine": "disabled",
     "cmake.configureArgs": [
         "-DCMAKE_TOOLCHAIN_FILE=${workspaceFolder}/vcpkg/scripts/buildsystems/vcpkg.cmake"
-    ]
+    ],
+    "search.exclude": {
+        "**/build": true,
+        "**/vcpkg": true,
+    }
 }

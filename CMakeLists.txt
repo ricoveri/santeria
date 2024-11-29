@@ -74,7 +74,7 @@ target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
 
 # Libraries and dependencies
 target_link_libraries(
-    ${APERTURE_LIB_NAME} PRIVATE SDL2::SDL2)
+    ${APERTURE_LIB_NAME} PRIVATE SDL2::SDL2main SDL2::SDL2)
 
 # -------------------------------------------------------
 

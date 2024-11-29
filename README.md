@@ -78,6 +78,13 @@ typedef enum ap_daysoftheweek {
 
 # Roadmap
 
+## TODOs
+
+- Have a `ap_pal_zeroMemory` macro
+- Error API
+  - `ap_err_set(apString *err)`
+  - `apResult ap_err_get(void)`
+
 ## Milestone #1 - Display a window
 
 ### Dependencies

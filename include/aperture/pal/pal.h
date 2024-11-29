@@ -48,4 +48,7 @@ apResult ap_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
 // Display the graphics context.
 apResult ap_pal_gfxCtxDisplay(apGfxCtx *ctx);
 
+apResult ap_pal_pollEvents(void);
+apResult ap_pal_gfxCtxShow(apGfxCtx *ctx);
+
 #endif  // AP_PAL_H

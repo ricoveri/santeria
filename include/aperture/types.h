@@ -29,6 +29,9 @@ typedef bool apBool;
 typedef enum {
     AP_OK = 0,
     AP_ERR_PAL_INIT,  // PAL could not be initialized
+    AP_PAL_QUIT,
+    AP_ERR_PAL_GFX_CTX_NEW,      // Graphics context could not be created
+    AP_ERR_PAL_GFX_CTX_DESTROY,  // Graphics context could not be destroyed
 } apResult;
 
 #endif
