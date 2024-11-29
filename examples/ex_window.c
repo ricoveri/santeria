@@ -16,46 +16,70 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-// FIXME: doc me
-// FIXME: insert license
+/**
+ * @file ex_window.c
+ * @brief Example program demonstrating window creation using the Aperture
+ * engine.
+ *
+ * This file contains the main function which serves as the entry point for the
+ * example program. It demonstrates how to create and manage a window using the
+ * Aperture library.
+ */
 
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
 
-#define WINDOW_WIDTH 640
-#define WINDOW_HEIGHT 480
+#define GCTX_WIDTH 640               // window width
+#define GCTX_HEIGHT 480              // window height
+#define GCTX_TITLE "Example Window"  // window title
 
-int main(void) {
-    apGfxCtx *ctx = NULL;
-    apResult result;
+static apGfxCtx *ctx = NULL;  // graphics context
 
-    // Initialize the platform abstraction layer.
-    if (ap_pal_init() == AP_OK) {
-        // Create a graphics context.
-        result =
-            ap_pal_gfxCtxNew(&ctx, &(apGfxCtxOpts){.width = WINDOW_WIDTH,
-                                                   .height = WINDOW_HEIGHT,
-                                                   .title = "Hello, world!"});
-        if (result != AP_OK) {
-            return -1;
-        }
-
-        // Show the window.
-        ap_pal_gfxCtxShow(ctx);
-
-        while (true) {
-            if (ap_pal_pollEvents() == AP_PAL_QUIT) {
-                break;
-            }
-        }
-
-        if (ctx != NULL) {
-            ap_pal_gfxCtxDestroy(ctx);
-        }
-
-        ap_pal_shutDown();
-        return 0;
+static void shutDown(void) {
+    // Destroy the graphics context.
+    if (ctx != NULL) {
+        ap_pal_gfxCtxDestroy(ctx);
     }
 
-    return -1;
+    // Shutdown the platform abstraction layer.
+    ap_pal_shutDown();
+}
+
+int main(void) {
+    apResult err;  // err
+
+    // Initialize the platform abstraction layer.
+    err = ap_pal_init();
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+    // Create a graphics context.
+    err = ap_pal_gfxCtxNew(&ctx, &(apGfxCtxOpts){.width = GCTX_WIDTH,
+                                                 .height = GCTX_HEIGHT,
+                                                 .title = GCTX_TITLE});
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
+    // Show the window.
+    err = ap_pal_gfxCtxShow(ctx);
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
+    // Poll events (this is mostly for input).
+    while (true) {
+        if (ap_pal_pollEvents() == AP_PAL_QUIT) {
+            break;
+        }
+    }
+
+    // Shutdown the platform abstraction layer.
+    shutDown();
+
+    // Return success.
+    return 0;
 }
