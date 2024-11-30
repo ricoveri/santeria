@@ -26,6 +26,7 @@
 #ifndef AP_PAL_H
 #define AP_PAL_H
 
+#include "aperture/error.h"
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
 
@@ -44,13 +45,27 @@
 apError ap_pal_init(void);
 
 /**
- * @brief Shuts down the PAL (Platform Abstraction Layer) system.
+ * @brief Checks if the PAL (Platform Abstraction Layer) was initialized.
  *
- * This function performs necessary cleanup and shutdown operations for the
- * PAL system. It should be called when the PAL system is no longer needed
- * to ensure proper resource management and system stability.
+ * This function returns a boolean value indicating whether the PAL has been
+ * successfully initialized.
+ *
+ * @return apBool - Returns true if the PAL was initialized, false otherwise.
  */
-void ap_pal_shutDown(void);
+apBool ap_pal_wasInit(void);
+
+/**
+ * @brief Shuts down the PAL (Platform Abstraction Layer).
+ *
+ * This function is responsible for performing any necessary cleanup
+ * and shutdown procedures for the PAL. It should be called when the
+ * PAL is no longer needed, typically during the shutdown sequence of
+ * the application.
+ *
+ * @return apError Returns an error code indicating the success or failure
+ *                 of the shutdown operation.
+ */
+apError ap_pal_shutDown(void);
 
 /**
  * @brief Polls for and processes events.

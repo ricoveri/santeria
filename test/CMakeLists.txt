@@ -3,9 +3,8 @@
 # test units
 
 set(testCases
-
-    # FIXME: remove me
-    hello # t_hello.c
+    pal_core # Test case for the PAL core module.
+    pal_gfx # Test case for the PAL graphics module.
 )
 
 # Generate test target

@@ -38,10 +38,14 @@
 // error type
 typedef enum {
     AP_OK = 0,
-    AP_ERR_PAL_INIT,  // PAL could not be initialized
-    AP_PAL_QUIT,
-    AP_ERR_PAL_GFX_CTX_NEW,      // Graphics context could not be created
-    AP_ERR_PAL_GFX_CTX_DESTROY,  // Graphics context could not be destroyed
+    // PAL errors
+    // ---------------------------------------------------------
+    AP_ERR_PAL_INIT,             // Error initializing PAL
+    AP_PAL_QUIT,                 // FIXME: replace me?
+    AP_ERR_PAL_GFX_CTX_NEW,      // Error creating a new graphics context
+    AP_ERR_PAL_GFX_CTX_DESTROY,  // Error destroying a graphics context
+    AP_ERR_PAL_GFX_CTX_SHOW,     // Error showing a graphics context
+    AP_ERR_PAL_SHUTDOWN,         // Error shutting down PAL
 } apError;
 
 /**

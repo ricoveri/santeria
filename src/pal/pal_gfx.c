@@ -48,8 +48,31 @@ struct ap_gfx_ctx {
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
+    apGfxCtx *new_ctx;  // new graphics context
+
+    // check for NULL pointers
+    if (ctx == NULL) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Attempted to create a graphics context with a NULL "
+                      "pointer");
+    }
+
+    // check for NULL options
+    if (opts == NULL) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Attempted to create a graphics context with NULL "
+                      "options");
+    }
+
+    // check if PAL was initialized
+    if (!ap_pal_wasInit()) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Attempted to create a graphics context before PAL "
+                      "was initialized");
+    }
+
     // FIXME: replace me with a proper allocator
-    apGfxCtx *new_ctx = malloc(sizeof(apGfxCtx));
+    new_ctx = malloc(sizeof(apGfxCtx));
 
     // check for allocation errors
     if (new_ctx == NULL) {
@@ -98,14 +121,26 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
+    // check for NULL pointers
     if (ctx == NULL) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
                       "PAL: Attempted to destroy a NULL graphics context");
     }
 
+    // check if PAL was initialized
+    if (!ap_pal_wasInit()) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
+                      "PAL: Attempted to destroy a graphics context before PAL "
+                      "was initialized");
+    }
+
     // destroy the window and the renderer
-    SDL_DestroyWindow(ctx->window);
-    SDL_DestroyRenderer(ctx->renderer);
+    if (ctx->window) {
+        SDL_DestroyWindow(ctx->window);
+    }
+    if (ctx->renderer) {
+        SDL_DestroyRenderer(ctx->renderer);
+    }
 
     // FIXME: replace me with proper memory allocator
     free(ctx);  // free the context
@@ -114,6 +149,23 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxShow(apGfxCtx *ctx) {
-    SDL_ShowWindow(ctx->window);
+    // check for NULL pointers
+    if (ctx == NULL) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_SHOW,
+                      "PAL: Attempted to show a NULL graphics context");
+    }
+
+    // check if PAL was initialized
+    if (!ap_pal_wasInit()) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_SHOW,
+                      "PAL: Attempted to show a graphics context before PAL "
+                      "was initialized");
+    }
+
+    // show the window
+    if (ctx->window) {
+        SDL_ShowWindow(ctx->window);
+    }
+
     return AP_OK;
 }

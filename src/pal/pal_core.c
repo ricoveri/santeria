@@ -31,7 +31,6 @@
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
 
-
 static apBool apPalInit = false;  // PAL initialization flag
 
 // FIXME: add other subsystems in time
@@ -39,30 +38,46 @@ static apBool apPalInit = false;  // PAL initialization flag
 
 // ---------------------------------------------------------
 apError ap_pal_init(void) {
+    // if PAL has already been initialized, return an error
+    if (apPalInit) {
+        return AP_ERR_PAL_INIT;
+    }
+
+    // initialize SDL subsystems
     if (!SDL_Init(AP_SDL_SUBSYS)) {
         apPalInit = true;
         return AP_OK;
     }
 
-    return AP_ERR_PAL_INIT;
+    return AP_ERR_PAL_INIT;  // return an error if SDL_Init fails
 }
 
 // ---------------------------------------------------------
-void ap_pal_shutDown(void) {
+apBool ap_pal_wasInit(void) { return apPalInit; }
+
+// ---------------------------------------------------------
+apError ap_pal_shutDown(void) {
+    // if PAL has been initialized, shut down SDL subsystems
     if (apPalInit) {
         SDL_Quit();
         apPalInit = false;
+        return AP_OK;
     }
+
+    // if PAL has not been initialized, return an error
+    AP_RETURN_ERR(AP_ERR_PAL_SHUTDOWN, "PAL: subsystem not initialized");
 }
 
 // ---------------------------------------------------------
 apError ap_pal_pollEvents(void) {
     SDL_Event evt;
 
+    // if PAL has not been initialized, return an error
     if (!apPalInit) {
         return AP_ERR_PAL_INIT;
     }
 
+    // poll SDL events
     while (SDL_PollEvent(&evt)) {
         switch (evt.type) {
             case SDL_QUIT:
