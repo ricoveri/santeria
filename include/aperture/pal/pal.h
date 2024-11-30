@@ -68,15 +68,34 @@ apBool ap_pal_wasInit(void);
 apError ap_pal_shutDown(void);
 
 /**
- * @brief Polls for and processes events.
+ * @enum apPALEvent
+ * @brief Enumeration for PAL (Platform Abstraction Layer) events.
  *
- * This function checks for any pending events and processes them accordingly.
- * It should be called regularly to ensure that events are handled in a timely
- * manner.
+ * This enumeration defines the possible events that can be handled by the PAL.
  *
- * @return apError indicating the result of the polling operation.
+ * @var AP_PAL_EVT_NONE
+ * No event.
+ *
+ * @var AP_PAL_EVT_QUIT
+ * Event to quit or terminate the operation.
  */
-apError ap_pal_pollEvents(void);
+typedef enum {
+    AP_PAL_EVT_NONE = 0,  // no event
+    AP_PAL_EVT_QUIT,
+} apPALEvent;
+
+/**
+ * @brief Polls for platform-specific events.
+ *
+ * This function checks for any pending platform-specific events and populates
+ * the provided `apPALEvent` structure with the event details if an event is
+ * found.
+ *
+ * @param event A pointer to an `apPALEvent` structure that will be filled with
+ *              the details of the event if one is found.
+ * @return `apError` indicating the success or failure of the operation.
+ */
+apError ap_pal_pollEvents(apPALEvent *event);
 
 /////////////////////
 // Graphics functionality

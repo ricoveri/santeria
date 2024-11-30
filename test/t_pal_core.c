@@ -57,10 +57,19 @@ void test_shutDown(void) {
 }
 
 // ---------------------------------------------------------
+void test_pollEvents(void) {
+    apPALEvent event;
+    // ap_pal_pollEvents should return AP_ERR_PAL_POLL_EVENTS if called before
+    // ap_pal_init has been called
+    TEST_ASSERT(ap_pal_pollEvents(&event) == AP_ERR_PAL_POLL_EVENTS);
+}
+
+// ---------------------------------------------------------
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_init);
     RUN_TEST(test_wasInit);
     RUN_TEST(test_shutDown);
+    RUN_TEST(test_pollEvents);
     return UNITY_END();
 }

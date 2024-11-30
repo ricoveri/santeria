@@ -41,11 +41,11 @@ typedef enum {
     // PAL errors
     // ---------------------------------------------------------
     AP_ERR_PAL_INIT,             // Error initializing PAL
-    AP_PAL_QUIT,                 // FIXME: replace me?
     AP_ERR_PAL_GFX_CTX_NEW,      // Error creating a new graphics context
     AP_ERR_PAL_GFX_CTX_DESTROY,  // Error destroying a graphics context
     AP_ERR_PAL_GFX_CTX_SHOW,     // Error showing a graphics context
     AP_ERR_PAL_SHUTDOWN,         // Error shutting down PAL
+    AP_ERR_PAL_POLL_EVENTS,      // Error polling events
 } apError;
 
 /**

@@ -69,22 +69,27 @@ apError ap_pal_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_pollEvents(void) {
-    SDL_Event evt;
+apError ap_pal_pollEvents(apPALEvent *event) {
+    SDL_Event sdl_evt;
 
     // if PAL has not been initialized, return an error
     if (!apPalInit) {
-        return AP_ERR_PAL_INIT;
+        AP_RETURN_ERR(
+            AP_ERR_PAL_POLL_EVENTS,
+            "PAL: Attempted to poll events before PAL was initialized");
     }
 
     // poll SDL events
-    while (SDL_PollEvent(&evt)) {
-        switch (evt.type) {
+    while (SDL_PollEvent(&sdl_evt)) {
+        switch (sdl_evt.type) {
             case SDL_QUIT:
-                return AP_PAL_QUIT;
+                *event = AP_PAL_EVT_QUIT;
+                return AP_OK;
             default:
                 break;
         }
     }
+
+    *event = AP_PAL_EVT_NONE;
     return AP_OK;
 }
