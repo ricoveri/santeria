@@ -33,3 +33,81 @@ Anyways, I've added that variable on `.vscode/settings.json`, meaning that when 
 this project, it should work "out of the box" ... not sure at this point to be honest
 
 NOTE TO SELF: try this project in a Linux VM
+
+# Coding conventions
+
+## Functions
+
+```c
+apResult ap_mem_alloc(apMemoryAllocator *allocator, size_t bytes, void **buff);
+apResult ap_pal_gfxCtxNew(apGfxCtx *ctx) {
+  // ...
+}
+```
+
+## Variables
+
+```c
+apInt8 i; // an integer example
+
+// an example struct
+typedef struct ap_data {
+  apUint32 i;
+  apVoid *buff;
+} apData;
+```
+
+## Constants, enums and macros
+
+```c
+
+// example define
+#define AP_PI 3.14f
+
+// an example macro
+#define AP_PUTS(s) puts(s)
+
+// an example enum
+typedef enum ap_daysoftheweek {
+  AP_MONDAY,
+  AP_TUESDAY,
+  AP_WEDNESDAY;
+  // ...
+} apWeekDay;
+```
+
+# Roadmap
+
+## TODOs
+
+## Milestone #1 - Display a window
+
+### Dependencies
+
+Status: `done`
+
+- Graphics context API
+  - PAL (Platform Abstraction Layer) API foundation
+    - Integration with SDL
+
+## Milestone #3 - Multi-threading framework
+
+### Dependencies
+
+Status: `pending`
+
+- Worker/Job multi-threading abstraction
+  - Queue container
+    - Standard memory allocator
+      - Have a `ap_pal_mem_zero` macro
+- Log interface
+
+## Milestone #2 - Vulkan-based renderer foundation
+
+Status: `pending`
+
+### Dependencies
+
+- Ability to draw a triangle
+  - Vulkan renderer foundation (setup)
+    - Set up SDL and make sure it's vulkan-ready

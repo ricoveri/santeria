@@ -30,7 +30,7 @@ endif()
 # Dependencies
 # See: vcpkg.json
 # ###########################
-find_package(sdl2 CONFIG REQUIRED)
+find_package(SDL2 CONFIG REQUIRED)
 
 # Utility functions
 # -------------------------------------------------------
@@ -58,9 +58,8 @@ endfunction()
 # -------------------------------------------------------
 
 # Source files
-set(APERTURE_SRC_BASE
-    src/hello.c
-)
+file(GLOB_RECURSE APERTURE_SRC_BASE src/*.c)
+list(REMOVE_ITEM APERTURE_SRC_BASE ${CMAKE_CURRENT_SOURCE_DIR}/src/main.c) # remove main.c since it's not part of the library but part of the executable
 
 # Define the library target
 add_library(${APERTURE_LIB_NAME} STATIC
@@ -70,11 +69,12 @@ add_library(${APERTURE_LIB_NAME} STATIC
 # Compiler flags
 Aperture_SetCompilerFlags(${APERTURE_LIB_NAME})
 
+# Include directories
+target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
+
 # Libraries and dependencies
-# FIXME: Patch this to make sure it's linking against the static library of SDL2
 target_link_libraries(
-    ${APERTURE_LIB_NAME} PRIVATE
-    SDL2::SDL2 SDL2::SDL2main)
+    ${APERTURE_LIB_NAME} PRIVATE SDL2::SDL2main SDL2::SDL2)
 
 # -------------------------------------------------------
 
@@ -86,6 +86,9 @@ add_executable(${APERTURE_EXE_NAME} src/main.c)
 
 # Compiler flags
 Aperture_SetCompilerFlags(${APERTURE_EXE_NAME})
+
+# Include directories
+target_include_directories(${APERTURE_EXE_NAME} PRIVATE src include)
 
 # Link the executable with the library
 target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})
