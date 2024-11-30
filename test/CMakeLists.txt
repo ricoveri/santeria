@@ -5,6 +5,7 @@
 set(testCases
     pal_core # Test case for the PAL core module.
     pal_gfx # Test case for the PAL graphics module.
+    mem_core # Test case for the memory core module.
 )
 
 # Generate test target
