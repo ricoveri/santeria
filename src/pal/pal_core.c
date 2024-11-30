@@ -27,8 +27,10 @@
 
 #include <SDL.h>
 
+#include "aperture/error.h"
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
+
 
 static apBool apPalInit = false;  // PAL initialization flag
 
@@ -36,7 +38,7 @@ static apBool apPalInit = false;  // PAL initialization flag
 #define AP_SDL_SUBSYS (SDL_INIT_VIDEO)  // SDL subsystems to initialize
 
 // ---------------------------------------------------------
-apResult ap_pal_init(void) {
+apError ap_pal_init(void) {
     if (!SDL_Init(AP_SDL_SUBSYS)) {
         apPalInit = true;
         return AP_OK;
@@ -54,7 +56,7 @@ void ap_pal_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apResult ap_pal_pollEvents(void) {
+apError ap_pal_pollEvents(void) {
     SDL_Event evt;
 
     if (!apPalInit) {

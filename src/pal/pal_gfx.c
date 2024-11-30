@@ -26,9 +26,11 @@
  */
 
 #include <SDL.h>
+#include <SDL_error.h>
 #include <SDL_render.h>
 #include <SDL_video.h>
 
+#include "aperture/error.h"
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
 
@@ -45,14 +47,17 @@ struct ap_gfx_ctx {
 };
 
 // ---------------------------------------------------------
-apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
+apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     // FIXME: replace me with a proper allocator
     apGfxCtx *new_ctx = malloc(sizeof(apGfxCtx));
 
     // check for allocation errors
     if (new_ctx == NULL) {
         *ctx = NULL;
-        return AP_ERR_PAL_GFX_CTX_NEW;
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Failed to allocate memory for the graphics "
+                      "context: %s",
+                      SDL_GetError());
     }
 
     // FIXME: replace me with macro?
@@ -70,7 +75,8 @@ apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     if (!new_ctx->window) {
         free(new_ctx);  // FIXME: replace me with a proper deallocator
         *ctx = NULL;
-        return AP_ERR_PAL_GFX_CTX_NEW;
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Failed to create SDL window: %s", SDL_GetError());
     }
 
     // set up SDL renderer
@@ -79,7 +85,8 @@ apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     if (!new_ctx->renderer) {
         free(new_ctx);  // FIXME: replace me with a proper deallocator
         *ctx = NULL;    // set the pointer to NULL
-        return AP_ERR_PAL_GFX_CTX_NEW;  // return error
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Failed to create SDL renderer: %s", SDL_GetError());
     }
 
     // assign new context to the pointer
@@ -90,21 +97,23 @@ apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 }
 
 // ---------------------------------------------------------
-apResult ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
+apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
     if (ctx == NULL) {
-        return AP_ERR_PAL_GFX_CTX_DESTROY;
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
+                      "PAL: Attempted to destroy a NULL graphics context");
     }
 
     // destroy the window and the renderer
     SDL_DestroyWindow(ctx->window);
     SDL_DestroyRenderer(ctx->renderer);
 
+    // FIXME: replace me with proper memory allocator
     free(ctx);  // free the context
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-apResult ap_pal_gfxCtxShow(apGfxCtx *ctx) {
+apError ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     SDL_ShowWindow(ctx->window);
     return AP_OK;
 }

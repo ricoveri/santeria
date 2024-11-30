@@ -25,8 +25,10 @@
  * Example of creating a graphics context using the PAL.
  */
 
+#include "aperture/error.h"
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
+
 
 #define GCTX_WIDTH 640               // window width
 #define GCTX_HEIGHT 480              // window height
@@ -47,7 +49,7 @@ static void shutDown(void) {
 
 // ---------------------------------------------------------
 int main(void) {
-    apResult err;  // err
+    apError err;  // err
 
     // Initialize the platform abstraction layer.
     err = ap_pal_init();

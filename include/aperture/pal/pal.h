@@ -39,9 +39,9 @@
  * This function sets up the necessary components and resources for the PAL to
  * operate.
  *
- * @return apResult indicating the success or failure of the initialization.
+ * @return apError indicating the success or failure of the initialization.
  */
-apResult ap_pal_init(void);
+apError ap_pal_init(void);
 
 /**
  * @brief Shuts down the PAL (Platform Abstraction Layer) system.
@@ -59,9 +59,9 @@ void ap_pal_shutDown(void);
  * It should be called regularly to ensure that events are handled in a timely
  * manner.
  *
- * @return apResult indicating the result of the polling operation.
+ * @return apError indicating the result of the polling operation.
  */
-apResult ap_pal_pollEvents(void);
+apError ap_pal_pollEvents(void);
 
 /////////////////////
 // Graphics functionality
@@ -105,9 +105,9 @@ typedef struct {
  * @param[in] opts A pointer to a structure containing the options for the
  * graphics context.
  *
- * @return An apResult indicating the success or failure of the operation.
+ * @return An apError indicating the success or failure of the operation.
  */
-apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
+apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
 
 /**
  * @brief Destroys the given graphics context.
@@ -117,9 +117,9 @@ apResult ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
  *
  * @param ctx A pointer to the graphics context to be destroyed.
  *
- * @return An apResult indicating the success or failure of the operation.
+ * @return An apError indicating the success or failure of the operation.
  */
-apResult ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
+apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
 
 /**
  * @brief Clears the graphics context with the specified color.
@@ -130,9 +130,9 @@ apResult ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
  * @param ctx A pointer to the graphics context to be cleared.
  * @param color A pointer to the color to be used for clearing the graphics
  * context.
- * @return An `apResult` indicating the success or failure of the operation.
+ * @return An `apError` indicating the success or failure of the operation.
  */
-apResult ap_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
+apError ap_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
 
 /**
  * @brief Displays the given graphics context.
@@ -142,8 +142,8 @@ apResult ap_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
  *
  * @param ctx A pointer to the graphics context to be displayed.
  *
- * @return An apResult indicating the success or failure of the operation.
+ * @return An apError indicating the success or failure of the operation.
  */
-apResult ap_pal_gfxCtxShow(apGfxCtx *ctx);
+apError ap_pal_gfxCtxShow(apGfxCtx *ctx);
 
 #endif  // AP_PAL_H
