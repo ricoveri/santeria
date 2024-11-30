@@ -80,14 +80,11 @@ typedef enum ap_daysoftheweek {
 
 ## TODOs
 
-- Have a `ap_pal_zeroMemory` macro
-- Error API
-  - `ap_err_set(apString *err)`
-  - `apResult ap_err_get(void)`
-
 ## Milestone #1 - Display a window
 
 ### Dependencies
+
+Status: `done`
 
 - Graphics context API
   - PAL (Platform Abstraction Layer) API foundation
@@ -97,12 +94,17 @@ typedef enum ap_daysoftheweek {
 
 ### Dependencies
 
-- Standard memory allocator
+Status: `pending`
+
+- Worker/Job multi-threading abstraction
   - Queue container
-    - Worker/Job multi-threading abstraction
-- Logger
+    - Standard memory allocator
+      - Have a `ap_pal_mem_zero` macro
+- Log interface
 
 ## Milestone #2 - Vulkan-based renderer foundation
+
+Status: `pending`
 
 ### Dependencies
 
