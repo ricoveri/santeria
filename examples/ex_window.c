@@ -5,6 +5,7 @@
  */
 
 #include "aperture/error.h"
+#include "aperture/memory/memory.h"
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
 
@@ -31,7 +32,7 @@ int main(void) {
     apPALEvent event;
 
     // Initialize the platform abstraction layer.
-    err = ap_pal_init();
+    err = ap_pal_init(NULL);
     if (err != AP_OK) {
         shutDown();
         return -1;

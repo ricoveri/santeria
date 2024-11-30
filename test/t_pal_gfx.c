@@ -20,7 +20,7 @@ apGfxCtxOpts opts = {
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_pal_init();
+    ap_pal_init(NULL);
 }
 
 // ---------------------------------------------------------

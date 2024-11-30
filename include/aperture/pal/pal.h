@@ -27,6 +27,7 @@
 #define AP_PAL_H
 
 #include "aperture/error.h"
+#include "aperture/memory/memory.h"
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
 
@@ -42,7 +43,7 @@
  *
  * @return apError indicating the success or failure of the initialization.
  */
-apError ap_pal_init(void);
+apError ap_pal_init(apMemoryAllocator *mem_allocator);
 
 /**
  * @brief Checks if the PAL (Platform Abstraction Layer) was initialized.

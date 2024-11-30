@@ -3,6 +3,7 @@
  * ---------------
  * Example test file
  */
+// CONTINUEHERE
 
 #include "aperture/memory/memory.h"
 #include "test.h"
