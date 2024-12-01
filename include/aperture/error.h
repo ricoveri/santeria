@@ -46,6 +46,11 @@ typedef enum {
     AP_ERR_PAL_GFX_CTX_SHOW,     // Error showing a graphics context
     AP_ERR_PAL_SHUTDOWN,         // Error shutting down PAL
     AP_ERR_PAL_POLL_EVENTS,      // Error polling events
+
+    // Memory management errors
+    // ---------------------------------------------------------
+    AP_ERR_MEM_ALLOC_NEW,  // Error creating a new memory allocator
+    AP_ERR_MEM_NULL,       // Memory allocator could not allocate memory
 } apError;
 
 /**

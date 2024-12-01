@@ -5,6 +5,7 @@
  */
 
 #include "aperture/error.h"
+#include "aperture/memory/memory.h"
 #include "aperture/pal/pal.h"
 #include "test.h"
 
@@ -27,17 +28,17 @@ void tearDown(void) {
 void test_init(void) {
     // ap_pal_init should return AP_OK if called before
     // ap_pal_init has been called
-    if (ap_pal_init() == AP_OK) {
-        // ap_pal_init should return AP_ERR_PAL_INIT if called after
-        // ap_pal_init has been called
-        TEST_ASSERT(ap_pal_init() == AP_ERR_PAL_INIT);
-    }
+    ap_pal_init(NULL);
+
+    // ap_pal_init should return AP_ERR_PAL_INIT if called after
+    // ap_pal_init has been called
+    TEST_ASSERT(ap_pal_init(NULL) == AP_ERR_PAL_INIT);
 }
 
 // ap_pal_wasInit
 // ---------------------------------------------------------
 void test_wasInit(void) {
-    ap_pal_init();  // initialize PAL
+    ap_pal_init(NULL);  // initialize PAL
 
     // ap_pal_wasInit should return true after ap_pal_init has been called
     TEST_ASSERT(ap_pal_wasInit() == true);

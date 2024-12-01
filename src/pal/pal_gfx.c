@@ -31,8 +31,10 @@
 #include <SDL_video.h>
 
 #include "aperture/error.h"
+#include "aperture/memory/memory.h"
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
+#include "pal_internal.h"
 
 #define AP_SDL_WINDOW_FLAGS SDL_WINDOW_HIDDEN       // SDL Window flags
 #define AP_SDL_WINDOW_POX_X SDL_WINDOWPOS_CENTERED  // SDL Window position X
@@ -41,10 +43,10 @@
 #define AP_SDL_RENDERER_FLAGS SDL_RENDERER_ACCELERATED  // SDL Renderer flags
 
 // apGfxCtx structure implementation
-struct ap_gfx_ctx {
+typedef struct apGfxCtx {
     SDL_Window *window;      // SDL window
     SDL_Renderer *renderer;  // SDL renderer
-};
+} apGfxCtx;
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
@@ -71,21 +73,19 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                       "was initialized");
     }
 
-    // FIXME: replace me with a proper allocator
-    new_ctx = malloc(sizeof(apGfxCtx));
+    // allocate memory for the new context
+    ap_mem_malloc(apPalMemAllocator, (void **)&new_ctx, sizeof(apGfxCtx));
 
     // check for allocation errors
     if (new_ctx == NULL) {
         *ctx = NULL;
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
-                      "PAL: Failed to allocate memory for the graphics "
-                      "context: %s",
-                      SDL_GetError());
+                      "PAL: Failed to allocate memory for the graphics : %s",
+                      ap_err_getLastError());
     }
 
-    // FIXME: replace me with macro?
     // zero out the memory
-    memset((void *)new_ctx, 0, sizeof(apGfxCtx));
+    AP_MEM_ZERO(new_ctx, apGfxCtx);
 
     // FIXME: SDL_WINDOW_VULKAN requires linking to the vulkan driver
     // see: https://wiki.libsdl.org/SDL2/SDL_CreateWindow
@@ -94,9 +94,8 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
         SDL_CreateWindow(opts->title, AP_SDL_WINDOW_POX_X, AP_SDL_WINDOW_POX_Y,
                          opts->width, opts->height, AP_SDL_WINDOW_FLAGS);
 
-    // FIXME: replace with proper error handling
     if (!new_ctx->window) {
-        free(new_ctx);  // FIXME: replace me with a proper deallocator
+        ap_mem_free(apPalMemAllocator, new_ctx);  // free the context
         *ctx = NULL;
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
@@ -106,8 +105,8 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     new_ctx->renderer =
         SDL_CreateRenderer(new_ctx->window, -1, AP_SDL_RENDERER_FLAGS);
     if (!new_ctx->renderer) {
-        free(new_ctx);  // FIXME: replace me with a proper deallocator
-        *ctx = NULL;    // set the pointer to NULL
+        ap_mem_free(apPalMemAllocator, new_ctx);  // free the context
+        *ctx = NULL;                              // set the pointer to NULL
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL renderer: %s", SDL_GetError());
     }
@@ -142,8 +141,8 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
         SDL_DestroyRenderer(ctx->renderer);
     }
 
-    // FIXME: replace me with proper memory allocator
-    free(ctx);  // free the context
+    // free the context
+    ap_mem_free(apPalMemAllocator, ctx);  // free the context
     return AP_OK;
 }
 
