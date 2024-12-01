@@ -43,10 +43,10 @@
 #define AP_SDL_RENDERER_FLAGS SDL_RENDERER_ACCELERATED  // SDL Renderer flags
 
 // apGfxCtx structure implementation
-struct ap_gfx_ctx {
+typedef struct apGfxCtx {
     SDL_Window *window;      // SDL window
     SDL_Renderer *renderer;  // SDL renderer
-};
+} apGfxCtx;
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {

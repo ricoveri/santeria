@@ -108,7 +108,7 @@ apError ap_pal_pollEvents(apPALEvent *event);
  * @typedef apGfxCtx
  * @brief A structure representing the graphics context in the Aperture library.
  */
-typedef struct ap_gfx_ctx apGfxCtx;
+typedef struct apGfxCtx apGfxCtx;
 
 /**
  * @struct apGfxCtxOpts

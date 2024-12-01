@@ -51,7 +51,7 @@
  * structure, which is used for memory allocation purposes within the Aperture
  * project.
  */
-typedef struct ap_malloc apMemoryAllocator;
+typedef struct apMemoryAllocator apMemoryAllocator;
 
 /**
  * @enum apMemoryAllocatorType

@@ -31,8 +31,9 @@
 #include "aperture/memory/memory.h"
 #include "mem_internal.h"
 
+// apMemoryAllocator structure implementation
 // ---------------------------------------------------------
-typedef struct ap_malloc {
+typedef struct apMemoryAllocator {
     void *buffer;
     void *(*malloc)(size_t size);
     void (*free)(void *ptr);
