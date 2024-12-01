@@ -36,12 +36,14 @@
 /////////////////////
 
 /**
- * @brief Initializes the PAL (Platform Abstraction Layer).
+ * @brief Initializes the platform abstraction layer (PAL).
  *
- * This function sets up the necessary components and resources for the PAL to
- * operate.
+ * This function sets up the necessary components for the PAL to operate.
  *
- * @return apError indicating the success or failure of the initialization.
+ * @param mem_allocator A pointer to the memory allocator to be used by the PAL.
+ *
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the initialization.
  */
 apError ap_pal_init(apMemoryAllocator *mem_allocator);
 

@@ -34,8 +34,8 @@
 // ---------------------------------------------------------
 
 /**
- * @brief Allocates a block of memory of the specified size and initializes it
-to zero.
+ * @brief Pretends to allocate a memory block of the given size and returns
+ * NULL.
  *
  * This function does not allocate shit, it always returns NULL.
  * This allocator is mostly used to test edge case scenarios.
