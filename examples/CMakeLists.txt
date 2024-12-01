@@ -4,6 +4,9 @@
 
 set(examples
 
+    # Logging
+    log
+
     # Entry point + Basic window
     window
 )
