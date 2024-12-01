@@ -100,9 +100,9 @@ Status: `pending`
   - Queue container []
     - Standard memory allocator [x]
       - Have a `ap_pal_mem_zero` macro [x]
-- Log interface []
-  - `log_debug`, `log_info`, `log_warn`, `log_error`
-    - `log_msg(func, line, fmt, ...)`
+- Log interface [x]
+  - `log_debug`, `log_info`, `log_warn`, `log_error` [x]
+    - `log_msg(func, line, fmt, ...)` [x]
 
 ## Milestone #2 - Vulkan-based renderer foundation
 
@@ -110,10 +110,10 @@ Status: `pending`
 
 ### Dependencies
 
-- Ability to draw a triangle
-  - Vulkan renderer foundation (setup)
-    - Set up SDL and make sure it's vulkan-ready
-- engine foundation
+- Ability to draw a triangle []
+  - Vulkan renderer foundation (setup) []
+    - Set up SDL and make sure it's vulkan-ready []
+- engine foundation []
   - `int aperture_main(int argc, char **argv);`
     - `engine_init()`
       - Initialize PAL
