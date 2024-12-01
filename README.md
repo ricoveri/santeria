@@ -96,11 +96,13 @@ Status: `done`
 
 Status: `pending`
 
-- Worker/Job multi-threading abstraction
-  - Queue container
-    - Standard memory allocator
-      - Have a `ap_pal_mem_zero` macro
-- Log interface
+- Worker/Job multi-threading abstraction []
+  - Queue container []
+    - Standard memory allocator [x]
+      - Have a `ap_pal_mem_zero` macro [x]
+- Log interface []
+  - `log_debug`, `log_info`, `log_warn`, `log_error`
+    - `log_msg(func, line, fmt, ...)`
 
 ## Milestone #2 - Vulkan-based renderer foundation
 
@@ -111,3 +113,11 @@ Status: `pending`
 - Ability to draw a triangle
   - Vulkan renderer foundation (setup)
     - Set up SDL and make sure it's vulkan-ready
+- engine foundation
+  - `int aperture_main(int argc, char **argv);`
+    - `engine_init()`
+      - Initialize PAL
+      - Initialize workers
+      -
+    - `engine_shutDown()`
+      - Shutdown PAL
