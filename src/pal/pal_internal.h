@@ -28,8 +28,19 @@
 #ifndef AP_PALINTERNAL_H
 #define AP_PALINTERNAL_H
 
-#include "aperture/memory/memory.h"
+// clang-format off
 #include "aperture/prereqs.h"
+#include "aperture/memory/memory.h"
+
+// SDL3
+// -----
+// see: https://wiki.libsdl.org/SDL3/README
+// see: https://wiki.libsdl.org/SDL3/README/migration
+APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
+#include <SDL3/SDL.h>
+APERTURE_CLANG_SUPPRESS_WARNING_POP
+
+// clang-format on
 
 extern apMemoryAllocator *apPalMemAllocator;  // internal memory allocator
 

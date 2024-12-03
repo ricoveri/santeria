@@ -25,21 +25,18 @@
  * PAL: Core functions
  */
 
-#include <SDL.h>
-
+// clang-format off
 #include "aperture/error.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal.h"
 #include "aperture/types.h"
 #include "pal_internal.h"
+// clang-format on
 
 static apBool apPalInit = false;  // PAL initialization flag
 static apBool apPalMemAllocatorIsInternal =
     false;  // this indicates if the memory allocator was created internally
 apMemoryAllocator *apPalMemAllocator = NULL;  // memory allocator
-
-// FIXME: add other subsystems in time
-#define AP_SDL_SUBSYS (SDL_INIT_VIDEO)  // SDL subsystems to initialize
 
 // ---------------------------------------------------------
 apError ap_pal_init(apMemoryAllocator *mem_allocator) {
@@ -66,12 +63,13 @@ apError ap_pal_init(apMemoryAllocator *mem_allocator) {
     }
 
     // initialize SDL subsystems
-    if (!SDL_Init(AP_SDL_SUBSYS)) {
+    if (SDL_Init(SDL_INIT_VIDEO)) {
         apPalInit = true;
         return AP_OK;
     }
 
-    AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize subsystems");
+    AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
+                  SDL_GetError());
 }
 
 // ---------------------------------------------------------
@@ -113,7 +111,7 @@ apError ap_pal_pollEvents(apPALEvent *event) {
     // poll SDL events
     while (SDL_PollEvent(&sdl_evt)) {
         switch (sdl_evt.type) {
-            case SDL_QUIT:
+            case SDL_EVENT_QUIT:
                 *event = AP_PAL_EVT_QUIT;
                 return AP_OK;
             default:
