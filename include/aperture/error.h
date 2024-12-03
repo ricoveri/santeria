@@ -28,8 +28,10 @@
 #ifndef AP_ERROR_H
 #define AP_ERROR_H
 
-#include "prereqs.h"
-#include "types.h"
+// clang-format off
+#include "aperture/prereqs.h"
+#include "aperture/types.h"
+// clang-format on
 
 #define AP_RETURN_ERR(err_code, ...)  \
     ap_err_setLastError(__VA_ARGS__); \
@@ -38,7 +40,7 @@
 // error type
 typedef enum {
     AP_OK = 0,
-    // PAL errors
+    // PAL errors (see: pal/pal.h)
     // ---------------------------------------------------------
     AP_ERR_PAL_INIT,             // Error initializing PAL
     AP_ERR_PAL_GFX_CTX_NEW,      // Error creating a new graphics context
@@ -47,10 +49,17 @@ typedef enum {
     AP_ERR_PAL_SHUTDOWN,         // Error shutting down PAL
     AP_ERR_PAL_POLL_EVENTS,      // Error polling events
 
-    // Memory management errors
+    // Memory management errors (see: memory/memory.h)
     // ---------------------------------------------------------
     AP_ERR_MEM_ALLOC_NEW,  // Error creating a new memory allocator
     AP_ERR_MEM_NULL,       // Memory allocator could not allocate memory
+
+    // Collection errors (see: collection/collection.h)
+    // ---------------------------------------------------------
+    AP_ERR_CL_QUEUE_NEW,      // Error creating a new queue
+    AP_ERR_CL_QUEUE_DESTROY,  // Error destroying a queue
+    AP_ERR_CL_QUEUE_ENQUEUE,  // Error enqueuing an item
+    AP_ERR_CL_QUEUE_DEQUEUE,  // Error dequeuing an item
 } apError;
 
 /**

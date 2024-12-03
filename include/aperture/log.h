@@ -27,8 +27,10 @@
 #ifndef AP_LOG_H
 #define AP_LOG_H
 
+// clang-format off
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
+// clang-format on
 
 #define AP_C_DEBUG  // FIXME: Remove this line when you have a proper
                     // configuration header

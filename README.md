@@ -97,6 +97,8 @@ Status: `done`
 Status: `pending`
 
 - Worker/Job multi-threading abstraction []
+  - Migrate to SDL3 []
+  - config.h.in []
   - Queue container []
     - Standard memory allocator [x]
       - Have a `ap_pal_mem_zero` macro [x]
@@ -111,13 +113,16 @@ Status: `pending`
 ### Dependencies
 
 - Ability to draw a triangle []
-  - Vulkan renderer foundation (setup) []
-    - Set up SDL and make sure it's vulkan-ready []
-- engine foundation []
-  - `int aperture_main(int argc, char **argv);`
-    - `engine_init()`
-      - Initialize PAL
-      - Initialize workers
-      -
-    - `engine_shutDown()`
-      - Shutdown PAL
+  - renderer loop []
+    - Vulkan renderer foundation (setup) []
+      - Set up SDL and make sure it's vulkan-ready []
+- engine configuration []
+  - support for cvars []
+    - engine foundation []
+      - `int aperture_main(int argc, char **argv);`
+        - `engine_init()`
+          - Initialize PAL
+          - Initialize workers
+          -
+        - `engine_shutDown()`
+          - Shutdown PAL

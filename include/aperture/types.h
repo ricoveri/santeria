@@ -30,7 +30,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "prereqs.h"
+// clang-format off
+#include "aperture/prereqs.h"
+// clang-format on
 
 // Integer types
 typedef int8_t apInt8;

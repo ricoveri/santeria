@@ -1,0 +1,69 @@
+/*
+ * ex_cl_queue.c
+ * ---------------
+ * Example of using the queue functions from the collection library.
+ */
+
+#include <stdio.h>
+
+#include "aperture/collection/collection.h"
+#include "aperture/memory/memory.h"
+
+int main(void) {
+    apError err;                   // err
+    apQueue* queue;                // queue
+    apMemoryAllocator* allocator;  // allocator
+    // NOLINTNEXTLINE(readability-identifier-length)
+    int i;      // iterator
+    int* item;  // item
+
+    // Create a new memory allocator
+    err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return -1;
+    }
+
+    // Create a new queue
+    err = ap_cl_queueNew(&queue, allocator);
+    if (err != AP_OK) {
+        return -1;
+    }
+
+    // Enqueue some items
+    for (i = 0; i < 10; i++) {
+        ap_mem_malloc(allocator, (void**)&item, sizeof(int));
+        *item = i;
+        err = ap_cl_queueEnqueue(queue, item, allocator);
+        if (err != AP_OK) {
+            return -1;
+        }
+        printf(">> Enqueued item: %d: queue size: %d\n", *item,
+               ap_cl_queueSize(queue));
+    }
+
+    // Dequeue some items
+    for (i = 0; i < 10; i++) {
+        err = ap_cl_queueDequeue(queue, (void**)&item, allocator);
+        if (err != AP_OK) {
+            return -1;
+        }
+        printf("<< Dequeued item: %d: queue size: %d\n", *item,
+               ap_cl_queueSize(queue));
+        ap_mem_free(allocator, item);
+    }
+
+    // Check if the queue is empty
+    if (ap_cl_queueIsEmpty(queue)) {
+        printf("Queue is empty\n");
+    } else {
+        printf("Queue is not empty\n");
+    }
+
+    // Destroy the queue
+    err = ap_cl_queueDestroy(queue, allocator);
+    if (err != AP_OK) {
+        return -1;
+    }
+
+    return 0;
+}

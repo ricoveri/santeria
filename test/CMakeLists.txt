@@ -3,9 +3,16 @@
 # test units
 
 set(testCases
+
+    # PAL
     pal_core # Test case for the PAL core module.
     pal_gfx # Test case for the PAL graphics module.
+
+    # Memory
     mem_core # Test case for the memory core module.
+
+    # Collections
+    cl_queue # Test case for the queue collection
 )
 
 # Generate test target
