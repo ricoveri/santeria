@@ -4,6 +4,8 @@
  * Example of creating a graphics context using the PAL.
  */
 
+#include <stdio.h>
+
 #include "aperture/error.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal.h"
@@ -17,6 +19,9 @@ static apGfxCtx *ctx = NULL;  // graphics context
 
 // ---------------------------------------------------------
 static void shutDown(void) {
+    // Print the last error message.
+    printf("err: %s\n", ap_err_getLastError());
+
     // Destroy the graphics context.
     if (ctx != NULL) {
         ap_pal_gfxCtxDestroy(ctx);
