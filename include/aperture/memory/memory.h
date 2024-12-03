@@ -30,8 +30,10 @@
 
 #include <string.h>
 
-#include "aperture/error.h"
+// clang-format off
 #include "aperture/prereqs.h"
+#include "aperture/error.h"
+// clang-format on
 
 /**
  * @brief Macro to zero out a memory block.

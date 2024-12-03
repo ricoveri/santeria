@@ -87,6 +87,8 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     // zero out the memory
     AP_MEM_ZERO(new_ctx, apGfxCtx);
 
+    // FIXME: replace me with: SDL_CreateWindowAndRenderer; see:
+    // https://wiki.libsdl.org/SDL_CreateWindowAndRenderer
     // FIXME: SDL_WINDOW_VULKAN requires linking to the vulkan driver
     // see: https://wiki.libsdl.org/SDL2/SDL_CreateWindow
     // create window

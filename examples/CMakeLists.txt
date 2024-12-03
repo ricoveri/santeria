@@ -9,6 +9,9 @@ set(examples
 
     # Entry point + Basic window
     window
+
+    # collections
+    cl_queue
 )
 
 # This function creates an example executable for the Aperture project.
