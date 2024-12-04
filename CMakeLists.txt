@@ -10,7 +10,7 @@ set(APERTURE_LIB_NAME "lib${APERTURE_PROJ_NAME}")
 set(APERTURE_EXE_NAME "${APERTURE_PROJ_NAME}")
 
 # Project name
-project(APERTURE_PROJ_NAME)
+project(${APERTURE_PROJ_NAME} VERSION 0.0.0)
 
 # Always export compile_commands.json
 # This is useful for clangd
@@ -32,6 +32,21 @@ endif()
 # ###########################
 find_package(SDL3 CONFIG REQUIRED)
 
+# -------------------------------------------------------
+# Configuration header
+# -------------------------------------------------------
+
+# Git commit hash
+execute_process(
+    COMMAND git rev-parse HEAD
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    OUTPUT_VARIABLE AP_GIT_COMMIT_HASH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+# Generate the configuration header
+configure_file(include/aperture/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/aperture/config.h)
+
 # Utility functions
 # -------------------------------------------------------
 
@@ -43,6 +58,13 @@ find_package(SDL3 CONFIG REQUIRED)
 # target - The name of the target for which to set the compiler flags.
 function(Aperture_SetCompilerFlags target)
     if(APERTURE_COMPILER_CLANG)
+        # Compiler definitions
+        target_compile_definitions(${target} PRIVATE
+
+            # Tell the compiler we have a configuration header
+            AP_HAS_CONFIG_H
+        )
+
         # using Clang
         # see: https://clang.llvm.org/docs/UsersManual.html
         target_compile_options(${target} PRIVATE
