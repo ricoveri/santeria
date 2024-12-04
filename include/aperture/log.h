@@ -32,9 +32,7 @@
 #include "aperture/types.h"
 // clang-format on
 
-#define AP_C_DEBUG  // FIXME: Remove this line when you have a proper
-                    // configuration header
-#ifdef AP_C_DEBUG
+#ifdef AP_CONFIG_DEBUG
 #define AP_LOG_DEBUG(...) \
     ap_log_msg(AP_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
 #else

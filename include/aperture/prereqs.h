@@ -22,6 +22,13 @@
 #ifndef AP_PREREQS_H
 #define AP_PREREQS_H
 
+// Include the configuration file
+#ifdef AP_HAS_CONFIG_H
+#include "aperture/config.h"
+#else
+#error "No configuration header found!"
+#endif
+
 /* Finds current compiler */
 #if defined(__clang__)
 #define APERTURE_COMPILER_CLANG
@@ -29,7 +36,7 @@
 
 /* Checks if the compiler is Clang */
 #ifndef APERTURE_COMPILER_CLANG
-#pragma error "This project requires Clang compiler"
+#error "This project requires Clang compiler"
 #endif
 
 /* Finds the current platform */

@@ -30,3 +30,6 @@ build/
 
 # clangd
 .cache
+
+# cmake-generated files
+config.h
