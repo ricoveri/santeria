@@ -35,9 +35,11 @@
 #endif
 
 // Version information
+// clang-format off
 #define AP_VER_MAJOR @aperture_VERSION_MAJOR@
 #define AP_VER_MINOR @aperture_VERSION_MINOR@
 #define AP_VERSION_PATCH @aperture_VERSION_PATCH@
+// clang-format on
 
 // Git information
 #define AP_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"

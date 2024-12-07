@@ -97,9 +97,9 @@ Status: `done`
 Status: `pending`
 
 - Worker/Job multi-threading abstraction []
-  - Migrate to SDL3 []
-  - config.h.in []
-  - Queue container []
+  - Migrate to SDL3 [x]
+  - config.h.in [x]
+  - Queue container [x]
     - Standard memory allocator [x]
       - Have a `ap_pal_mem_zero` macro [x]
 - Log interface [x]

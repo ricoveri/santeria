@@ -23,11 +23,7 @@
 #define AP_PREREQS_H
 
 // Include the configuration file
-#ifdef AP_HAS_CONFIG_H
 #include "aperture/config.h"
-#else
-#error "No configuration header found!"
-#endif
 
 /* Finds current compiler */
 #if defined(__clang__)

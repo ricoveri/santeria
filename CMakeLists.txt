@@ -58,13 +58,6 @@ configure_file(include/aperture/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/
 # target - The name of the target for which to set the compiler flags.
 function(Aperture_SetCompilerFlags target)
     if(APERTURE_COMPILER_CLANG)
-        # Compiler definitions
-        target_compile_definitions(${target} PRIVATE
-
-            # Tell the compiler we have a configuration header
-            AP_HAS_CONFIG_H
-        )
-
         # using Clang
         # see: https://clang.llvm.org/docs/UsersManual.html
         target_compile_options(${target} PRIVATE
