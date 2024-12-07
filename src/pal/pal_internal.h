@@ -30,7 +30,12 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
+#include "aperture/collection/collection.h"
 #include "aperture/memory/memory.h"
+
+//////////////////////////
+// Core subsystem
+//////////////////////////
 
 // SDL3
 // -----
@@ -42,6 +47,19 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // clang-format on
 
-extern apMemoryAllocator *apPalMemAllocator;  // internal memory allocator
+extern apMemoryAllocator *g_malloc;  // internal memory allocator
+
+//////////////////////////
+// Worker thread subsystem
+//////////////////////////
+
+// FIXME: doc me
+// FIXME: these need to be internal functions
+typedef struct apWorkerThread apWorkerThread;
+
+apError ap_thread_init(apUInt8 num_workers, apQueue *job_queue);
+apBool ap_thread_isActive(void);
+apError ap_thread_start(void);
+apError ap_thread_shutDown(void);
 
 #endif  // AP_PALINTERNAL_H

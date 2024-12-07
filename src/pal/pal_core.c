@@ -33,7 +33,7 @@
 static apBool apPalInit = false;  // PAL initialization flag
 static apBool apPalMemAllocatorIsInternal =
     false;  // this indicates if the memory allocator was created internally
-apMemoryAllocator *apPalMemAllocator = NULL;  // memory allocator
+apMemoryAllocator *g_malloc = NULL;  // memory allocator
 
 // ---------------------------------------------------------
 apError ap_pal_init(apMemoryAllocator *mem_allocator) {
@@ -47,7 +47,7 @@ apError ap_pal_init(apMemoryAllocator *mem_allocator) {
     // set up memory allocator
     if (mem_allocator == NULL) {
         // create default memory allocator if none is provided
-        err = ap_mem_allocNew(&apPalMemAllocator, AP_MALLOC_STDC);
+        err = ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
         if (err != AP_OK) {
             AP_RETURN_ERR(AP_ERR_PAL_INIT,
                           "PAL: failed to create memory allocator: %s",
@@ -56,7 +56,7 @@ apError ap_pal_init(apMemoryAllocator *mem_allocator) {
         apPalMemAllocatorIsInternal =
             true;  // set internal memory allocator flag
     } else {
-        apPalMemAllocator = mem_allocator;
+        g_malloc = mem_allocator;
     }
 
     // initialize SDL subsystems
@@ -80,9 +80,9 @@ apError ap_pal_shutDown(void) {
         apPalInit = false;  // reset PAL initialization flag
 
         // dispose of memory allocator if it was created internally
-        if (apPalMemAllocator && apPalMemAllocatorIsInternal) {
-            ap_mem_allocDestroy(apPalMemAllocator);
-            apPalMemAllocator = NULL;  // reset memory allocator
+        if (g_malloc && apPalMemAllocatorIsInternal) {
+            ap_mem_allocDestroy(g_malloc);
+            g_malloc = NULL;  // reset memory allocator
             apPalMemAllocatorIsInternal =
                 false;  // reset internal memory allocator flag
         }

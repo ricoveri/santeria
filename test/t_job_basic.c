@@ -1,0 +1,64 @@
+/*
+ * t_job_basic.c
+ * ---------------
+ * Basic tests for the job and thread subsystems
+ */
+
+#include "aperture/pal/pal.h"
+#include "aperture/pal/pal_job.h"
+#include "test.h"
+
+// setUp and tearDown are called before and after each test
+// NOTE: these are mandatory functions for the test framework
+
+apMemoryAllocator *mem_allocator = NULL;
+
+// ---------------------------------------------------------
+void setUp(void) {
+    // This is run before EACH test
+    ap_mem_allocNew(&mem_allocator, AP_MALLOC_STDC);
+    ap_pal_init(NULL);  // use the default memory allocator
+}
+
+// ---------------------------------------------------------
+void tearDown(void) {
+    // This is run after EACH test
+    ap_mem_allocDestroy(mem_allocator);
+    ap_pal_shutDown();
+}
+
+void f_job1(apJobContext *ctx) {
+    const char *msg = (const char *)ctx->data;
+    printf("hello world from job1: job id is %d: data contains message: %s\n",
+           ctx->job_id, msg);
+}
+
+void f_job2(apJobContext *ctx) {
+    const char *msg = (const char *)ctx->data;
+    printf("hello world from job2: job id is %d: data contains message: %s\n",
+           ctx->job_id, msg);
+}
+
+// ---------------------------------------------------------
+void test_HelloWorld(void) {
+    // test basic parallel job execution
+
+    // initialize the job system
+    ap_job_init(2);
+
+    // schedule two jobs
+    ap_job_schedule(&f_job1, "should I fail?");
+    ap_job_schedule(&f_job2, "I hope not!");
+
+    // wait for all jobs to finish and shut down the job system
+    ap_job_join();
+    ap_job_shutDown();
+}
+
+// ---------------------------------------------------------
+// FIXME
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_HelloWorld);
+    return UNITY_END();
+}

@@ -126,3 +126,7 @@ Status: `pending`
           -
         - `engine_shutDown()`
           - Shutdown PAL
+
+### Pending refactor
+
+- Rename all globals to be named like g\_\*

@@ -48,6 +48,8 @@ typedef enum {
     AP_ERR_PAL_GFX_CTX_SHOW,     // Error showing a graphics context
     AP_ERR_PAL_SHUTDOWN,         // Error shutting down PAL
     AP_ERR_PAL_POLL_EVENTS,      // Error polling events
+    AP_ERR_PAL_JOB_INIT,         // Error initializing the job system
+    AP_ERR_PAL_JOB_SCHEDULE,     // Error scheduling a job
 
     // Memory management errors (see: memory/memory.h)
     // ---------------------------------------------------------

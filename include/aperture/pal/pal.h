@@ -35,5 +35,8 @@
 // Graphics functionality
 #include "aperture/pal/pal_gfx.h"
 
+// Job subsystem
+#include "aperture/pal/pal_job.h"
+
 // clang-format on
 #endif  // AP_PAL_H
