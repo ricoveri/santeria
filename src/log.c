@@ -18,13 +18,13 @@
  *    misrepresented as being the original software.
  * 3. This notice may not be removed or altered from any source distribution.
  */
-#include "aperture/log.h"
 
 #include <stdarg.h>
 #include <stdio.h>
 
-#include "aperture/prereqs.h"
-#include "aperture/types.h"
+// clang-format off
+#include "aperture/log.h"
+// clang-format on
 
 static apLogLevel apLogLvl = AP_LOG_LEVEL_DEFAULT;  // Log level
 

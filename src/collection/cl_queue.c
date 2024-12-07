@@ -25,9 +25,9 @@
  * Standard Queue implementation
  */
 
-#include "aperture/collection/collection.h"
-#include "aperture/error.h"
-#include "aperture/types.h"
+// clang-format off
+#include "aperture/collection/cl_queue.h"
+// clang-format on
 
 // ---------------------------------------------------------
 typedef struct apQueueNode {
@@ -98,6 +98,7 @@ apUInt16 ap_cl_queueSize(apQueue* queue) {
     return queue->size;
 }
 
+// ---------------------------------------------------------
 apBool ap_cl_queueIsEmpty(apQueue* queue) {
     // check for NULL pointers
     if (queue == NULL) {

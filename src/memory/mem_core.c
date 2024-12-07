@@ -27,9 +27,10 @@
 
 #include <stdlib.h>
 
-#include "aperture/error.h"
+// clang-format off
 #include "aperture/memory/memory.h"
 #include "mem_internal.h"
+// clang-format on
 
 // apMemoryAllocator structure implementation
 // ---------------------------------------------------------

@@ -26,11 +26,13 @@
  * Error handling
  */
 
-#include "aperture/error.h"
-
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+
+// clang-format off
+#include "aperture/error.h"
+// clang-format on
 
 #define AP_ERR_MAX_LEN 256
 

@@ -26,9 +26,8 @@
  */
 
 // clang-format off
-#include "aperture/error.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal.h"
+#include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_gfx.h"
 #include "pal_internal.h"
 // clang-format on
 
