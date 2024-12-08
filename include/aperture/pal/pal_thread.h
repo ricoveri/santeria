@@ -54,7 +54,7 @@
  * @return An error code indicating the success or failure of the
  * initialization.
  */
-apError ap_thread_init(apUInt8 num_workers, apQueue *job_queue);
+apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue);
 
 /**
  * @brief Checks if the worker thread pool has halted.
@@ -65,7 +65,7 @@ apError ap_thread_init(apUInt8 num_workers, apQueue *job_queue);
  *
  * @return apBool True if the worker thread pool has halted, false otherwise.
  */
-apBool ap_thread_hasHalted(void);
+apBool ap_threadpool_hasHalted(void);
 
 /**
  * @brief Halts the entire worker thread pool.
@@ -74,7 +74,7 @@ apBool ap_thread_hasHalted(void);
  * It is typically used to pause or terminate the operation of the entire pool.
  * The exact behavior may depend on the underlying platform and implementation.
  */
-void ap_thread_halt();
+void ap_threadpool_halt();
 
 /**
  * @brief Starts all worker threads.
@@ -86,16 +86,16 @@ void ap_thread_halt();
  * @return Returns an error code of type `apError` indicating the success or
  * failure of the thread start operation.
  */
-apError ap_thread_start(void);
+apError ap_threadpool_start(void);
 
 /**
  * @brief Waits for all worker threads to complete their tasks.
  *
  * This function blocks the calling thread until all worker threads have
- * been halted (see: ap_thread_halt). It ensures that all parallel
+ * been halted (see: ap_threadpool_halt). It ensures that all parallel
  * operations are completed before proceeding.
  */
-void ap_thread_waitForWorkers(void);
+void ap_threadpool_waitForWorkers(void);
 
 /**
  * @brief Shuts down the worker thread subsystem.
@@ -107,6 +107,6 @@ void ap_thread_waitForWorkers(void);
  * @return An error code indicating the success or failure of the shutdown
  * operation.
  */
-apError ap_thread_shutDown(void);
+apError ap_threadpool_shutDown(void);
 
 #endif  // AP_PAL_THREAD_H

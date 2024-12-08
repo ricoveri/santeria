@@ -25,7 +25,7 @@ apError ap_job_init(apUInt8 num_workers) {
     }
 
     // initialize the worker thread subsystem
-    err = ap_thread_init(num_workers, g_job_queue);
+    err = ap_threadpool_init(num_workers, g_job_queue);
     if (err != AP_OK) {
         return err;
     }
@@ -76,7 +76,7 @@ apError ap_job_shutDown(void) {
     }
 
     // shut down the worker thread subsystem
-    err = ap_thread_shutDown();
+    err = ap_threadpool_shutDown();
     if (err != AP_OK) {
         return err;
     }
@@ -99,10 +99,10 @@ apError ap_job_schedule(apJobFunc func, void *data) {
     }
 
     // verify the worker thread subsystem is pumping jobs from the job queue
-    if (ap_thread_hasHalted()) {
-        AP_LOG_DEBUG("job subsystem not active, starting worker threads ...");
+    if (ap_threadpool_hasHalted()) {
+        AP_LOG_DEBUG("thread pool not started, starting worker threads ...");
         // FIXME: what if this fails?
-        ap_thread_start();  // FIXME: maybe a better name?
+        ap_threadpool_start();  // FIXME: maybe a better name?
     }
 
     // create a new job
@@ -127,7 +127,7 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 }
 
 // ---------------------------------------------------------
-void ap_job_join(void) { ap_thread_waitForWorkers(); }
+void ap_job_join(void) { ap_threadpool_waitForWorkers(); }
 
 // ---------------------------------------------------------
-void ap_job_halt(void) { ap_thread_halt(); }
+void ap_job_halt(void) { ap_threadpool_halt(); }
