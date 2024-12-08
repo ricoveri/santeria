@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 
+#include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/pal/pal.h"
 
@@ -32,22 +33,28 @@ void f_job2(apJobContext *ctx) {
 }
 
 int main(void) {
+    apError err;
+
     // initialize the job system
-    ap_pal_init(NULL);  // use the default memory allocator
-    ap_job_init(2);
+    err = ap_pal_init(NULL);  // use the default memory allocator
+    err = ap_job_init(2);
 
     // schedule two jobs
-    ap_job_schedule(&f_job1, "should I fail?");
-    ap_job_schedule(&f_job2, "I hope not!");
+    err = ap_job_schedule(&f_job1, "should I fail?");
+    err = ap_job_schedule(&f_job2, "I hope not!");
 
     // wait for all worker threads to finish
     ap_job_join();
 
     // shut down the job system
-    ap_job_shutDown();
+    err = ap_job_shutDown();
 
     // shut down the PAL system
-    ap_pal_shutDown();
+    err = ap_pal_shutDown();
+
+    if (err != AP_OK) {
+        AP_LOG_ERROR("%s", ap_err_getLastError());
+    }
 
     return 0;
 }
