@@ -66,6 +66,7 @@ apError ap_job_init(apUInt8 num_workers);
 apBool ap_job_wasInit(void);
 apError ap_job_schedule(apJobFunc func, void *data);
 void ap_job_join(void);
+void ap_job_stop(void);
 apError ap_job_shutDown(void);
 
 #endif  // AP_PAL_JOB_H

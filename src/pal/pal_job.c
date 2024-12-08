@@ -2,20 +2,19 @@
 
 // clang-format off
 #include "aperture/pal/pal_job.h"
-#include "aperture/error.h"
 #include "pal_internal.h"
 // clang-format on
 
-static apQueue *g_job_queue;   // job queue
-static apBool g_init = false;  // job subsystem initialization flag
+static apQueue *g_job_queue;       // job queue
+static apBool g_job_init = false;  // job subsystem initialization flag
 
 // ---------------------------------------------------------
 apError ap_job_init(apUInt8 num_workers) {
     apError err;
+
     // verify PAL was initialized
-    err = ap_pal_wasInit();
-    if (err != AP_OK) {
-        return err;
+    if (!ap_pal_wasInit()) {
+        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "PAL not initialized");
     }
 
     // create the job queue
@@ -30,12 +29,15 @@ apError ap_job_init(apUInt8 num_workers) {
         return err;
     }
 
+    // set the job subsystem initialization flag
+    g_job_init = true;
+
     // success
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-apBool ap_job_wasInit(void) { return g_init; }
+apBool ap_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
 // FIXME: potential critical section
@@ -68,7 +70,7 @@ apError ap_job_shutDown(void) {
     apError err;
 
     // verify job subsystem was initialized
-    if (!g_init) {
+    if (!g_job_init) {
         AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "job subsystem not initialized");
     }
 
@@ -91,7 +93,7 @@ apError ap_job_schedule(apJobFunc func, void *data) {
     apJob *job;   // job
 
     // verify job subsystem was initialized
-    if (!g_init) {
+    if (!g_job_init) {
         AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "job subsystem not initialized");
     }
 
@@ -124,16 +126,7 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 }
 
 // ---------------------------------------------------------
-void ap_job_join(void) {
-    // FIXME: implement me
-    // FIXME: cheap busy wait
-    // while (ap_cl_queueSize(g_job_queue) > 0) {
-    // FIXME: consider a sleep here
-    // SSE2 _mm_pause(); ?
-    // }
-    // fIXME: implement me
-    ap_thread_waitForWorkers();
-}
+void ap_job_join(void) { ap_thread_waitForWorkers(); }
 
 // ---------------------------------------------------------
-void ap_job_stop(void) { ap_thread_stop(); }
+void ap_job_stop(void) { ap_thread_setActive(false); }

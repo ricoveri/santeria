@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 // clang-format off
+#include "aperture/memory/memory.h"
 #include "aperture/pal/pal_job.h"
 #include "pal_internal.h"
 // clang-format on
@@ -134,9 +135,7 @@ apError ap_thread_start(void) {
 
 // ---------------------------------------------------------
 apBool inline ap_thread_isActive(void) { return g_thread_isActive; }
-static void inline ap_thread_setActive(apBool active) {
-    g_thread_isActive = active;
-}
+void ap_thread_setActive(apBool active) { g_thread_isActive = active; }
 
 // ---------------------------------------------------------
 apError ap_thread_shutDown(void) {
@@ -147,11 +146,19 @@ apError ap_thread_shutDown(void) {
     // free the worker pool
     for (apUInt8 i = 0; i < g_thread_num_workers; i++) {
         if (g_worker_pool[i] != NULL) {
+            // wait for the worker thread to finish
             SDL_WaitThread(g_worker_pool[i]->thread, NULL);
+
+            // free the worker thread
             ap_mem_free(g_pal_malloc, g_worker_pool[i]);
+
+            // set the worker thread pointer to NULL
             g_worker_pool[i] = NULL;
         }
     }
+
+    // update the number of workers
+    g_thread_num_workers = 0;
 
     return AP_OK;
 }
@@ -163,7 +170,5 @@ void ap_thread_waitForWorkers(void) {
         if (g_worker_pool[i]->thread != NULL) {
             SDL_WaitThread(g_worker_pool[i]->thread, NULL);
         }
-        // update the number of workers
-        --g_thread_num_workers;
     }
 }

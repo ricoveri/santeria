@@ -62,5 +62,6 @@ apBool ap_thread_isActive(void);
 apError ap_thread_start(void);
 void ap_thread_waitForWorkers(void);
 apError ap_thread_shutDown(void);
+void ap_thread_setActive(apBool active);
 
 #endif  // AP_PALINTERNAL_H

@@ -4,8 +4,6 @@
  * Basic tests for the job and thread subsystems
  */
 
-#include <climits>
-
 #include "aperture/pal/pal.h"
 #include "test.h"
 
@@ -39,9 +37,14 @@ void f_job2(apJobContext *ctx) {
     printf("hello world from job2: job id is %d: data contains message: %s\n",
            ctx->job_id, msg);
     printf("I'll wait for a bit and then I'll stop the entire job machine\n");
-    for (int i = 0; i < INT_MAX; i++) {
+    for (int i = 0; i < 100; i++) {
+        printf("I'm still waiting ... %d\n", i);
     }
 
+    // this will give the signal to the job system to stop
+    // all worker threads from processing any more jobs
+    // until this is called the job system will keep running
+    // ap_job_join() will wait for all worker threads to finish
     ap_job_stop();
 }
 
@@ -57,7 +60,10 @@ void test_HelloWorld(void) {
     ap_job_schedule(&f_job2, "I hope not!");
 
     // wait for all jobs to finish and shut down the job system
+    // this one will wait for all worker threads to finish
     ap_job_join();
+
+    // ...after which we can shut down the job system
     ap_job_shutDown();
 }
 
