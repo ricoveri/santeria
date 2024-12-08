@@ -45,7 +45,7 @@ void f_job2(apJobContext *ctx) {
     // all worker threads from processing any more jobs
     // until this is called the job system will keep running
     // ap_job_join() will wait for all worker threads to finish
-    ap_job_stop();
+    ap_job_halt();
 }
 
 // ---------------------------------------------------------

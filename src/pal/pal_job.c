@@ -2,6 +2,7 @@
 
 // clang-format off
 #include "aperture/pal/pal_job.h"
+#include "aperture/pal/pal_thread.h"
 #include "pal_internal.h"
 // clang-format on
 
@@ -98,7 +99,7 @@ apError ap_job_schedule(apJobFunc func, void *data) {
     }
 
     // verify the worker thread subsystem is pumping jobs from the job queue
-    if (!ap_thread_isActive()) {
+    if (ap_thread_hasHalted()) {
         AP_LOG_DEBUG("job subsystem not active, starting worker threads ...");
         // FIXME: what if this fails?
         ap_thread_start();  // FIXME: maybe a better name?
@@ -129,4 +130,4 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 void ap_job_join(void) { ap_thread_waitForWorkers(); }
 
 // ---------------------------------------------------------
-void ap_job_stop(void) { ap_thread_setActive(false); }
+void ap_job_halt(void) { ap_thread_halt(); }

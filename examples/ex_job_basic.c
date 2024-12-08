@@ -20,14 +20,14 @@ void f_job2(apJobContext *ctx) {
            ctx->job_id, msg);
     printf("I'll wait for a bit and then I'll stop the entire job machine\n");
     for (int i = 0; i < 100; i++) {
-        printf("I'm still waiting ... %d\n", i);
+        printf("job: %d, I'm still waiting ... %d\n", ctx->job_id, i);
     }
 
     // this will give the signal to the job system to stop
     // all worker threads from processing any more jobs
     // until this is called the job system will keep running
     // ap_job_join() will wait for all worker threads to finish
-    ap_job_stop();
+    ap_job_halt();
 }
 
 int main(void) {

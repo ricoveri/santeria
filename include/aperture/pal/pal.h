@@ -37,6 +37,7 @@
 
 // Job subsystem
 #include "aperture/pal/pal_job.h"
+#include "aperture/pal/pal_thread.h"
 
 // clang-format on
 #endif  // AP_PAL_H

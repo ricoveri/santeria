@@ -4,16 +4,22 @@
 // clang-format off
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_job.h"
+#include "aperture/pal/pal_thread.h"
+#include "pal/pal_internal.h"
 #include "pal_internal.h"
 // clang-format on
 
 #define AP_THREAD_WORKER_NAME_MAX_LEN 32
 #define AP_THREAD_MAX_WORKERS 32
 
-struct apWorkerThread {
+/**
+ * @typedef apWorkerThread
+ * @brief A structure representing a worker thread in the Aperture library.
+ */
+typedef struct apWorkerThread {
     SDL_Thread *thread;
     char name[AP_THREAD_WORKER_NAME_MAX_LEN];
-};
+} apWorkerThread;
 
 // FIXME: critical sections already
 // - the job queue itself
@@ -24,6 +30,14 @@ static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
 static apUInt8 g_thread_num_workers = 0;
 static apQueue *g_thread_job_queue;  // job queue
 static apBool g_thread_isActive = false;
+
+// ---------------------------------------------------------
+static apBool inline ap_thread_isActive(void) { return g_thread_isActive; }
+
+// ---------------------------------------------------------
+static void inline ap_thread_setActive(apBool active) {
+    g_thread_isActive = active;
+}
 
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // static void th_workerThread(void) {
@@ -134,8 +148,10 @@ apError ap_thread_start(void) {
 }
 
 // ---------------------------------------------------------
-apBool inline ap_thread_isActive(void) { return g_thread_isActive; }
-void ap_thread_setActive(apBool active) { g_thread_isActive = active; }
+apBool ap_thread_hasHalted(void) { return !ap_thread_isActive(); }
+
+// ---------------------------------------------------------
+void ap_thread_halt(void) { ap_thread_setActive(false); }
 
 // ---------------------------------------------------------
 apError ap_thread_shutDown(void) {

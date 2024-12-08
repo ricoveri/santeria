@@ -47,21 +47,7 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // clang-format on
 
+// FIXME: I'm not so sure about sharing this throughout the entire PAL
 extern apMemoryAllocator *g_pal_malloc;  // internal memory allocator
-
-//////////////////////////
-// Worker thread subsystem
-//////////////////////////
-
-// FIXME: doc me
-// FIXME: these need to be internal functions
-typedef struct apWorkerThread apWorkerThread;
-
-apError ap_thread_init(apUInt8 num_workers, apQueue *job_queue);
-apBool ap_thread_isActive(void);
-apError ap_thread_start(void);
-void ap_thread_waitForWorkers(void);
-apError ap_thread_shutDown(void);
-void ap_thread_setActive(apBool active);
 
 #endif  // AP_PALINTERNAL_H

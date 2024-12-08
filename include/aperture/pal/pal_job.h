@@ -30,43 +30,111 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/error.h"
-#include "aperture/pal/pal_core.h"
 #include "aperture/collection/collection.h"
-#include "aperture/memory/memory.h"
-#include "aperture/types.h"
+#include "aperture/error.h"
 #include "aperture/log.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
+#include "aperture/types.h"
 // clang-format on
 
-//////////////////////////
-// Job subsystem
-//////////////////////////
-// FIXME: doc me
+// Forward declarations
 struct apJobContext;
 struct apJob;
 
-// FIXME: doc me
+/**
+ * @typedef apJobFunc
+ * @brief A function pointer type for job functions.
+ *
+ * This type defines a function pointer for job functions that take a pointer
+ * to an apJobContext structure as an argument.
+ *
+ * @param apJobContext* A pointer to the job context structure.
+ */
 typedef void (*apJobFunc)(struct apJobContext *);
 
-// FIXME: doc me
+/**
+ * @brief Structure representing a job
+ */
 typedef struct apJob {
-    apUInt8 id;
-    apJobFunc func;
-    void *data;
+    apUInt8 id;      // job id
+    apJobFunc func;  // job function
+    void *data;      // data to be passed to the job function
 } apJob;
 
-// FIXME: doc me
+/**
+ * @brief Structure representing the context of a job.
+ * It includes the job id associated with it and a pointer to the data
+ * that the job function will use.
+ */
 typedef struct apJobContext {
-    apUInt8 job_id;
-    void *data;
+    apUInt8 job_id;  // job id
+    void *data;      // data to be passed to the job function (see: apJobFunc)
 } apJobContext;
 
-// FIXME: doc me
+/**
+ * @brief Initializes the job system with the specified number of workers.
+ *
+ * This function sets up the job system to manage and distribute tasks among
+ * the specified number of worker threads.
+ *
+ * @param num_workers The number of worker threads to initialize.
+ *                    Must be a positive integer.
+ * @return Returns an error code of type apError indicating the success or
+ *         failure of the initialization process.
+ */
 apError ap_job_init(apUInt8 num_workers);
+
+/**
+ * @brief Checks if the job system was initialized.
+ *
+ * This function returns a boolean value indicating whether the job system
+ * has been initialized.
+ *
+ * @return apBool True if the job system was initialized, false otherwise.
+ */
 apBool ap_job_wasInit(void);
+
+/**
+ * @brief Schedules a job to be executed.
+ *
+ * This function schedules a job to be executed with the provided contextual
+ * data.
+ *
+ * @param func The job function to be executed.
+ * @param data A pointer to the data to be passed to the job function.
+ * @return An error code of type apError indicating the success or failure of
+ * the scheduling operation.
+ */
 apError ap_job_schedule(apJobFunc func, void *data);
+
+/**
+ * @brief Waits for all jobs to complete.
+ *
+ * This function blocks the calling thread until all jobs have finished
+ * executing and the job system has been halted (see: ap_job_halt).
+ */
 void ap_job_join(void);
-void ap_job_stop(void);
+
+/**
+ * @brief Halts the entire job system.
+ *
+ * This function halts the entire job system, preventing any further jobs to be
+ * executed by the worker threads. Consequently, all worker threads will be
+ * stopped from processing any more jobs.
+ */
+void ap_job_halt(void);
+
+/**
+ * @brief Shuts down the job system.
+ *
+ * This function shuts down the job system, stopping all worker threads
+ * from processing any more jobs and freeing all resources associated with
+ * the job system.
+ *
+ * @return An error code of type apError indicating the success or failure of
+ * the shutdown operation.
+ */
 apError ap_job_shutDown(void);
 
 #endif  // AP_PAL_JOB_H
