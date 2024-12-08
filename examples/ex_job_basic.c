@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 
+#include "aperture/log.h"
 #include "aperture/pal/pal.h"
 
 void f_job1(apJobContext *ctx) {

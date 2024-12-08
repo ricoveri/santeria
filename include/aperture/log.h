@@ -49,7 +49,9 @@
     ap_log_msg(AP_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
 
 // Default log level
+#ifndef AP_LOG_LEVEL_DEFAULT
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
+#endif  // AP_LOG_LEVEL_DEFAULT
 
 // Log message size
 #define AP_LOG_MSG_SIZE 1024
