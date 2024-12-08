@@ -4,8 +4,9 @@
  * Basic tests for the job and thread subsystems
  */
 
+#include <climits>
+
 #include "aperture/pal/pal.h"
-#include "aperture/pal/pal_job.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test
@@ -37,6 +38,11 @@ void f_job2(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     printf("hello world from job2: job id is %d: data contains message: %s\n",
            ctx->job_id, msg);
+    printf("I'll wait for a bit and then I'll stop the entire job machine\n");
+    for (int i = 0; i < INT_MAX; i++) {
+    }
+
+    ap_job_stop();
 }
 
 // ---------------------------------------------------------

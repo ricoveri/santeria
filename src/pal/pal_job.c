@@ -2,6 +2,7 @@
 
 // clang-format off
 #include "aperture/pal/pal_job.h"
+#include "aperture/error.h"
 #include "pal_internal.h"
 // clang-format on
 
@@ -37,6 +38,32 @@ apError ap_job_init(apUInt8 num_workers) {
 apBool ap_job_wasInit(void) { return g_init; }
 
 // ---------------------------------------------------------
+// FIXME: potential critical section
+static apError ap_job_purgeJobQueue(void) {
+    apJob *job = NULL;
+    apError err;
+
+    // dequeue and delete all pending jobs
+    while (true) {
+        ap_cl_queueDequeue(g_job_queue, (void **)&job, g_pal_malloc);
+        if (job) {
+            // free the job
+            ap_mem_free(g_pal_malloc, job);
+            continue;
+        }
+        break;
+    }
+
+    // destroy the job queue
+    err = ap_cl_queueDestroy(g_job_queue, g_pal_malloc);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
 apError ap_job_shutDown(void) {
     apError err;
 
@@ -52,10 +79,7 @@ apError ap_job_shutDown(void) {
     }
 
     // destroy the job queue
-    err = ap_cl_queueDestroy(g_job_queue, g_pal_malloc);
-    if (err != AP_OK) {
-        return err;
-    }
+    ap_job_purgeJobQueue();
 
     // success
     return AP_OK;
@@ -110,3 +134,6 @@ void ap_job_join(void) {
     // fIXME: implement me
     ap_thread_waitForWorkers();
 }
+
+// ---------------------------------------------------------
+void ap_job_stop(void) { ap_thread_stop(); }

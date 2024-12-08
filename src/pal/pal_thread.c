@@ -2,42 +2,43 @@
 #include <stdio.h>
 
 // clang-format off
-#include "SDL3/SDL_thread.h"
 #include "aperture/pal/pal_job.h"
 #include "pal_internal.h"
 // clang-format on
 
+#define AP_THREAD_WORKER_NAME_MAX_LEN 32
+#define AP_THREAD_MAX_WORKERS 32
+
 struct apWorkerThread {
     SDL_Thread *thread;
-    char name[32];
+    char name[AP_THREAD_WORKER_NAME_MAX_LEN];
 };
 
-static apWorkerThread *g_worker_pool = NULL;
-static apUInt8 g_num_workers = 0;
-static apQueue *g_job_queue;  // job queue
-static apBool g_isActive = false;
+// FIXME: critical sections already
+// - the job queue itself
+// - the PAL memory allocator itself
+// - the active flag
 
-/**
- * @brief Worker thread function.
- *
- * This function is executed by a worker thread. It performs the tasks
- * assigned to the thread.
- *
- * @param data Pointer to the data passed to the thread function.
- * @return An integer indicating the status of the thread execution.
- */
+static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
+static apUInt8 g_thread_num_workers = 0;
+static apQueue *g_thread_job_queue;  // job queue
+static apBool g_thread_isActive = false;
+
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+// static void th_workerThread(void) {
 // NOLINTNEXTLINE(misc-unused-parameters)
-static int th_workerThread(void *data) {
+static int ap_thread_fn(void *data) {
     // FIXME: doc me
     apJob *job;
     apJobContext job_ctx;
 
     // worker loop
     // FIXME: infinite loop at the moment
-    while (true) {
+    // FIXME: crit section here
+    while (ap_thread_isActive()) {
         // get a job from the queue
-        ap_cl_queueDequeue(g_job_queue, (void **)&job, g_pal_malloc);
+        // FIXME: crit section here
+        ap_cl_queueDequeue(g_thread_job_queue, (void **)&job, g_pal_malloc);
 
         if (job) {
             // set the job context
@@ -50,6 +51,8 @@ static int th_workerThread(void *data) {
             // free the job
             // FIXME: what if the job is NULL?
             // FIXME: what if it fails to deallocate the job?
+            // FIXME: crit section here
+            // FIXME: thread should have its own allocator instead
             ap_mem_free(g_pal_malloc, job);
         }
 
@@ -67,8 +70,7 @@ static apError th_createWorkerThread(apWorkerThread *worker, apUInt8 tid) {
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", tid);  // FIXME: doc me
     worker->thread =
-        // SDL_CreateThread(th_workerThread, worker->name, (void *)worker);
-        SDL_CreateThread(th_workerThread, "FIXME", (void *)NULL);
+        SDL_CreateThread(ap_thread_fn, worker->name, (void *)worker);
 
     // check if the thread was created
     if (worker->thread == NULL) {
@@ -83,55 +85,73 @@ static apError th_createWorkerThread(apWorkerThread *worker, apUInt8 tid) {
 apError ap_thread_init(apUInt8 num_workers, apQueue *job_queue) {
     apError err;
 
-    // initialize the worker pool
-    err = ap_mem_malloc(g_pal_malloc, (void **)&g_worker_pool,
-                        sizeof(apWorkerThread) * num_workers);
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT, "failed to allocate worker pool");
+    // check if the number of workers exceeds the maximum allowed
+    if (num_workers > AP_THREAD_MAX_WORKERS) {
+        AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
+                      "number of workers exceeds maximum allowed: max is %d",
+                      AP_THREAD_MAX_WORKERS);
     }
 
     // FIXME: doc me
-    g_num_workers = num_workers;
+    g_thread_num_workers = num_workers;
+
+    // initialize the worker pool
+    for (apUInt8 i = 0; i < g_thread_num_workers; i++) {
+        apWorkerThread *worker = NULL;
+        err = ap_mem_malloc(g_pal_malloc, (void **)&worker,
+                            sizeof(apWorkerThread));
+        if (err != AP_OK) {
+            return err;
+        }
+
+        g_worker_pool[i] = worker;
+    }
 
     // establish the job queue
-    g_job_queue = job_queue;
+    g_thread_job_queue = job_queue;
 
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-// CONTINUEHERE
 apError ap_thread_start(void) {
     apError err;
 
     // create the worker threads
-    for (apUInt8 i = 0; i < g_num_workers; i++) {
+    for (apUInt8 i = 0; i < g_thread_num_workers; i++) {
         // get the worker threads to run
-        err = th_createWorkerThread(&g_worker_pool[i], i);
+        err = th_createWorkerThread(g_worker_pool[i], i);
         if (err != AP_OK) {
             return err;
         }
     }
 
+    // set the active flag
+    g_thread_isActive = true;
+
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-apBool ap_thread_isActive(void) { return g_isActive; }
+apBool inline ap_thread_isActive(void) { return g_thread_isActive; }
+static void inline ap_thread_setActive(apBool active) {
+    g_thread_isActive = active;
+}
 
 // ---------------------------------------------------------
 apError ap_thread_shutDown(void) {
-    // reset job queue
-    g_job_queue = NULL;
+    // set the active flag to false
+    // FIXME: crit section here
+    ap_thread_setActive(false);
 
     // free the worker pool
-    if (g_worker_pool != NULL) {
-        ap_mem_free(g_pal_malloc, g_worker_pool);
-        g_worker_pool = NULL;
+    for (apUInt8 i = 0; i < g_thread_num_workers; i++) {
+        if (g_worker_pool[i] != NULL) {
+            SDL_WaitThread(g_worker_pool[i]->thread, NULL);
+            ap_mem_free(g_pal_malloc, g_worker_pool[i]);
+            g_worker_pool[i] = NULL;
+        }
     }
-
-    // reset the number of workers
-    g_num_workers = 0;
 
     return AP_OK;
 }
@@ -139,11 +159,11 @@ apError ap_thread_shutDown(void) {
 // ---------------------------------------------------------
 void ap_thread_waitForWorkers(void) {
     // wait for all worker threads to finish
-    if (g_worker_pool != NULL) {
-        for (apUInt8 i = 0; i < g_num_workers; i++) {
-            if (g_worker_pool[i].thread != NULL) {
-                SDL_WaitThread(g_worker_pool[i].thread, NULL);
-            }
+    for (apUInt8 i = 0; i < g_thread_num_workers; i++) {
+        if (g_worker_pool[i]->thread != NULL) {
+            SDL_WaitThread(g_worker_pool[i]->thread, NULL);
         }
+        // update the number of workers
+        --g_thread_num_workers;
     }
 }

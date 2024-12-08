@@ -61,7 +61,12 @@ function(Aperture_SetCompilerFlags target)
         # using Clang
         # see: https://clang.llvm.org/docs/UsersManual.html
         target_compile_options(${target} PRIVATE
-            -Weverything # Enable all diagnostics
+
+            # at the moment, we are using -Wall -Wextra -Werror for diagnostics
+            # -Weverythin gives all warnings, but it's been problematic
+            # see: https://clang.llvm.org/docs/UsersManual.html#enabling-all-diagnostics
+            -Wall # Enable all warnings
+            -Wextra # Enable extra warnings
             -Werror # Treat warning as errors (strict mode from now on)
         )
     endif()
