@@ -7,6 +7,7 @@ set(testCases
     # PAL
     pal_core # Test case for the PAL core module.
     pal_gfx # Test case for the PAL graphics module.
+    job_basic # Very basic test case for the job system.
 
     # Memory
     mem_core # Test case for the memory core module.

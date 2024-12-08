@@ -81,6 +81,14 @@ apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator) {
                       "CL: Attempted to destroy a NULL queue");
     }
 
+    // free all nodes
+    // FIXME: test this
+    while (queue->front != NULL) {
+        apQueueNode* temp = queue->front;
+        queue->front = queue->front->previous;
+        ap_mem_free(allocator, temp);
+    }
+
     // free the queue
     ap_mem_free(allocator, queue);
 

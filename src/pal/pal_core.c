@@ -30,38 +30,37 @@
 #include "pal_internal.h"
 // clang-format on
 
-static apBool apPalInit = false;  // PAL initialization flag
-static apBool apPalMemAllocatorIsInternal =
+static apBool g_pal_init = false;  // PAL initialization flag
+static apBool g_pal_mallocIsInternal =
     false;  // this indicates if the memory allocator was created internally
-apMemoryAllocator *g_malloc = NULL;  // memory allocator
+apMemoryAllocator *g_pal_malloc = NULL;  // memory allocator
 
 // ---------------------------------------------------------
 apError ap_pal_init(apMemoryAllocator *mem_allocator) {
     apError err;
 
     // if PAL has already been initialized, return an error
-    if (apPalInit) {
+    if (g_pal_init) {
         AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: subsystem already initialized");
     }
 
     // set up memory allocator
     if (mem_allocator == NULL) {
         // create default memory allocator if none is provided
-        err = ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
+        err = ap_mem_allocNew(&g_pal_malloc, AP_MALLOC_STDC);
         if (err != AP_OK) {
             AP_RETURN_ERR(AP_ERR_PAL_INIT,
                           "PAL: failed to create memory allocator: %s",
                           ap_err_getLastError());
         }
-        apPalMemAllocatorIsInternal =
-            true;  // set internal memory allocator flag
+        g_pal_mallocIsInternal = true;  // set internal memory allocator flag
     } else {
-        g_malloc = mem_allocator;
+        g_pal_malloc = mem_allocator;
     }
 
     // initialize SDL subsystems
     if (SDL_Init(SDL_INIT_VIDEO)) {
-        apPalInit = true;
+        g_pal_init = true;
         return AP_OK;
     }
 
@@ -70,20 +69,20 @@ apError ap_pal_init(apMemoryAllocator *mem_allocator) {
 }
 
 // ---------------------------------------------------------
-apBool ap_pal_wasInit(void) { return apPalInit; }
+apBool ap_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
 apError ap_pal_shutDown(void) {
     // if PAL has been initialized, shut down SDL subsystems
-    if (apPalInit) {
-        SDL_Quit();         // shut down SDL subsystems
-        apPalInit = false;  // reset PAL initialization flag
+    if (g_pal_init) {
+        SDL_Quit();          // shut down SDL subsystems
+        g_pal_init = false;  // reset PAL initialization flag
 
         // dispose of memory allocator if it was created internally
-        if (g_malloc && apPalMemAllocatorIsInternal) {
-            ap_mem_allocDestroy(g_malloc);
-            g_malloc = NULL;  // reset memory allocator
-            apPalMemAllocatorIsInternal =
+        if (g_pal_malloc && g_pal_mallocIsInternal) {
+            ap_mem_allocDestroy(g_pal_malloc);
+            g_pal_malloc = NULL;  // reset memory allocator
+            g_pal_mallocIsInternal =
                 false;  // reset internal memory allocator flag
         }
 
@@ -99,7 +98,7 @@ apError ap_pal_pollEvents(apPALEvent *event) {
     SDL_Event sdl_evt;
 
     // if PAL has not been initialized, return an error
-    if (!apPalInit) {
+    if (!g_pal_init) {
         AP_RETURN_ERR(
             AP_ERR_PAL_POLL_EVENTS,
             "PAL: Attempted to poll events before PAL was initialized");

@@ -5,13 +5,6 @@
 #include "pal_internal.h"
 // clang-format on
 
-// FIXME: doc me
-typedef struct apJob {
-    apUInt8 id;
-    apJobFunc func;
-    void *data;
-} apJob;
-
 static apQueue *g_job_queue;   // job queue
 static apBool g_init = false;  // job subsystem initialization flag
 
@@ -25,7 +18,7 @@ apError ap_job_init(apUInt8 num_workers) {
     }
 
     // create the job queue
-    err = ap_cl_queueNew(&g_job_queue, g_malloc);
+    err = ap_cl_queueNew(&g_job_queue, g_pal_malloc);
     if (err != AP_OK) {
         return err;
     }
@@ -59,7 +52,7 @@ apError ap_job_shutDown(void) {
     }
 
     // destroy the job queue
-    err = ap_cl_queueDestroy(g_job_queue, g_malloc);
+    err = ap_cl_queueDestroy(g_job_queue, g_pal_malloc);
     if (err != AP_OK) {
         return err;
     }
@@ -81,11 +74,12 @@ apError ap_job_schedule(apJobFunc func, void *data) {
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (!ap_thread_isActive()) {
         AP_LOG_DEBUG("job subsystem not active, starting worker threads ...");
+        // FIXME: what if this fails?
         ap_thread_start();  // FIXME: maybe a better name?
     }
 
     // create a new job
-    err = ap_mem_malloc(g_malloc, (void **)&job, sizeof(apJob));
+    err = ap_mem_malloc(g_pal_malloc, (void **)&job, sizeof(apJob));
     if (err != AP_OK) {
         return err;
     }
@@ -96,7 +90,7 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 
     // schedule the job
     // FIXME: easily a critical section
-    err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_malloc);
+    err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_pal_malloc);
     if (err != AP_OK) {
         return err;
     }
@@ -107,9 +101,12 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 
 // ---------------------------------------------------------
 void ap_job_join(void) {
+    // FIXME: implement me
     // FIXME: cheap busy wait
-    while (ap_cl_queueSize(g_job_queue) > 0) {
-        // FIXME: consider a sleep here
-        // SSE2 _mm_pause(); ?
-    }
+    // while (ap_cl_queueSize(g_job_queue) > 0) {
+    // FIXME: consider a sleep here
+    // SSE2 _mm_pause(); ?
+    // }
+    // fIXME: implement me
+    ap_thread_waitForWorkers();
 }

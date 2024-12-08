@@ -42,14 +42,26 @@
 // Job subsystem
 //////////////////////////
 // FIXME: doc me
+struct apJobContext;
 struct apJob;
-typedef void (*apJobFunc)(void *, struct apJob *);
-typedef struct apJob apJob;
+
+// FIXME: doc me
+typedef void (*apJobFunc)(struct apJobContext *);
+
+// FIXME: doc me
+typedef struct apJob {
+    apUInt8 id;
+    apJobFunc func;
+    void *data;
+} apJob;
+
+// FIXME: doc me
 typedef struct apJobContext {
     apUInt8 job_id;
     void *data;
 } apJobContext;
 
+// FIXME: doc me
 apError ap_job_init(apUInt8 num_workers);
 apBool ap_job_wasInit(void);
 apError ap_job_schedule(apJobFunc func, void *data);

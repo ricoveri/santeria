@@ -26,7 +26,6 @@
  */
 
 // clang-format off
-#include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_gfx.h"
 #include "pal_internal.h"
 // clang-format on
@@ -62,7 +61,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     }
 
     // allocate memory for the new context
-    ap_mem_malloc(apPalMemAllocator, (void **)&new_ctx, sizeof(apGfxCtx));
+    ap_mem_malloc(g_pal_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
 
     // check for allocation errors
     if (new_ctx == NULL) {
@@ -84,7 +83,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                                        SDL_WINDOW_HIDDEN);
 
     if (!new_ctx->window) {
-        ap_mem_free(apPalMemAllocator, new_ctx);  // free the context
+        ap_mem_free(g_pal_malloc, new_ctx);  // free the context
         *ctx = NULL;
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
@@ -118,7 +117,7 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
     }
 
     // free the context
-    ap_mem_free(apPalMemAllocator, ctx);  // free the context
+    ap_mem_free(g_pal_malloc, ctx);  // free the context
     return AP_OK;
 }
 
