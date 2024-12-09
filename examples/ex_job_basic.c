@@ -55,7 +55,7 @@ apError test_main(void) {
     }
 
     // initialize the job system
-    err = ap_job_init(16);
+    err = ap_job_init(1);
     if (err != AP_OK) {
         return err;
     }

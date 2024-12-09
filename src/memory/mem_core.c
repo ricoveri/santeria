@@ -29,15 +29,23 @@
 
 // clang-format off
 #include "aperture/memory/memory.h"
+#include "aperture/types.h"
 #include "mem_internal.h"
 // clang-format on
+
+#ifdef AP_CONFIG_DEBUG
+#define AP_MEM_DEBUG_MALLOC  // debug malloc
+#endif
 
 // apMemoryAllocator structure implementation
 // ---------------------------------------------------------
 typedef struct apMemoryAllocator {
-    void *buffer;
-    void *(*malloc)(size_t size);
-    void (*free)(void *ptr);
+#ifdef AP_MEM_DEBUG_MALLOC
+    apInt64 malloc_count;  // number of malloc calls
+#endif
+    void *buffer;                  // memory buffer
+    void *(*malloc)(size_t size);  // malloc function
+    void (*free)(void *ptr);       // free function
 } apMemoryAllocator;
 
 // ---------------------------------------------------------
@@ -78,6 +86,8 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
 // ---------------------------------------------------------
 apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
                       size_t size) {
+    // FIXME: to much overhead (consider asserts)
+
     // Check if the memory allocator is valid
     if (mem_allocator == NULL) {
         AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Memory allocator is NULL");
@@ -95,6 +105,11 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
     if (*ptr == NULL) {
         AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Failed to allocate memory");
     }
+
+#ifdef AP_MEM_DEBUG_MALLOC
+    // Increment the malloc count
+    mem_allocator->malloc_count++;
+#endif
 
     // Return success
     return AP_OK;
@@ -115,6 +130,11 @@ apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
 
     // Free memory using the free function
     mem_allocator->free(ptr);
+
+#ifdef AP_MEM_DEBUG_MALLOC
+    // Decrement the malloc count
+    mem_allocator->malloc_count--;
+#endif
 
     // Return success
     return AP_OK;
