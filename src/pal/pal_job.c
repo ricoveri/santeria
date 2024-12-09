@@ -31,6 +31,8 @@
 // FIXME: curate memory management
 // FIXME: debug and add/remove things as needed
 
+// CONTINUEHERE: see above
+
 // clang-format off
 #include "aperture/pal/pal_job.h"
 #include "aperture/log.h"
@@ -110,21 +112,17 @@ static apError ap_job_purgeJobQueue(void) {
 
 // ---------------------------------------------------------
 apError ap_job_shutDown(void) {
-    apError err;
-
-    // verify job subsystem was initialized
-    if (!g_job_init) {
-        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "job subsystem not initialized");
-    }
+    AP_LOG_INFO("shutting down job subsystem");
 
     // shut down the worker thread subsystem
-    err = ap_threadpool_shutDown();
-    if (err != AP_OK) {
-        return err;
-    }
+    AP_LOG_DEBUG("shutting down worker thread pool");
+    ap_threadpool_shutDown();  // shut it down, don't mind the error
 
     // destroy the job queue
     ap_job_purgeJobQueue();
+
+    // reset the job subsystem initialization flag
+    g_job_init = false;
 
     // success
     return AP_OK;
@@ -143,8 +141,10 @@ apError ap_job_schedule(apJobFunc func, void *data) {
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (ap_threadpool_hasHalted()) {
         AP_LOG_DEBUG("thread pool not started, starting worker threads ...");
-        // FIXME: what if this fails?
-        ap_threadpool_start();  // FIXME: maybe a better name?
+        err = ap_threadpool_start();
+        if (err != AP_OK) {
+            return err;
+        }
     }
 
     // create a new job
@@ -169,7 +169,7 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 }
 
 // ---------------------------------------------------------
-void ap_job_join(void) { ap_threadpool_waitForWorkers(); }
+void ap_job_join(void) { ap_threadpool_join(); }
 
 // ---------------------------------------------------------
 void ap_job_halt(void) { ap_threadpool_halt(); }

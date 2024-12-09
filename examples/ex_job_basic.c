@@ -9,6 +9,7 @@
 #include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/pal/pal.h"
+#include "aperture/pal/pal_core.h"
 
 void f_job1(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
@@ -32,29 +33,46 @@ void f_job2(apJobContext *ctx) {
     ap_job_halt();
 }
 
-int main(void) {
+void shutDown(void) {
+    // shut down the job system
+    ap_job_shutDown();
+
+    // shut down the PAL system
+    ap_pal_shutDown();
+}
+
+apError test_main(void) {
     apError err;
 
-    // initialize the job system
+    // Initialize PAL
     err = ap_pal_init(NULL);  // use the default memory allocator
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // initialize the job system
     err = ap_job_init(2);
+    if (err != AP_OK) {
+        return err;
+    }
 
     // schedule two jobs
     err = ap_job_schedule(&f_job1, "should I fail?");
+    if (err != AP_OK) {
+        return err;
+    }
     err = ap_job_schedule(&f_job2, "I hope not!");
+    if (err != AP_OK) {
+        return err;
+    }
 
     // wait for all worker threads to finish
     ap_job_join();
+    return AP_OK;
+}
 
-    // shut down the job system
-    err = ap_job_shutDown();
-
-    // shut down the PAL system
-    err = ap_pal_shutDown();
-
-    if (err != AP_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
-    }
-
+int main(void) {
+    test_main();
+    shutDown();
     return 0;
 }
