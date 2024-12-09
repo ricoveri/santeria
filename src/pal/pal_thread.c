@@ -35,9 +35,11 @@
 #include <stdio.h>
 
 // clang-format off
+#include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
+#include "aperture/types.h"
 #include "pal/pal_internal.h"
 #include "pal_internal.h"
 // clang-format on
@@ -50,8 +52,10 @@
  * @brief A structure representing a worker thread in the Aperture library.
  */
 typedef struct apWorkerThread {
-    SDL_Thread *thread;
-    char name[AP_THREAD_WORKER_NAME_MAX_LEN];
+    SDL_Thread *thread;                        // thread implementation
+    SDL_ThreadID thread_id;                    // thread id
+    apUInt64 id;                               // worker id
+    char name[AP_THREAD_WORKER_NAME_MAX_LEN];  // thread name
 } apWorkerThread;
 
 // FIXME: critical sections already
@@ -93,9 +97,10 @@ static int ap_threadpool_fn(void *data) {
     // FIXME: doc me
     apJob *job;
     apJobContext job_ctx;
+    apWorkerThread *this_worker =
+        (apWorkerThread *)data;  // workers are self-aware
 
     // worker loop
-    // FIXME: infinite loop at the moment
     // FIXME: crit section here
     while (ap_threadpool_isActive()) {
         // get a job from the queue
@@ -103,35 +108,33 @@ static int ap_threadpool_fn(void *data) {
         ap_cl_queueDequeue(g_threadpool_job_queue, (void **)&job, g_pal_malloc);
 
         if (job) {
-            // set the job context
+            AP_LOG_DEBUG("%s: job id=%d: executing job ...", this_worker->name,
+                         job->id);
+
+            // set the job context and data
             job_ctx.job_id = job->id;
             job_ctx.data = job->data;
 
             // execute the job
             job->func(&job_ctx);
 
-            // free the job
-            // FIXME: what if the job is NULL?
             // FIXME: what if it fails to deallocate the job?
             // FIXME: crit section here
-            // FIXME: thread should have its own allocator instead
+            // free the job
             ap_mem_free(g_pal_malloc, job);
         }
-
-        // FIXME: I must not be here
-        // FIXME: I must return or break on some condition
-        break;
     }
 
+    AP_LOG_DEBUG("%s: worker thread finished", this_worker->name);
     return 0;
 }
 APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-static apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
-                                                apUInt8 tid) {
+static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
+                                                       apUInt8 worker_id) {
     // create the worker thread
-    (void)snprintf(worker->name, 32, "worker-%d", tid);  // FIXME: doc me
+    (void)snprintf(worker->name, 32, "worker-%d", worker_id);  // FIXME: doc me
     worker->thread =
         SDL_CreateThread(ap_threadpool_fn, worker->name, (void *)worker);
 
@@ -141,6 +144,11 @@ static apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
                       "failed to create worker thread: %s", SDL_GetError());
     }
 
+    // get the thread id
+    worker->thread_id = SDL_GetThreadID(worker->thread);
+
+    AP_LOG_DEBUG("%s: SDL_ThreadID(%llu): worker thread created", worker->name,
+                 worker->thread_id);
     return AP_OK;  // success
 }
 
@@ -159,6 +167,8 @@ apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue) {
     g_threadpool_num_workers = num_workers;
 
     // initialize the worker pool
+    AP_LOG_DEBUG("initializing worker thread pool with %d workers",
+                 g_threadpool_num_workers);
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         apWorkerThread *worker = NULL;
         err = ap_mem_malloc(g_pal_malloc, (void **)&worker,
@@ -173,6 +183,7 @@ apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue) {
     // establish the job queue
     g_threadpool_job_queue = job_queue;
 
+    AP_LOG_DEBUG("worker thread pool initialized");
     return AP_OK;
 }
 
@@ -180,18 +191,27 @@ apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue) {
 apError ap_threadpool_start(void) {
     apError err;
 
+    AP_LOG_DEBUG("starting worker thread(s) ...");
+
+    // set the active flag
+    // This needs to be done immediately before the worker threads are started
+    ap_threadpool_setActive(true);
+
     // create the worker threads
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         // get the worker threads to run
         err = ap_threadpool_createWorkerThread(g_worker_pool[i], i);
         if (err != AP_OK) {
+            // FIXME: crit section here
+            // set the active flag to false
+            ap_threadpool_setActive(false);
+
+            // return the error
             return err;
         }
     }
 
-    // set the active flag
-    g_threadpool_isActive = true;
-
+    AP_LOG_DEBUG("worker thread(s) started and waiting for jobs ...");
     return AP_OK;
 }
 
@@ -203,15 +223,15 @@ void ap_threadpool_halt(void) { ap_threadpool_setActive(false); }
 
 // ---------------------------------------------------------
 apError ap_threadpool_shutDown(void) {
-    // set the active flag to false
-    // FIXME: crit section here
-    ap_threadpool_setActive(false);
+    AP_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         if (g_worker_pool[i] != NULL) {
-            // wait for the worker thread to finish
-            SDL_WaitThread(g_worker_pool[i]->thread, NULL);
+            if (g_worker_pool[i]->thread != NULL) {
+                // wait for the worker thread to finish
+                SDL_WaitThread(g_worker_pool[i]->thread, NULL);
+            }
 
             // free the worker thread
             ap_mem_free(g_pal_malloc, g_worker_pool[i]);
@@ -224,15 +244,28 @@ apError ap_threadpool_shutDown(void) {
     // update the number of workers
     g_threadpool_num_workers = 0;
 
+    // set the active flag to false
+    // FIXME: crit section here
+    ap_threadpool_setActive(false);
+
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-void ap_threadpool_waitForWorkers(void) {
+void ap_threadpool_join(void) {
+    AP_LOG_DEBUG("waiting for worker thread(s) to finish ...");
     // wait for all worker threads to finish
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         if (g_worker_pool[i]->thread != NULL) {
+            // Wait for the worker thread to finish
+            // This will block and will clean up the thread
             SDL_WaitThread(g_worker_pool[i]->thread, NULL);
+
+            // set the thread pointer to NULL
+            // so that ap_threadpool_shutDown() does not
+            // attempt to free it again
+            g_worker_pool[i]->thread = NULL;
         }
     }
+    AP_LOG_DEBUG("worker thread(s) have finished");
 }

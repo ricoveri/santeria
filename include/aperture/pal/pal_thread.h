@@ -93,9 +93,11 @@ apError ap_threadpool_start(void);
  *
  * This function blocks the calling thread until all worker threads have
  * been halted (see: ap_threadpool_halt). It ensures that all parallel
- * operations are completed before proceeding.
+ * operations are completed before proceeding. This function will get rid
+ * of the worker threads but it will not free the worker pool, as it is done by
+ * ap_threadpool_shutDown.
  */
-void ap_threadpool_waitForWorkers(void);
+void ap_threadpool_join(void);
 
 /**
  * @brief Shuts down the worker thread subsystem.

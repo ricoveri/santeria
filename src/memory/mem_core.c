@@ -102,6 +102,7 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
 
 // ---------------------------------------------------------
 apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
+    // FIXME: there's a bit too much overhead here
     // Check if the memory allocator is valid
     if (mem_allocator == NULL) {
         AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Memory allocator is NULL");

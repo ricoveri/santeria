@@ -62,13 +62,10 @@ apError ap_job_init(apUInt8 num_workers) {
     AP_LOG_DEBUG("job queue created");
 
     // initialize the worker thread pool
-    AP_LOG_DEBUG("initializing worker thread pool with %d workers",
-                 num_workers);
     err = ap_threadpool_init(num_workers, g_job_queue);
     if (err != AP_OK) {
         return err;
     }
-    AP_LOG_DEBUG("worker thread pool initialized");
 
     // set the job subsystem initialization flag
     g_job_init = true;
@@ -105,8 +102,8 @@ static apError ap_job_purgeJobQueue(void) {
     if (err != AP_OK) {
         return err;
     }
-    AP_LOG_DEBUG("job queue purged");
 
+    AP_LOG_DEBUG("job queue purged");
     return AP_OK;
 }
 
@@ -115,7 +112,6 @@ apError ap_job_shutDown(void) {
     AP_LOG_INFO("shutting down job subsystem");
 
     // shut down the worker thread subsystem
-    AP_LOG_DEBUG("shutting down worker thread pool");
     ap_threadpool_shutDown();  // shut it down, don't mind the error
 
     // destroy the job queue
@@ -140,7 +136,6 @@ apError ap_job_schedule(apJobFunc func, void *data) {
 
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (ap_threadpool_hasHalted()) {
-        AP_LOG_DEBUG("thread pool not started, starting worker threads ...");
         err = ap_threadpool_start();
         if (err != AP_OK) {
             return err;
