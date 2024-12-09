@@ -25,9 +25,8 @@
  * PAL: Job subsystem
  */
 
-// FIXME: doc me
-// FIXME: curate error handling
-// FIXME: curate logging
+#include <stdio.h>
+
 // FIXME: curate memory management
 // FIXME: debug and add/remove things as needed
 
@@ -125,7 +124,7 @@ apError ap_job_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_job_schedule(apJobFunc func, void *data) {
+apError ap_job_schedule(apJobScheduleParams *params) {
     apError err;  // error code
     apJob *job;   // job
 
@@ -145,17 +144,22 @@ apError ap_job_schedule(apJobFunc func, void *data) {
     // create a new job
     err = ap_mem_malloc(g_pal_malloc, (void **)&job, sizeof(apJob));
     if (err != AP_OK) {
+        ap_mem_free(g_pal_malloc, job);  // free the job
         return err;
     }
 
     // initialize the job
-    job->func = func;
-    job->data = data;
+    job->func = params->func;  // function to execute
+    job->data = params->data;  // data to pass to the function
+    job->id = params->id;      // job id
+    // copy the job name
+    (void)snprintf(job->name, AP_JOB_NAME_MAX_LEN, "%s", params->name);
 
     // schedule the job
     // FIXME: easily a critical section
     err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_pal_malloc);
     if (err != AP_OK) {
+        ap_mem_free(g_pal_malloc, job);  // free the job
         return err;
     }
 

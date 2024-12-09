@@ -95,7 +95,7 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTNEXTLINE(misc-unused-parameters)
 static int ap_threadpool_fn(void *data) {
     // FIXME: doc me
-    apJob *job;
+    apJob *job = NULL;
     apJobContext job_ctx;
     apWorkerThread *this_worker =
         (apWorkerThread *)data;  // workers are self-aware
@@ -108,11 +108,13 @@ static int ap_threadpool_fn(void *data) {
         ap_cl_queueDequeue(g_threadpool_job_queue, (void **)&job, g_pal_malloc);
 
         if (job) {
-            AP_LOG_DEBUG("%s: job id=%d: executing job ...", this_worker->name,
-                         job->id);
+            AP_LOG_DEBUG(
+                "worker_id=%s: job_id=%d: job_name=%s: executing job ...",
+                this_worker->name, job->id, job->name);
 
             // set the job context and data
             job_ctx.job_id = job->id;
+            job_ctx.job_name = job->name;
             job_ctx.data = job->data;
 
             // execute the job
@@ -146,6 +148,9 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 
     // get the thread id
     worker->thread_id = SDL_GetThreadID(worker->thread);
+
+    // set the worker id
+    worker->id = worker_id;
 
     AP_LOG_DEBUG("%s: SDL_ThreadID(%llu): worker thread created", worker->name,
                  worker->thread_id);

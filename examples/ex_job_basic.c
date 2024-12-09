@@ -10,20 +10,24 @@
 #include "aperture/log.h"
 #include "aperture/pal/pal.h"
 #include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_job.h"
 
 void f_job1(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
-    printf("hello world from job1: job id is %d: data contains message: %s\n",
-           ctx->job_id, msg);
+    AP_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
+                ctx->job_name, ctx->job_id, msg);
 }
 
 void f_job2(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
-    printf("hello world from job2: job id is %d: data contains message: %s\n",
-           ctx->job_id, msg);
-    printf("I'll wait for a bit and then I'll stop the entire job machine\n");
+    AP_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
+                ctx->job_name, ctx->job_id, msg);
+    AP_LOG_INFO(
+        "%s: %d: I'll wait for a bit and then I'll stop the entire job machine",
+        ctx->job_name, ctx->job_id);
     for (int i = 0; i < 100; i++) {
-        printf("job: %d, I'm still waiting ... %d\n", ctx->job_id, i);
+        AP_LOG_INFO("%s: %d: I'm still waiting ... %d", ctx->job_name,
+                    ctx->job_id, i);
     }
 
     // this will give the signal to the job system to stop
@@ -51,17 +55,21 @@ apError test_main(void) {
     }
 
     // initialize the job system
-    err = ap_job_init(2);
+    err = ap_job_init(16);
     if (err != AP_OK) {
         return err;
     }
 
     // schedule two jobs
-    err = ap_job_schedule(&f_job1, "should I fail?");
+    // err = ap_job_schedule(&f_job1, "should I fail?");
+    err = ap_job_schedule(&(apJobScheduleParams){
+        .func = f_job1, .id = 1, .name = "job1", .data = "should I fail?"});
+
     if (err != AP_OK) {
         return err;
     }
-    err = ap_job_schedule(&f_job2, "I hope not!");
+    err = ap_job_schedule(&(apJobScheduleParams){
+        .func = f_job2, .id = 2, .name = "job2", .data = "no, you should not"});
     if (err != AP_OK) {
         return err;
     }

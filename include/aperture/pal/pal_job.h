@@ -38,6 +38,8 @@
 #include "aperture/types.h"
 // clang-format on
 
+#define AP_JOB_NAME_MAX_LEN 32  // job name size
+
 // Forward declarations
 struct apJobContext;
 struct apJob;
@@ -53,13 +55,17 @@ struct apJob;
  */
 typedef void (*apJobFunc)(struct apJobContext *);
 
+// FIXME: doc me
+typedef apUInt16 apJobID;
+
 /**
  * @brief Structure representing a job
  */
 typedef struct apJob {
-    apUInt8 id;      // job id
-    apJobFunc func;  // job function
-    void *data;      // data to be passed to the job function
+    apJobID id;                      // job id
+    char name[AP_JOB_NAME_MAX_LEN];  // job name
+    apJobFunc func;                  // job function
+    void *data;                      // data to be passed to the job function
 } apJob;
 
 /**
@@ -68,9 +74,18 @@ typedef struct apJob {
  * that the job function will use.
  */
 typedef struct apJobContext {
-    apUInt8 job_id;  // job id
+    apJobID job_id;  // job id
+    char *job_name;  // job name
     void *data;      // data to be passed to the job function (see: apJobFunc)
 } apJobContext;
+
+// FIXME: doc me
+typedef struct apJobScheduleParams {
+    apJobFunc func;  // job function
+    apJobID id;      // job id
+    char *name;      // job name
+    void *data;      // data to be passed to the job function
+} apJobScheduleParams;
 
 /**
  * @brief Initializes the job system with the specified number of workers.
@@ -96,17 +111,14 @@ apError ap_job_init(apUInt8 num_workers);
 apBool ap_job_wasInit(void);
 
 /**
- * @brief Schedules a job to be executed.
+ * @brief Schedules a job with the given parameters.
  *
- * This function schedules a job to be executed with the provided contextual
- * data.
+ * @param params A pointer to an apJobScheduleParams structure containing
+ *               the parameters for the job to be scheduled.
  *
- * @param func The job function to be executed.
- * @param data A pointer to the data to be passed to the job function.
- * @return An error code of type apError indicating the success or failure of
- * the scheduling operation.
+ * @return An apError code indicating the success or failure of the operation.
  */
-apError ap_job_schedule(apJobFunc func, void *data);
+apError ap_job_schedule(apJobScheduleParams *params);
 
 /**
  * @brief Waits for all jobs to complete.
