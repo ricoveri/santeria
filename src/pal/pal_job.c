@@ -27,11 +27,6 @@
 
 #include <stdio.h>
 
-// FIXME: curate memory management
-// FIXME: debug and add/remove things as needed
-
-// CONTINUEHERE: see above
-
 // clang-format off
 #include "aperture/pal/pal_job.h"
 #include "aperture/log.h"
@@ -45,6 +40,7 @@ static apBool g_job_init = false;  // job subsystem initialization flag
 static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
 
 // ---------------------------------------------------------
+// FIXME: implement a struct to hold parameters instead
 apError ap_job_init(apUInt8 num_workers, apMemoryAllocator *job_malloc,
                     apMemoryAllocator *threadpool_malloc) {
     apError err;
@@ -104,7 +100,6 @@ void ap_job_destroy(apJob *job) {
 apBool ap_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
-// FIXME: potential critical section
 static apError ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
     apError err;
@@ -183,7 +178,6 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     (void)snprintf(job->name, AP_JOB_NAME_MAX_LEN, "%s", params->name);
 
     // schedule the job
-    // FIXME: easily a critical section
     err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_job_malloc);
     if (err != AP_OK) {
         ap_mem_free(g_job_malloc, job);  // free the job

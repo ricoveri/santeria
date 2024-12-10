@@ -41,17 +41,59 @@
 #include "aperture/collection/collection.h"
 // clang-format on
 
-// FIXME: doc me
-typedef struct apMutex apMutex;
-
-apError ap_thread_mutexNew(apMutex **mutex);
-void ap_thread_mutexFree(apMutex *mutex);
-void ap_thread_mutexLock(apMutex *mutex);
-void ap_thread_mutexUnlock(apMutex *mutex);
-
 // FIXME: implement me when the time comes
 // typedef struct apSpinLock apSpinLock;
 // typedef struct apAtomicInt apAtomicInt;
+
+/**
+ * @typedef apMutex
+ * @brief A type definition for a mutex structure used in the aperture library.
+ */
+typedef struct apMutex apMutex;
+
+/**
+ * @brief Creates a new mutex.
+ *
+ * This function initializes a new mutex and assigns it to the provided pointer.
+ *
+ * @param[out] mutex A pointer to a pointer that will be set to the newly
+ * created mutex.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the operation.
+ */
+apError ap_thread_mutexNew(apMutex **mutex);
+
+/**
+ * @brief Frees the resources associated with the specified mutex.
+ *
+ * This function releases any resources that were allocated for the given
+ * mutex. After calling this function, the mutex should not be used again.
+ *
+ * @param mutex A pointer to the mutex to be freed.
+ */
+void ap_thread_mutexFree(apMutex *mutex);
+
+/**
+ * @brief Locks the specified mutex.
+ *
+ * This function locks the given mutex to ensure that only one thread can access
+ * the critical section of code protected by this mutex at a time. If the mutex
+ * is already locked by another thread, the calling thread will block until the
+ * mutex becomes available.
+ *
+ * @param mutex A pointer to the mutex to be locked.
+ */
+void ap_thread_mutexLock(apMutex *mutex);
+
+/**
+ * @brief Unlocks the specified mutex.
+ *
+ * This function releases the lock held by the specified mutex, allowing other
+ * threads to acquire the lock.
+ *
+ * @param mutex A pointer to the mutex to be unlocked.
+ */
+void ap_thread_mutexUnlock(apMutex *mutex);
 
 /**
  * @brief Initializes the thread pool with the specified number of worker

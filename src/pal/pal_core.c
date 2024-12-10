@@ -36,6 +36,8 @@ static apBool g_pal_mallocIsInternal =
 apMemoryAllocator *g_pal_malloc = NULL;  // memory allocator
 
 // ---------------------------------------------------------
+// FIXME: refactor me to use a params struct as in other subsystems
+// FIXME: mem_allocator is non optional
 apError ap_pal_init(apMemoryAllocator *mem_allocator) {
     apError err;
 

@@ -55,7 +55,13 @@ struct apJob;
  */
 typedef void (*apJobFunc)(struct apJobContext *);
 
-// FIXME: doc me
+/**
+ * @typedef apJobID
+ * @brief A type definition for job identifiers.
+ *
+ * This type is used to represent job IDs within the aperture system.
+ * It is defined as an unsigned 16-bit integer (apUInt16).
+ */
 typedef apUInt16 apJobID;
 
 /**
@@ -79,7 +85,10 @@ typedef struct apJobContext {
     void *data;      // data to be passed to the job function (see: apJobFunc)
 } apJobContext;
 
-// FIXME: doc me
+/**
+ * @struct apJobScheduleParams
+ * @brief Structure to hold parameters for job scheduling.
+ */
 typedef struct apJobScheduleParams {
     apJobFunc func;  // job function
     apJobID id;      // job id
@@ -126,8 +135,22 @@ apBool ap_job_wasInit(void);
  */
 apError ap_job_schedule(apJobScheduleParams *params);
 
-// FIXME: doc me
+/**
+ * @brief Destroys the specified job.
+ *
+ * This function releases any resources associated with the given job.
+ *
+ * @param job A pointer to the job to be destroyed.
+ */
 void ap_job_destroy(apJob *job);
+
+/**
+ * @brief Dequeues a job from the job queue.
+ *
+ * This function removes and returns a job from the front of the job queue.
+ *
+ * @return A pointer to the dequeued job, or NULL if the queue is empty.
+ */
 apJob *ap_job_dequeue(void);
 
 /**

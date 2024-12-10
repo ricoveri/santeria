@@ -48,6 +48,7 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
 // clang-format on
 
 // FIXME: I'm not so sure about sharing this throughout the entire PAL
+// fIXME: remove me -- NO GLOBALS SHARED across translation units
 extern apMemoryAllocator *g_pal_malloc;  // internal memory allocator
 
 #endif  // AP_PALINTERNAL_H

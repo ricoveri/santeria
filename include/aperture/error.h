@@ -52,7 +52,6 @@ typedef enum {
     AP_ERR_PAL_JOB_SCHEDULE,       // Error scheduling a job
     AP_ERR_PAL_THREAD_INIT,        // Error initializing the thread system
     AP_ERR_PAL_THREAD_MUTEX_INIT,  // Error initializing a mutex
-    AP_ERR_PAL_THREAD_MUTEX_LOCK,  // Error locking a mutex
 
     // Memory management errors (see: memory/memory.h)
     // ---------------------------------------------------------

@@ -36,6 +36,7 @@ typedef struct apQueueNode {
 } apQueueNode;
 
 // ---------------------------------------------------------
+// FIXME: implement allocator as part of the queue
 typedef struct apQueue {
     apQueueNode *front, *rear;  // pointers to the front and rear nodes
     apUInt16 size;              // size of the queue
@@ -45,6 +46,7 @@ typedef struct apQueue {
 apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     apQueue* new_queue;  // new queue
 
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_NEW,
@@ -75,6 +77,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
 
 // ---------------------------------------------------------
 apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator) {
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_DESTROY,
@@ -82,7 +85,6 @@ apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator) {
     }
 
     // free all nodes
-    // FIXME: test this
     while (queue->front != NULL) {
         apQueueNode* temp = queue->front;
         queue->front = queue->front->previous;
@@ -121,6 +123,7 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item,
                            apMemoryAllocator* allocator) {
     apQueueNode* new_node;
 
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_ENQUEUE,
@@ -152,6 +155,7 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item,
                            apMemoryAllocator* allocator) {
     apQueueNode* temp;
 
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_DEQUEUE,
@@ -176,10 +180,10 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item,
 
         // free the node
         ap_mem_free(allocator, temp);
-    }
 
-    // decrement the size
-    queue->size--;
+        // decrement the size
+        queue->size--;
+    }
 
     return AP_OK;
 }
