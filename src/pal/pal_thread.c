@@ -35,6 +35,8 @@
 #include <stdio.h>
 
 // clang-format off
+#include "SDL3/SDL_mutex.h"
+#include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_job.h"
@@ -45,6 +47,11 @@
 
 #define AP_THREAD_WORKER_NAME_MAX_LEN 32
 #define AP_THREAD_MAX_WORKERS 32
+
+// FIXME: doc me
+typedef struct apMutex {
+    SDL_Mutex *mutex;
+} apMutex;
 
 /**
  * @typedef apWorkerThread
@@ -62,11 +69,64 @@ typedef struct apWorkerThread {
 // - the PAL memory allocator itself
 // - the active flag
 
+// worker pool
 static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
-static apUInt8 g_threadpool_num_workers = 0;
-static apQueue *g_threadpool_job_queue;  // job queue
-static apBool g_threadpool_isActive = false;
+
+static apUInt8 g_threadpool_num_workers = 0;           // number of workers
 static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
+
+// FIXME: make me an atomic, perhaps?
+static apBool g_threadpool_isActive = false;  // active flag
+
+// FIXME: doc me
+static apMutex *g_threadpool_isActive_mutex = NULL;
+
+// ---------------------------------------------------------
+apError ap_thread_mutexNew(apMutex **mutex) {
+    apError err;
+    apMutex *new_mutex = NULL;
+
+    // allocate memory for the mutex
+    err = ap_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
+                        sizeof(apMutex));
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // create the mutex
+    new_mutex->mutex = SDL_CreateMutex();
+    if (new_mutex->mutex == NULL) {
+        ap_mem_free(g_threadpool_malloc, new_mutex);
+        AP_RETURN_ERR(AP_ERR_PAL_THREAD_MUTEX_INIT,
+                      "failed to create mutex: %s", SDL_GetError());
+    }
+
+    // set the mutex
+    *mutex = new_mutex;
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+void ap_thread_mutexFree(apMutex *mutex) {
+    if (mutex) {
+        // destroy the mutex
+        SDL_DestroyMutex(mutex->mutex);
+
+        // free the mutex
+        ap_mem_free(g_threadpool_malloc, mutex);
+    }
+}
+
+// ---------------------------------------------------------
+void ap_thread_mutexLock(apMutex *mutex) {
+    if (mutex) {
+        SDL_LockMutex(mutex->mutex);
+    }
+}
+
+// ---------------------------------------------------------
+void ap_thread_mutexUnlock(apMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
 
 // ---------------------------------------------------------
 static apBool inline ap_threadpool_isActive(void) {
@@ -75,7 +135,9 @@ static apBool inline ap_threadpool_isActive(void) {
 
 // ---------------------------------------------------------
 static void inline ap_threadpool_setActive(apBool active) {
+    ap_thread_mutexLock(g_threadpool_isActive_mutex);
     g_threadpool_isActive = active;
+    ap_thread_mutexUnlock(g_threadpool_isActive_mutex);
 }
 
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
@@ -122,10 +184,8 @@ static int ap_threadpool_fn(void *data) {
             // execute the job
             new_job->func(&job_ctx);
 
-            // FIXME: what if it fails to deallocate the job?
             // FIXME: crit section here
             // free the job
-            // ap_mem_free(g_threadpool_malloc, new_job);
             ap_job_destroy(new_job);
         }
     }
@@ -161,7 +221,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue,
+apError ap_threadpool_init(apUInt8 num_workers,
                            apMemoryAllocator *threadpool_malloc) {
     apError err;
 
@@ -196,8 +256,8 @@ apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue,
         g_worker_pool[i] = worker;
     }
 
-    // establish the job queue
-    g_threadpool_job_queue = job_queue;
+    // create the active flag mutex
+    ap_thread_mutexNew(&g_threadpool_isActive_mutex);
 
     AP_LOG_DEBUG("worker thread pool initialized");
     return AP_OK;

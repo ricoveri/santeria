@@ -64,7 +64,7 @@ apError ap_job_init(apUInt8 num_workers, apMemoryAllocator *job_malloc,
     AP_LOG_DEBUG("initializing job subsystem: num_workers=%d", num_workers);
 
     // initialize the worker thread pool
-    err = ap_threadpool_init(num_workers, g_job_queue, threadpool_malloc);
+    err = ap_threadpool_init(num_workers, threadpool_malloc);
     if (err != AP_OK) {
         return err;
     }

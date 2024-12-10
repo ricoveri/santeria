@@ -36,25 +36,41 @@
 #define AP_PAL_THREAD_H
 
 // clang-format off
+#include "aperture/error.h"
 #include "aperture/prereqs.h"
 #include "aperture/collection/collection.h"
 // clang-format on
 
+// FIXME: doc me
+typedef struct apMutex apMutex;
+
+apError ap_thread_mutexNew(apMutex **mutex);
+void ap_thread_mutexFree(apMutex *mutex);
+void ap_thread_mutexLock(apMutex *mutex);
+void ap_thread_mutexUnlock(apMutex *mutex);
+
+// FIXME: implement me when the time comes
+// typedef struct apSpinLock apSpinLock;
+// typedef struct apAtomicInt apAtomicInt;
+
 /**
- * @brief Initializes a thread pool with a specified number of worker threads.
+ * @brief Initializes the thread pool with the specified number of worker
+ threads.
  *
- * This function sets up a thread pool with the given number of worker threads
- * and associates it with the provided job queue. The thread pool will manage
- * the execution of jobs from the queue.
+ * This function sets up a thread pool with a given number of worker threads.
+ * It uses the provided memory allocator for allocating resources needed by the
+ * thread pool.
  *
- * @param num_workers The number of worker threads to create in the thread pool.
- * @param job_queue A pointer to the job queue that the thread pool will use to
- *                  retrieve jobs for execution.
+ * The thread pool will manage the execution of jobs from the queue.
+ * @param num_workers The number of worker threads to be created in the thread
+ pool.
+ * @param threadpool_malloc Pointer to the memory allocator to be used for
+ allocating thread pool resources.
  *
- * @return An error code indicating the success or failure of the
- * initialization.
+ * @return Returns an error code of type apError indicating the success or
+ failure of the initialization.
  */
-apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue,
+apError ap_threadpool_init(apUInt8 num_workers,
                            apMemoryAllocator *threadpool_malloc);
 
 /**
