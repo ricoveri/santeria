@@ -41,20 +41,21 @@
 // clang-format on
 
 /**
- * @brief Initializes the thread pool with the specified number of worker
- * threads.
+ * @brief Initializes a thread pool with a specified number of worker threads.
  *
- * This function sets up a thread pool with the given number of "worker" threads
- * and associates it with the provided job queue. The threads will be used to
- * execute jobs from the queue.
+ * This function sets up a thread pool with the given number of worker threads
+ * and associates it with the provided job queue. The thread pool will manage
+ * the execution of jobs from the queue.
  *
  * @param num_workers The number of worker threads to create in the thread pool.
- * @param job_queue A pointer to the job queue that the worker threads will
- * process.
+ * @param job_queue A pointer to the job queue that the thread pool will use to
+ *                  retrieve jobs for execution.
+ *
  * @return An error code indicating the success or failure of the
  * initialization.
  */
-apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue);
+apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue,
+                           apMemoryAllocator *threadpool_malloc);
 
 /**
  * @brief Checks if the worker thread pool has halted.

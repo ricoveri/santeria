@@ -88,17 +88,23 @@ typedef struct apJobScheduleParams {
 } apJobScheduleParams;
 
 /**
- * @brief Initializes the job system with the specified number of workers.
+ * @brief Initializes the job system with the specified number of workers and
+ * memory allocator.
  *
- * This function sets up the job system to manage and distribute tasks among
- * the specified number of worker threads.
+ * This function sets up the job system to manage and execute jobs using the
+ * specified number of worker threads. It also allows the user to provide a
+ * custom memory allocator for job-related allocations.
  *
- * @param num_workers The number of worker threads to initialize.
- *                    Must be a positive integer.
+ * @param num_workers The number of worker threads to be used by the job system.
+ * @param job_malloc Pointer to a custom memory allocator for job-related
+ * allocations.
+ * @param threadpool_malloc Pointer to a custom memory allocator for worker
+ * thread pool-related allocations.
  * @return Returns an error code of type apError indicating the success or
- *         failure of the initialization process.
+ * failure of the initialization.
  */
-apError ap_job_init(apUInt8 num_workers);
+apError ap_job_init(apUInt8 num_workers, apMemoryAllocator *job_malloc,
+                    apMemoryAllocator *threadpool_malloc);
 
 /**
  * @brief Checks if the job system was initialized.
@@ -119,6 +125,10 @@ apBool ap_job_wasInit(void);
  * @return An apError code indicating the success or failure of the operation.
  */
 apError ap_job_schedule(apJobScheduleParams *params);
+
+// FIXME: doc me
+void ap_job_destroy(apJob *job);
+apJob *ap_job_dequeue(void);
 
 /**
  * @brief Waits for all jobs to complete.

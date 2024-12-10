@@ -40,7 +40,6 @@
 #include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
 #include "aperture/types.h"
-#include "pal/pal_internal.h"
 #include "pal_internal.h"
 // clang-format on
 
@@ -67,6 +66,7 @@ static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
 static apUInt8 g_threadpool_num_workers = 0;
 static apQueue *g_threadpool_job_queue;  // job queue
 static apBool g_threadpool_isActive = false;
+static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 
 // ---------------------------------------------------------
 static apBool inline ap_threadpool_isActive(void) {
@@ -95,7 +95,7 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTNEXTLINE(misc-unused-parameters)
 static int ap_threadpool_fn(void *data) {
     // FIXME: doc me
-    apJob *job = NULL;
+    apJob *new_job = NULL;
     apJobContext job_ctx;
     apWorkerThread *this_worker =
         (apWorkerThread *)data;  // workers are self-aware
@@ -105,25 +105,28 @@ static int ap_threadpool_fn(void *data) {
     while (ap_threadpool_isActive()) {
         // get a job from the queue
         // FIXME: crit section here
-        ap_cl_queueDequeue(g_threadpool_job_queue, (void **)&job, g_pal_malloc);
+        // ap_cl_queueDequeue(g_threadpool_job_queue, (void **)&new_job,
+        //                    g_threadpool_malloc);
+        new_job = ap_job_dequeue();
 
-        if (job) {
+        if (new_job) {
             AP_LOG_DEBUG(
                 "worker_id=%s: job_id=%d: job_name=%s: executing job ...",
-                this_worker->name, job->id, job->name);
+                this_worker->name, new_job->id, new_job->name);
 
             // set the job context and data
-            job_ctx.job_id = job->id;
-            job_ctx.job_name = job->name;
-            job_ctx.data = job->data;
+            job_ctx.job_id = new_job->id;
+            job_ctx.job_name = new_job->name;
+            job_ctx.data = new_job->data;
 
             // execute the job
-            job->func(&job_ctx);
+            new_job->func(&job_ctx);
 
             // FIXME: what if it fails to deallocate the job?
             // FIXME: crit section here
             // free the job
-            ap_mem_free(g_pal_malloc, job);
+            // ap_mem_free(g_threadpool_malloc, new_job);
+            ap_job_destroy(new_job);
         }
     }
 
@@ -158,7 +161,8 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue) {
+apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue,
+                           apMemoryAllocator *threadpool_malloc) {
     apError err;
 
     // check if the number of workers exceeds the maximum allowed
@@ -168,7 +172,14 @@ apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue) {
                       AP_THREAD_MAX_WORKERS);
     }
 
-    // FIXME: doc me
+    // set the memory allocator
+    if (!threadpool_malloc) {
+        AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
+                      "valid memory allocator not provided");
+    }
+    g_threadpool_malloc = threadpool_malloc;
+
+    // Set up the number of workers
     g_threadpool_num_workers = num_workers;
 
     // initialize the worker pool
@@ -176,7 +187,7 @@ apError ap_threadpool_init(apUInt8 num_workers, apQueue *job_queue) {
                  g_threadpool_num_workers);
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         apWorkerThread *worker = NULL;
-        err = ap_mem_malloc(g_pal_malloc, (void **)&worker,
+        err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
         if (err != AP_OK) {
             return err;
@@ -239,7 +250,7 @@ apError ap_threadpool_shutDown(void) {
             }
 
             // free the worker thread
-            ap_mem_free(g_pal_malloc, g_worker_pool[i]);
+            ap_mem_free(g_threadpool_malloc, g_worker_pool[i]);
 
             // set the worker thread pointer to NULL
             g_worker_pool[i] = NULL;

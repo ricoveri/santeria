@@ -35,15 +35,18 @@
 // clang-format off
 #include "aperture/pal/pal_job.h"
 #include "aperture/log.h"
+#include "aperture/memory/memory.h"
 #include "aperture/pal/pal_thread.h"
 #include "pal_internal.h"
 // clang-format on
 
 static apQueue *g_job_queue;       // job queue
 static apBool g_job_init = false;  // job subsystem initialization flag
+static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
 
 // ---------------------------------------------------------
-apError ap_job_init(apUInt8 num_workers) {
+apError ap_job_init(apUInt8 num_workers, apMemoryAllocator *job_malloc,
+                    apMemoryAllocator *threadpool_malloc) {
     apError err;
 
     // verify PAL was initialized
@@ -51,26 +54,50 @@ apError ap_job_init(apUInt8 num_workers) {
         AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "PAL not initialized");
     }
 
+    // set the memory allocator
+    if (!job_malloc) {
+        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT,
+                      "valid memory allocator not provided");
+    }
+    g_job_malloc = job_malloc;
+
     AP_LOG_DEBUG("initializing job subsystem: num_workers=%d", num_workers);
 
+    // initialize the worker thread pool
+    err = ap_threadpool_init(num_workers, g_job_queue, threadpool_malloc);
+    if (err != AP_OK) {
+        return err;
+    }
+
     // create the job queue
-    err = ap_cl_queueNew(&g_job_queue, g_pal_malloc);
+    err = ap_cl_queueNew(&g_job_queue, g_job_malloc);
     if (err != AP_OK) {
         return err;
     }
     AP_LOG_DEBUG("job queue created");
-
-    // initialize the worker thread pool
-    err = ap_threadpool_init(num_workers, g_job_queue);
-    if (err != AP_OK) {
-        return err;
-    }
 
     // set the job subsystem initialization flag
     g_job_init = true;
 
     // success
     return AP_OK;
+}
+
+// ---------------------------------------------------------
+apJob *ap_job_dequeue(void) {
+    apJob *job = NULL;
+
+    // dequeue a job
+    ap_cl_queueDequeue(g_job_queue, (void **)&job, g_job_malloc);
+
+    // return the job
+    return job;
+}
+
+// ---------------------------------------------------------
+void ap_job_destroy(apJob *job) {
+    // free the job
+    ap_mem_free(g_job_malloc, job);
 }
 
 // ---------------------------------------------------------
@@ -86,18 +113,18 @@ static apError ap_job_purgeJobQueue(void) {
                  ap_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
     while (true) {
-        ap_cl_queueDequeue(g_job_queue, (void **)&job, g_pal_malloc);
+        ap_cl_queueDequeue(g_job_queue, (void **)&job, g_job_malloc);
         if (job) {
             // free the job
             AP_LOG_DEBUG("deallocating job: id: %d", job->id);
-            ap_mem_free(g_pal_malloc, job);
+            ap_mem_free(g_job_malloc, job);
             continue;
         }
         break;
     }
 
     // destroy the job queue
-    err = ap_cl_queueDestroy(g_job_queue, g_pal_malloc);
+    err = ap_cl_queueDestroy(g_job_queue, g_job_malloc);
     if (err != AP_OK) {
         return err;
     }
@@ -142,9 +169,9 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     }
 
     // create a new job
-    err = ap_mem_malloc(g_pal_malloc, (void **)&job, sizeof(apJob));
+    err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
     if (err != AP_OK) {
-        ap_mem_free(g_pal_malloc, job);  // free the job
+        ap_mem_free(g_job_malloc, job);  // free the job
         return err;
     }
 
@@ -157,9 +184,9 @@ apError ap_job_schedule(apJobScheduleParams *params) {
 
     // schedule the job
     // FIXME: easily a critical section
-    err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_pal_malloc);
+    err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_job_malloc);
     if (err != AP_OK) {
-        ap_mem_free(g_pal_malloc, job);  // free the job
+        ap_mem_free(g_job_malloc, job);  // free the job
         return err;
     }
 
