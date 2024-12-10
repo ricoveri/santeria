@@ -17,7 +17,7 @@
 // but beyond that, it's definitely not working
 // and I expect it's because of the way the job system is currently implemented
 // address all data race conditions as specified in TODO.md
-#define NUM_WORKER_THREADS 4
+#define NUM_WORKER_THREADS 16
 
 void f_job1(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
