@@ -25,13 +25,6 @@
  * PAL: Thread pool subsystem
  */
 
-// FIXME: doc me
-// FIXME: curate error handling
-// FIXME: curate logging
-// FIXME: curate memory management
-// FIXME: debug and add/remove things as needed
-// FIXME: doc me
-
 #include <stdio.h>
 
 // clang-format off
@@ -45,10 +38,19 @@
 #include "pal_internal.h"
 // clang-format on
 
-#define AP_THREAD_WORKER_NAME_MAX_LEN 32
-#define AP_THREAD_MAX_WORKERS 32
+#define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
+#define AP_THREAD_MAX_WORKERS 32          // maximum number of worker threads
 
-// FIXME: doc me
+/**
+ * @struct apMutex
+ * @brief A structure that encapsulates an SDL_Mutex.
+ *
+ * This structure is used to represent a mutex in the application.
+ * It contains a single member, which is a pointer to an SDL_Mutex.
+ *
+ * @var apMutex::mutex
+ * A pointer to an SDL_Mutex that is used for mutual exclusion.
+ */
 typedef struct apMutex {
     SDL_Mutex *mutex;
 } apMutex;
@@ -64,11 +66,6 @@ typedef struct apWorkerThread {
     char name[AP_THREAD_WORKER_NAME_MAX_LEN];  // thread name
 } apWorkerThread;
 
-// FIXME: critical sections already
-// - the job queue itself
-// - the PAL memory allocator itself
-// - the active flag
-
 // worker pool
 static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
 
@@ -76,10 +73,8 @@ static apUInt8 g_threadpool_num_workers = 0;           // number of workers
 static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 
 // FIXME: make me an atomic, perhaps?
-static apBool g_threadpool_isActive = false;  // active flag
-
-// FIXME: doc me
-static apMutex *g_threadpool_isActive_mutex = NULL;
+static apBool g_threadpool_isActive = false;         // active flag
+static apMutex *g_threadpool_isActive_mutex = NULL;  // active flag mutex
 
 // ---------------------------------------------------------
 apError ap_thread_mutexNew(apMutex **mutex) {
@@ -130,17 +125,34 @@ void ap_thread_mutexUnlock(apMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
 
 // ---------------------------------------------------------
 static apBool inline ap_threadpool_isActive(void) {
-    return g_threadpool_isActive;
+    apBool isActive;
+
+    // lock the active flag mutex
+    ap_thread_mutexLock(g_threadpool_isActive_mutex);
+
+    // read the active flag
+    isActive = g_threadpool_isActive;
+
+    // unlock the active flag mutex
+    ap_thread_mutexUnlock(g_threadpool_isActive_mutex);
+
+    return isActive;
 }
 
 // ---------------------------------------------------------
 static void inline ap_threadpool_setActive(apBool active) {
+    // lock the active flag mutex
     ap_thread_mutexLock(g_threadpool_isActive_mutex);
+
+    // set the active flag
     g_threadpool_isActive = active;
+
+    // unlock the active flag mutex
     ap_thread_mutexUnlock(g_threadpool_isActive_mutex);
 }
 
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+// NOLINTBEGIN(misc-unused-parameters)
 /**
  * @brief Function executed by each thread in the thread pool.
  *
@@ -154,21 +166,17 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
  * execution. Typically, 0 indicates success, while non-zero values indicate
  * failure.
  */
-// NOLINTNEXTLINE(misc-unused-parameters)
 static int ap_threadpool_fn(void *data) {
-    // FIXME: doc me
-    apJob *new_job = NULL;
-    apJobContext job_ctx;
+    apJob *new_job = NULL;  // new job to be executed
+    apJobContext job_ctx;   // context to be passed to the job function
+
+    // get the worker thread itself
     apWorkerThread *this_worker =
         (apWorkerThread *)data;  // workers are self-aware
 
     // worker loop
-    // FIXME: crit section here
     while (ap_threadpool_isActive()) {
         // get a job from the queue
-        // FIXME: crit section here
-        // ap_cl_queueDequeue(g_threadpool_job_queue, (void **)&new_job,
-        //                    g_threadpool_malloc);
         new_job = ap_job_dequeue();
 
         if (new_job) {
@@ -193,13 +201,14 @@ static int ap_threadpool_fn(void *data) {
     AP_LOG_DEBUG("%s: worker thread finished", this_worker->name);
     return 0;
 }
+// NOLINTEND(misc-unused-parameters)
 APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
 static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
                                                        apUInt8 worker_id) {
     // create the worker thread
-    (void)snprintf(worker->name, 32, "worker-%d", worker_id);  // FIXME: doc me
+    (void)snprintf(worker->name, 32, "worker-%d", worker_id);
     worker->thread =
         SDL_CreateThread(ap_threadpool_fn, worker->name, (void *)worker);
 
@@ -278,7 +287,6 @@ apError ap_threadpool_start(void) {
         // get the worker threads to run
         err = ap_threadpool_createWorkerThread(g_worker_pool[i], i);
         if (err != AP_OK) {
-            // FIXME: crit section here
             // set the active flag to false
             ap_threadpool_setActive(false);
 
@@ -295,7 +303,10 @@ apError ap_threadpool_start(void) {
 apBool ap_threadpool_hasHalted(void) { return !ap_threadpool_isActive(); }
 
 // ---------------------------------------------------------
-void ap_threadpool_halt(void) { ap_threadpool_setActive(false); }
+void ap_threadpool_halt(void) {
+    AP_LOG_WARN("worker thread pool has been halted!");
+    ap_threadpool_setActive(false);
+}
 
 // ---------------------------------------------------------
 apError ap_threadpool_shutDown(void) {
@@ -321,8 +332,10 @@ apError ap_threadpool_shutDown(void) {
     g_threadpool_num_workers = 0;
 
     // set the active flag to false
-    // FIXME: crit section here
     ap_threadpool_setActive(false);
+
+    // free the active flag mutex
+    ap_thread_mutexFree(g_threadpool_isActive_mutex);
 
     return AP_OK;
 }
@@ -330,6 +343,7 @@ apError ap_threadpool_shutDown(void) {
 // ---------------------------------------------------------
 void ap_threadpool_join(void) {
     AP_LOG_DEBUG("waiting for worker thread(s) to finish ...");
+
     // wait for all worker threads to finish
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         if (g_worker_pool[i]->thread != NULL) {
@@ -343,5 +357,6 @@ void ap_threadpool_join(void) {
             g_worker_pool[i]->thread = NULL;
         }
     }
+
     AP_LOG_DEBUG("worker thread(s) have finished");
 }
