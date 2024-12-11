@@ -35,12 +35,12 @@
 #include "pal_internal.h"
 // clang-format on
 
-static apQueue *g_job_queue;       // job queue
-static apBool g_job_init = false;  // job subsystem initialization flag
+static apQueue *g_job_queue = NULL;  // job queue
+static apBool g_job_init = false;    // job subsystem initialization flag
 static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
+static apMutex *g_jobqueue_mutex = NULL;        // job mutex
 
 // ---------------------------------------------------------
-// FIXME: implement a struct to hold parameters instead
 apError ap_job_init(apJobInitParams *params) {
     apError err;
 
@@ -67,6 +67,12 @@ apError ap_job_init(apJobInitParams *params) {
         return err;
     }
 
+    // create the job queue mutex
+    err = ap_thread_mutexNew(&g_jobqueue_mutex);
+    if (err != AP_OK) {
+        return err;
+    }
+
     // create the job queue
     err = ap_cl_queueNew(&g_job_queue, g_job_malloc);
     if (err != AP_OK) {
@@ -82,12 +88,19 @@ apError ap_job_init(apJobInitParams *params) {
 }
 
 // ---------------------------------------------------------
-// FIXME: crit section after removing mutexes from cl_queue
 apJob *ap_job_dequeue(void) {
     apJob *job = NULL;
 
+    // mutex lock
+    // ------------------
+    ap_thread_mutexLock(g_jobqueue_mutex);
+
     // dequeue a job
     ap_cl_queueDequeue(g_job_queue, (void **)&job);
+
+    // ------------------
+    // mutex unlock
+    ap_thread_mutexUnlock(g_jobqueue_mutex);
 
     // return the job
     return job;
@@ -106,6 +119,9 @@ apBool ap_job_wasInit(void) { return g_job_init; }
 static apError ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
     apError err;
+
+    // FIXME: consider asserts for the usual here
+    // FIXME: init flag, job queue, etc.
 
     AP_LOG_DEBUG("purging job queue: current number of outstanding jobs: %d",
                  ap_cl_queueSize(g_job_queue));
@@ -135,11 +151,17 @@ static apError ap_job_purgeJobQueue(void) {
 apError ap_job_shutDown(void) {
     AP_LOG_INFO("shutting down job subsystem");
 
+    // FIXME: consider asserts for the usual here
+    // FIXME: init flag, job queue, etc.
+
     // shut down the worker thread subsystem
     ap_threadpool_shutDown();  // shut it down, don't mind the error
 
     // destroy the job queue
     ap_job_purgeJobQueue();
+
+    // destroy the job queue mutex
+    ap_thread_mutexFree(g_jobqueue_mutex);
 
     // reset the job subsystem initialization flag
     g_job_init = false;
@@ -152,6 +174,9 @@ apError ap_job_shutDown(void) {
 apError ap_job_schedule(apJobScheduleParams *params) {
     apError err;  // error code
     apJob *job;   // job
+
+    // FIXME: consider asserts for the usual here
+    // FIXME: init flag, job queue, etc.
 
     // verify job subsystem was initialized
     if (!g_job_init) {
@@ -180,8 +205,17 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     // copy the job name
     (void)snprintf(job->name, AP_JOB_NAME_MAX_LEN, "%s", params->name);
 
+    // mutex lock
+    // ------------------
+    ap_thread_mutexLock(g_jobqueue_mutex);
+
     // schedule the job
     err = ap_cl_queueEnqueue(g_job_queue, (void *)job);
+
+    // ------------------
+    // mutex unlock
+    ap_thread_mutexUnlock(g_jobqueue_mutex);
+
     if (err != AP_OK) {
         ap_mem_free(g_job_malloc, job);  // free the job
         return err;
