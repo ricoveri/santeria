@@ -56,10 +56,13 @@ apError ap_job_init(apJobInitParams *params) {
     }
     g_job_malloc = params->job_malloc;
 
-    AP_LOG_DEBUG("initializing job subsystem: num_workers=%d", num_workers);
+    AP_LOG_DEBUG("initializing job subsystem: num_workers=%d",
+                 params->num_workers);
 
     // initialize the worker thread pool
-    err = ap_threadpool_init(params->num_workers, params->threadpool_malloc);
+    err = ap_threadpool_init(
+        &(apThreadInitParams){.num_workers = params->num_workers,
+                              .malloc = params->threadpool_malloc});
     if (err != AP_OK) {
         return err;
     }
@@ -79,6 +82,7 @@ apError ap_job_init(apJobInitParams *params) {
 }
 
 // ---------------------------------------------------------
+// FIXME: crit section after removing mutexes from cl_queue
 apJob *ap_job_dequeue(void) {
     apJob *job = NULL;
 

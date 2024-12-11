@@ -13,11 +13,7 @@
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_job.h"
 
-// it's kinda working with 1 or 2 threads
-// but beyond that, it's definitely not working
-// and I expect it's because of the way the job system is currently implemented
-// address all data race conditions as specified in TODO.md
-#define NUM_WORKER_THREADS 16
+#define NUM_WORKER_THREADS 16  // number of worker threads
 
 void f_job1(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
@@ -69,7 +65,10 @@ apError test_main(void) {
     }
 
     // initialize the job system
-    err = ap_job_init(NUM_WORKER_THREADS, job_allocator, threadpool_allocator);
+    err = ap_job_init(
+        &(apJobInitParams){.num_workers = NUM_WORKER_THREADS,
+                           .job_malloc = job_allocator,
+                           .threadpool_malloc = threadpool_allocator});
     if (err != AP_OK) {
         return err;
     }
