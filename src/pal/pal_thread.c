@@ -28,7 +28,6 @@
 #include <stdio.h>
 
 // clang-format off
-#include "SDL3/SDL_mutex.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
