@@ -71,9 +71,7 @@ static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
 static apUInt8 g_threadpool_num_workers = 0;           // number of workers
 static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 
-// FIXME: make me an atomic, perhaps?
-static apBool g_threadpool_isActive = false;         // active flag
-static apMutex *g_threadpool_isActive_mutex = NULL;  // active flag mutex
+static apBool g_threadpool_isActive = false;  // active flag
 
 // ---------------------------------------------------------
 apError ap_thread_mutexNew(apMutex **mutex) {
@@ -122,34 +120,6 @@ void ap_thread_mutexLock(apMutex *mutex) {
 // ---------------------------------------------------------
 void ap_thread_mutexUnlock(apMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
 
-// ---------------------------------------------------------
-static apBool inline ap_threadpool_isActive(void) {
-    apBool isActive;
-
-    // lock the active flag mutex
-    ap_thread_mutexLock(g_threadpool_isActive_mutex);
-
-    // read the active flag
-    isActive = g_threadpool_isActive;
-
-    // unlock the active flag mutex
-    ap_thread_mutexUnlock(g_threadpool_isActive_mutex);
-
-    return isActive;
-}
-
-// ---------------------------------------------------------
-static void inline ap_threadpool_setActive(apBool active) {
-    // lock the active flag mutex
-    ap_thread_mutexLock(g_threadpool_isActive_mutex);
-
-    // set the active flag
-    g_threadpool_isActive = active;
-
-    // unlock the active flag mutex
-    ap_thread_mutexUnlock(g_threadpool_isActive_mutex);
-}
-
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
 /**
@@ -165,16 +135,18 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
  * execution. Typically, 0 indicates success, while non-zero values indicate
  * failure.
  */
-static int ap_threadpool_fn(void *data) {
+static int ap_threadpool_worker_fn(void *data) {
     apJob *new_job = NULL;  // new job to be executed
     apJobContext job_ctx;   // context to be passed to the job function
 
     // get the worker thread itself
+    APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
     apWorkerThread *this_worker =
         (apWorkerThread *)data;  // workers are self-aware
+    APERTURE_CLANG_SUPPRESS_WARNING_POP
 
     // worker loop
-    while (ap_threadpool_isActive()) {
+    while (g_threadpool_isActive) {
         // get a job from the queue
         new_job = ap_job_dequeue();
 
@@ -191,7 +163,6 @@ static int ap_threadpool_fn(void *data) {
             // execute the job
             new_job->func(&job_ctx);
 
-            // FIXME: crit section here
             // free the job
             ap_job_destroy(new_job);
         }
@@ -209,7 +180,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", worker_id);
     worker->thread =
-        SDL_CreateThread(ap_threadpool_fn, worker->name, (void *)worker);
+        SDL_CreateThread(ap_threadpool_worker_fn, worker->name, (void *)worker);
 
     // check if the thread was created
     if (worker->thread == NULL) {
@@ -265,9 +236,6 @@ apError ap_threadpool_init(apThreadInitParams *params) {
         g_worker_pool[i] = worker;
     }
 
-    // create the active flag mutex
-    ap_thread_mutexNew(&g_threadpool_isActive_mutex);
-
     AP_LOG_DEBUG("worker thread pool initialized");
     return AP_OK;
 }
@@ -279,8 +247,7 @@ apError ap_threadpool_start(void) {
     AP_LOG_DEBUG("starting worker thread(s) ...");
 
     // set the active flag
-    // This needs to be done immediately before the worker threads are started
-    ap_threadpool_setActive(true);
+    g_threadpool_isActive = true;
 
     // create the worker threads
     for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
@@ -288,7 +255,7 @@ apError ap_threadpool_start(void) {
         err = ap_threadpool_createWorkerThread(g_worker_pool[i], i);
         if (err != AP_OK) {
             // set the active flag to false
-            ap_threadpool_setActive(false);
+            g_threadpool_isActive = false;
 
             // return the error
             return err;
@@ -300,12 +267,12 @@ apError ap_threadpool_start(void) {
 }
 
 // ---------------------------------------------------------
-apBool ap_threadpool_hasHalted(void) { return !ap_threadpool_isActive(); }
+apBool ap_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
 
 // ---------------------------------------------------------
 void ap_threadpool_halt(void) {
     AP_LOG_WARN("worker thread pool has been halted!");
-    ap_threadpool_setActive(false);
+    g_threadpool_isActive = false;
 }
 
 // ---------------------------------------------------------
@@ -332,10 +299,7 @@ apError ap_threadpool_shutDown(void) {
     g_threadpool_num_workers = 0;
 
     // set the active flag to false
-    ap_threadpool_setActive(false);
-
-    // free the active flag mutex
-    ap_thread_mutexFree(g_threadpool_isActive_mutex);
+    g_threadpool_isActive = false;
 
     return AP_OK;
 }
