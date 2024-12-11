@@ -230,26 +230,27 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_init(apUInt8 num_workers,
-                           apMemoryAllocator *threadpool_malloc) {
+apError ap_threadpool_init(apThreadInitParams *params) {
     apError err;
 
+    // FIXME: consider assert
     // check if the number of workers exceeds the maximum allowed
-    if (num_workers > AP_THREAD_MAX_WORKERS) {
+    if (params->num_workers > AP_THREAD_MAX_WORKERS) {
         AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
                       "number of workers exceeds maximum allowed: max is %d",
                       AP_THREAD_MAX_WORKERS);
     }
 
+    // FIXME: consider assert
     // set the memory allocator
-    if (!threadpool_malloc) {
+    if (!params->malloc) {
         AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
                       "valid memory allocator not provided");
     }
-    g_threadpool_malloc = threadpool_malloc;
+    g_threadpool_malloc = params->malloc;
 
     // Set up the number of workers
-    g_threadpool_num_workers = num_workers;
+    g_threadpool_num_workers = params->num_workers;
 
     // initialize the worker pool
     AP_LOG_DEBUG("initializing worker thread pool with %d workers",

@@ -46,6 +46,24 @@
 // typedef struct apAtomicInt apAtomicInt;
 
 /**
+ * @struct apThreadInitParams
+ * @brief Structure to hold initialization parameters for thread creation.
+ *
+ * This structure contains the parameters required to initialize and create
+ * worker threads in a thread pool.
+ *
+ * @var apThreadInitParams::num_workers
+ * Number of worker threads to be created.
+ *
+ * @var apThreadInitParams::threadpool_malloc
+ * Pointer to a memory allocator for the thread pool.
+ */
+typedef struct apThreadInitParams {
+    apUInt8 num_workers;        // number of worker threads
+    apMemoryAllocator *malloc;  // thread pool memory allocator
+} apThreadInitParams;
+
+/**
  * @typedef apMutex
  * @brief A type definition for a mutex structure used in the aperture library.
  */
@@ -96,24 +114,19 @@ void ap_thread_mutexLock(apMutex *mutex);
 void ap_thread_mutexUnlock(apMutex *mutex);
 
 /**
- * @brief Initializes the thread pool with the specified number of worker
- threads.
+ * @brief Initializes the thread pool subsystem with the specified parameters.
  *
- * This function sets up a thread pool with a given number of worker threads.
- * It uses the provided memory allocator for allocating resources needed by the
- * thread pool.
+ * This function sets up a thread pool based on the initialization parameters
+ * provided in the `apThreadInitParams` structure. It prepares the necessary
+ * resources and threads to handle concurrent tasks.
  *
- * The thread pool will manage the execution of jobs from the queue.
- * @param num_workers The number of worker threads to be created in the thread
- pool.
- * @param threadpool_malloc Pointer to the memory allocator to be used for
- allocating thread pool resources.
+ * @param params A pointer to an `apThreadInitParams` structure containing
+ *               the initialization parameters for the thread pool.
  *
- * @return Returns an error code of type apError indicating the success or
- failure of the initialization.
+ * @return Returns an `apError` code indicating the success or failure of the
+ *         initialization process.
  */
-apError ap_threadpool_init(apUInt8 num_workers,
-                           apMemoryAllocator *threadpool_malloc);
+apError ap_threadpool_init(apThreadInitParams *params);
 
 /**
  * @brief Checks if the worker thread pool has halted.
