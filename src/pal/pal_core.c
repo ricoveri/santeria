@@ -27,44 +27,35 @@
 
 // clang-format off
 #include "aperture/pal/pal_core.h"
+#include "aperture/log.h"
 #include "pal_internal.h"
 // clang-format on
 
-static apBool g_pal_init = false;  // PAL initialization flag
-static apBool g_pal_mallocIsInternal =
-    false;  // this indicates if the memory allocator was created internally
+static apBool g_pal_init = false;        // PAL initialization flag
 apMemoryAllocator *g_pal_malloc = NULL;  // memory allocator
 
 // ---------------------------------------------------------
-// FIXME: refactor me to use a params struct as in other subsystems
-// FIXME: mem_allocator is non optional
-apError ap_pal_init(apMemoryAllocator *mem_allocator) {
-    apError err;
-
+apError ap_pal_init(apPALInitParams *params) {
+    // FIXME: consider an assert instead
     // if PAL has already been initialized, return an error
     if (g_pal_init) {
         AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: subsystem already initialized");
     }
 
-    // set up memory allocator
-    if (mem_allocator == NULL) {
-        // create default memory allocator if none is provided
-        err = ap_mem_allocNew(&g_pal_malloc, AP_MALLOC_STDC);
-        if (err != AP_OK) {
-            AP_RETURN_ERR(AP_ERR_PAL_INIT,
-                          "PAL: failed to create memory allocator: %s",
-                          ap_err_getLastError());
-        }
-        g_pal_mallocIsInternal = true;  // set internal memory allocator flag
-    } else {
-        g_pal_malloc = mem_allocator;
-    }
+    AP_LOG_INFO("PAL: initializing subsystem");
 
     // initialize SDL subsystems
     if (SDL_Init(SDL_INIT_VIDEO)) {
-        g_pal_init = true;
+        AP_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
+        AP_LOG_DEBUG("SDL_GetVersion = %d", SDL_GetVersion());
+        g_pal_init = true;  // set PAL initialization flag
+        AP_LOG_INFO("PAL: subsystem initialized");
         return AP_OK;
     }
+
+    // set up memory allocators
+    g_pal_malloc = params->core_allocator;
+    ap_pal_gfxSetMemoryAllocator(params->gfx_allocator);
 
     AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
                   SDL_GetError());
@@ -75,18 +66,12 @@ apBool ap_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
 apError ap_pal_shutDown(void) {
+    // FIXME: consider an assert instead
     // if PAL has been initialized, shut down SDL subsystems
     if (g_pal_init) {
+        AP_LOG_INFO("PAL: shutting down subsystem");
         SDL_Quit();          // shut down SDL subsystems
         g_pal_init = false;  // reset PAL initialization flag
-
-        // dispose of memory allocator if it was created internally
-        if (g_pal_malloc && g_pal_mallocIsInternal) {
-            ap_mem_allocDestroy(g_pal_malloc);
-            g_pal_malloc = NULL;  // reset memory allocator
-            g_pal_mallocIsInternal =
-                false;  // reset internal memory allocator flag
-        }
 
         return AP_OK;
     }
@@ -99,6 +84,7 @@ apError ap_pal_shutDown(void) {
 apError ap_pal_pollEvents(apPALEvent *event) {
     SDL_Event sdl_evt;
 
+    // FIXME: consider an assert instead
     // if PAL has not been initialized, return an error
     if (!g_pal_init) {
         AP_RETURN_ERR(

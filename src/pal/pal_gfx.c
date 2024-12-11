@@ -35,10 +35,27 @@ typedef struct apGfxCtx {
     SDL_Window *window;  // SDL window
 } apGfxCtx;
 
+/**
+ * @var g_gfx_malloc
+ * @brief Global pointer to the graphics memory allocator.
+ *
+ * This static variable holds a pointer to the memory allocator used for
+ * graphics-related allocations. It is initialized to NULL and should be
+ * set to a valid allocator before any graphics memory allocations are
+ * performed.
+ */
+static apMemoryAllocator *g_gfx_malloc = NULL;
+
+// ---------------------------------------------------------
+void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
+    g_gfx_malloc = allocator;
+}
+
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     apGfxCtx *new_ctx;  // new graphics context
 
+    // FIXME: consider assert
     // check for NULL pointers
     if (ctx == NULL) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
@@ -46,6 +63,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                       "pointer");
     }
 
+    // FIXME: consider assert
     // check for NULL options
     if (opts == NULL) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
@@ -53,6 +71,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                       "options");
     }
 
+    // FIXME: assert that PAL was initialized
     // check if PAL was initialized
     if (!ap_pal_wasInit()) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
@@ -60,9 +79,18 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                       "was initialized");
     }
 
-    // allocate memory for the new context
-    ap_mem_malloc(g_pal_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
+    // FIXME: assert that the memory allocator is set
+    // check if the memory allocator is set
+    if (g_gfx_malloc == NULL) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+                      "PAL: Attempted to create a graphics context without a "
+                      "memory allocator");
+    }
 
+    // allocate memory for the new context
+    ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
+
+    // FIXME: assert that the memory allocator is set
     // check for allocation errors
     if (new_ctx == NULL) {
         *ctx = NULL;
@@ -83,7 +111,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                                        SDL_WINDOW_HIDDEN);
 
     if (!new_ctx->window) {
-        ap_mem_free(g_pal_malloc, new_ctx);  // free the context
+        ap_mem_free(g_gfx_malloc, new_ctx);  // free the context
         *ctx = NULL;
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
@@ -98,12 +126,14 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
+    // FIXME: consider assert
     // check for NULL pointers
     if (ctx == NULL) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
                       "PAL: Attempted to destroy a NULL graphics context");
     }
 
+    // FIXME: consider assert
     // check if PAL was initialized
     if (!ap_pal_wasInit()) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
@@ -111,24 +141,28 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
                       "was initialized");
     }
 
+    // FIXME: assert that the memory allocator is set
+
     // destroy the window and the renderer
     if (ctx->window) {
         SDL_DestroyWindow(ctx->window);
     }
 
     // free the context
-    ap_mem_free(g_pal_malloc, ctx);  // free the context
+    ap_mem_free(g_gfx_malloc, ctx);  // free the context
     return AP_OK;
 }
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxShow(apGfxCtx *ctx) {
+    // FIXME: consider assert
     // check for NULL pointers
     if (ctx == NULL) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_SHOW,
                       "PAL: Attempted to show a NULL graphics context");
     }
 
+    // FIXME: consider assert
     // check if PAL was initialized
     if (!ap_pal_wasInit()) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_SHOW,

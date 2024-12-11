@@ -47,8 +47,16 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // clang-format on
 
-// FIXME: I'm not so sure about sharing this throughout the entire PAL
-// fIXME: remove me -- NO GLOBALS SHARED across translation units
-extern apMemoryAllocator *g_pal_malloc;  // internal memory allocator
+/**
+ * @brief Sets the memory allocator for the graphics low level subsystem.
+ *
+ * This function allows the user to specify a custom memory allocator
+ * to be used by the graphics subsystem. This can be useful for
+ * integrating with custom memory management systems or for tracking
+ * memory usage.
+ *
+ * @param allocator A pointer to the memory allocator to be used.
+ */
+void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
 
 #endif  // AP_PALINTERNAL_H

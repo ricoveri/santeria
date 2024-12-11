@@ -5,6 +5,7 @@
  */
 
 #include "aperture/pal/pal.h"
+#include "aperture/pal/pal_core.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test
@@ -16,7 +17,10 @@ apMemoryAllocator *mem_allocator = NULL;
 void setUp(void) {
     // This is run before EACH test
     ap_mem_allocNew(&mem_allocator, AP_MALLOC_STDC);
-    ap_pal_init(NULL);  // use the default memory allocator
+    ap_pal_init(&(apPALInitParams){
+        .core_allocator = mem_allocator,
+        .gfx_allocator = mem_allocator,
+    });  // use the default memory allocator
 }
 
 // ---------------------------------------------------------

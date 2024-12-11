@@ -100,7 +100,7 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
  * context.
  * @return An `apError` indicating the success or failure of the operation.
  */
-apError ap_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
+apError ap_pal_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
 
 /**
  * @brief Displays the given graphics context.

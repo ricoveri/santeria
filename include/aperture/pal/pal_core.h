@@ -35,17 +35,25 @@
 #include "aperture/types.h"
 // clang-format on
 
+// FIXME: doc me
+typedef struct apPALInitParams {
+    apMemoryAllocator *core_allocator;  // core memory allocator
+    apMemoryAllocator *gfx_allocator;   // graphics core memory allocator
+} apPALInitParams;
+
 /**
- * @brief Initializes the platform abstraction layer (PAL).
+ * @brief Initializes the PAL (Platform Abstraction Layer) with the given
+ * parameters.
  *
- * This function sets up the necessary components for the PAL to operate.
+ * This function sets up the necessary environment and resources for the PAL to
+ * operate.
  *
- * @param mem_allocator A pointer to the memory allocator to be used by the PAL.
- *
- * @return Returns an error code of type apError indicating the success or
- * failure of the initialization.
+ * @param params A pointer to an apInitParams structure containing
+ * initialization parameters.
+ * @return An apError code indicating the success or failure of the
+ * initialization.
  */
-apError ap_pal_init(apMemoryAllocator *mem_allocator);
+apError ap_pal_init(apPALInitParams *params);
 
 /**
  * @brief Checks if the PAL (Platform Abstraction Layer) was initialized.
