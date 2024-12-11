@@ -27,6 +27,7 @@
 
 // clang-format off
 #include "aperture/collection/cl_queue.h"
+#include "aperture/memory/memory.h"
 #include "aperture/pal/pal_thread.h"
 // clang-format on
 
@@ -41,7 +42,7 @@ typedef struct apQueueNode {
 typedef struct apQueue {
     apQueueNode *front, *rear;  // pointers to the front and rear nodes
     apUInt16 size;              // size of the queue
-    apMutex* mutex;             // mutex
+    apMemoryAllocator* malloc;  // memory allocator
 } apQueue;
 
 // ---------------------------------------------------------
@@ -55,7 +56,9 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
                       "CL: Attempted to create a queue with a NULL pointer");
     }
 
-    // allocate memory for the new queue
+    // FIXME: assert allocator is not NULL
+
+    // bootstrap the queue by using its own allocator
     ap_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
 
     // check for allocation errors
@@ -70,8 +73,8 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     // also sets the size to 0
     AP_MEM_ZERO(new_queue, apQueue);
 
-    // create the access mutex
-    ap_thread_mutexNew(&new_queue->mutex);
+    // assign the allocator
+    new_queue->malloc = allocator;
 
     // assign the new queue to the pointer
     *queue = new_queue;
@@ -81,7 +84,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator) {
+apError ap_cl_queueDestroy(apQueue* queue) {
     // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
@@ -93,14 +96,12 @@ apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator) {
     while (queue->front != NULL) {
         apQueueNode* temp = queue->front;
         queue->front = queue->front->previous;
-        ap_mem_free(allocator, temp);
+        ap_mem_free(queue->malloc, temp);
     }
 
-    // free the mutex
-    ap_thread_mutexFree(queue->mutex);
-
     // free the queue
-    ap_mem_free(allocator, queue);
+    apMemoryAllocator* tmp = queue->malloc;
+    ap_mem_free(tmp, queue);
 
     // return results
     return AP_OK;
@@ -127,8 +128,7 @@ apBool ap_cl_queueIsEmpty(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueEnqueue(apQueue* queue, void* item,
-                           apMemoryAllocator* allocator) {
+apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     apQueueNode* new_node;
 
     // FIXME: overhead, consider asserts
@@ -138,11 +138,8 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item,
                       "CL: Attempted to enqueue an item to a NULL queue");
     }
 
-    // lock the mutex
-    ap_thread_mutexLock(queue->mutex);
-
     // create a new node
-    ap_mem_malloc(allocator, (void**)&new_node, sizeof(apQueueNode));
+    ap_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
     new_node->data = item;
     new_node->previous = NULL;
 
@@ -158,15 +155,11 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item,
     // increment the size
     queue->size++;
 
-    // unlock the mutex
-    ap_thread_mutexUnlock(queue->mutex);
-
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDequeue(apQueue* queue, void** item,
-                           apMemoryAllocator* allocator) {
+apError ap_cl_queueDequeue(apQueue* queue, void** item) {
     apQueueNode* temp;
 
     // FIXME: overhead, consider asserts
@@ -175,9 +168,6 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item,
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_DEQUEUE,
                       "CL: Attempted to dequeue an item from a NULL queue");
     }
-
-    // lock the mutex
-    ap_thread_mutexLock(queue->mutex);
 
     // check if the queue is empty
     if (queue->front == NULL) {
@@ -196,14 +186,11 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item,
         }
 
         // free the node
-        ap_mem_free(allocator, temp);
+        ap_mem_free(queue->malloc, temp);
 
         // decrement the size
         queue->size--;
     }
-
-    // lock the mutex
-    ap_thread_mutexUnlock(queue->mutex);
 
     return AP_OK;
 }

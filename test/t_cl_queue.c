@@ -43,7 +43,7 @@ void test_cl_queueDestroy(void) {
     apError err;
 
     // test destroying a NULL queue
-    err = ap_cl_queueDestroy(queue, allocator);
+    err = ap_cl_queueDestroy(queue);
     TEST_ASSERT_EQUAL(AP_ERR_CL_QUEUE_DESTROY, err);
 }
 
@@ -59,7 +59,7 @@ void test_cl_queueConsistency(void) {
     // enqueue many items
     for (int j = 0; j < 100; j++) {
         ap_mem_malloc(allocator, (void**)&i, sizeof(int));
-        ap_cl_queueEnqueue(queue, i, allocator);
+        ap_cl_queueEnqueue(queue, i);
     }
 
     // check the size
@@ -67,7 +67,7 @@ void test_cl_queueConsistency(void) {
 
     // dequeue all items
     for (int j = 0; j < 100; j++) {
-        ap_cl_queueDequeue(queue, (void**)&i, allocator);
+        ap_cl_queueDequeue(queue, (void**)&i);
         ap_mem_free(allocator, i);
     }
 
@@ -75,7 +75,7 @@ void test_cl_queueConsistency(void) {
     TEST_ASSERT_EQUAL(ap_cl_queueSize(queue), 0);
 
     // destroy the queue
-    ap_cl_queueDestroy(queue, allocator);
+    ap_cl_queueDestroy(queue);
 }
 
 // ---------------------------------------------------------

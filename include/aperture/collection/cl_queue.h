@@ -55,18 +55,16 @@ typedef struct apQueue apQueue;
 apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator);
 
 /**
- * @brief Destroys the specified queue and deallocates its memory.
+ * @brief Destroys the specified queue and releases any associated resources.
  *
- * This function destroys the queue pointed to by `queue` and deallocates any
- * memory associated with it using the provided memory allocator.
+ * This function deallocates the memory and resources associated with the given
+ * queue. After calling this function, the queue pointer should not be used
+ * unless it is reinitialized.
  *
  * @param queue A pointer to the queue to be destroyed.
- * @param allocator A pointer to the memory allocator to be used for
- * deallocating the queue's memory.
- * @return An error code of type `apError` indicating the success or failure of
- *         the operation.
+ * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator);
+apError ap_cl_queueDestroy(apQueue* queue);
 
 /**
  * @brief Enqueues an item into the specified queue.
@@ -76,22 +74,43 @@ apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator);
  *
  * @param queue A pointer to the queue where the item will be enqueued.
  * @param item A pointer to the item to be enqueued.
- * @param allocator A pointer to the memory allocator to be used for allocating
- *                  memory for the item.
  * @return An error code of type apError indicating the success or failure of
  *         the operation.
  */
-apError ap_cl_queueEnqueue(apQueue* queue, void* item,
-                           apMemoryAllocator* allocator);
+apError ap_cl_queueEnqueue(apQueue* queue, void* item);
 
-// dequeue an item
-apError ap_cl_queueDequeue(apQueue* queue, void** item,
-                           apMemoryAllocator* allocator);
+/**
+ * @brief Dequeues an item from the specified queue.
+ *
+ * This function removes an item from the front of the queue and returns it.
+ *
+ * @param queue A pointer to the queue from which the item will be dequeued.
+ * @param item A pointer to a location where the dequeued item will be stored.
+ *             The caller is responsible for ensuring that this pointer is
+ * valid.
+ *
+ * @return An error code indicating the success or failure of the operation.
+ */
+apError ap_cl_queueDequeue(apQueue* queue, void** item);
 
-// get the size of the queue
+/**
+ * @brief Returns the number of elements in the queue.
+ *
+ * This function retrieves the current size of the specified queue.
+ *
+ * @param queue A pointer to the queue whose size is to be determined.
+ * @return The number of elements in the queue.
+ */
 apUInt16 ap_cl_queueSize(apQueue* queue);
 
-// check if the queue is empty
+/**
+ * @brief Checks if the queue is empty.
+ *
+ * This function determines whether the specified queue is empty.
+ *
+ * @param queue A pointer to the queue to be checked.
+ * @return Returns `true` if the queue is empty, otherwise returns `false`.
+ */
 apBool ap_cl_queueIsEmpty(apQueue* queue);
 
 #endif  // AP_CL_QUEUE_H

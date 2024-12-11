@@ -83,7 +83,7 @@ apJob *ap_job_dequeue(void) {
     apJob *job = NULL;
 
     // dequeue a job
-    ap_cl_queueDequeue(g_job_queue, (void **)&job, g_job_malloc);
+    ap_cl_queueDequeue(g_job_queue, (void **)&job);
 
     // return the job
     return job;
@@ -107,7 +107,7 @@ static apError ap_job_purgeJobQueue(void) {
                  ap_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
     while (true) {
-        ap_cl_queueDequeue(g_job_queue, (void **)&job, g_job_malloc);
+        ap_cl_queueDequeue(g_job_queue, (void **)&job);
         if (job) {
             // free the job
             AP_LOG_DEBUG("deallocating job: id: %d", job->id);
@@ -118,7 +118,7 @@ static apError ap_job_purgeJobQueue(void) {
     }
 
     // destroy the job queue
-    err = ap_cl_queueDestroy(g_job_queue, g_job_malloc);
+    err = ap_cl_queueDestroy(g_job_queue);
     if (err != AP_OK) {
         return err;
     }
@@ -177,7 +177,7 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     (void)snprintf(job->name, AP_JOB_NAME_MAX_LEN, "%s", params->name);
 
     // schedule the job
-    err = ap_cl_queueEnqueue(g_job_queue, (void *)job, g_job_malloc);
+    err = ap_cl_queueEnqueue(g_job_queue, (void *)job);
     if (err != AP_OK) {
         ap_mem_free(g_job_malloc, job);  // free the job
         return err;
