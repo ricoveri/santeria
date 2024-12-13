@@ -122,7 +122,7 @@ add_subdirectory(test)
 
 # # Benchmarks
 # # ##############################
-# add_subdirectory(perf)
+add_subdirectory(bench)
 
 # # Examples
 # # ##############################
