@@ -96,7 +96,7 @@ Status: `done`
 
 Status: `pending`
 
-- Worker/Job multi-threading abstraction []
+- Worker/Job multi-threading abstraction [x]
   - Migrate to SDL3 [x]
   - config.h.in [x]
   - Queue container [x]
