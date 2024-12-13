@@ -32,6 +32,8 @@
 // Enable debug mode
 #ifndef NDEBUG
 #define AP_CONFIG_DEBUG
+#else
+#define AP_CONFIG_RELEASE
 #endif
 
 // Logging level
