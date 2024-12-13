@@ -1,4 +1,6 @@
-- Milestone #1: get the most basic API for a getting a window shown up rendering a corny blue color (SDL + OpenGL)
-- Insert LICENSE file
-- Insert license in every source and header file
-- Reconsider cppcoreguidelines-\* rules in clang-tidy. Isn't there something for C17?.
+## TODOs
+
+- Implement AP_TEST definition flag + AP_LOG_LEVEL_TEST (which is higher than the highest log level), this will help suppress verbose output from the engine upon running unit tests
+- Implement AP_ASSERT() function, that only executes in debug config
+
+--- WRITE THIS ON THE README AS WELL

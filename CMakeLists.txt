@@ -58,17 +58,15 @@ configure_file(include/aperture/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/
 # target - The name of the target for which to set the compiler flags.
 function(Aperture_SetCompilerFlags target)
     if(APERTURE_COMPILER_CLANG)
-        # Compiler definitions
-        target_compile_definitions(${target} PRIVATE
-
-            # Tell the compiler we have a configuration header
-            AP_HAS_CONFIG_H
-        )
-
         # using Clang
         # see: https://clang.llvm.org/docs/UsersManual.html
         target_compile_options(${target} PRIVATE
-            -Weverything # Enable all diagnostics
+
+            # at the moment, we are using -Wall -Wextra -Werror for diagnostics
+            # -Weverythin gives all warnings, but it's been problematic
+            # see: https://clang.llvm.org/docs/UsersManual.html#enabling-all-diagnostics
+            -Wall # Enable all warnings
+            -Wextra # Enable extra warnings
             -Werror # Treat warning as errors (strict mode from now on)
         )
     endif()
@@ -124,7 +122,7 @@ add_subdirectory(test)
 
 # # Benchmarks
 # # ##############################
-# add_subdirectory(perf)
+add_subdirectory(bench)
 
 # # Examples
 # # ##############################

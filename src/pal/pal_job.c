@@ -1,0 +1,232 @@
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * pal_job.c
+ * ---------------
+ * PAL: Job subsystem
+ */
+
+#include <stdio.h>
+
+// clang-format off
+#include "aperture/pal/pal_job.h"
+#include "aperture/log.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_thread.h"
+#include "pal_internal.h"
+// clang-format on
+
+static apQueue *g_job_queue = NULL;  // job queue
+static apBool g_job_init = false;    // job subsystem initialization flag
+static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
+static apMutex *g_jobqueue_mutex = NULL;        // job mutex
+
+// ---------------------------------------------------------
+apError ap_job_init(apJobInitParams *params) {
+    apError err;
+
+    // verify PAL was initialized
+    if (!ap_pal_wasInit()) {
+        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "PAL not initialized");
+    }
+
+    // set the memory allocator
+    if (!params->job_malloc) {
+        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT,
+                      "valid memory allocator not provided");
+    }
+    g_job_malloc = params->job_malloc;
+
+    AP_LOG_DEBUG("initializing job subsystem: num_workers=%d",
+                 params->num_workers);
+
+    // initialize the worker thread pool
+    err = ap_threadpool_init(
+        &(apThreadInitParams){.num_workers = params->num_workers,
+                              .malloc = params->threadpool_malloc});
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // create the job queue mutex
+    err = ap_thread_mutexNew(&g_jobqueue_mutex);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // create the job queue
+    err = ap_cl_queueNew(&g_job_queue, g_job_malloc);
+    if (err != AP_OK) {
+        return err;
+    }
+    AP_LOG_DEBUG("job queue created");
+
+    // set the job subsystem initialization flag
+    g_job_init = true;
+
+    // success
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apJob *ap_job_dequeue(void) {
+    apJob *job = NULL;
+
+    // mutex lock
+    // ------------------
+    ap_thread_mutexLock(g_jobqueue_mutex);
+
+    // dequeue a job
+    ap_cl_queueDequeue(g_job_queue, (void **)&job);
+
+    // ------------------
+    // mutex unlock
+    ap_thread_mutexUnlock(g_jobqueue_mutex);
+
+    // return the job
+    return job;
+}
+
+// ---------------------------------------------------------
+void ap_job_destroy(apJob *job) {
+    // free the job
+    ap_mem_free(g_job_malloc, job);
+}
+
+// ---------------------------------------------------------
+apBool ap_job_wasInit(void) { return g_job_init; }
+
+// ---------------------------------------------------------
+static apError ap_job_purgeJobQueue(void) {
+    apJob *job = NULL;
+    apError err;
+
+    // FIXME: consider asserts for the usual here
+    // FIXME: init flag, job queue, etc.
+
+    AP_LOG_DEBUG("purging job queue: current number of outstanding jobs: %d",
+                 ap_cl_queueSize(g_job_queue));
+    // dequeue and delete all pending jobs
+    while (true) {
+        ap_cl_queueDequeue(g_job_queue, (void **)&job);
+        if (job) {
+            // free the job
+            AP_LOG_DEBUG("deallocating job: id: %d", job->id);
+            ap_mem_free(g_job_malloc, job);
+            continue;
+        }
+        break;
+    }
+
+    // destroy the job queue
+    err = ap_cl_queueDestroy(g_job_queue);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("job queue purged");
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_job_shutDown(void) {
+    AP_LOG_INFO("shutting down job subsystem");
+
+    // FIXME: consider asserts for the usual here
+    // FIXME: init flag, job queue, etc.
+
+    // shut down the worker thread subsystem
+    ap_threadpool_shutDown();  // shut it down, don't mind the error
+
+    // destroy the job queue
+    ap_job_purgeJobQueue();
+
+    // destroy the job queue mutex
+    ap_thread_mutexFree(g_jobqueue_mutex);
+
+    // reset the job subsystem initialization flag
+    g_job_init = false;
+
+    // success
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_job_schedule(apJobScheduleParams *params) {
+    apError err;  // error code
+    apJob *job;   // job
+
+    // FIXME: consider asserts for the usual here
+    // FIXME: init flag, job queue, etc.
+
+    // verify job subsystem was initialized
+    if (!g_job_init) {
+        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "job subsystem not initialized");
+    }
+
+    // verify the worker thread subsystem is pumping jobs from the job queue
+    if (ap_threadpool_hasHalted()) {
+        err = ap_threadpool_start();
+        if (err != AP_OK) {
+            return err;
+        }
+    }
+
+    // create a new job
+    err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
+    if (err != AP_OK) {
+        ap_mem_free(g_job_malloc, job);  // free the job
+        return err;
+    }
+
+    // initialize the job
+    job->func = params->func;  // function to execute
+    job->data = params->data;  // data to pass to the function
+    job->id = params->id;      // job id
+    // copy the job name
+    (void)snprintf(job->name, AP_JOB_NAME_MAX_LEN, "%s", params->name);
+
+    // mutex lock
+    // ------------------
+    ap_thread_mutexLock(g_jobqueue_mutex);
+
+    // schedule the job
+    err = ap_cl_queueEnqueue(g_job_queue, (void *)job);
+
+    // ------------------
+    // mutex unlock
+    ap_thread_mutexUnlock(g_jobqueue_mutex);
+
+    if (err != AP_OK) {
+        ap_mem_free(g_job_malloc, job);  // free the job
+        return err;
+    }
+
+    // success
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+void ap_job_join(void) { ap_threadpool_join(); }
+
+// ---------------------------------------------------------
+void ap_job_halt(void) { ap_threadpool_halt(); }

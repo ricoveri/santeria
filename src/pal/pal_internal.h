@@ -30,7 +30,12 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
+#include "aperture/collection/collection.h"
 #include "aperture/memory/memory.h"
+
+//////////////////////////
+// Core subsystem
+//////////////////////////
 
 // SDL3
 // -----
@@ -42,6 +47,16 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // clang-format on
 
-extern apMemoryAllocator *apPalMemAllocator;  // internal memory allocator
+/**
+ * @brief Sets the memory allocator for the graphics low level subsystem.
+ *
+ * This function allows the user to specify a custom memory allocator
+ * to be used by the graphics subsystem. This can be useful for
+ * integrating with custom memory management systems or for tracking
+ * memory usage.
+ *
+ * @param allocator A pointer to the memory allocator to be used.
+ */
+void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
 
 #endif  // AP_PALINTERNAL_H

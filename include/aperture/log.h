@@ -47,9 +47,12 @@
     ap_log_msg(AP_LOG_LEVEL_ERROR, __func__, __LINE__, __VA_ARGS__)
 #define AP_LOG_FATAL(...) \
     ap_log_msg(AP_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
+#define AP_LOG_TEST(...)  // noop
 
 // Default log level
+#ifndef AP_LOG_LEVEL_DEFAULT
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
+#endif  // AP_LOG_LEVEL_DEFAULT
 
 // Log message size
 #define AP_LOG_MSG_SIZE 1024
@@ -85,6 +88,7 @@ typedef enum {
     AP_LOG_LEVEL_WARN,
     AP_LOG_LEVEL_ERROR,
     AP_LOG_LEVEL_FATAL,
+    AP_LOG_LEVEL_TEST,  // for unit tests only (it suppresses all log messages)
 } apLogLevel;
 
 /**

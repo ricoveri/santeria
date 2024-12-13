@@ -12,6 +12,9 @@ set(examples
 
     # collections
     cl_queue
+
+    # job system
+    job_basic
 )
 
 # This function creates an example executable for the Aperture project.

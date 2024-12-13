@@ -32,12 +32,23 @@
 // Enable debug mode
 #ifndef NDEBUG
 #define AP_CONFIG_DEBUG
+#else
+#define AP_CONFIG_RELEASE
+#endif
+
+// Logging level
+#ifdef AP_CONFIG_DEBUG
+#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
+#else
+#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
 #endif
 
 // Version information
+// clang-format off
 #define AP_VER_MAJOR @aperture_VERSION_MAJOR@
 #define AP_VER_MINOR @aperture_VERSION_MINOR@
 #define AP_VERSION_PATCH @aperture_VERSION_PATCH@
+// clang-format on
 
 // Git information
 #define AP_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"

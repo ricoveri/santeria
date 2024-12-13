@@ -25,9 +25,11 @@
  * Standard Queue implementation
  */
 
-#include "aperture/collection/collection.h"
-#include "aperture/error.h"
-#include "aperture/types.h"
+// clang-format off
+#include "aperture/collection/cl_queue.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_thread.h"
+// clang-format on
 
 // ---------------------------------------------------------
 typedef struct apQueueNode {
@@ -36,22 +38,27 @@ typedef struct apQueueNode {
 } apQueueNode;
 
 // ---------------------------------------------------------
+// FIXME: implement allocator as part of the queue
 typedef struct apQueue {
     apQueueNode *front, *rear;  // pointers to the front and rear nodes
     apUInt16 size;              // size of the queue
+    apMemoryAllocator* malloc;  // memory allocator
 } apQueue;
 
 // ---------------------------------------------------------
 apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     apQueue* new_queue;  // new queue
 
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_NEW,
                       "CL: Attempted to create a queue with a NULL pointer");
     }
 
-    // allocate memory for the new queue
+    // FIXME: assert allocator is not NULL
+
+    // bootstrap the queue by using its own allocator
     ap_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
 
     // check for allocation errors
@@ -66,6 +73,9 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     // also sets the size to 0
     AP_MEM_ZERO(new_queue, apQueue);
 
+    // assign the allocator
+    new_queue->malloc = allocator;
+
     // assign the new queue to the pointer
     *queue = new_queue;
 
@@ -74,15 +84,24 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDestroy(apQueue* queue, apMemoryAllocator* allocator) {
+apError ap_cl_queueDestroy(apQueue* queue) {
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_DESTROY,
                       "CL: Attempted to destroy a NULL queue");
     }
 
+    // free all nodes
+    while (queue->front != NULL) {
+        apQueueNode* temp = queue->front;
+        queue->front = queue->front->previous;
+        ap_mem_free(queue->malloc, temp);
+    }
+
     // free the queue
-    ap_mem_free(allocator, queue);
+    apMemoryAllocator* tmp = queue->malloc;
+    ap_mem_free(tmp, queue);
 
     // return results
     return AP_OK;
@@ -98,6 +117,7 @@ apUInt16 ap_cl_queueSize(apQueue* queue) {
     return queue->size;
 }
 
+// ---------------------------------------------------------
 apBool ap_cl_queueIsEmpty(apQueue* queue) {
     // check for NULL pointers
     if (queue == NULL) {
@@ -108,10 +128,10 @@ apBool ap_cl_queueIsEmpty(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueEnqueue(apQueue* queue, void* item,
-                           apMemoryAllocator* allocator) {
+apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     apQueueNode* new_node;
 
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_ENQUEUE,
@@ -119,7 +139,7 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item,
     }
 
     // create a new node
-    ap_mem_malloc(allocator, (void**)&new_node, sizeof(apQueueNode));
+    ap_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
     new_node->data = item;
     new_node->previous = NULL;
 
@@ -139,10 +159,10 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item,
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDequeue(apQueue* queue, void** item,
-                           apMemoryAllocator* allocator) {
+apError ap_cl_queueDequeue(apQueue* queue, void** item) {
     apQueueNode* temp;
 
+    // FIXME: overhead, consider asserts
     // check for NULL pointers
     if (queue == NULL) {
         AP_RETURN_ERR(AP_ERR_CL_QUEUE_DEQUEUE,
@@ -166,11 +186,11 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item,
         }
 
         // free the node
-        ap_mem_free(allocator, temp);
-    }
+        ap_mem_free(queue->malloc, temp);
 
-    // decrement the size
-    queue->size--;
+        // decrement the size
+        queue->size--;
+    }
 
     return AP_OK;
 }

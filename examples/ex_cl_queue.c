@@ -33,7 +33,7 @@ int main(void) {
     for (i = 0; i < 10; i++) {
         ap_mem_malloc(allocator, (void**)&item, sizeof(int));
         *item = i;
-        err = ap_cl_queueEnqueue(queue, item, allocator);
+        err = ap_cl_queueEnqueue(queue, item);
         if (err != AP_OK) {
             return -1;
         }
@@ -43,7 +43,7 @@ int main(void) {
 
     // Dequeue some items
     for (i = 0; i < 10; i++) {
-        err = ap_cl_queueDequeue(queue, (void**)&item, allocator);
+        err = ap_cl_queueDequeue(queue, (void**)&item);
         if (err != AP_OK) {
             return -1;
         }
@@ -60,7 +60,7 @@ int main(void) {
     }
 
     // Destroy the queue
-    err = ap_cl_queueDestroy(queue, allocator);
+    err = ap_cl_queueDestroy(queue);
     if (err != AP_OK) {
         return -1;
     }

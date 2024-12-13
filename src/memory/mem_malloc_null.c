@@ -27,7 +27,9 @@
 
 #include <time.h>
 
+// clang-format off
 #include "mem_internal.h"
+// clang-format on
 
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 

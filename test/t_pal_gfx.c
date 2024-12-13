@@ -47,7 +47,10 @@ void test_gfxCtxNew(void) {
     // should return AP_ERR_PAL_GFX_CTX_NEW if memory allocation fails for the
     // new context
     ap_mem_allocNew(&null_allocator, AP_MALLOC_NULL);
-    ap_pal_init(null_allocator);
+    ap_pal_init(&(apPALInitParams){
+        .core_allocator = null_allocator,
+        .gfx_allocator = null_allocator,
+    });
     TEST_ASSERT(ap_pal_gfxCtxNew(&ctx, &opts) == AP_ERR_PAL_GFX_CTX_NEW);
     ap_pal_shutDown();
     ap_mem_allocDestroy(null_allocator);

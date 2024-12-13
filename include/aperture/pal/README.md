@@ -8,5 +8,4 @@ PAL is an API designed to offer a layer of abstraction to other components of th
 
 - Provide graphics context (to be used by the renderer)
 - Facilitate low-level input device access
-- Manage memory allocation
-- Multithreading abstraction via workers
+- Multithreading abstraction via workers and jobs
