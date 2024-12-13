@@ -1,12 +1,6 @@
 ## TODOs
 
-- All `init` function should take one `params` structure as an argument
-- All subsystems must not share globals, no good (I'm looking at you pal_gfx)
-  - This will help isolate things a bit
-- cl_queue: memory allocator can be part of a queue and not provided with every single API call :/
+- Implement AP_TEST definition flag + AP_LOG_LEVEL_TEST (which is higher than the highest log level), this will help suppress verbose output from the engine upon running unit tests
+- Implement AP_ASSERT() function, that only executes in debug config
 
 --- WRITE THIS ON THE README AS WELL
-
-- all global variables that are potentially shared between threads must be prefixed with gx\_
-- all global variables that are mutexes must be prefix with gmx\_
-- all functions that are thread-safe must be prefixed with apx\_
