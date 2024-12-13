@@ -32,6 +32,9 @@
 // Core functionality
 #include "aperture/pal/pal_core.h"
 
+// Time-related functionality
+#include "aperture/pal/pal_time.h"
+
 // Graphics functionality
 #include "aperture/pal/pal_gfx.h"
 
