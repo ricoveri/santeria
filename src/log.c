@@ -74,6 +74,9 @@ void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
         case AP_LOG_LEVEL_FATAL:
             fprintf(stderr, "[FATAL] %s:%d: %s\n", func, line, msg);
             break;
+        case AP_LOG_LEVEL_TEST:
+            // Do nothing
+            break;
     }
 }
 // NOLINTEND(cert-err33-c)
