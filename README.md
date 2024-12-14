@@ -94,7 +94,7 @@ Status: `done`
 
 ### Dependencies
 
-Status: `pending`
+Status: `done`
 
 - Worker/Job multi-threading abstraction [x]
   - Migrate to SDL3 [x]
@@ -113,19 +113,29 @@ Status: `pending`
 ### Dependencies
 
 - Ability to draw a triangle []
-  - renderer loop []
+  - renderer loop job? []
     - Vulkan renderer foundation (setup) []
       - Set up SDL and make sure it's vulkan-ready []
-- engine configuration []
-  - support for cvars []
-    - engine foundation []
-      - `int aperture_main(int argc, char **argv);`
-        - `engine_init()`
-          - Initialize PAL
-          - Initialize workers
-          -
-        - `engine_shutDown()`
-          - Shutdown PAL
+- engine foundation []
+  - `cpu` subsystem as part of PAL [x]
+    - `ap_cpu_getCoreCount()` [x]
+  - `apHashMap` -> hash map implementation (base data struct needed for the config subsys) []
+    - engine configuration: support for configuration via cvars []
+      - engine foundation []
+        - `int aperture_main(int argc, char **argv);` []
+          - `ap_engine_init()` []
+            - Init configuration (cvars) `opts = ap_config_init(argc, argv)` []
+            - Initialize PAL []
+            - Initialize job system and workers []
+          - `ap_engine_enterGameLoop()` []
+            - Queue main jobs []
+            - `ap_job_start()` -> start pumping jobs. Not implemented, `ap_job_schedule` implicitely starts its ... remove that behaviour []
+            - `while(condition);` main thread game loop
+            - `ap_job_join()` []
+          - `ap_engine_shutDown()` []
+            - Shut down job system and workers -> `ap_job_shutDown` []
+            - Shutdown PAL -> `ap_pal_shutDown()` []
+            - Shutdown config subsys []
 
 ### Pending refactor
 
