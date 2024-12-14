@@ -27,21 +27,21 @@
 
 // clang-format off
 #include "aperture/pal/pal_time.h"
-#include "SDL3/SDL_timer.h"
-#include "aperture/types.h"
 #include "pal_internal.h"
 // clang-format on
 
 // ---------------------------------------------------------
 apUInt64 ap_time_getTicksNS(void) {
-    // FIXME: asserts for the usual stuff
-    // FIXME: PAL init
+    // sanity checks
+    AP_ASSERT(ap_pal_wasInit());
+
     return SDL_GetTicksNS();
 }
 
 // ---------------------------------------------------------
 apUInt64 ap_time_getTicks(void) {
-    // FIXME: asserts for the usual stuff
-    // FIXME: PAL init
+    // sanity checks
+    AP_ASSERT(ap_pal_wasInit());
+
     return SDL_GetTicks();
 }

@@ -28,69 +28,64 @@
 // clang-format off
 #include "aperture/pal/pal_core.h"
 #include "aperture/log.h"
+#include "aperture/prereqs.h"
 #include "pal_internal.h"
 // clang-format on
 
-static apBool g_pal_init = false;        // PAL initialization flag
-apMemoryAllocator *g_pal_malloc = NULL;  // memory allocator
+static apBool g_pal_init = false;               // PAL initialization flag
+static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 
 // ---------------------------------------------------------
 apError ap_pal_init(apPALInitParams *params) {
-    // FIXME: consider an assert instead
-    // if PAL has already been initialized, return an error
-    if (g_pal_init) {
-        AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: subsystem already initialized");
-    }
+    // Sanity checks
+    AP_ASSERT(params != NULL);
+    AP_ASSERT(params->core_allocator != NULL);
+    AP_ASSERT(params->gfx_allocator != NULL);
+    AP_ASSERT(g_pal_init == false);
 
     AP_LOG_INFO("PAL: initializing subsystem");
 
     // initialize SDL subsystems
-    if (SDL_Init(SDL_INIT_VIDEO)) {
-        AP_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
-        AP_LOG_DEBUG("SDL_GetVersion = %d", SDL_GetVersion());
-        g_pal_init = true;  // set PAL initialization flag
-        AP_LOG_INFO("PAL: subsystem initialized");
-        return AP_OK;
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
+                      SDL_GetError());
     }
+
+    // print SDL version
+    AP_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
+    AP_LOG_DEBUG("SDL_GetVersion() => %d", SDL_GetVersion());
+
+    g_pal_init = true;  // set PAL initialization flag
+    AP_LOG_INFO("PAL: subsystem initialized");
 
     // set up memory allocators
     g_pal_malloc = params->core_allocator;
     ap_pal_gfxSetMemoryAllocator(params->gfx_allocator);
 
-    AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
-                  SDL_GetError());
+    return AP_OK;
 }
 
 // ---------------------------------------------------------
 apBool ap_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
-apError ap_pal_shutDown(void) {
-    // FIXME: consider an assert instead
-    // if PAL has been initialized, shut down SDL subsystems
-    if (g_pal_init) {
-        AP_LOG_INFO("PAL: shutting down subsystem");
-        SDL_Quit();          // shut down SDL subsystems
-        g_pal_init = false;  // reset PAL initialization flag
+void ap_pal_shutDown(void) {
+    // sanity checks
+    AP_ASSERT(g_pal_init == true);
+    AP_ASSERT(g_pal_malloc != NULL);
 
-        return AP_OK;
-    }
-
-    // if PAL has not been initialized, return an error
-    AP_RETURN_ERR(AP_ERR_PAL_SHUTDOWN, "PAL: subsystem not initialized");
+    AP_LOG_INFO("PAL: shutting down subsystem");
+    SDL_Quit();          // shut down SDL subsystems
+    g_pal_init = false;  // reset PAL initialization flag
 }
 
 // ---------------------------------------------------------
 apError ap_pal_pollEvents(apPALEvent *event) {
     SDL_Event sdl_evt;
 
-    // FIXME: consider an assert instead
-    // if PAL has not been initialized, return an error
-    if (!g_pal_init) {
-        AP_RETURN_ERR(
-            AP_ERR_PAL_POLL_EVENTS,
-            "PAL: Attempted to poll events before PAL was initialized");
-    }
+    // sanity checks
+    AP_ASSERT(g_pal_init == true);
+    AP_ASSERT(g_pal_malloc != NULL);
 
     // poll SDL events
     while (SDL_PollEvent(&sdl_evt)) {

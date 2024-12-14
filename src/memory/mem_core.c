@@ -29,6 +29,7 @@
 
 // clang-format off
 #include "aperture/memory/memory.h"
+#include "aperture/prereqs.h"
 #include "aperture/types.h"
 #include "mem_internal.h"
 // clang-format on
@@ -51,6 +52,9 @@ typedef struct apMemoryAllocator {
 // ---------------------------------------------------------
 apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type) {
+    // sanity check
+    AP_ASSERT(mem_allocator != NULL);
+
     // Allocate memory for the memory allocator
     *mem_allocator = (apMemoryAllocator *)malloc(sizeof(apMemoryAllocator));
 
@@ -86,17 +90,11 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
 // ---------------------------------------------------------
 apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
                       size_t size) {
-    // FIXME: to much overhead (consider asserts)
-
-    // Check if the memory allocator is valid
-    if (mem_allocator == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Memory allocator is NULL");
-    }
-
-    // Check if the memory allocator has a malloc function
-    if (mem_allocator->malloc == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Malloc function is NULL");
-    }
+    // sanity check
+    AP_ASSERT(mem_allocator != NULL);
+    AP_ASSERT(mem_allocator->malloc != NULL);
+    AP_ASSERT(ptr != NULL);
+    AP_ASSERT(size > 0);
 
     // Allocate memory using the malloc function
     *ptr = mem_allocator->malloc(size);
@@ -117,16 +115,10 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
 
 // ---------------------------------------------------------
 apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
-    // FIXME: there's a bit too much overhead here
-    // Check if the memory allocator is valid
-    if (mem_allocator == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Memory allocator is NULL");
-    }
-
-    // Check if the memory allocator has a free function
-    if (mem_allocator->free == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Free function is NULL");
-    }
+    // sanity checks
+    AP_ASSERT(mem_allocator != NULL);
+    AP_ASSERT(mem_allocator->free != NULL);
+    AP_ASSERT(ptr != NULL);
 
     // Free memory using the free function
     mem_allocator->free(ptr);
@@ -143,9 +135,7 @@ apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
 // ---------------------------------------------------------
 apError ap_mem_allocDestroy(apMemoryAllocator *mem_allocator) {
     // Check if the memory allocator is valid
-    if (mem_allocator == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Memory allocator is NULL");
-    }
+    AP_ASSERT(mem_allocator != NULL);
 
     // Free the memory allocator
     free(mem_allocator);

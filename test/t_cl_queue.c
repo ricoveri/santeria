@@ -38,16 +38,6 @@ void test_cl_queueNew(void) {
 }
 
 // ---------------------------------------------------------
-void test_cl_queueDestroy(void) {
-    apQueue* queue = NULL;
-    apError err;
-
-    // test destroying a NULL queue
-    err = ap_cl_queueDestroy(queue);
-    TEST_ASSERT_EQUAL(AP_ERR_CL_QUEUE_DESTROY, err);
-}
-
-// ---------------------------------------------------------
 void test_cl_queueConsistency(void) {
     apQueue* queue;
     apError err;
@@ -82,7 +72,6 @@ void test_cl_queueConsistency(void) {
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_cl_queueNew);
-    RUN_TEST(test_cl_queueDestroy);
     RUN_TEST(test_cl_queueConsistency);
     return UNITY_END();
 }

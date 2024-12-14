@@ -9,6 +9,7 @@
 #include "aperture/error.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal.h"
+#include "aperture/pal/pal_core.h"
 #include "aperture/types.h"
 
 #define GCTX_WIDTH 640               // window width
@@ -16,6 +17,7 @@
 #define GCTX_TITLE "Example Window"  // window title
 
 static apGfxCtx *ctx = NULL;  // graphics context
+static apMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(void) {
@@ -29,6 +31,11 @@ static void shutDown(void) {
 
     // Shutdown the platform abstraction layer.
     ap_pal_shutDown();
+
+    // Destroy the memory allocator.
+    if (allocator != NULL) {
+        ap_mem_allocDestroy(allocator);
+    }
 }
 
 // ---------------------------------------------------------
@@ -36,8 +43,15 @@ int main(void) {
     apError err;  // err
     apPALEvent event;
 
+    // Initialize the memory allocator.
+    err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return -1;
+    }
+
     // Initialize the platform abstraction layer.
-    err = ap_pal_init(NULL);
+    err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
+                                         .gfx_allocator = allocator});
     if (err != AP_OK) {
         shutDown();
         return -1;

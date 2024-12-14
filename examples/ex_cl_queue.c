@@ -9,10 +9,24 @@
 #include "aperture/collection/collection.h"
 #include "aperture/memory/memory.h"
 
+static apQueue* queue = NULL;                // queue
+static apMemoryAllocator* allocator = NULL;  // allocator
+
+// ---------------------------------------------------------
+static void shutDown(void) {
+    // Destroy the queue
+    if (queue != NULL) {
+        ap_cl_queueDestroy(queue);
+    }
+
+    // Destroy the memory allocator
+    if (allocator != NULL) {
+        ap_mem_allocDestroy(allocator);
+    }
+}
+
 int main(void) {
-    apError err;                   // err
-    apQueue* queue;                // queue
-    apMemoryAllocator* allocator;  // allocator
+    apError err;  // err
     // NOLINTNEXTLINE(readability-identifier-length)
     int i;      // iterator
     int* item;  // item
@@ -20,12 +34,14 @@ int main(void) {
     // Create a new memory allocator
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
     if (err != AP_OK) {
+        shutDown();
         return -1;
     }
 
     // Create a new queue
     err = ap_cl_queueNew(&queue, allocator);
     if (err != AP_OK) {
+        shutDown();
         return -1;
     }
 
@@ -35,6 +51,7 @@ int main(void) {
         *item = i;
         err = ap_cl_queueEnqueue(queue, item);
         if (err != AP_OK) {
+            shutDown();
             return -1;
         }
         printf(">> Enqueued item: %d: queue size: %d\n", *item,
@@ -45,6 +62,7 @@ int main(void) {
     for (i = 0; i < 10; i++) {
         err = ap_cl_queueDequeue(queue, (void**)&item);
         if (err != AP_OK) {
+            shutDown();
             return -1;
         }
         printf("<< Dequeued item: %d: queue size: %d\n", *item,
@@ -59,11 +77,6 @@ int main(void) {
         printf("Queue is not empty\n");
     }
 
-    // Destroy the queue
-    err = ap_cl_queueDestroy(queue);
-    if (err != AP_OK) {
-        return -1;
-    }
-
+    shutDown();
     return 0;
 }

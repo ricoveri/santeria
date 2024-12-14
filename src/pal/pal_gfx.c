@@ -27,6 +27,7 @@
 
 // clang-format off
 #include "aperture/pal/pal_gfx.h"
+#include "aperture/prereqs.h"
 #include "pal_internal.h"
 // clang-format on
 
@@ -55,42 +56,15 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
 apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     apGfxCtx *new_ctx;  // new graphics context
 
-    // FIXME: consider assert
-    // check for NULL pointers
-    if (ctx == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
-                      "PAL: Attempted to create a graphics context with a NULL "
-                      "pointer");
-    }
-
-    // FIXME: consider assert
-    // check for NULL options
-    if (opts == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
-                      "PAL: Attempted to create a graphics context with NULL "
-                      "options");
-    }
-
-    // FIXME: assert that PAL was initialized
-    // check if PAL was initialized
-    if (!ap_pal_wasInit()) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
-                      "PAL: Attempted to create a graphics context before PAL "
-                      "was initialized");
-    }
-
-    // FIXME: assert that the memory allocator is set
-    // check if the memory allocator is set
-    if (g_gfx_malloc == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
-                      "PAL: Attempted to create a graphics context without a "
-                      "memory allocator");
-    }
+    // Sanity checks
+    AP_ASSERT(ctx != NULL);
+    AP_ASSERT(opts != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+    AP_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
     ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
 
-    // FIXME: assert that the memory allocator is set
     // check for allocation errors
     if (new_ctx == NULL) {
         *ctx = NULL;
@@ -126,22 +100,9 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
-    // FIXME: consider assert
-    // check for NULL pointers
-    if (ctx == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
-                      "PAL: Attempted to destroy a NULL graphics context");
-    }
-
-    // FIXME: consider assert
-    // check if PAL was initialized
-    if (!ap_pal_wasInit()) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_DESTROY,
-                      "PAL: Attempted to destroy a graphics context before PAL "
-                      "was initialized");
-    }
-
-    // FIXME: assert that the memory allocator is set
+    // sanity checks
+    AP_ASSERT(ctx != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     // destroy the window and the renderer
     if (ctx->window) {
@@ -155,20 +116,9 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
 
 // ---------------------------------------------------------
 apError ap_pal_gfxCtxShow(apGfxCtx *ctx) {
-    // FIXME: consider assert
-    // check for NULL pointers
-    if (ctx == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_SHOW,
-                      "PAL: Attempted to show a NULL graphics context");
-    }
-
-    // FIXME: consider assert
-    // check if PAL was initialized
-    if (!ap_pal_wasInit()) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_SHOW,
-                      "PAL: Attempted to show a graphics context before PAL "
-                      "was initialized");
-    }
+    // sanity checks
+    AP_ASSERT(ctx != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     // show the window
     if (ctx->window) {
