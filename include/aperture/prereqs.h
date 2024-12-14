@@ -67,4 +67,17 @@
 #define APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH(w)
 #endif  // APERTURE_CLANG
 
+/**
+ * @def AP_ASSERT(x)
+ * @brief A macro that wraps the standard assert function.
+ *
+ * This macro is used to perform assertions in the code. If the expression
+ * `x` evaluates to false, the program will terminate and print an error
+ * message.
+ *
+ * @param x The expression to be evaluated.
+ */
+#include <assert.h>
+#define AP_ASSERT(x) assert(x)
+
 #endif  // AP_PREREQS_H

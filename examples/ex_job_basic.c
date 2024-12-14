@@ -40,27 +40,56 @@ void f_job2(apJobContext *ctx) {
     ap_job_halt();
 }
 
-apError test_main(void) {
+static apMemoryAllocator *pal_allocator = NULL;
+static apMemoryAllocator *job_allocator = NULL;
+static apMemoryAllocator *threadpool_allocator = NULL;
+
+static void shutDown(void) {
+    // shut down the job system
+    ap_job_shutDown();
+
+    // shut down the PAL system
+    ap_pal_shutDown();
+
+    // destroy memory allocators
+    if (pal_allocator != NULL) {
+        ap_mem_allocDestroy(pal_allocator);
+    }
+    if (job_allocator != NULL) {
+        ap_mem_allocDestroy(job_allocator);
+    }
+    if (threadpool_allocator != NULL) {
+        ap_mem_allocDestroy(threadpool_allocator);
+    }
+}
+
+int main(void) {
     apError err;
-    apMemoryAllocator *job_allocator = NULL;
-    apMemoryAllocator *threadpool_allocator = NULL;
 
     // Initialize memory allocators
+    err = ap_mem_allocNew(&pal_allocator, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
     err = ap_mem_allocNew(&job_allocator, AP_MALLOC_STDC);
     if (err != AP_OK) {
-        ap_mem_allocDestroy(job_allocator);
-        return err;
+        shutDown();
+        return -1;
     }
 
     err = ap_mem_allocNew(&threadpool_allocator, AP_MALLOC_STDC);
     if (err != AP_OK) {
-        ap_mem_allocDestroy(threadpool_allocator);
-        return err;
+        shutDown();
+        return -1;
     }
 
     // Initialize PAL
-    err = ap_pal_init(NULL);  // use the default memory allocator
+    err = ap_pal_init(&(apPALInitParams){.core_allocator = pal_allocator,
+                                         .gfx_allocator = pal_allocator});
     if (err != AP_OK) {
+        shutDown();
         return err;
     }
 
@@ -70,6 +99,7 @@ apError test_main(void) {
                            .job_malloc = job_allocator,
                            .threadpool_malloc = threadpool_allocator});
     if (err != AP_OK) {
+        shutDown();
         return err;
     }
 
@@ -79,31 +109,21 @@ apError test_main(void) {
         .func = f_job1, .id = 1, .name = "job1", .data = "should I fail?"});
 
     if (err != AP_OK) {
+        shutDown();
         return err;
     }
     err = ap_job_schedule(&(apJobScheduleParams){
         .func = f_job2, .id = 2, .name = "job2", .data = "no, you should not"});
     if (err != AP_OK) {
+        shutDown();
         return err;
     }
 
     // wait for all worker threads to finish
     ap_job_join();
 
-    // shut down the job system
-    ap_job_shutDown();
+    // shut down the whole thing
+    shutDown();
 
-    // shut down the PAL system
-    ap_pal_shutDown();
-
-    // destroy memory allocators
-    ap_mem_allocDestroy(job_allocator);
-    ap_mem_allocDestroy(threadpool_allocator);
-
-    return AP_OK;
-}
-
-int main(void) {
-    test_main();
     return 0;
 }

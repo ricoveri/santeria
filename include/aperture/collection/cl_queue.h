@@ -55,16 +55,15 @@ typedef struct apQueue apQueue;
 apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator);
 
 /**
- * @brief Destroys the specified queue and releases any associated resources.
+ * @brief Destroys the given queue and frees associated resources.
  *
- * This function deallocates the memory and resources associated with the given
- * queue. After calling this function, the queue pointer should not be used
- * unless it is reinitialized.
+ * This function deallocates the memory used by the queue and its elements.
+ * After calling this function, the queue pointer should not be used unless
+ * it is reinitialized.
  *
  * @param queue A pointer to the queue to be destroyed.
- * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cl_queueDestroy(apQueue* queue);
+void ap_cl_queueDestroy(apQueue* queue);
 
 /**
  * @brief Enqueues an item into the specified queue.

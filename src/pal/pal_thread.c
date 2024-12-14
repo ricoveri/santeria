@@ -31,8 +31,10 @@
 #include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
+#include "aperture/prereqs.h"
 #include "aperture/types.h"
 #include "pal_internal.h"
 // clang-format on
@@ -78,6 +80,10 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     apError err;
     apMutex *new_mutex = NULL;
 
+    // sanity checks
+    AP_ASSERT(mutex != NULL);
+    AP_ASSERT(g_threadpool_malloc != NULL);
+
     // allocate memory for the mutex
     err = ap_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
                         sizeof(apMutex));
@@ -101,20 +107,23 @@ apError ap_thread_mutexNew(apMutex **mutex) {
 
 // ---------------------------------------------------------
 void ap_thread_mutexFree(apMutex *mutex) {
-    if (mutex) {
-        // destroy the mutex
-        SDL_DestroyMutex(mutex->mutex);
+    // sanity checks
+    AP_ASSERT(mutex != NULL);
+    AP_ASSERT(g_threadpool_malloc != NULL);
 
-        // free the mutex
-        ap_mem_free(g_threadpool_malloc, mutex);
-    }
+    // destroy the mutex
+    SDL_DestroyMutex(mutex->mutex);
+
+    // free the mutex
+    ap_mem_free(g_threadpool_malloc, mutex);
 }
 
 // ---------------------------------------------------------
 void ap_thread_mutexLock(apMutex *mutex) {
-    if (mutex) {
-        SDL_LockMutex(mutex->mutex);
-    }
+    // sanity checks
+    AP_ASSERT(mutex != NULL);
+
+    SDL_LockMutex(mutex->mutex);
 }
 
 // ---------------------------------------------------------
@@ -138,6 +147,9 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 static int ap_threadpool_worker_fn(void *data) {
     apJob *new_job = NULL;  // new job to be executed
     apJobContext job_ctx;   // context to be passed to the job function
+
+    // sanity checks
+    AP_ASSERT(data != NULL);
 
     // get the worker thread itself
     APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
@@ -177,6 +189,12 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
 // ---------------------------------------------------------
 static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
                                                        apUInt8 worker_id) {
+    // sanity checks
+    AP_ASSERT(worker != NULL);
+    AP_ASSERT(g_threadpool_num_workers > 0);
+    AP_ASSERT(g_threadpool_malloc != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", worker_id);
     worker->thread =
@@ -203,7 +221,12 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 apError ap_threadpool_init(apThreadInitParams *params) {
     apError err;
 
-    // FIXME: consider assert
+    // sanity checks
+    AP_ASSERT(params != NULL);
+    AP_ASSERT(params->malloc != NULL);
+    AP_ASSERT(params->num_workers > 0);
+    AP_ASSERT(ap_pal_wasInit());
+
     // check if the number of workers exceeds the maximum allowed
     if (params->num_workers > AP_THREAD_MAX_WORKERS) {
         AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
@@ -211,12 +234,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
                       AP_THREAD_MAX_WORKERS);
     }
 
-    // FIXME: consider assert
     // set the memory allocator
-    if (!params->malloc) {
-        AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
-                      "valid memory allocator not provided");
-    }
     g_threadpool_malloc = params->malloc;
 
     // Set up the number of workers
@@ -243,6 +261,11 @@ apError ap_threadpool_init(apThreadInitParams *params) {
 // ---------------------------------------------------------
 apError ap_threadpool_start(void) {
     apError err;
+
+    // sanity checks
+    AP_ASSERT(g_threadpool_num_workers > 0);
+    AP_ASSERT(g_threadpool_malloc != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG("starting worker thread(s) ...");
 
@@ -276,7 +299,12 @@ void ap_threadpool_halt(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_shutDown(void) {
+void ap_threadpool_shutDown(void) {
+    // sanity checks
+    AP_ASSERT(g_threadpool_num_workers > 0);
+    AP_ASSERT(g_threadpool_malloc != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
     AP_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
@@ -300,12 +328,15 @@ apError ap_threadpool_shutDown(void) {
 
     // set the active flag to false
     g_threadpool_isActive = false;
-
-    return AP_OK;
 }
 
 // ---------------------------------------------------------
 void ap_threadpool_join(void) {
+    // sanity checks
+    AP_ASSERT(g_threadpool_num_workers > 0);
+    AP_ASSERT(g_threadpool_malloc != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
     AP_LOG_DEBUG("waiting for worker thread(s) to finish ...");
 
     // wait for all worker threads to finish

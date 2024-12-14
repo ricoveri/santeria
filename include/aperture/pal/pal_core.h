@@ -35,7 +35,21 @@
 #include "aperture/types.h"
 // clang-format on
 
-// FIXME: doc me
+/**
+ * @struct apPALInitParams
+ * @brief Structure to hold initialization parameters for the PAL (Platform
+ * Abstraction Layer).
+ *
+ * This structure contains the memory allocators required for initializing the
+ * PAL.
+ *
+ * @var apPALInitParams::core_allocator
+ * Core memory allocator used for general memory allocation within the PAL.
+ *
+ * @var apPALInitParams::gfx_allocator
+ * Graphics core memory allocator used for memory allocation related to graphics
+ * operations within the PAL.
+ */
 typedef struct apPALInitParams {
     apMemoryAllocator *core_allocator;  // core memory allocator
     apMemoryAllocator *gfx_allocator;   // graphics core memory allocator
@@ -76,7 +90,7 @@ apBool ap_pal_wasInit(void);
  * @return apError Returns an error code indicating the success or failure
  *                 of the shutdown operation.
  */
-apError ap_pal_shutDown(void);
+void ap_pal_shutDown(void);
 
 /**
  * @enum apPALEvent
@@ -104,8 +118,7 @@ typedef enum {
  *
  * @param event A pointer to an `apPALEvent` structure that will be filled with
  *              the details of the event if one is found.
- * @return `apError` indicating the success or failure of the operation.
  */
-apError ap_pal_pollEvents(apPALEvent *event);
+void ap_pal_pollEvents(apPALEvent *event);
 
 #endif  // AP_PAL_CORE_H

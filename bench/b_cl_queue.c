@@ -13,21 +13,41 @@
 
 static int pushitem = 0;
 static int *popitem = NULL;
-static apMemoryAllocator *stdc_malloc = NULL;
+static apMemoryAllocator *queue_malloc = NULL;
+static apMemoryAllocator *pal_malloc = NULL;
 static apQueue *queue = NULL;
 
 // ---------------------------------------------------------
 static void b_cl_queue_setUp(void) {
-    // This is run before EACH test
-    ap_mem_allocNew(&stdc_malloc, AP_MALLOC_STDC);
-    ap_cl_queueNew(&queue, stdc_malloc);
+    // Initialize memory allocators
+    ap_mem_allocNew(&queue_malloc, AP_MALLOC_STDC);
+    ap_mem_allocNew(&pal_malloc, AP_MALLOC_STDC);
+
+    // Initialize PAL
+    ap_pal_init(&(apPALInitParams){.core_allocator = pal_malloc,
+                                   .gfx_allocator = pal_malloc});
+
+    // Initialize the queue
+    ap_cl_queueNew(&queue, queue_malloc);
 }
 
 // ---------------------------------------------------------
 static void b_cl_queue_tearDown(void) {
-    // This is run after EACH test
-    ap_cl_queueDestroy(queue);
-    ap_mem_allocDestroy(stdc_malloc);
+    // Destroy the queue
+    if (queue) {
+        ap_cl_queueDestroy(queue);
+    }
+
+    // Destroy PAL
+    ap_pal_shutDown();
+
+    // Destroy memory allocators
+    if (queue_malloc) {
+        ap_mem_allocDestroy(queue_malloc);
+    }
+    if (pal_malloc) {
+        ap_mem_allocDestroy(pal_malloc);
+    }
 }
 
 // ---------------------------------------------------------
@@ -36,6 +56,8 @@ static void b_cl_queue_enqueue(void) { ap_cl_queueEnqueue(queue, &pushitem); }
 // ---------------------------------------------------------
 static void b_cl_queue_dequeue_setUp(void) {
     b_cl_queue_setUp();  // Run the setup function
+
+    // Enqueue some items before running the benchmark
     for (int i = 0; i < BENCH_ITERATIONS; ++i) {
         ap_cl_queueEnqueue(queue, &pushitem);
     }

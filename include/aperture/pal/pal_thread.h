@@ -177,10 +177,7 @@ void ap_threadpool_join(void);
  * This function stops all worker threads from processing any more jobs and
  * waits for them to finish their current tasks. It then frees the worker pool
  * and sets the number of workers to zero.
- *
- * @return An error code indicating the success or failure of the shutdown
- * operation.
  */
-apError ap_threadpool_shutDown(void);
+void ap_threadpool_shutDown(void);
 
 #endif  // AP_PAL_THREAD_H

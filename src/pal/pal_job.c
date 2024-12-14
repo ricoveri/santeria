@@ -31,6 +31,7 @@
 #include "aperture/pal/pal_job.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_thread.h"
 #include "pal_internal.h"
 // clang-format on
@@ -44,16 +45,14 @@ static apMutex *g_jobqueue_mutex = NULL;        // job mutex
 apError ap_job_init(apJobInitParams *params) {
     apError err;
 
-    // verify PAL was initialized
-    if (!ap_pal_wasInit()) {
-        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "PAL not initialized");
-    }
+    // sanity checks
+    AP_ASSERT(params != NULL);
+    AP_ASSERT(params->job_malloc != NULL);
+    AP_ASSERT(params->threadpool_malloc != NULL);
+    AP_ASSERT(params->num_workers > 0);
+    AP_ASSERT(ap_pal_wasInit());
 
     // set the memory allocator
-    if (!params->job_malloc) {
-        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT,
-                      "valid memory allocator not provided");
-    }
     g_job_malloc = params->job_malloc;
 
     AP_LOG_DEBUG("initializing job subsystem: num_workers=%d",
@@ -91,6 +90,13 @@ apError ap_job_init(apJobInitParams *params) {
 apJob *ap_job_dequeue(void) {
     apJob *job = NULL;
 
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
     // mutex lock
     // ------------------
     ap_thread_mutexLock(g_jobqueue_mutex);
@@ -108,6 +114,13 @@ apJob *ap_job_dequeue(void) {
 
 // ---------------------------------------------------------
 void ap_job_destroy(apJob *job) {
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
     // free the job
     ap_mem_free(g_job_malloc, job);
 }
@@ -116,12 +129,15 @@ void ap_job_destroy(apJob *job) {
 apBool ap_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
-static apError ap_job_purgeJobQueue(void) {
+static void ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
-    apError err;
 
-    // FIXME: consider asserts for the usual here
-    // FIXME: init flag, job queue, etc.
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG("purging job queue: current number of outstanding jobs: %d",
                  ap_cl_queueSize(g_job_queue));
@@ -138,21 +154,20 @@ static apError ap_job_purgeJobQueue(void) {
     }
 
     // destroy the job queue
-    err = ap_cl_queueDestroy(g_job_queue);
-    if (err != AP_OK) {
-        return err;
-    }
-
+    ap_cl_queueDestroy(g_job_queue);
     AP_LOG_DEBUG("job queue purged");
-    return AP_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_job_shutDown(void) {
+void ap_job_shutDown(void) {
     AP_LOG_INFO("shutting down job subsystem");
 
-    // FIXME: consider asserts for the usual here
-    // FIXME: init flag, job queue, etc.
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     // shut down the worker thread subsystem
     ap_threadpool_shutDown();  // shut it down, don't mind the error
@@ -165,9 +180,6 @@ apError ap_job_shutDown(void) {
 
     // reset the job subsystem initialization flag
     g_job_init = false;
-
-    // success
-    return AP_OK;
 }
 
 // ---------------------------------------------------------
@@ -175,13 +187,12 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     apError err;  // error code
     apJob *job;   // job
 
-    // FIXME: consider asserts for the usual here
-    // FIXME: init flag, job queue, etc.
-
-    // verify job subsystem was initialized
-    if (!g_job_init) {
-        AP_RETURN_ERR(AP_ERR_PAL_JOB_INIT, "job subsystem not initialized");
-    }
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (ap_threadpool_hasHalted()) {
@@ -226,7 +237,25 @@ apError ap_job_schedule(apJobScheduleParams *params) {
 }
 
 // ---------------------------------------------------------
-void ap_job_join(void) { ap_threadpool_join(); }
+void ap_job_join(void) {
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
+    ap_threadpool_join();
+}
 
 // ---------------------------------------------------------
-void ap_job_halt(void) { ap_threadpool_halt(); }
+void ap_job_halt(void) {
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
+    ap_threadpool_halt();
+}

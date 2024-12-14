@@ -90,18 +90,16 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type);
 
 /**
- * @brief Destroys the specified memory allocator and frees any associated
+ * @brief Destroys the specified memory allocator and releases any associated
  * resources.
  *
- * This function is responsible for properly cleaning up and deallocating any
- * resources associated with the given memory allocator. After calling this
- * function, the memory allocator should no longer be used.
+ * This function is responsible for cleaning up and deallocating any resources
+ * associated with the given memory allocator. After calling this function, the
+ * memory allocator should not be used again.
  *
  * @param mem_allocator A pointer to the memory allocator to be destroyed.
- * @return Returns an error code of type apError indicating the success or
- * failure of the operation.
  */
-apError ap_mem_allocDestroy(apMemoryAllocator *mem_allocator);
+void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator);
 
 /**
  * @brief Allocates a block of memory of the specified size.
@@ -134,9 +132,7 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
  * @param mem_allocator A pointer to the memory allocator used to allocate the
  * memory.
  * @param ptr A pointer to the memory block to be freed.
- * @return An error code of type `apError` indicating the success or failure of
- * the operation.
  */
-apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr);
+void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr);
 
 #endif  // AP_MEMORY_H
