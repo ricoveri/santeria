@@ -66,16 +66,12 @@ int main(void) {
     }
 
     // Show the window.
-    err = ap_pal_gfxCtxShow(ctx);
-    if (err != AP_OK) {
-        shutDown();
-        return -1;
-    }
+    ap_pal_gfxCtxShow(ctx);
 
     // Poll events (this is mostly for input).
     while (true) {
-        err = ap_pal_pollEvents(&event);
-        if (event == AP_PAL_EVT_QUIT || err != AP_OK) {
+        ap_pal_pollEvents(&event);
+        if (event == AP_PAL_EVT_QUIT) {
             break;
         }
     }

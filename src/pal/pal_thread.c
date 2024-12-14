@@ -299,7 +299,7 @@ void ap_threadpool_halt(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_shutDown(void) {
+void ap_threadpool_shutDown(void) {
     // sanity checks
     AP_ASSERT(g_threadpool_num_workers > 0);
     AP_ASSERT(g_threadpool_malloc != NULL);
@@ -328,8 +328,6 @@ apError ap_threadpool_shutDown(void) {
 
     // set the active flag to false
     g_threadpool_isActive = false;
-
-    return AP_OK;
 }
 
 // ---------------------------------------------------------

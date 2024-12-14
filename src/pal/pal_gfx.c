@@ -99,7 +99,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
+void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
     // sanity checks
     AP_ASSERT(ctx != NULL);
     AP_ASSERT(ap_pal_wasInit());
@@ -111,11 +111,10 @@ apError ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
 
     // free the context
     ap_mem_free(g_gfx_malloc, ctx);  // free the context
-    return AP_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxCtxShow(apGfxCtx *ctx) {
+void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     // sanity checks
     AP_ASSERT(ctx != NULL);
     AP_ASSERT(ap_pal_wasInit());
@@ -124,6 +123,4 @@ apError ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     if (ctx->window) {
         SDL_ShowWindow(ctx->window);
     }
-
-    return AP_OK;
 }

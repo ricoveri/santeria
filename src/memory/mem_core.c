@@ -114,7 +114,7 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
 }
 
 // ---------------------------------------------------------
-apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
+void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
     // sanity checks
     AP_ASSERT(mem_allocator != NULL);
     AP_ASSERT(mem_allocator->free != NULL);
@@ -127,19 +127,13 @@ apError ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
     // Decrement the malloc count
     mem_allocator->malloc_count--;
 #endif
-
-    // Return success
-    return AP_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_mem_allocDestroy(apMemoryAllocator *mem_allocator) {
+void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator) {
     // Check if the memory allocator is valid
     AP_ASSERT(mem_allocator != NULL);
 
     // Free the memory allocator
     free(mem_allocator);
-
-    // Return success
-    return AP_OK;
 }

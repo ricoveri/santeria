@@ -78,7 +78,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDestroy(apQueue* queue) {
+void ap_cl_queueDestroy(apQueue* queue) {
     // check for NULL pointers
     AP_ASSERT(queue != NULL);
 
@@ -92,9 +92,6 @@ apError ap_cl_queueDestroy(apQueue* queue) {
     // free the queue
     apMemoryAllocator* tmp = queue->malloc;
     ap_mem_free(tmp, queue);
-
-    // return results
-    return AP_OK;
 }
 
 // ---------------------------------------------------------

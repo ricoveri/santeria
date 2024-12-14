@@ -129,9 +129,8 @@ void ap_job_destroy(apJob *job) {
 apBool ap_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
-static apError ap_job_purgeJobQueue(void) {
+static void ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
-    apError err;
 
     // sanity checks
     AP_ASSERT(g_job_init == true);
@@ -155,17 +154,12 @@ static apError ap_job_purgeJobQueue(void) {
     }
 
     // destroy the job queue
-    err = ap_cl_queueDestroy(g_job_queue);
-    if (err != AP_OK) {
-        return err;
-    }
-
+    ap_cl_queueDestroy(g_job_queue);
     AP_LOG_DEBUG("job queue purged");
-    return AP_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_job_shutDown(void) {
+void ap_job_shutDown(void) {
     AP_LOG_INFO("shutting down job subsystem");
 
     // sanity checks
@@ -186,9 +180,6 @@ apError ap_job_shutDown(void) {
 
     // reset the job subsystem initialization flag
     g_job_init = false;
-
-    // success
-    return AP_OK;
 }
 
 // ---------------------------------------------------------

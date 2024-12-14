@@ -80,7 +80,7 @@ void ap_pal_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_pollEvents(apPALEvent *event) {
+void ap_pal_pollEvents(apPALEvent *event) {
     SDL_Event sdl_evt;
 
     // sanity checks
@@ -92,12 +92,11 @@ apError ap_pal_pollEvents(apPALEvent *event) {
         switch (sdl_evt.type) {
             case SDL_EVENT_QUIT:
                 *event = AP_PAL_EVT_QUIT;
-                return AP_OK;
+                return;
             default:
                 break;
         }
     }
 
     *event = AP_PAL_EVT_NONE;
-    return AP_OK;
 }

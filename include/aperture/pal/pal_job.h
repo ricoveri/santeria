@@ -189,10 +189,7 @@ void ap_job_halt(void);
  * This function shuts down the job system, stopping all worker threads
  * from processing any more jobs and freeing all resources associated with
  * the job system.
- *
- * @return An error code of type apError indicating the success or failure of
- * the shutdown operation.
  */
-apError ap_job_shutDown(void);
+void ap_job_shutDown(void);
 
 #endif  // AP_PAL_JOB_H

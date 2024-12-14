@@ -118,8 +118,7 @@ typedef enum {
  *
  * @param event A pointer to an `apPALEvent` structure that will be filled with
  *              the details of the event if one is found.
- * @return `apError` indicating the success or failure of the operation.
  */
-apError ap_pal_pollEvents(apPALEvent *event);
+void ap_pal_pollEvents(apPALEvent *event);
 
 #endif  // AP_PAL_CORE_H
