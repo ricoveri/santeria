@@ -26,7 +26,6 @@
  */
 
 #include <stdlib.h>
-#include <vcruntime.h>
 
 // clang-format off
 #include "aperture/memory/memory.h"
