@@ -31,6 +31,7 @@
 // clang-format off
 #include "aperture/prereqs.h"
 #include "aperture/collection/cl_queue.h"
+#include "aperture/collection/cl_hashmap.h"
 // clang-format on
 
 #endif  // AP_COLL_H

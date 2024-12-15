@@ -115,12 +115,27 @@ void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator);
  * @param size The size of the memory block to allocate, in bytes.
  *
  * @return An error code indicating the success or failure of the allocation.
- *         Possible values include:
- *         - AP_OK: The memory was successfully allocated.
- *         - AP_ERR_MEM_OOM: There was not enough memory to fulfill the
- *           allocation request.
  */
 apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
+                      size_t size);
+
+/**
+ * @brief Allocates memory for an array of elements and initializes it to zero.
+ *
+ * This function allocates memory for an array of `num` elements, each of `size`
+ * bytes, and initializes all bytes in the allocated memory to zero. The
+ * allocated memory is returned via the `ptr` parameter.
+ *
+ * @param mem_allocator A pointer to the memory allocator to use for the
+ * allocation.
+ * @param ptr A pointer to a pointer where the address of the allocated memory
+ * will be stored.
+ * @param num The number of elements to allocate.
+ * @param size The size of each element in bytes.
+ * @return An error code of type `apError` indicating the success or failure of
+ * the allocation.
+ */
+apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size);
 
 /**

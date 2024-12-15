@@ -1,0 +1,56 @@
+/*
+ * t_hashmap.c
+ * ---------------
+ * Test file for hashmap
+ */
+
+#include "aperture/collection/cl_hashmap.h"
+#include "aperture/memory/memory.h"
+#include "test.h"
+
+// setUp and tearDown are called before and after each test
+// NOTE: these are mandatory functions for the test framework
+
+#define HMAP_SIZE 10
+apMemoryAllocator *g_malloc;
+apHashMap *g_hmap;
+
+// ---------------------------------------------------------
+void setUp(void) {
+    // This is run before EACH test
+    ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
+    ap_cl_hmapNew(&g_hmap, HMAP_SIZE, g_malloc);
+}
+
+// ---------------------------------------------------------
+void tearDown(void) {
+    // This is run after EACH test
+    ap_cl_hmapDestroy(g_hmap);
+    ap_mem_allocDestroy(g_malloc);
+}
+
+// ---------------------------------------------------------
+void test_cl_hashmap(void) {
+    // test ap_cl_hmapNew
+    TEST_ASSERT_EQUAL(HMAP_SIZE, ap_cl_hmapGetSize(g_hmap));
+
+    // test ap_cl_hmapInsert
+    int value = 42;
+    ap_cl_hmapUpsert(g_hmap, "key", &value);
+    int *result;
+    ap_cl_hmapGet(g_hmap, "key", (void **)&result);
+    TEST_ASSERT_EQUAL(42, *result);
+
+    // test ap_cl_hmapRemove
+    int res;
+    ap_cl_hmapRemove(g_hmap, "key");
+    apError err = ap_cl_hmapGet(g_hmap, "key", (void *)&res);
+    TEST_ASSERT_EQUAL(AP_ERR_CL_HMAP_REMOVE, err);
+}
+
+// ---------------------------------------------------------
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_cl_hashmap);
+    return UNITY_END();
+}

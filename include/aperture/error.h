@@ -64,6 +64,9 @@ typedef enum {
     AP_ERR_CL_QUEUE_DESTROY,  // Error destroying a queue
     AP_ERR_CL_QUEUE_ENQUEUE,  // Error enqueuing an item
     AP_ERR_CL_QUEUE_DEQUEUE,  // Error dequeuing an item
+    AP_ERR_CL_HMAP_NEW,       // Error creating a new hash map
+    AP_ERR_CL_HMAP_INSERT,    // Error inserting an item into a hash map
+    AP_ERR_CL_HMAP_REMOVE,    // Error removing an item from a hash map
 } apError;
 
 /**

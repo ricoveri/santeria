@@ -26,6 +26,7 @@
  */
 
 #include <stdlib.h>
+#include <vcruntime.h>
 
 // clang-format off
 #include "aperture/memory/memory.h"
@@ -82,6 +83,34 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
             break;
     }
     APERTURE_CLANG_SUPPRESS_WARNING_POP
+
+    // Return success
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
+                      size_t size) {
+    // sanity check
+    AP_ASSERT(mem_allocator != NULL);
+    AP_ASSERT(mem_allocator->malloc != NULL);
+    AP_ASSERT(num > 0);
+    AP_ASSERT(size > 0);
+
+    // Calculate the total size
+    size_t total_size = num * size;
+
+    // Allocate memory using the malloc function
+    *ptr = mem_allocator->malloc(total_size);
+
+    // Check if memory allocation was successful
+    if (*ptr == NULL) {
+        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Failed to allocate memory");
+    }
+
+    // Zero out the memory
+    AP_MEM_ZERO(*ptr, total_size);
+    // memset(*ptr, 0, total_size);
 
     // Return success
     return AP_OK;
