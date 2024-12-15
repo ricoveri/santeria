@@ -65,7 +65,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     // zero out the memory
     // this will set all pointers to NULL
     // also sets the size to 0
-    AP_MEM_ZERO(new_queue, apQueue);
+    AP_MEM_ZERO(new_queue, sizeof(apQueue));
 
     // assign the allocator
     new_queue->malloc = allocator;

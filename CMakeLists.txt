@@ -31,6 +31,7 @@ endif()
 # See: vcpkg.json
 # ###########################
 find_package(SDL3 CONFIG REQUIRED)
+find_package(xxHash CONFIG REQUIRED)
 
 # -------------------------------------------------------
 # Configuration header
@@ -94,7 +95,7 @@ target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
 
 # Libraries and dependencies
 target_link_libraries(
-    ${APERTURE_LIB_NAME} PRIVATE SDL3::SDL3)
+    ${APERTURE_LIB_NAME} PRIVATE xxHash::xxhash SDL3::SDL3)
 
 # -------------------------------------------------------
 
