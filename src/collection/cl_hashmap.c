@@ -32,23 +32,58 @@
 
 // clang-format off
 #include "aperture/collection/cl_hashmap.h"
+#include "aperture/math/math.h"
 #include "aperture/error.h"
+#include "aperture/math/math_numbers.h"
 // clang-format on
 
-// FIXME: doc me
+/**
+ * @struct apHashMapNode
+ * @brief Represents a node in the hash map.
+ *
+ * This structure defines a node in the hash map, containing a hash value,
+ * a pointer to the value, and a pointer to the next node in the chain.
+ *
+ * @var apHashMapNode::hash
+ * The hash value associated with the node.
+ *
+ * @var apHashMapNode::value
+ * A pointer to the value stored in the node.
+ *
+ * @var apHashMapNode::next
+ * A pointer to the next node in the chain.
+ */
 typedef struct apHashMapNode {
     XXH64_hash_t hash;
     void* value;
     struct apHashMapNode* next;
 } apHashMapNode;
 
+/**
+ * @struct apHashMap
+ * @brief A structure representing a hash map.
+ *
+ * This structure is used to store key-value pairs in a hash map.
+ *
+ * @var apHashMap::nodes
+ * Pointer to an array of pointers to hash map nodes.
+ *
+ * @var apHashMap::size
+ * The current number of elements in the hash map.
+ *
+ * @var apHashMap::original_size
+ * The initial size of the hash map.
+ *
+ * @var apHashMap::allocator
+ * Pointer to a memory allocator used for managing memory allocations.
+ */
 typedef struct apHashMap {
     apHashMapNode** nodes;
-    size_t size;
+    size_t size;  // current size of the hash map (it is normally resized to the
+                  // closest prime number)
+    size_t original_size;
     apMemoryAllocator* allocator;
 } apHashMap;
-
-// FIXME: doc me
 
 /**
  * @brief Computes the hash value for a given key using the XXH64 algorithm.
@@ -83,11 +118,19 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
                       "CL: Failed to allocate memory for the hash map");
     }
 
-    new_hmap->size = size;            // set the size of the hash map
+    /**
+     * Sets the size of the hash map to the closest prime number to the given
+     * size. This is done to resize the node table in order to avoid
+     * "clustering" of nodes colliding into the same index.
+     */
+    new_hmap->size =
+        ap_math_getClosestPrime(size);  // set the size of the hash map
+
+    new_hmap->original_size = size;   // set the original size of the hash map
     new_hmap->allocator = allocator;  // set the allocator
 
     // allocate memory for the hash map nodes
-    err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, size,
+    err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
                         sizeof(apHashMapNode*));
     if (err != AP_OK) {
         ap_mem_free(allocator, new_hmap);
@@ -286,5 +329,5 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
 // ---------------------------------------------------------
 size_t ap_cl_hmapGetSize(apHashMap* hmap) {
     AP_ASSERT(hmap != NULL);
-    return hmap->size;
+    return hmap->original_size;
 }
