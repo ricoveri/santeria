@@ -66,7 +66,7 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
     }
 
     // Zero out the memory allocator
-    AP_MEM_ZERO(*mem_allocator, apMemoryAllocator);
+    AP_MEM_ZERO(*mem_allocator, sizeof(apMemoryAllocator));
 
     // Initialize the memory allocator based on the type
     APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
@@ -110,7 +110,6 @@ apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
 
     // Zero out the memory
     AP_MEM_ZERO(*ptr, total_size);
-    // memset(*ptr, 0, total_size);
 
     // Return success
     return AP_OK;

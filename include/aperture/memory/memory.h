@@ -41,9 +41,9 @@
  * This macro sets all bytes in the memory block pointed to by `ptr` to zero.
  *
  * @param ptr Pointer to the memory block to be zeroed.
- * @param t Type of the memory block.
+ * @param size The size of the memory block in bytes.
  */
-#define AP_MEM_ZERO(ptr, t) memset(ptr, 0, sizeof(t))
+#define AP_MEM_ZERO(ptr, size) memset(ptr, 0, size)
 
 /**
  * @typedef apMemoryAllocator

@@ -83,8 +83,8 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
                       "CL: Failed to allocate memory for the hash map");
     }
 
-    new_hmap->size = size;
-    new_hmap->allocator = allocator;
+    new_hmap->size = size;            // set the size of the hash map
+    new_hmap->allocator = allocator;  // set the allocator
 
     // allocate memory for the hash map nodes
     err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, size,
