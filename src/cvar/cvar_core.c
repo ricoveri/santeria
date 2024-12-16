@@ -113,9 +113,7 @@ static inline void ap_cvar_purge(void) {
         apConfigVariable *cvar = (apConfigVariable *)ap_cl_hmapIterGet(itr);
 
         // deallocate the cvar
-        if (cvar) {
-            ap_mem_free(g_cvar_malloc, cvar);
-        }
+        ap_mem_free(g_cvar_malloc, cvar);
     }
 }
 
