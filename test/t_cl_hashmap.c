@@ -31,7 +31,7 @@ void tearDown(void) {
 
 // ---------------------------------------------------------
 void test_cl_hashmap(void) {
-    // test ap_cl_hmapNew
+    // test ap_cl_hmapNew and ap_cl_hmapGetSize
     TEST_ASSERT_EQUAL(HMAP_SIZE, ap_cl_hmapGetSize(g_hmap));
 
     // test ap_cl_hmapInsert
@@ -59,13 +59,17 @@ void test_cl_hashmap_iterations(void) {
     ap_cl_hmapUpsert(g_hmap, "key4", &value);
     ap_cl_hmapUpsert(g_hmap, "key5", &value);
 
+    // NOLINTNEXTLINE(readability-identifier-length)
+    int i = 0;
     for (apHashMapIterator *iter = ap_cl_hmapIterBegin(g_hmap);
          !ap_cl_hmapIterEnd(iter); ap_cl_hmapIterNext(iter)) {
         int *result = ap_cl_hmapIterGet(iter);
-        if (result) {
-            TEST_ASSERT_EQUAL(42, *result);
-        }
+        TEST_ASSERT_EQUAL(42, *result);
+        i++;
     }
+
+    // test the number of iterations
+    TEST_ASSERT_EQUAL(5, i);
 }
 
 // ---------------------------------------------------------

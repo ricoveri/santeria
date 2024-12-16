@@ -373,6 +373,11 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
     itr->node = hmap->nodes[0];
     itr->hmap = hmap;
 
+    // if the first node is NULL, move to the next available node
+    if (!itr->node) {
+        ap_cl_hmapIterNext(itr);
+    }
+
     return itr;
 }
 
@@ -383,8 +388,8 @@ void ap_cl_hmapIterNext(apHashMapIterator* iter) {
 
     apHashMap* hmap = iter->hmap;
 
-    // move to the next node in the linked list
-    if (iter->node != NULL) {
+    // move to the next available node in the index's linked list
+    if (iter->node != NULL && iter->node->next != NULL) {
         iter->node = iter->node->next;
         return;
     }
@@ -418,8 +423,5 @@ apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
 // ---------------------------------------------------------
 void* ap_cl_hmapIterGet(apHashMapIterator* iter) {
     AP_ASSERT(iter != NULL);
-    if (iter->node) {
-        return iter->node->value;
-    }
-    return NULL;
+    return iter->node->value;
 }
