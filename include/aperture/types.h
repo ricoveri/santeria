@@ -45,12 +45,18 @@ typedef uint16_t apUInt16;
 typedef uint32_t apUInt32;
 typedef uint64_t apUInt64;
 
+// Floating point types
+typedef float apFloat32;
+typedef double apFloat64;
+typedef long double apFloat128;
+
 /**
  * @brief Represents a color with red, green, and blue components.
  *
  * This structure is used to define a color in terms of its red, green, and blue
  * components, each represented by an 8-bit unsigned integer.
  */
+// FIXME: move me
 typedef struct {
     apUInt8 red;
     apUInt8 green;

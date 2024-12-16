@@ -67,6 +67,15 @@ typedef enum {
     AP_ERR_CL_HMAP_NEW,       // Error creating a new hash map
     AP_ERR_CL_HMAP_INSERT,    // Error inserting an item into a hash map
     AP_ERR_CL_HMAP_REMOVE,    // Error removing an item from a hash map
+    AP_ERR_CL_HMAP_GET,       // Error getting an item from a hash map
+
+    // Configuration variable errors (see: cvar.h)
+    // ---------------------------------------------------------
+    AP_ERR_CVAR_INIT,       // Error initializing configuration variables
+    AP_ERR_CVAR_NOT_FOUND,  // Configuration variable not found
+    AP_ERR_CVAR_SET,        // Error setting a configuration variable
+    AP_ERR_CVAR_INTEGRITY,  // Error checking the integrity of a configuration
+                            // variable
 } apError;
 
 /**
