@@ -418,5 +418,8 @@ apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
 // ---------------------------------------------------------
 void* ap_cl_hmapIterGet(apHashMapIterator* iter) {
     AP_ASSERT(iter != NULL);
-    return iter->node->value;
+    if (iter->node) {
+        return iter->node->value;
+    }
+    return NULL;
 }

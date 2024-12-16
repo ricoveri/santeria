@@ -173,11 +173,11 @@ apBool ap_cl_hmapIterEnd(apHashMapIterator* iter);
  * This function returns a pointer to the value associated with the current
  * key-value pair that the iterator is pointing to in the hashmap.
  *
- * @param iter A pointer to an apHashMapIterator structure that represents the
- *             current position in the hashmap.
- * @return A void pointer to the value at the current iterator position. If the
- *         iterator is invalid or points to the end of the hashmap, the return
- *         value is undefined.
+ * @param iter A pointer to the hashmap iterator.
+ * @return A pointer to the value at the current iterator position, or NULL.
+ * A return value of NULL is not an indication of an error nor that the iterator
+ * has reached the end of the hashmap. In order to know if the iterator has
+ * reached the end, use ap_cl_hmapIterEnd.
  */
 void* ap_cl_hmapIterGet(apHashMapIterator* iter);
 #endif  // AP_CL_HMAP_H
