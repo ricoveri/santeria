@@ -36,8 +36,13 @@
 #include "aperture/types.h"
 // clang-format on
 
+#define AP_CVAR_MAX_NAME_LEN 64
+#define AP_CVAR_MAP_SIZE 128
+#define AP_CVAR_MAX_STR_SIZE 64
+
 typedef apInt32 apConfigVariableInt;
 typedef apFloat32 apConfigVariableFloat;
+typedef char apConfigVariableString[AP_CVAR_MAX_STR_SIZE];
 
 typedef struct apConfigInitParams {
     apMemoryAllocator *mem_allocator;  // memory allocator
@@ -84,7 +89,7 @@ apError ap_cvar_getInt(const char *name, apInt32 *value);
 // get a cvar (float)
 apError ap_cvar_getFloat(const char *name, apFloat32 *value);
 // get a cvar (string)
-apError ap_cvar_getString(const char *name, char *value);
+apError ap_cvar_getString(const char *name, apConfigVariableString value);
 // get a cvar (bool)
 apError ap_cvar_getBool(const char *name, apBool *value);
 

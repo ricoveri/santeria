@@ -20,20 +20,18 @@
  */
 
 /*
- * cvar.c
+ * cvar_core.c
  * ---------------
- * Configuration variables
+ * Configuration variables (core functionality)
  */
+
+#include <string.h>
 
 // clang-format off
 #include "aperture/cvar/cvar_core.h"
 #include "aperture/collection/cl_hashmap.h"
 #include "aperture/log.h"
 // clang-format on
-
-#define AP_CVAR_MAX_NAME_LEN 64
-#define AP_CVAR_MAP_SIZE 128
-#define AP_CVAR_MAX_STR_SIZE 64
 
 /**
  * @union apConfigVariableValue
@@ -46,7 +44,7 @@
 typedef union apConfigVariableValue {
     apConfigVariableInt i;
     apConfigVariableFloat f;
-    char s[AP_CVAR_MAX_STR_SIZE];
+    apConfigVariableString s;
     apBool b;
 } apConfigVariableValue;
 
@@ -154,10 +152,11 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     // set up the new cvar
     AP_MEM_ZERO(new_cvar, sizeof(apConfigVariable));  // set up mem
 
-    AP_MEM_COPY(new_cvar->name, params->name,
-                AP_CVAR_MAX_NAME_LEN);  // name
-    new_cvar->type = params->type;      // type
-    new_cvar->flags = params->flags;    // flags
+    // name: dest_size is assumed to be AP_CVAR_MAX_NAME_LEN
+    strncpy_s(new_cvar->name, AP_CVAR_MAX_NAME_LEN, params->name,
+              AP_CVAR_MAX_NAME_LEN);
+    new_cvar->type = params->type;    // type
+    new_cvar->flags = params->flags;  // flags
 
     // value
     switch (params->type) {
@@ -168,8 +167,10 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
             new_cvar->value.f = *(apConfigVariableFloat *)params->value;
             break;
         case AP_CVAR_STRING:
-            AP_MEM_COPY(new_cvar->value.s, (char *)params->value,
-                        AP_CVAR_MAX_STR_SIZE);
+            // set the string value: dest_size is assumed to be
+            // AP_CVAR_MAX_STR_SIZE
+            strncpy_s(new_cvar->value.s, AP_CVAR_MAX_STR_SIZE,
+                      (char *)params->value, AP_CVAR_MAX_STR_SIZE);
             break;
         case AP_CVAR_BOOL:
             new_cvar->value.b = *(apBool *)params->value;
@@ -252,7 +253,10 @@ static inline apError ap_cvar_set(const char *name, void *value,
             cvar->value.f = *(apConfigVariableFloat *)value;
             break;
         case AP_CVAR_STRING:
-            AP_MEM_COPY(cvar->value.s, (char *)value, AP_CVAR_MAX_STR_SIZE);
+            // set the string value: dest_size is assumed to be
+            // AP_CVAR_MAX_STR_SIZE
+            strncpy_s(cvar->value.s, AP_CVAR_MAX_STR_SIZE, (char *)value,
+                      AP_CVAR_MAX_STR_SIZE);
             break;
         case AP_CVAR_BOOL:
             cvar->value.b = *(apBool *)value;
@@ -287,7 +291,7 @@ static inline apError ap_cvar_get(const char *name, void *value,
     AP_ASSERT(g_cvar_init);
     AP_ASSERT(g_cvar_map);
 
-    apConfigVariable *cvar;
+    apConfigVariable *cvar = NULL;
 
     // check if the cvar exists
     if (!ap_cvar_exists(name)) {
@@ -312,7 +316,10 @@ static inline apError ap_cvar_get(const char *name, void *value,
             *(apConfigVariableFloat *)value = cvar->value.f;
             break;
         case AP_CVAR_STRING:
-            AP_MEM_COPY((char *)value, cvar->value.s, AP_CVAR_MAX_STR_SIZE);
+            // retrieve the string value: dest_size is assumed to be
+            // AP_CVAR_MAX_STR_SIZE
+            strncpy_s((char *)value, AP_CVAR_MAX_STR_SIZE, cvar->value.s,
+                      AP_CVAR_MAX_STR_SIZE);
             break;
         case AP_CVAR_BOOL:
             *(apBool *)value = cvar->value.b;
@@ -353,7 +360,7 @@ apError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value) {
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_getString(const char *name, char *value) {
+apError ap_cvar_getString(const char *name, apConfigVariableString value) {
     return ap_cvar_get(name, value, AP_CVAR_STRING);
 }
 
