@@ -72,6 +72,19 @@ apError ap_cvar_init(apConfigInitParams *params) {
     AP_ASSERT(params->mem_allocator != NULL);
 
     apError err;
+    apConfigOptions options = {0};  // argument parsing options
+
+    // parse arguments (FIXME: implement this)
+    if (params->parse_cmd_line) {
+        AP_ASSERT(params->argc > 0);
+        AP_ASSERT(params->argv != NULL);
+
+        // parse arguments
+        err = ap_cvar_parseArgs(params->argc, params->argv, &options);
+        if (err != AP_OK) {
+            return err;
+        }
+    }
 
     // create hashmap
     err = ap_cl_hmapNew(&g_cvar_map, AP_CVAR_MAP_SIZE, params->mem_allocator);
@@ -79,26 +92,46 @@ apError ap_cvar_init(apConfigInitParams *params) {
         return err;
     }
 
-    // parse arguments (FIXME: implement this)
-    if (params->parse_cmd_line) {
-        AP_ASSERT(params->argc > 0);
-        AP_ASSERT(params->argv != NULL);
+    // setup default values
+    if (params->setup_defaults) {
+        ap_cvar_setDefaults();
     }
+
+    // set up cvars from config file
+    // ---------------------------------------------------------
+    // it prioritizes the config file passed as part of the parameters
+    // over the one passed as part via command line arguments
+    if (params->config_file != NULL) {
+        // set up from config file
+        err = ap_cvar_setFromConfigFile(params->config_file);
+        if (err != AP_OK) {
+            // it is not a deal breaker if the config file is not found or
+            // cannot be read
+            AP_LOG_WARN("cvar: failed to set up from config file: %s",
+                        params->config_file);
+        }
+    } else if (options.config_file != NULL) {
+        // set up from config file
+        err = ap_cvar_setFromConfigFile(options.config_file);
+        if (err != AP_OK) {
+            // it is not a deal breaker if the config file is not found or
+            // cannot be read
+            AP_LOG_WARN("cvar: failed to set up from config file: %s",
+                        params->config_file);
+        }
+    } else {
+        AP_LOG_WARN("cvar: no configuration file specified");
+    }
+
+    AP_LOG_DEBUG("cvar: initialized: max capacity: %d", AP_CVAR_MAP_SIZE);
+    AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
+    AP_LOG_DEBUG("cvar: max string length: %d", AP_CVAR_MAX_STR_SIZE);
 
     // set the init flag
     g_cvar_init = true;
 
     // set the malloc pointer
     g_cvar_malloc = params->mem_allocator;
-
-    // setup default values (FIXME: implement this)
-    if (params->setup_defaults) {
-        ap_cvar_setDefaults();
-    }
-
-    AP_LOG_DEBUG("cvar: initialized: max capacity: %d", AP_CVAR_MAP_SIZE);
-    AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
-    AP_LOG_DEBUG("cvar: max string length: %d", AP_CVAR_MAX_STR_SIZE);
 
     return AP_OK;
 }
