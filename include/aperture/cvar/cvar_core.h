@@ -36,16 +36,37 @@
 #include "aperture/types.h"
 // clang-format on
 
-// FIXME: doc me
+// cvar limits
+#define AP_CVAR_MAX_NAME_LEN 64  // maximum length of a cvar name
+#define AP_CVAR_MAP_SIZE 128     // maximum number of cvars
+#define AP_CVAR_MAX_STR_SIZE 64  // maximum length of a cvar string
 
-#define AP_CVAR_MAX_NAME_LEN 64
-#define AP_CVAR_MAP_SIZE 128
-#define AP_CVAR_MAX_STR_SIZE 64
+// cvar flags
+#define AP_CVAR_READONLY 0x01  // read-only cvar
+#define AP_CVAR_ARCHIVE 0x02   // archive cvar (save to config file)
 
+/**
+ * @typedef apConfigVariableInt
+ * @brief A type definition for a 32-bit integer configuration variable.
+ */
 typedef apInt32 apConfigVariableInt;
+
+/**
+ * @typedef apConfigVariableFloat
+ * @brief A type definition for a 32-bit floating-point configuration variable.
+ */
 typedef apFloat32 apConfigVariableFloat;
+
+/**
+ * @typedef apConfigVariableString
+ * @brief A type definition for a string configuration variable.
+ */
 typedef char apConfigVariableString[AP_CVAR_MAX_STR_SIZE];
 
+/**
+ * @brief Structure representing a configuration variable in the Aperture
+ * project.
+ */
 typedef struct apConfigInitParams {
     apMemoryAllocator *mem_allocator;  // memory allocator
     char *argv;                        // command line arguments
@@ -55,6 +76,10 @@ typedef struct apConfigInitParams {
     char *config_file;                 // configuration file
 } apConfigInitParams;
 
+/**
+ * @brief Structure representing a configuration variable in the Aperture
+ * project.
+ */
 typedef enum apConfigVariableType {
     AP_CVAR_INT = 0,
     AP_CVAR_FLOAT,
@@ -62,6 +87,10 @@ typedef enum apConfigVariableType {
     AP_CVAR_BOOL
 } apConfigVariableType;
 
+/**
+ * @brief Structure representing a configuration variable in the Aperture
+ * project.
+ */
 typedef struct apConfigVariableRegisterParams {
     const char *name;           // name of the cvar
     const char *info;           // information about the cvar
@@ -70,32 +99,146 @@ typedef struct apConfigVariableRegisterParams {
     void *value;                // value of the cvar
 } apConfigVariableRegisterParams;
 
-#define AP_CVAR_READONLY 0x01
-#define AP_CVAR_ARCHIVE 0x02
-
+/**
+ * @brief Initializes the configuration variables (cvars) system.
+ *
+ * This function sets up the cvars system using the provided initialization
+ * parameters.
+ *
+ * @param params A pointer to an apConfigInitParams structure containing the
+ * initialization parameters.
+ * @return An apError code indicating the success or failure of the
+ * initialization.
+ */
 apError ap_cvar_init(apConfigInitParams *params);
+
+/**
+ * @brief Shuts down the cvar (console variable) system.
+ *
+ * This function is responsible for cleaning up and releasing any resources
+ * associated with the cvar system. It should be called during the shutdown
+ * process of the application to ensure proper cleanup.
+ */
 void ap_cvar_shutDown(void);
 
-// register a cvar
+/**
+ * @brief Registers a configuration variable with the given parameters.
+ *
+ * This function registers a configuration variable using the provided
+ * parameters. It is used to add new configuration variables to the system.
+ *
+ * @param params A pointer to a structure containing the parameters for
+ *               registering the configuration variable.
+ *
+ * @return Returns an error code of type apError indicating the success or
+ *         failure of the registration process.
+ */
 apError ap_cvar_register(apConfigVariableRegisterParams *params);
+
+/**
+ * @brief Checks if a console variable (cvar) with the given name exists.
+ *
+ * @param name The name of the cvar to check.
+ * @return apBool True if the cvar exists, false otherwise.
+ */
 apBool ap_cvar_exists(const char *name);
 
-// set a cvar (int)
+/**
+ * @brief Sets the value of a console variable (cvar) to an integer.
+ *
+ * This function sets the value of a console variable identified by its name
+ * to the specified integer value.
+ *
+ * @param name The name of the console variable to set.
+ * @param value The integer value to set the console variable to.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the operation.
+ */
 apError ap_cvar_setInt(const char *name, apInt32 value);
-// set a cvar (float)
+
+/**
+ * @brief Sets the value of a console variable (cvar) of type float.
+ *
+ * This function assigns a new floating-point value to a console variable
+ * identified by its name.
+ *
+ * @param name The name of the console variable to set.
+ * @param value The new floating-point value to assign to the console variable.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the operation.
+ */
 apError ap_cvar_setFloat(const char *name, apFloat32 value);
-// set a cvar (string)
+
+/**
+ * @brief Sets the value of a console variable (cvar) as a string.
+ *
+ * This function assigns a new string value to the specified console variable.
+ *
+ * @param name The name of the console variable to set.
+ * @param value The new string value to assign to the console variable.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the operation.
+ */
 apError ap_cvar_setString(const char *name, const char *value);
-// set a cvar (bool)
+
+/**
+ * @brief Sets the value of a boolean console variable.
+ *
+ * This function sets the value of a console variable identified by its name to
+ * the specified boolean value.
+ *
+ * @param name The name of the console variable to set.
+ * @param value The boolean value to set the console variable to.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the operation.
+ */
 apError ap_cvar_setBool(const char *name, apBool value);
 
-// get a cvar (int)
+/**
+ * @brief Retrieves the integer value of a console variable (cvar) by its name.
+ *
+ * This function searches for a console variable with the specified name and
+ * retrieves its integer value if it exists.
+ *
+ * @param name The name of the console variable to retrieve.
+ * @param value A pointer to an integer where the value of the console variable
+ * will be stored.
+ * @return An error code indicating the success or failure of the operation.
+ */
 apError ap_cvar_getInt(const char *name, apInt32 *value);
-// get a cvar (float)
+
+/**
+ * @brief Retrieves the value of a console variable (cvar) as a floating-point
+ * number.
+ *
+ * This function searches for a console variable by its name and retrieves its
+ * value as a 32-bit floating-point number. The retrieved value is stored in the
+ * location pointed to by the `value` parameter.
+ *
+ * @param name The name of the console variable to retrieve.
+ * @param value A pointer to a 32-bit floating-point variable where the
+ * retrieved value will be stored.
+ * @return An error code of type `apError` indicating the success or failure of
+ * the operation.
+ */
 apError ap_cvar_getFloat(const char *name, apFloat32 *value);
-// get a cvar (string)
+
+/**
+ * @brief Retrieves the value of a configuration variable as a string.
+ *
+ * @param name The name of the configuration variable to retrieve.
+ * @param value A structure to store the retrieved string value.
+ * @return An error code indicating the success or failure of the operation.
+ */
 apError ap_cvar_getString(const char *name, apConfigVariableString value);
-// get a cvar (bool)
+
+/**
+ * @brief Retrieves the boolean value of a console variable (cvar) by its name.
+ *
+ * @param name The name of the console variable to retrieve.
+ * @param value A pointer to an apBool where the retrieved value will be stored.
+ * @return An apError indicating the success or failure of the operation.
+ */
 apError ap_cvar_getBool(const char *name, apBool *value);
 
 #endif  // AP_CVAR_CORE_H
