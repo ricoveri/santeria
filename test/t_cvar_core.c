@@ -109,6 +109,14 @@ void test_cvar_string(void) {
     TEST_ASSERT_EQUAL(AP_OK, ap_cvar_getString("test_string", s2));
 
     TEST_ASSERT_EQUAL_STRING(s, s2);
+
+    // what if I try to set a string longer than AP_CVAR_MAX_STR_SIZE?
+    char s3[AP_CVAR_MAX_STR_SIZE + 1];
+    memset(s3, 'a', AP_CVAR_MAX_STR_SIZE);
+    s3[AP_CVAR_MAX_STR_SIZE] = '\0';
+    TEST_ASSERT_EQUAL(AP_ERR_CVAR_INTEGRITY,
+                      ap_cvar_setString("test_string", s3));
+
     // NOLINTEND(readability-identifier-length)
 }
 

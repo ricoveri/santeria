@@ -253,6 +253,10 @@ static inline apError ap_cvar_set(const char *name, void *value,
             cvar->value.f = *(apConfigVariableFloat *)value;
             break;
         case AP_CVAR_STRING:
+            // check if the string is too long
+            if (strlen((char *)value) >= AP_CVAR_MAX_STR_SIZE) {
+                AP_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "string too long");
+            }
             // set the string value: dest_size is assumed to be
             // AP_CVAR_MAX_STR_SIZE
             strncpy_s(cvar->value.s, AP_CVAR_MAX_STR_SIZE, (char *)value,
