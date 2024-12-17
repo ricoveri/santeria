@@ -113,7 +113,7 @@ typedef struct apConfigVariableRegisterParams {
 apError ap_cvar_init(apConfigInitParams *params);
 
 /**
- * @brief Shuts down the cvar (console variable) system.
+ * @brief Shuts down the cvar (configuration variable) system.
  *
  * This function is responsible for cleaning up and releasing any resources
  * associated with the cvar system. It should be called during the shutdown
@@ -136,7 +136,7 @@ void ap_cvar_shutDown(void);
 apError ap_cvar_register(apConfigVariableRegisterParams *params);
 
 /**
- * @brief Checks if a console variable (cvar) with the given name exists.
+ * @brief Checks if a configuration variable (cvar) with the given name exists.
  *
  * @param name The name of the cvar to check.
  * @return apBool True if the cvar exists, false otherwise.
@@ -144,78 +144,81 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params);
 apBool ap_cvar_exists(const char *name);
 
 /**
- * @brief Sets the value of a console variable (cvar) to an integer.
+ * @brief Sets the value of a configuration variable (cvar) to an integer.
  *
- * This function sets the value of a console variable identified by its name
- * to the specified integer value.
+ * This function sets the value of a configuration variable identified by its
+ * name to the specified integer value.
  *
- * @param name The name of the console variable to set.
- * @param value The integer value to set the console variable to.
+ * @param name The name of the configuration variable to set.
+ * @param value The integer value to set the configuration variable to.
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
 apError ap_cvar_setInt(const char *name, apInt32 value);
 
 /**
- * @brief Sets the value of a console variable (cvar) of type float.
+ * @brief Sets the value of a configuration variable (cvar) of type float.
  *
- * This function assigns a new floating-point value to a console variable
+ * This function assigns a new floating-point value to a configuration variable
  * identified by its name.
  *
- * @param name The name of the console variable to set.
- * @param value The new floating-point value to assign to the console variable.
+ * @param name The name of the configuration variable to set.
+ * @param value The new floating-point value to assign to the configuration
+ * variable.
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
 apError ap_cvar_setFloat(const char *name, apFloat32 value);
 
 /**
- * @brief Sets the value of a console variable (cvar) as a string.
+ * @brief Sets the value of a configuration variable (cvar) as a string.
  *
- * This function assigns a new string value to the specified console variable.
+ * This function assigns a new string value to the specified configuration
+ * variable.
  *
- * @param name The name of the console variable to set.
- * @param value The new string value to assign to the console variable.
+ * @param name The name of the configuration variable to set.
+ * @param value The new string value to assign to the configuration variable.
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
 apError ap_cvar_setString(const char *name, const char *value);
 
 /**
- * @brief Sets the value of a boolean console variable.
+ * @brief Sets the value of a boolean configuration variable.
  *
- * This function sets the value of a console variable identified by its name to
- * the specified boolean value.
+ * This function sets the value of a configuration variable identified by its
+ * name to the specified boolean value.
  *
- * @param name The name of the console variable to set.
- * @param value The boolean value to set the console variable to.
+ * @param name The name of the configuration variable to set.
+ * @param value The boolean value to set the configuration variable to.
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
 apError ap_cvar_setBool(const char *name, apBool value);
 
 /**
- * @brief Retrieves the integer value of a console variable (cvar) by its name.
+ * @brief Retrieves the integer value of a configuration variable (cvar) by its
+ * name.
  *
- * This function searches for a console variable with the specified name and
- * retrieves its integer value if it exists.
+ * This function searches for a configuration variable with the specified name
+ * and retrieves its integer value if it exists.
  *
- * @param name The name of the console variable to retrieve.
- * @param value A pointer to an integer where the value of the console variable
- * will be stored.
+ * @param name The name of the configuration variable to retrieve.
+ * @param value A pointer to an integer where the value of the configuration
+ * variable will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
 apError ap_cvar_getInt(const char *name, apInt32 *value);
 
 /**
- * @brief Retrieves the value of a console variable (cvar) as a floating-point
- * number.
+ * @brief Retrieves the value of a configuration variable (cvar) as a
+ * floating-point number.
  *
- * This function searches for a console variable by its name and retrieves its
- * value as a 32-bit floating-point number. The retrieved value is stored in the
- * location pointed to by the `value` parameter.
+ * This function searches for a configuration variable by its name and retrieves
+ * its value as a 32-bit floating-point number. The retrieved value is stored in
+ * the location pointed to by the `value` parameter.
  *
- * @param name The name of the console variable to retrieve.
+ * @param name The name of the configuration variable to retrieve.
  * @param value A pointer to a 32-bit floating-point variable where the
  * retrieved value will be stored.
  * @return An error code of type `apError` indicating the success or failure of
@@ -233,9 +236,10 @@ apError ap_cvar_getFloat(const char *name, apFloat32 *value);
 apError ap_cvar_getString(const char *name, apConfigVariableString value);
 
 /**
- * @brief Retrieves the boolean value of a console variable (cvar) by its name.
+ * @brief Retrieves the boolean value of a configuration variable (cvar) by its
+ * name.
  *
- * @param name The name of the console variable to retrieve.
+ * @param name The name of the configuration variable to retrieve.
  * @param value A pointer to an apBool where the retrieved value will be stored.
  * @return An apError indicating the success or failure of the operation.
  */
