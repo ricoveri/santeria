@@ -36,6 +36,8 @@
 #include "aperture/types.h"
 // clang-format on
 
+// FIXME: doc me
+
 #define AP_CVAR_MAX_NAME_LEN 64
 #define AP_CVAR_MAP_SIZE 128
 #define AP_CVAR_MAX_STR_SIZE 64
@@ -46,9 +48,10 @@ typedef char apConfigVariableString[AP_CVAR_MAX_STR_SIZE];
 
 typedef struct apConfigInitParams {
     apMemoryAllocator *mem_allocator;  // memory allocator
-    apBool parse_cmd_line;             // parse command line arguments
-    char *argv;                        // command line arguments
+    const char *argv;                  // command line arguments
     int argc;                          // number of command line arguments
+    apBool parse_cmd_line;             // parse command line arguments
+    apBool setup_defaults;             // setup default values
 } apConfigInitParams;
 
 typedef enum apConfigVariableType {
@@ -59,7 +62,8 @@ typedef enum apConfigVariableType {
 } apConfigVariableType;
 
 typedef struct apConfigVariableRegisterParams {
-    char *name;                 // name of the cvar
+    const char *name;           // name of the cvar
+    const char *info;           // information about the cvar
     apConfigVariableType type;  // type of the cvar
     apUInt32 flags;             // flags
     void *value;                // value of the cvar

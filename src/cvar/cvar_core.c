@@ -31,6 +31,7 @@
 #include "aperture/cvar/cvar_core.h"
 #include "aperture/collection/cl_hashmap.h"
 #include "aperture/log.h"
+#include "cvar_internal.h"
 // clang-format on
 
 /**
@@ -56,6 +57,7 @@ typedef struct apConfigVariable {
     char name[AP_CVAR_MAX_NAME_LEN];  // name of the cvar
     apConfigVariableValue value;      // value of the cvar
     apConfigVariableType type;        // type of the cvar
+    apConfigVariableString info;      // information about the cvar
     apUInt32 flags;                   // flags
 } apConfigVariable;
 
@@ -77,8 +79,6 @@ apError ap_cvar_init(apConfigInitParams *params) {
         return err;
     }
 
-    // set defaults (FIXME: implement me)
-
     // parse arguments (FIXME: implement this)
     if (params->parse_cmd_line) {
         AP_ASSERT(params->argc > 0);
@@ -90,6 +90,11 @@ apError ap_cvar_init(apConfigInitParams *params) {
 
     // set the malloc pointer
     g_cvar_malloc = params->mem_allocator;
+
+    // setup default values (FIXME: implement this)
+    if (params->setup_defaults) {
+        ap_cvar_setDefaults();
+    }
 
     AP_LOG_DEBUG("cvar: initialized: max capacity: %d", AP_CVAR_MAP_SIZE);
     AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
@@ -157,6 +162,10 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
               AP_CVAR_MAX_NAME_LEN);
     new_cvar->type = params->type;    // type
     new_cvar->flags = params->flags;  // flags
+
+    // info: dest_size is assumed to be AP_CVAR_MAX_STR_SIZE
+    strncpy_s(new_cvar->info, AP_CVAR_MAX_STR_SIZE, params->info,
+              AP_CVAR_MAX_STR_SIZE);
 
     // value
     switch (params->type) {
