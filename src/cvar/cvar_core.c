@@ -369,6 +369,27 @@ static inline apError ap_cvar_get(const char *name, void *value,
 }
 
 // ---------------------------------------------------------
+apConfigVariableType ap_cvar_getType(const char *name) {
+    // sanity checks
+    AP_ASSERT(name != NULL);
+    AP_ASSERT(g_cvar_init);
+    AP_ASSERT(g_cvar_map);
+
+    apConfigVariable *cvar = NULL;
+
+    // check if the cvar exists
+    if (!ap_cvar_exists(name)) {
+        return AP_CVAR_TYPE_NONE;
+    }
+
+    // get the cvar (we don't purposefully check the return value since
+    // ap_cvar_exists already did)
+    ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
+
+    return cvar->type;
+}
+
+// ---------------------------------------------------------
 apError ap_cvar_setInt(const char *name, apConfigVariableInt value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_INT);
 }

@@ -299,4 +299,23 @@ apError ap_cvar_getString(const char *name, apConfigVariableString value);
  */
 apError ap_cvar_getBool(const char *name, apBool *value);
 
+/**
+ * @brief Registers and sets the default values for all configuration variables.
+ *
+ * This function initializes all configuration variables to their default
+ * values.
+ */
+void ap_cvar_setDefaults(void);
+
+/**
+ * @brief Retrieves the type of a configuration variable.
+ *
+ * This function returns the type of the configuration variable specified by its
+ * name.
+ *
+ * @param name The name of the configuration variable.
+ * @return The type of the configuration variable as an apConfigVariableType.
+ */
+apConfigVariableType ap_cvar_getType(const char *name);
+
 #endif  // AP_CVAR_CORE_H

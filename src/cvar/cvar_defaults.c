@@ -30,7 +30,6 @@
 // clang-format off
 #include "aperture/cvar/cvar.h"
 #include "aperture/log.h"
-#include "cvar_internal.h"
 // clang-format on
 
 // ---------------------------------------------------------
@@ -43,13 +42,8 @@ void ap_cvar_setDefaults(void) {
     apConfigVariableString engine_version;
     (void)sprintf(engine_version, "%d.%d.%d-%s", AP_VER_MAJOR, AP_VER_MINOR,
                   AP_VERSION_PATCH, AP_VER_GIT_COMMIT_HASH);
-    ap_cvar_register(&(apConfigVariableRegisterParams){
-        .name = "core.version",
-        .info = "Engine version",
-        .type = AP_CVAR_STRING,
-        .value = engine_version,
-        .flags = AP_CVAR_READONLY,
-    });
+    AP_CVAR_REG_STR("core.version", "Engine version", engine_version,
+                    AP_CVAR_READONLY);
 
     AP_LOG_DEBUG("cvar: done setting default values");
 }
