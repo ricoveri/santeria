@@ -22,14 +22,24 @@
 /*
  * main.c
  * ---------------
- * Main entry point
+ * Main entry point (all other platforms)
  */
 
-#include "aperture/prereqs.h"
+// clang-format off
+#include "aperture/frontend.h"
+// clang-format on
 
-// FIXME: This is a temporary workaround
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
-// NOLINTBEGIN(misc-unused-parameters)
-int main(int argc, char *argv[]) { return 0; }
-// NOLINTEND(misc-unused-parameters)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+/**
+ * @brief Entry point of the application.
+ *
+ * This function is the main entry point of the application. It takes
+ * command-line arguments and initializes the program.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv An array of strings representing the command-line arguments.
+ * @return int Exit status of the application.
+ */
+int main(int argc, char *argv[]) {
+    // call the main entry point and take it from there
+    return ap_fe_main(argc, argv);
+}
