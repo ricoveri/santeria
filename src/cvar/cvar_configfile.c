@@ -127,8 +127,6 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
 
     // Traverse to all keys in the table
     for (int i = 0;; i++) {
-        apError err;
-
         // Get the key
         const char* key = toml_key_in(config_table, i);
         if (!key) {
@@ -136,7 +134,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
         }
 
         // Set the configuration variable from the key
-        err = ap_cvar_setCVarFromTOMLKey(config_table, key);
+        apError err = ap_cvar_setCVarFromTOMLKey(config_table, key);
         if (err != AP_OK) {
             // errors are logged, but we continue
             AP_LOG_WARN_CVAR_CONFIG_INVALID_VALUE(key);

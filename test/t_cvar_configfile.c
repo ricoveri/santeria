@@ -73,7 +73,17 @@ void test_cvar_setFromConfigFile(void) {
     // which doesn't have the [config] table
     TEST_ASSERT_EQUAL_INT(
         AP_ERR_CVAR_CONFIG_FILE,
-        ap_cvar_setFromConfigFile("files/config_invalid.toml"));
+        ap_cvar_setFromConfigFile("files/config_invalid_table.toml"));
+
+    // test reading from a file with an non-registered cvar
+    // it should ignore the non-registered cvar and log a warning
+    TEST_ASSERT_EQUAL_INT(
+        AP_OK, ap_cvar_setFromConfigFile("files/config_non_registered.toml"));
+
+    // test reading from a file with an invalid cvar type
+    // it should ignore the invalid cvar and log a warning
+    TEST_ASSERT_EQUAL_INT(
+        AP_OK, ap_cvar_setFromConfigFile("files/config_invalid_cvar.toml"));
 }
 
 // ---------------------------------------------------------
