@@ -31,6 +31,7 @@
 #include "aperture/cvar/cvar_core.h"
 #include "aperture/cvar/cvar_args.h"
 #include "aperture/cvar/cvar_configfile.h"
+#include "aperture/error.h"
 // clang-format on
 
 /**
@@ -83,11 +84,12 @@ apError ap_cvar_init(apConfigInitParams *params) {
         if (err != AP_OK) {
             return err;
         }
-    }
 
-    // FIXME: implement this
-    // what if options.help is true?
-    // return AP_ERR_CVAR_HELP_REQUESTED;
+        // let the caller know if the help flag was set
+        if (options.help) {
+            return AP_ERR_CVAR_HELP_REQUESTED;
+        }
+    }
 
     // create hashmap
     err = ap_cl_hmapNew(&g_cvar_map, AP_CVAR_MAP_SIZE, params->mem_allocator);

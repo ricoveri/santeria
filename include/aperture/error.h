@@ -72,9 +72,10 @@ typedef enum {
 
     // Configuration variable errors (see: cvar.h)
     // ---------------------------------------------------------
-    AP_ERR_CVAR_INIT,         // Error initializing configuration variables
-    AP_ERR_CVAR_NOT_FOUND,    // Configuration variable not found
-    AP_ERR_CVAR_SET,          // Error setting a configuration variable
+    AP_ERR_CVAR_INIT,            // Error initializing configuration variables
+    AP_ERR_CVAR_HELP_REQUESTED,  // Help requested from command line arguments
+    AP_ERR_CVAR_NOT_FOUND,       // Configuration variable not found
+    AP_ERR_CVAR_SET,             // Error setting a configuration variable
     AP_ERR_CVAR_INTEGRITY,    // Error checking the integrity of a configuration
                               // variable
     AP_ERR_CVAR_PARSE_ARGS,   // Error parsing configuration arguments
