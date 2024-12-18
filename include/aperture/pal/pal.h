@@ -42,5 +42,8 @@
 #include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
 
+// CPU subsystem
+#include "aperture/pal/pal_cpu.h"
+
 // clang-format on
 #endif  // AP_PAL_H
