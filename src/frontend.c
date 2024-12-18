@@ -29,10 +29,219 @@
 
 // clang-format off
 #include "aperture/frontend.h"
+#include "aperture/error.h"
+#include "aperture/log.h"
 // clang-format on
 
+// FIXME: This will change for a better allocator hierarchy
+// including a stack allocator as the root one and subsequent
+// "child" object pool allocators for each subsystem (e.g. rendering,)
+static apMemoryAllocator *g_malloc_root = NULL;  // root memory allocator
+static apMemoryAllocator *g_malloc_cvar = NULL;  // memory allocator for cvars
+static apMemoryAllocator *g_malloc_pal_core = NULL;  // memory allocator for PAL
+static apMemoryAllocator *g_malloc_pal_gfx =
+    NULL;  // memory allocator for PAL (graphics)
+static apMemoryAllocator *g_malloc_job = NULL;  // memory allocator for jobs
+static apMemoryAllocator *g_malloc_threadpool =
+    NULL;  // memory allocator for thread pool
+
+/**
+ * @brief Initializes the memory for the engine.
+ *
+ * This function sets up the necessary memory allocations and initializations
+ * required for the entire engine to operate correctly.
+ *
+ * @return apError Returns an error code indicating the success or failure of
+ * the initialization.
+ */
+static apError ap_fe_initMemory() {
+    apError err = AP_OK;
+
+    // Initialize the root memory allocator
+    err = ap_mem_allocNew(&g_malloc_root, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize the memory allocator for cvars
+    err = ap_mem_allocNew(&g_malloc_cvar, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize the memory allocator for PAL
+    err = ap_mem_allocNew(&g_malloc_pal_core, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize the memory allocator for PAL (graphics)
+    err = ap_mem_allocNew(&g_malloc_pal_gfx, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize the memory allocator for jobs
+    err = ap_mem_allocNew(&g_malloc_job, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize the memory allocator for thread pool
+    err = ap_mem_allocNew(&g_malloc_threadpool, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    return err;
+}
+
+/**
+ * @brief Shuts down and cleans up memory used by the entire engine.
+ *
+ * This function is responsible for releasing any memory resources
+ * allocated by the engine. It should be called during the
+ * shutdown process to ensure that all memory is properly freed and
+ * no memory leaks occur.
+ */
+static void ap_fe_shutDownMemory(void) {
+    // Shutdown the thread pool memory allocator
+    ap_mem_allocDestroy(g_malloc_threadpool);
+
+    // Shutdown the job memory allocator
+    ap_mem_allocDestroy(g_malloc_job);
+
+    // Shutdown the PAL (graphics) memory allocator
+    ap_mem_allocDestroy(g_malloc_pal_gfx);
+
+    // Shutdown the PAL memory allocator
+    ap_mem_allocDestroy(g_malloc_pal_core);
+
+    // Shutdown the cvar memory allocator
+    ap_mem_allocDestroy(g_malloc_cvar);
+
+    // Shutdown the root memory allocator
+    ap_mem_allocDestroy(g_malloc_root);
+}
+
+/**
+ * @brief Initializes the engine.
+ *
+ * This function sets up the necessary components for the engine
+ * to operate correctly. It processes the command-line arguments
+ * provided.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv An array of strings representing the command-line arguments.
+ * @return An error code of type apError indicating the success or failure of
+ * the initialization.
+ */
+static apError ap_fe_init(int argc, char *argv[]) {
+    apError err = AP_OK;
+
+    AP_LOG_WARN("Initializing engine ...");
+    AP_LOG_WARN("----------------------");
+
+    // Initialize the logger
+    // FIXME: set up log level via command line arguments
+    ap_log_setLevel(AP_LOG_LEVEL_DEFAULT);
+
+    // Initialize memory allocators
+    AP_LOG_DEBUG("Initializing memory allocators...");
+    err = ap_fe_initMemory();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Set up configuration
+    AP_LOG_INFO("Setting up configuration...");
+    err = ap_cvar_init(&(apConfigInitParams){
+        .mem_allocator = g_malloc_cvar,
+        .argc = argc,
+        .argv = argv,
+        .parse_cmd_line = true,  // parse command line arguments
+        .setup_defaults = true,  // set up default configration values
+    });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize PAL
+    AP_LOG_INFO("Initializing PAL...");
+    err = ap_pal_init(&(apPALInitParams){
+        .core_allocator = g_malloc_pal_core,
+        .gfx_allocator = g_malloc_pal_gfx,
+    });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize job system
+    AP_LOG_INFO("Initializing job system...");
+    err = ap_job_init(&(apJobInitParams){
+        .job_malloc = g_malloc_job,
+        .threadpool_malloc = g_malloc_threadpool,
+        .num_workers = ap_cpu_getNumCores(),
+    });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    return AP_OK;
+}
+
+/**
+ * @brief Runs the frontend process.
+ *
+ * This function is responsible for executing the frontend process
+ * and returns an error code indicating the success or failure of the operation.
+ *
+ * @return apError Returns AP_OK on success.
+ */
+static apError ap_fe_run() { return AP_OK; }
+
+/**
+ * @brief Shuts down the frontend of the application.
+ *
+ * This function performs necessary cleanup and shutdown procedures
+ * for the frontend of the application. It should be called when the
+ * frontend is no longer needed or before the application exits.
+ */
+static void ap_fe_shutdown() {
+    AP_LOG_WARN("Shutting down...");
+
+    // shutdown job system
+    AP_LOG_INFO("Shutting down job system...");
+    ap_job_shutDown();
+
+    // shutdown PAL
+    AP_LOG_INFO("Shutting down PAL...");
+    ap_pal_shutDown();
+
+    // shutdown configuration
+    AP_LOG_INFO("Shutting down configuration...");
+    ap_cvar_shutDown();
+
+    // shutdown memory allocators
+    AP_LOG_INFO("Shutting down memory allocators...");
+    ap_fe_shutDownMemory();
+}
+
 // ---------------------------------------------------------
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
-// NOLINTNEXTLINE(misc-unused-parameters)
-apError ap_fe_main(int argc, char *argv[]) { return AP_OK; }
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+apError ap_fe_main(int argc, char *argv[]) {
+    apError err = AP_OK;
+
+    err = ap_fe_init(argc, argv);  // initialize the engine
+
+    if (err == AP_OK) {
+        err = ap_fe_run();  // run
+    }
+
+    ap_fe_shutdown();  // shutdown
+
+    if (err != AP_OK) {
+        AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());
+    }
+
+    return err;
+}

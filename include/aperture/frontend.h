@@ -34,6 +34,10 @@
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
 #include "aperture/error.h"
+#include "aperture/log.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal.h"
+#include "aperture/cvar/cvar.h"
 // clang-format on
 
 apError ap_fe_main(int argc, char *argv[]);
