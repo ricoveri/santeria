@@ -25,5 +25,11 @@
  * Main entry point
  */
 
+#include "aperture/prereqs.h"
+
 // FIXME: This is a temporary workaround
-int main(void) { return 0; }
+APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+// NOLINTBEGIN(misc-unused-parameters)
+int main(int argc, char *argv[]) { return 0; }
+// NOLINTEND(misc-unused-parameters)
+APERTURE_CLANG_SUPPRESS_WARNING_POP
