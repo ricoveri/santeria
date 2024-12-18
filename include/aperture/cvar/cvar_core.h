@@ -96,15 +96,15 @@
 
 /**
  * @typedef apConfigVariableInt
- * @brief A type definition for a 32-bit integer configuration variable.
+ * @brief A type definition for a 64-bit integer configuration variable.
  */
-typedef apInt32 apConfigVariableInt;
+typedef apInt64 apConfigVariableInt;
 
 /**
  * @typedef apConfigVariableFloat
- * @brief A type definition for a 32-bit floating-point configuration variable.
+ * @brief A type definition for a 64-bit floating-point configuration variable.
  */
-typedef apFloat32 apConfigVariableFloat;
+typedef apFloat64 apConfigVariableFloat;
 
 /**
  * @typedef apConfigVariableString
@@ -203,7 +203,7 @@ apBool ap_cvar_exists(const char *name);
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setInt(const char *name, apInt32 value);
+apError ap_cvar_setInt(const char *name, apConfigVariableInt value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) of type float.
@@ -217,7 +217,7 @@ apError ap_cvar_setInt(const char *name, apInt32 value);
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setFloat(const char *name, apFloat32 value);
+apError ap_cvar_setFloat(const char *name, apConfigVariableFloat value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) as a string.
@@ -257,7 +257,7 @@ apError ap_cvar_setBool(const char *name, apBool value);
  * variable will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cvar_getInt(const char *name, apInt32 *value);
+apError ap_cvar_getInt(const char *name, apConfigVariableInt *value);
 
 /**
  * @brief Retrieves the value of a configuration variable (cvar) as a
@@ -273,7 +273,7 @@ apError ap_cvar_getInt(const char *name, apInt32 *value);
  * @return An error code of type `apError` indicating the success or failure of
  * the operation.
  */
-apError ap_cvar_getFloat(const char *name, apFloat32 *value);
+apError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value);
 
 /**
  * @brief Retrieves the value of a configuration variable as a string.
