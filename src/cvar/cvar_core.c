@@ -190,20 +190,21 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
 
     // value
     switch (params->type) {
-        case AP_CVAR_INT:
-            new_cvar->value.i = *(apConfigVariableInt *)(params->value);
+        case AP_CVAR_TYPE_INT:
+            new_cvar->value.i = params->value.i;
             break;
-        case AP_CVAR_FLOAT:
-            new_cvar->value.f = *(apConfigVariableFloat *)params->value;
+        case AP_CVAR_TYPE_FLOAT:
+            new_cvar->value.f = params->value.f;
             break;
-        case AP_CVAR_STRING:
+        case AP_CVAR_TYPE_STRING:
             // set the string value: dest_size is assumed to be
-            // AP_CVAR_MAX_STR_SIZE
-            strncpy_s(new_cvar->value.s, AP_CVAR_MAX_STR_SIZE,
-                      (char *)params->value, AP_CVAR_MAX_STR_SIZE);
+            strncpy_s(new_cvar->value.s, AP_CVAR_MAX_STR_SIZE, params->value.s,
+                      AP_CVAR_MAX_STR_SIZE);
             break;
-        case AP_CVAR_BOOL:
-            new_cvar->value.b = *(apBool *)params->value;
+        case AP_CVAR_TYPE_BOOL:
+            new_cvar->value.b = params->value.b;
+            break;
+        case AP_CVAR_TYPE_NONE:
             break;
     }
 
@@ -276,13 +277,13 @@ static inline apError ap_cvar_set(const char *name, void *value,
 
     // update the cvar
     switch (type) {
-        case AP_CVAR_INT:
+        case AP_CVAR_TYPE_INT:
             cvar->value.i = *(apConfigVariableInt *)value;
             break;
-        case AP_CVAR_FLOAT:
+        case AP_CVAR_TYPE_FLOAT:
             cvar->value.f = *(apConfigVariableFloat *)value;
             break;
-        case AP_CVAR_STRING:
+        case AP_CVAR_TYPE_STRING:
             // check if the string is too long
             if (strlen((char *)value) >= AP_CVAR_MAX_STR_SIZE) {
                 AP_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "string too long");
@@ -292,8 +293,10 @@ static inline apError ap_cvar_set(const char *name, void *value,
             strncpy_s(cvar->value.s, AP_CVAR_MAX_STR_SIZE, (char *)value,
                       AP_CVAR_MAX_STR_SIZE);
             break;
-        case AP_CVAR_BOOL:
+        case AP_CVAR_TYPE_BOOL:
             cvar->value.b = *(apBool *)value;
+            break;
+        case AP_CVAR_TYPE_NONE:
             break;
     }
 
@@ -343,20 +346,22 @@ static inline apError ap_cvar_get(const char *name, void *value,
 
     // get the cvar value
     switch (type) {
-        case AP_CVAR_INT:
+        case AP_CVAR_TYPE_INT:
             *(apConfigVariableInt *)value = cvar->value.i;
             break;
-        case AP_CVAR_FLOAT:
+        case AP_CVAR_TYPE_FLOAT:
             *(apConfigVariableFloat *)value = cvar->value.f;
             break;
-        case AP_CVAR_STRING:
+        case AP_CVAR_TYPE_STRING:
             // retrieve the string value: dest_size is assumed to be
             // AP_CVAR_MAX_STR_SIZE
             strncpy_s((char *)value, AP_CVAR_MAX_STR_SIZE, cvar->value.s,
                       AP_CVAR_MAX_STR_SIZE);
             break;
-        case AP_CVAR_BOOL:
+        case AP_CVAR_TYPE_BOOL:
             *(apBool *)value = cvar->value.b;
+            break;
+        case AP_CVAR_TYPE_NONE:
             break;
     }
 
@@ -365,40 +370,40 @@ static inline apError ap_cvar_get(const char *name, void *value,
 
 // ---------------------------------------------------------
 apError ap_cvar_setInt(const char *name, apConfigVariableInt value) {
-    return ap_cvar_set(name, &value, AP_CVAR_INT);
+    return ap_cvar_set(name, &value, AP_CVAR_TYPE_INT);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_setFloat(const char *name, apConfigVariableFloat value) {
-    return ap_cvar_set(name, &value, AP_CVAR_FLOAT);
+    return ap_cvar_set(name, &value, AP_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_setString(const char *name, const char *value) {
-    return ap_cvar_set(name, (void *)value, AP_CVAR_STRING);
+    return ap_cvar_set(name, (void *)value, AP_CVAR_TYPE_STRING);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_setBool(const char *name, apBool value) {
-    return ap_cvar_set(name, &value, AP_CVAR_BOOL);
+    return ap_cvar_set(name, &value, AP_CVAR_TYPE_BOOL);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_getInt(const char *name, apConfigVariableInt *value) {
-    return ap_cvar_get(name, value, AP_CVAR_INT);
+    return ap_cvar_get(name, value, AP_CVAR_TYPE_INT);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value) {
-    return ap_cvar_get(name, value, AP_CVAR_FLOAT);
+    return ap_cvar_get(name, value, AP_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_getString(const char *name, apConfigVariableString value) {
-    return ap_cvar_get(name, value, AP_CVAR_STRING);
+    return ap_cvar_get(name, value, AP_CVAR_TYPE_STRING);
 }
 
 // ---------------------------------------------------------
 apError ap_cvar_getBool(const char *name, apBool *value) {
-    return ap_cvar_get(name, value, AP_CVAR_BOOL);
+    return ap_cvar_get(name, value, AP_CVAR_TYPE_BOOL);
 }

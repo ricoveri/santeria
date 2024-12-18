@@ -129,10 +129,11 @@ typedef struct apConfigInitParams {
  * project.
  */
 typedef enum apConfigVariableType {
-    AP_CVAR_INT = 0,
-    AP_CVAR_FLOAT,
-    AP_CVAR_STRING,
-    AP_CVAR_BOOL
+    AP_CVAR_TYPE_NONE = 0,  // DO NOT USE THIS VALUE!!
+    AP_CVAR_TYPE_INT,
+    AP_CVAR_TYPE_FLOAT,
+    AP_CVAR_TYPE_STRING,
+    AP_CVAR_TYPE_BOOL
 } apConfigVariableType;
 
 /**
