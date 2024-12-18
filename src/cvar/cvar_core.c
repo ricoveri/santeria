@@ -85,6 +85,10 @@ apError ap_cvar_init(apConfigInitParams *params) {
         }
     }
 
+    // FIXME: implement this
+    // what if options.help is true?
+    // return AP_ERR_CVAR_HELP_REQUESTED;
+
     // create hashmap
     err = ap_cl_hmapNew(&g_cvar_map, AP_CVAR_MAP_SIZE, params->mem_allocator);
     if (err != AP_OK) {

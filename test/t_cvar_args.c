@@ -1,7 +1,7 @@
 /*
- * t_hello.c
+ * t_cvar_args.c
  * ---------------
- * Example test file
+ * Test for configuration variables (argument parsing)
  */
 
 #include "aperture/cvar/cvar_args.h"
