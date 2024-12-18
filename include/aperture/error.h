@@ -40,6 +40,7 @@
 // error type
 typedef enum {
     AP_OK = 0,
+    AP_ERR_INOP,  // Inoperative (not implemented)
     // PAL errors (see: pal/pal.h)
     // ---------------------------------------------------------
     AP_ERR_PAL_INIT,               // Error initializing PAL
