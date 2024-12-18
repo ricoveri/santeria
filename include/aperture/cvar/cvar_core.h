@@ -69,7 +69,7 @@ typedef char apConfigVariableString[AP_CVAR_MAX_STR_SIZE];
  */
 typedef struct apConfigInitParams {
     apMemoryAllocator *mem_allocator;  // memory allocator
-    char *argv;                        // command line arguments
+    char **argv;                       // command line arguments
     int argc;                          // number of command line arguments
     apBool parse_cmd_line;             // parse command line arguments
     apBool setup_defaults;             // setup default values

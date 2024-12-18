@@ -29,9 +29,8 @@
 
 // clang-format off
 #include "aperture/cvar/cvar_core.h"
-#include "aperture/collection/cl_hashmap.h"
-#include "aperture/log.h"
-#include "cvar_internal.h"
+#include "aperture/cvar/cvar_args.h"
+#include "aperture/cvar/cvar_configfile.h"
 // clang-format on
 
 /**

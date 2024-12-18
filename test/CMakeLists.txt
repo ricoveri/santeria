@@ -13,6 +13,7 @@ set(testCases
 
     # CVars
     cvar_core # Test case for the core cvar system
+    cvar_args # Test case for the cvar argument system
 )
 
 # Generate test target

@@ -33,6 +33,12 @@
 
 // Core functionality
 #include "aperture/cvar/cvar_core.h"
+
+// Configuration file parsing
+#include "aperture/cvar/cvar_configfile.h"
+
+// Argument parsing
+#include "aperture/cvar/cvar_args.h"
 // clang-format on
 
 #endif  // AP_CVAR_H
