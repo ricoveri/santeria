@@ -247,6 +247,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
         apWorkerThread *worker = NULL;
         err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
+        AP_MEM_ZERO(worker, sizeof(apWorkerThread));
         if (err != AP_OK) {
             return err;
         }
