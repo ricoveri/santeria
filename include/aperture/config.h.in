@@ -43,6 +43,10 @@
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
 #endif
 
+#ifdef AP_TEST
+#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
+#endif
+
 // Version information
 // clang-format off
 #define AP_VER_MAJOR @aperture_VERSION_MAJOR@
