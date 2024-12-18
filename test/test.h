@@ -6,8 +6,8 @@
 #define Test_H
 
 // clang-format off
-#include "aperture/log.h"
 #include "aperture/prereqs.h"
+#include "aperture/log.h"
 #include "unity/unity.h"
 // clang-format on
 

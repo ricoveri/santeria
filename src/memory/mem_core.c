@@ -110,6 +110,11 @@ apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
     // Zero out the memory
     AP_MEM_ZERO(*ptr, total_size);
 
+#ifdef AP_MEM_DEBUG_MALLOC
+    // Increment the malloc count
+    mem_allocator->malloc_count++;
+#endif
+
     // Return success
     return AP_OK;
 }

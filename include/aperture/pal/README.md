@@ -1,11 +1,12 @@
-# PAL (Platform Abstraction Layer)
+# Platform Abstraction Layer (PAL)
 
-## Introduction
+## Overview
 
-PAL is an API designed to offer a layer of abstraction to other components of the engine that need to access I/O resources on the platform where the engine operates.
+The PAL API serves as a platform-independent abstraction layer, enabling engine components to interact seamlessly with I/O resources on the underlying platform.
 
-## Responsibilities
+## Key Responsibilities
 
-- Provide graphics context (to be used by the renderer)
-- Facilitate low-level input device access
-- Multithreading abstraction via workers and jobs
+- **Graphics Context**: Provides a graphics context for use by the rendering subsystem.
+- **Input Device Access**: Facilitates low-level access to input devices, ensuring consistent behavior across platforms.
+- **Multithreading Abstraction**:
+  - Supports multithreading through workers and job systems to optimize performance.

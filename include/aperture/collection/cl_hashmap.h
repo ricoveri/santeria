@@ -42,6 +42,12 @@
 typedef struct apHashMap apHashMap;
 
 /**
+ * @typedef apHashMapIterator
+ * @brief A type definition for the iterator used in the hash map collection.
+ */
+typedef struct apHashMapIterator apHashMapIterator;
+
+/**
  * @brief Creates a new hash map.
  *
  * This function initializes a new hash map with the specified size and memory
@@ -126,4 +132,52 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value);
  */
 size_t ap_cl_hmapGetSize(apHashMap* hmap);
 
+/**
+ * @brief Initializes and returns an iterator to the beginning of the hashmap.
+ *
+ * This function creates an iterator that points to the first element in the
+ * given hashmap. The iterator can be used to traverse the hashmap.
+ *
+ * @param hmap A pointer to the hashmap to iterate over.
+ * @return A pointer to an iterator positioned at the beginning of the hashmap.
+ */
+apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap);
+
+/**
+ * @brief Advances the iterator to the next element in the hash map.
+ *
+ * This function moves the provided hash map iterator to the next element
+ * in the hash map. If the iterator is already at the end of the hash map,
+ * the behavior is undefined.
+ *
+ * @param iter A pointer to the hash map iterator to be advanced.
+ */
+void ap_cl_hmapIterNext(apHashMapIterator* iter);
+
+/**
+ * @brief Checks if the iterator has reached the end of the hashmap.
+ *
+ * This function determines whether the given hashmap iterator has reached
+ * the end of the hashmap, indicating that there are no more elements to
+ * iterate over.
+ *
+ * @param iter A pointer to the hashmap iterator.
+ * @return apBool Returns true if the iterator is at the end of the hashmap,
+ *         otherwise returns false.
+ */
+apBool ap_cl_hmapIterEnd(apHashMapIterator* iter);
+
+/**
+ * @brief Retrieves the value at the current position of the hashmap iterator.
+ *
+ * This function returns a pointer to the value associated with the current
+ * key-value pair that the iterator is pointing to in the hashmap.
+ *
+ * @param iter A pointer to an apHashMapIterator that is used to iterate over
+ *             the hashmap.
+ * @return A void pointer to the value at the current iterator position.
+ *         The returned pointer should be cast to the appropriate type by the
+ * caller.
+ */
+void* ap_cl_hmapIterGet(apHashMapIterator* iter);
 #endif  // AP_CL_HMAP_H

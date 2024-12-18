@@ -1,16 +1,19 @@
-# Math library
+# Math Library
 
-## Introduction
+## Overview
 
-`math.h` offers mathematical operations, data structures and utilities et al.
+The `math.h` module provides a suite of mathematical operations, data structures, and utility functions for efficient and accurate computations.
 
-## Responsibilities
+## Key Responsibilities
 
-- Provide basic arithmetic operations such as addition, subtraction, multiplication, and division.
-- Implement advanced mathematical functions like trigonometry, logarithms, and exponentiation.
-- Offer data structures for mathematical computations, including vectors, matrices, and complex numbers.
-- Ensure high performance and accuracy in mathematical calculations.
-- Facilitate easy integration with other components of the aperture library.
-- Provide utility functions for common mathematical tasks.
-- Maintain consistency and reliability across different platforms and compilers.
-- Include comprehensive documentation and examples for ease of use.
+- **Basic Arithmetic Operations**: Supports addition, subtraction, multiplication, and division.
+- **Advanced Mathematical Functions**: Includes trigonometric functions, logarithms, and exponentiation.
+- **Mathematical Data Structures**:
+  - **Vectors**
+  - **Matrices**
+  - **Complex Numbers**
+- **Performance and Accuracy**: Ensures optimized performance and precision across all computations.
+- **Integration**: Designed for seamless interaction with other components of the Aperture library.
+- **Utility Functions**: Offers tools for common mathematical tasks to simplify development.
+- **Cross-Platform Consistency**: Maintains reliable behavior across diverse platforms and compilers.
+- **Documentation**: Includes detailed guides and examples to facilitate understanding and usage.

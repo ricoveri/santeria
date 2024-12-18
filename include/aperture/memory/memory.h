@@ -46,6 +46,19 @@
 #define AP_MEM_ZERO(ptr, size) memset(ptr, 0, size)
 
 /**
+ * @brief Copies a block of memory from the source to the destination.
+ *
+ * This macro wraps the standard library function `memcpy` to copy `size` bytes
+ * from the memory area pointed to by `src` to the memory area pointed to by
+ * `dst`.
+ *
+ * @param dst Pointer to the destination memory area.
+ * @param src Pointer to the source memory area.
+ * @param size Number of bytes to copy.
+ */
+#define AP_MEM_COPY(dst, src, size) memcpy(dst, src, size)
+
+/**
  * @typedef apMemoryAllocator
  * @brief A type definition for the memory allocator structure.
  *

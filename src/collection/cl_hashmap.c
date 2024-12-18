@@ -35,6 +35,7 @@
 #include "aperture/math/math.h"
 #include "aperture/error.h"
 #include "aperture/math/math_numbers.h"
+#include "aperture/memory/memory.h"
 // clang-format on
 
 /**
@@ -84,6 +85,20 @@ typedef struct apHashMap {
     size_t original_size;
     apMemoryAllocator* allocator;
 } apHashMap;
+
+/**
+ * @struct apHashMapIterator
+ * @brief Iterator for traversing elements in a hash map.
+ *
+ * This structure is used to iterate over the elements stored in a hash map.
+ * It maintains the state of the iteration, allowing the user to traverse
+ * the hash map in a controlled manner.
+ */
+typedef struct apHashMapIterator {
+    size_t index;
+    apHashMapNode* node;
+    apHashMap* hmap;
+} apHashMapIterator;
 
 /**
  * @brief Computes the hash value for a given key using the XXH64 algorithm.
@@ -226,7 +241,6 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
         while (node->next != NULL) {
             // check if the key already exists
             // if it does, update the value and return
-            // and free the new node
             if (node->hash == hash) {
                 node->value = value;
                 return AP_OK;
@@ -323,11 +337,91 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
         node = node->next;
     }
 
-    AP_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+    AP_RETURN_ERR(AP_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
 }
 
 // ---------------------------------------------------------
 size_t ap_cl_hmapGetSize(apHashMap* hmap) {
     AP_ASSERT(hmap != NULL);
     return hmap->original_size;
+}
+
+// ---------------------------------------------------------
+void ap_cl_hmapIterDestroy(apHashMapIterator* itr) {
+    if (itr != NULL) {
+        ap_mem_free(itr->hmap->allocator, itr);
+    }
+}
+
+// ---------------------------------------------------------
+apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
+    AP_ASSERT(hmap != NULL);
+
+    // NOLINTNEXTLINE(readability-identifier-length)
+    apHashMapIterator* itr;
+    apError err;
+
+    // allocate memory for the iterator
+    err =
+        ap_mem_malloc(hmap->allocator, (void**)&itr, sizeof(apHashMapIterator));
+    if (err != AP_OK) {
+        return NULL;
+    }
+
+    // initialize the iterator
+    itr->index = 0;
+    itr->node = hmap->nodes[0];
+    itr->hmap = hmap;
+
+    // if the first node is NULL, move to the next available node
+    if (!itr->node) {
+        ap_cl_hmapIterNext(itr);
+    }
+
+    return itr;
+}
+
+// ---------------------------------------------------------
+void ap_cl_hmapIterNext(apHashMapIterator* iter) {
+    AP_ASSERT(iter != NULL);
+    AP_ASSERT(iter->hmap != NULL);
+
+    apHashMap* hmap = iter->hmap;
+
+    // move to the next available node in the index's linked list
+    if (iter->node != NULL && iter->node->next != NULL) {
+        iter->node = iter->node->next;
+        return;
+    }
+
+    // move to the next index in the hash map
+    iter->index++;
+    while (iter->index < hmap->size) {
+        if (hmap->nodes[iter->index] != NULL) {
+            iter->node = hmap->nodes[iter->index];
+            return;
+        }
+        iter->index++;
+    }
+}
+
+// ---------------------------------------------------------
+apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
+    AP_ASSERT(iter != NULL);
+
+    // check if the iterator has reached the end of the hash map
+    if (iter->index >= iter->hmap->size) {
+        // free the iterator
+        ap_mem_free(iter->hmap->allocator, iter);
+
+        return true;  // reached the end
+    }
+
+    return false;  // not at the end
+}
+
+// ---------------------------------------------------------
+void* ap_cl_hmapIterGet(apHashMapIterator* iter) {
+    AP_ASSERT(iter != NULL);
+    return iter->node->value;
 }

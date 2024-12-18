@@ -1,0 +1,6 @@
+# This is a test TOML document
+# Used for testing the internal TOML parser
+# as well as setting up cvars from a config file
+[config]
+test_bool = true
+test_int = 42

@@ -1,11 +1,11 @@
-# PAL (Platform Abstraction Layer)
+# Platform Abstraction Layer (PAL)
 
-## Introduction
+## Overview
 
-`memory.h` offers memory management utilities (mostly memory allocators)
+The `memory.h` module provides essential memory management utilities, focusing primarily on memory allocators.
 
-## Responsibilities
+## Key Responsibilities
 
-- Manage memory allocation
-- Provide memory allocators for other subsystems
-- Memory-related functions and macros
+- **Memory Management**: Handles efficient memory allocation and deallocation.
+- **Allocator Support**: Supplies memory allocators for use by other subsystems.
+- **Utility Functions and Macros**: Offers memory-related functions and macros to streamline development.

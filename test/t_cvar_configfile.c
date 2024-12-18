@@ -1,0 +1,100 @@
+/*
+ * t_cvar_configfile.c
+ * ---------------
+ * Test for configuration file parsing
+ */
+
+#include "aperture/cvar/cvar_configfile.h"
+#include "aperture/cvar/cvar_core.h"
+#include "aperture/memory/memory.h"
+#include "test.h"
+
+// setUp and tearDown are called before and after each test
+// NOTE: these are mandatory functions for the test framework
+
+apMemoryAllocator *g_malloc = NULL;  // memory allocator
+
+// ---------------------------------------------------------
+void setUp(void) {
+    // This is run before EACH test
+    // set up memory allocator
+    ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
+
+    // init cvar system
+    ap_cvar_init(&(apConfigInitParams){
+        .mem_allocator = g_malloc,
+        .argv = NULL,
+        .argc = 0,
+        .parse_cmd_line = false,
+        .setup_defaults = false,
+    });
+
+    // register a couple cvars
+
+    // int cvar
+    AP_CVAR_REG_INT("test_int", "Test configuration variable 1", 0,
+                    AP_CVAR_NONE);
+
+    // boolean cvar
+    AP_CVAR_REG_BOOL("test_bool", "Test configuration variable 2", false,
+                     AP_CVAR_NONE);
+}
+
+// ---------------------------------------------------------
+void tearDown(void) {
+    // This is run after EACH test
+    ap_cvar_shutDown();             // shut down cvar system
+    ap_mem_allocDestroy(g_malloc);  // delete memory allocator
+}
+
+// ---------------------------------------------------------
+void test_cvar_setFromConfigFile(void) {
+    apConfigVariableInt test_int;
+    apBool test_bool;
+
+    // test reading from files/config_ideal.toml
+    // NOTE: changes in the file will break this test
+    // NOTE: if you change files/config_ideal.toml, you must update this test
+    // accordingly
+    // and reconfigure the project in CMake to copy the new file to the build
+    // dir
+    TEST_ASSERT_EQUAL_INT(AP_OK,
+                          ap_cvar_setFromConfigFile("files/config_ideal.toml"));
+    ap_cvar_getInt("test_int", &test_int);
+    ap_cvar_getBool("test_bool", &test_bool);
+    TEST_ASSERT_EQUAL_INT(42, test_int);
+    TEST_ASSERT_EQUAL_INT(true, test_bool);
+
+    // test reading from inexistent file
+    TEST_ASSERT_EQUAL_INT(AP_ERR_CVAR_CONFIG_FILE,
+                          ap_cvar_setFromConfigFile("files/inexistent.toml"));
+
+    // test reading from files/config_invalid.toml
+    // which doesn't have the [config] table
+    TEST_ASSERT_EQUAL_INT(
+        AP_ERR_CVAR_CONFIG_FILE,
+        ap_cvar_setFromConfigFile("files/config_invalid_table.toml"));
+
+    // test reading from a file with an non-registered cvar
+    // it should ignore the non-registered cvar and log a warning
+    TEST_ASSERT_EQUAL_INT(
+        AP_OK, ap_cvar_setFromConfigFile("files/config_non_registered.toml"));
+
+    // test reading from a file with an invalid cvar type
+    // it should ignore the invalid cvar and log a warning
+    TEST_ASSERT_EQUAL_INT(
+        AP_OK, ap_cvar_setFromConfigFile("files/config_invalid_cvar.toml"));
+
+    // test reading from an invalid TOML file
+    // it should err with AP_ERR_CVAR_CONFIG_FILE
+    TEST_ASSERT_EQUAL_INT(
+        AP_ERR_CVAR_CONFIG_FILE,
+        ap_cvar_setFromConfigFile("files/config_invalid_toml.toml"));
+}
+
+// ---------------------------------------------------------
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_cvar_setFromConfigFile);
+    return UNITY_END();
+}

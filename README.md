@@ -140,3 +140,4 @@ Status: `pending`
 ### Pending refactor
 
 - Rename all globals to be named like g\_\*
+- all \_shutDown functions must do their thing without sanity checks

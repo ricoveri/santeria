@@ -37,7 +37,7 @@
 
 /* Finds the current platform */
 #if defined(__WIN32__) || defined(_WIN32)
-#define APERTURE_PLATFORM_WIN32
+#define APERTURE_PLATFORM_WINDOWS
 #elif defined(__APPLE_CC__)
 #define APERTURE_PLATFORM_APPLE
 #else
