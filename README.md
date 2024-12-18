@@ -137,7 +137,9 @@ Status: `pending`
             - Shutdown PAL -> `ap_pal_shutDown()` []
             - Shutdown config subsys []
 
-### Pending refactor
+### Pending refactor / cleanups
 
 - Rename all globals to be named like g\_\*
 - all \_shutDown functions must do their thing without sanity checks
+- enforce platform detection and architecture via CMake and not via headers (prereqs.h)
+- only 64-bit binaries can be done ... enforce that
