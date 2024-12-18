@@ -121,7 +121,6 @@ typedef struct apConfigInitParams {
     int argc;                          // number of command line arguments
     apBool parse_cmd_line;             // parse command line arguments
     apBool setup_defaults;             // setup default values
-    char *config_file;                 // configuration file
 } apConfigInitParams;
 
 /**

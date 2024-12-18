@@ -98,25 +98,14 @@ apError ap_cvar_init(apConfigInitParams *params) {
 
     // set up cvars from config file
     // ---------------------------------------------------------
-    // it prioritizes the config file passed as part of the parameters
-    // over the one passed as part via command line arguments
-    if (params->config_file != NULL) {
-        // set up from config file
-        err = ap_cvar_setFromConfigFile(params->config_file);
-        if (err != AP_OK) {
-            // it is not a deal breaker if the config file is not found or
-            // cannot be read
-            AP_LOG_WARN("cvar: failed to set up from config file: %s",
-                        params->config_file);
-        }
-    } else if (options.config_file != NULL) {
+    if (options.config_file != NULL) {
         // set up from config file
         err = ap_cvar_setFromConfigFile(options.config_file);
         if (err != AP_OK) {
             // it is not a deal breaker if the config file is not found or
             // cannot be read
             AP_LOG_WARN("cvar: failed to set up from config file: %s",
-                        params->config_file);
+                        options.config_file);
         }
     } else {
         AP_LOG_WARN("cvar: no configuration file specified");
