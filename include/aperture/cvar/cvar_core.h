@@ -42,6 +42,7 @@
 #define AP_CVAR_MAX_STR_SIZE 64  // maximum length of a cvar string
 
 // cvar flags
+#define AP_CVAR_NONE 0x00      // no flags
 #define AP_CVAR_READONLY 0x01  // read-only cvar
 #define AP_CVAR_ARCHIVE 0x02   // archive cvar (save to config file)
 
