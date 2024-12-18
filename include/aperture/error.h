@@ -79,6 +79,7 @@ typedef enum {
                               // variable
     AP_ERR_CVAR_PARSE_ARGS,   // Error parsing configuration arguments
     AP_ERR_CVAR_CONFIG_FILE,  // Error reading configuration file
+    AP_ERR_CVAR_CONFIG_TOML_VALUE,  // Error reading TOML value
 } apError;
 
 /**
