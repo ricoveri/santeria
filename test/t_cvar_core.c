@@ -53,27 +53,12 @@ void test_cvar_core(void) {
     TEST_ASSERT_EQUAL(AP_ERR_CVAR_NOT_FOUND, ap_cvar_setBool("test_bool", b));
 
     // register the variables
-    TEST_ASSERT_EQUAL(AP_OK, ap_cvar_register(&(apConfigVariableRegisterParams){
-                                 .name = "test_int",
-                                 .info = "test_int",
-                                 .type = AP_CVAR_INT,
-                                 .value = &i,
-                                 .flags = 0,
-                             }));
-    TEST_ASSERT_EQUAL(AP_OK, ap_cvar_register(&(apConfigVariableRegisterParams){
-                                 .name = "test_float",
-                                 .info = "test_float",
-                                 .type = AP_CVAR_FLOAT,
-                                 .value = &f,
-                                 .flags = 0,
-                             }));
-    TEST_ASSERT_EQUAL(AP_OK, ap_cvar_register(&(apConfigVariableRegisterParams){
-                                 .name = "test_bool",
-                                 .info = "test_bool",
-                                 .type = AP_CVAR_BOOL,
-                                 .value = &b,
-                                 .flags = 0,
-                             }));
+    TEST_ASSERT_EQUAL(AP_OK,
+                      AP_CVAR_REG_INT("test_int", "test_int", i, AP_CVAR_NONE));
+    TEST_ASSERT_EQUAL(
+        AP_OK, AP_CVAR_REG_FLT("test_float", "test_float", f, AP_CVAR_NONE));
+    TEST_ASSERT_EQUAL(
+        AP_OK, AP_CVAR_REG_BOOL("test_bool", "test_bool", b, AP_CVAR_NONE));
 
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(AP_OK, ap_cvar_setInt("test_int", i));
@@ -102,13 +87,8 @@ void test_cvar_string(void) {
                       ap_cvar_setString("test_string", s));
 
     // register the variables
-    TEST_ASSERT_EQUAL(AP_OK, ap_cvar_register(&(apConfigVariableRegisterParams){
-                                 .name = "test_string",
-                                 .info = "test_string",
-                                 .type = AP_CVAR_STRING,
-                                 .value = "ap_cvar_register",
-                                 .flags = 0,
-                             }));
+    TEST_ASSERT_EQUAL(AP_OK, AP_CVAR_REG_STR("test_string", "test_string",
+                                             "ap_cvar_register", AP_CVAR_NONE));
 
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(AP_OK, ap_cvar_setString("test_string", s));
@@ -135,13 +115,8 @@ void test_cvar_readonly(void) {
     apConfigVariableInt i2 = 2;
 
     // register the variable
-    TEST_ASSERT_EQUAL(AP_OK, ap_cvar_register(&(apConfigVariableRegisterParams){
-                                 .name = "test_readonly",
-                                 .info = "test_readonly",
-                                 .type = AP_CVAR_INT,
-                                 .value = &i,
-                                 .flags = AP_CVAR_READONLY,
-                             }));
+    TEST_ASSERT_EQUAL(AP_OK, AP_CVAR_REG_INT("test_readonly", "test_readonly",
+                                             i, AP_CVAR_READONLY));
 
     // test setting a read-only variable
     TEST_ASSERT_EQUAL(AP_ERR_CVAR_INTEGRITY,
@@ -157,13 +132,8 @@ void test_cvar_incompatible_type(void) {
     apConfigVariableFloat f = 1.0F;
 
     // register the variable
-    TEST_ASSERT_EQUAL(AP_OK, ap_cvar_register(&(apConfigVariableRegisterParams){
-                                 .name = "test_incompatible",
-                                 .info = "test_incompatible",
-                                 .type = AP_CVAR_INT,
-                                 .value = &i,
-                                 .flags = 0,
-                             }));
+    TEST_ASSERT_EQUAL(
+        AP_OK, AP_CVAR_REG_INT("test_incompatible", "test_incompatible", i, 0));
 
     // test setting a variable with an incompatible type
     TEST_ASSERT_EQUAL(AP_ERR_CVAR_INTEGRITY,
