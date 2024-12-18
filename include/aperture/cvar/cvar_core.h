@@ -46,6 +46,53 @@
 #define AP_CVAR_READONLY 0x01  // read-only cvar
 #define AP_CVAR_ARCHIVE 0x02   // archive cvar (save to config file)
 
+// Cvar useful macros
+// -------------------
+
+// Register a configuration variable (int)
+// see: ap_cvar_register
+#define AP_CVAR_REG_INT(cvar_name, cvar_info, cvar_value, cvar_flags) \
+    ap_cvar_register(&(apConfigVariableRegisterParams){               \
+        .name = (cvar_name),                                          \
+        .info = (cvar_info),                                          \
+        .type = AP_CVAR_TYPE_INT,                                     \
+        .value.i = (cvar_value),                                      \
+        .flags = (cvar_flags),                                        \
+    })
+
+// Register a configuration variable (float)
+// see: ap_cvar_register
+#define AP_CVAR_REG_FLT(cvar_name, cvar_info, cvar_value, cvar_flags) \
+    ap_cvar_register(&(apConfigVariableRegisterParams){               \
+        .name = (cvar_name),                                          \
+        .info = (cvar_info),                                          \
+        .type = AP_CVAR_TYPE_FLOAT,                                   \
+        .flags = (cvar_flags),                                        \
+        .value.f = (cvar_value),                                      \
+    })
+
+// Register a configuration variable (string)
+// see: ap_cvar_register
+#define AP_CVAR_REG_STR(cvar_name, cvar_info, cvar_value, cvar_flags) \
+    ap_cvar_register(&(apConfigVariableRegisterParams){               \
+        .name = (cvar_name),                                          \
+        .info = (cvar_info),                                          \
+        .type = AP_CVAR_TYPE_STRING,                                  \
+        .flags = (cvar_flags),                                        \
+        .value.s = (cvar_value),                                      \
+    })
+
+// Register a configuration variable (bool)
+// see: ap_cvar_register
+#define AP_CVAR_REG_BOOL(cvar_name, cvar_info, cvar_value, cvar_flags) \
+    ap_cvar_register(&(apConfigVariableRegisterParams){                \
+        .name = (cvar_name),                                           \
+        .info = (cvar_info),                                           \
+        .type = AP_CVAR_TYPE_BOOL,                                     \
+        .flags = (cvar_flags),                                         \
+        .value.b = (cvar_value),                                       \
+    })
+
 /**
  * @typedef apConfigVariableInt
  * @brief A type definition for a 32-bit integer configuration variable.
