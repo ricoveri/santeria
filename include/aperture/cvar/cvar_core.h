@@ -34,6 +34,7 @@
 #include "aperture/memory/memory.h"
 #include "aperture/log.h"
 #include "aperture/types.h"
+#include "aperture/collection/cl_hashmap.h"
 // clang-format on
 
 // cvar limits
