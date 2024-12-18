@@ -145,7 +145,12 @@ typedef struct apConfigVariableRegisterParams {
     const char *info;           // information about the cvar
     apConfigVariableType type;  // type of the cvar
     apUInt32 flags;             // flags
-    void *value;                // value of the cvar
+    union {
+        apConfigVariableInt i;
+        apConfigVariableFloat f;
+        char *s;
+        apBool b;
+    } value;
 } apConfigVariableRegisterParams;
 
 /**
