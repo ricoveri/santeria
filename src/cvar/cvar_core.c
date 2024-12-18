@@ -97,7 +97,16 @@ apError ap_cvar_init(apConfigInitParams *params) {
         return err;
     }
 
-    // setup default values
+    // From this point, we can declare
+    // that the initialization process has been successful
+
+    // set the init flag
+    g_cvar_init = true;
+
+    // set the malloc pointer
+    g_cvar_malloc = params->mem_allocator;
+
+    // and now, we proceed to setup all the configuration variables
     if (params->setup_defaults) {
         ap_cvar_setDefaults();
     }
@@ -120,12 +129,6 @@ apError ap_cvar_init(apConfigInitParams *params) {
     AP_LOG_DEBUG("cvar: initialized: max capacity: %d", AP_CVAR_MAP_SIZE);
     AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
     AP_LOG_DEBUG("cvar: max string length: %d", AP_CVAR_MAX_STR_SIZE);
-
-    // set the init flag
-    g_cvar_init = true;
-
-    // set the malloc pointer
-    g_cvar_malloc = params->mem_allocator;
 
     return AP_OK;
 }
