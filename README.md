@@ -120,7 +120,7 @@ Status: `pending`
   - `cpu` subsystem as part of PAL [x]
     - `ap_cpu_getCoreCount()` [x]
   - `apHashMap` -> hash map implementation (base data struct needed for the config subsys) [x]
-    - engine configuration: support for configuration via cvars []
+    - engine configuration: support for configuration via cvars [x]
       - engine foundation []
         - `int aperture_main(int argc, char **argv);` []
           - `ap_engine_init()` []
