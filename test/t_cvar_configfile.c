@@ -84,6 +84,12 @@ void test_cvar_setFromConfigFile(void) {
     // it should ignore the invalid cvar and log a warning
     TEST_ASSERT_EQUAL_INT(
         AP_OK, ap_cvar_setFromConfigFile("files/config_invalid_cvar.toml"));
+
+    // test reading from an invalid TOML file
+    // it should err with AP_ERR_CVAR_CONFIG_FILE
+    TEST_ASSERT_EQUAL_INT(
+        AP_ERR_CVAR_CONFIG_FILE,
+        ap_cvar_setFromConfigFile("files/config_invalid_toml.toml"));
 }
 
 // ---------------------------------------------------------
