@@ -17,6 +17,12 @@ set(testCases
     cvar_configfile # Test case for the cvar config file system
 )
 
+# Copy test files to build directory
+# The reasoning behind this is that the test cases will be run from the build directory, so the test files need to be present there.
+# and thus the current working directory for the test cases will be the build directory.
+# This is necessary for the test cases that read files from the file system.
+file(COPY ${CMAKE_SOURCE_DIR}/test/files DESTINATION ${CMAKE_BINARY_DIR}/test)
+
 # Generate test target
 # Creates a test case with the specified name, executable name, and source file.
 #
@@ -29,6 +35,11 @@ function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     # 1. Adds an executable target with the specified executable name and source file.
     add_executable(${testCaseExeName} ${testCaseSourceFile} unity/unity.c)
 
+    # For test executables, define the AP_TEST preprocessor macro.
+    # This is used to conditionally include test-specific code in the library.
+    # et al. to be included in the library.
+    add_compile_definitions(AP_TEST) # FIXME: doc me
+
     # 2. Links the executable target with the APERTURE_LIB_NAME library.
     target_link_libraries(${testCaseExeName} ${APERTURE_LIB_NAME})
 
@@ -36,7 +47,7 @@ function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     target_include_directories(${testCaseExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
 
     # 4. Registers the executable as a test with the specified test case name.
-    add_test(NAME ${testCaseName} COMMAND $<TARGET_FILE:${testCaseExeName}>)
+    add_test(NAME ${testCaseName} COMMAND $<TARGET_FILE:${testCaseExeName}> WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR})
 endfunction()
 
 # This CMake script iterates over a list of test case names (testCases) and performs the following actions for each test case:
