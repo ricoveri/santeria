@@ -39,12 +39,10 @@
 // Logging level
 #ifdef AP_CONFIG_DEBUG
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
+#elif defined AP_TEST
+#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
 #else
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
-#endif
-
-#ifdef AP_TEST
-#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
 #endif
 
 // Version information
