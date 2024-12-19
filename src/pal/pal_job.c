@@ -55,7 +55,7 @@ apError ap_job_init(apJobInitParams *params) {
     // set the memory allocator
     g_job_malloc = params->job_malloc;
 
-    AP_LOG_DEBUG("initializing job subsystem: num_workers=%d",
+    AP_LOG_DEBUG("job: initializing job subsystem: num_workers=%d",
                  params->num_workers);
 
     // initialize the worker thread pool
@@ -77,7 +77,7 @@ apError ap_job_init(apJobInitParams *params) {
     if (err != AP_OK) {
         return err;
     }
-    AP_LOG_DEBUG("job queue created");
+    AP_LOG_DEBUG("job: job queue created");
 
     // set the job subsystem initialization flag
     g_job_init = true;
@@ -139,14 +139,15 @@ static void ap_job_purgeJobQueue(void) {
     AP_ASSERT(g_jobqueue_mutex != NULL);
     AP_ASSERT(ap_pal_wasInit());
 
-    AP_LOG_DEBUG("purging job queue: current number of outstanding jobs: %d",
-                 ap_cl_queueSize(g_job_queue));
+    AP_LOG_DEBUG(
+        "job: purging job queue: current number of outstanding jobs: %d",
+        ap_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
     while (true) {
         ap_cl_queueDequeue(g_job_queue, (void **)&job);
         if (job) {
             // free the job
-            AP_LOG_DEBUG("deallocating job: id: %d", job->id);
+            AP_LOG_DEBUG("job: deallocating job: id: %d", job->id);
             ap_mem_free(g_job_malloc, job);
             continue;
         }
@@ -155,12 +156,12 @@ static void ap_job_purgeJobQueue(void) {
 
     // destroy the job queue
     ap_cl_queueDestroy(g_job_queue);
-    AP_LOG_DEBUG("job queue purged");
+    AP_LOG_DEBUG("job: job queue purged");
 }
 
 // ---------------------------------------------------------
 void ap_job_shutDown(void) {
-    AP_LOG_INFO("shutting down job subsystem");
+    AP_LOG_INFO("job: shutting down job subsystem");
 
     // sanity checks
     AP_ASSERT(g_job_init == true);
@@ -236,6 +237,8 @@ void ap_job_join(void) {
     AP_ASSERT(g_job_malloc != NULL);
     AP_ASSERT(g_jobqueue_mutex != NULL);
     AP_ASSERT(ap_pal_wasInit());
+
+    AP_LOG_DEBUG("job: waiting for all jobs to finish ...");
 
     ap_threadpool_join();
 }
