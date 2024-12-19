@@ -277,6 +277,12 @@ static void ap_fe_shutdown() {
 apError ap_fe_main(int argc, char *argv[]) {
     apError err = AP_OK;
 
+    // check for invalid arguments
+    if (argc < 1 || !argv) {
+        AP_LOG_ERROR("ERROR: No command-line arguments provided.");
+        return AP_ERR_FE_INVALID_ARGV;
+    }
+
     err = ap_fe_init(argc, argv);  // initialize the engine
 
     if (err == AP_OK) {
