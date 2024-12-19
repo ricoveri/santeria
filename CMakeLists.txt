@@ -119,7 +119,7 @@ if(APERTURE_PLATFORM_WINDOWS)
     # but Windows is a bit special
     add_executable(${APERTURE_EXE_NAME} WIN32 src/windows/win_main.c)
 else()
-    add_executable(${APERTURE_EXE_NAME} src/main.c)
+    add_executable(${APERTURE_EXE_NAME} src/unix/main.c)
 endif()
 
 # Compiler flags
