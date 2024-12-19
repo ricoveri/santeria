@@ -41,7 +41,7 @@ function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     # For test executables, define the AP_TEST preprocessor macro.
     # This is used to conditionally include test-specific code in the library.
     # et al. to be included in the library.
-    add_compile_definitions(AP_TEST) # FIXME: doc me
+    add_compile_definitions(AP_TEST)
 
     # 2. Links the executable target with the APERTURE_LIB_NAME library.
     target_link_libraries(${testCaseExeName} ${APERTURE_LIB_NAME})
