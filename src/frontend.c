@@ -254,7 +254,7 @@ static apError ap_fe_run() {
  * for the frontend of the application. It should be called when the
  * frontend is no longer needed or before the application exits.
  */
-static void ap_fe_shutdown() {
+static void ap_fe_shutDown() {
     AP_LOG_WARN("Shutting down...");
 
     // shutdown job system
@@ -290,7 +290,7 @@ apError ap_fe_main(int argc, char *argv[]) {
         err = ap_fe_run();  // run
     }
 
-    ap_fe_shutdown();  // shutdown
+    ap_fe_shutDown();  // shutdown
 
     // log any errors
     if (err != AP_OK) {
