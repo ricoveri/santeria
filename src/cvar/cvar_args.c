@@ -59,6 +59,10 @@ apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
 
     // Parse all arguments and convert to target types
     if (parse_arguments(argc, argv, cvar_options) < 0) {
+        if (options->config_file) {
+            options->config_file = NULL;
+        }
+        options->help = true;  // set help flag
         AP_RETURN_ERR(AP_ERR_CVAR_PARSE_ARGS,
                       "cvar: error parsing arguments: %s ",
                       parse_arguments_error_string());

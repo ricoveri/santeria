@@ -34,6 +34,22 @@
 #include "aperture/prereqs.h"
 // clang-format on
 
+// filesystem limits
 #define AP_FILE_MAX_PATH 260
+
+// cvar limits
+#define AP_CVAR_MAX_NAME_LEN 64  // maximum length of a cvar name
+#define AP_CVAR_MAP_SIZE 128     // maximum number of cvars
+#define AP_CVAR_MAX_STR_SIZE 64  // maximum length of a cvar string
+
+// job system limits
+#define AP_JOB_NAME_MAX_LEN 32  // job name size
+
+// error handling limits
+#define AP_ERR_MAX_LEN 256
+
+// thread pool limits
+#define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
+#define AP_THREAD_MAX_WORKERS 32          // maximum number of worker threads
 
 #endif  // APERTURE_LIMITS_H

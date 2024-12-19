@@ -119,6 +119,13 @@ int main(void) {
         return err;
     }
 
+    // start running all jobs
+    err = ap_job_start();
+    if (err != AP_OK) {
+        shutDown();
+        return err;
+    }
+
     // wait for all worker threads to finish
     ap_job_join();
 

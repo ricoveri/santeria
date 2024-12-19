@@ -20,16 +20,33 @@
  */
 
 /*
- * main.c
+ * frontend.h
  * ---------------
- * Main entry point
+ * Frontend entry point (where everything starts and ends)
  */
 
-#include "aperture/prereqs.h"
+#ifndef AP_FRONTEND_H
+#define AP_FRONTEND_H
 
-// FIXME: This is a temporary workaround
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
-// NOLINTBEGIN(misc-unused-parameters)
-int main(int argc, char *argv[]) { return 0; }
-// NOLINTEND(misc-unused-parameters)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+// clang-format off
+#include "aperture/prereqs.h"
+#include "aperture/types.h"
+#include "aperture/error.h"
+#include "aperture/log.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal.h"
+#include "aperture/cvar/cvar.h"
+// clang-format on
+
+/**
+ * @brief Entry point for the Aperture engine.
+ *
+ * This function serves as the main entry point for the Aperture engine.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv An array of command-line arguments.
+ * @return An apError code indicating the success or failure of the operation.
+ */
+apError ap_fe_main(int argc, char *argv[]);
+
+#endif  // AP_FRONTEND_H

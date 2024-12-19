@@ -36,9 +36,8 @@
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
 #include "aperture/types.h"
+#include "aperture/limits.h"
 // clang-format on
-
-#define AP_JOB_NAME_MAX_LEN 32  // job name size
 
 // Forward declarations
 struct apJobContext;
@@ -191,5 +190,14 @@ void ap_job_halt(void);
  * the job system.
  */
 void ap_job_shutDown(void);
+
+/**
+ * @brief This function kicks off the execution of all scheduled jobs,
+ * and it will do so until ap_job_halt() is called.
+ *
+ * @return apError Returns an error code indicating the success or failure of
+ * the job start operation.
+ */
+apError ap_job_start(void);
 
 #endif  // AP_PAL_JOB_H

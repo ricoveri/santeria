@@ -27,6 +27,17 @@ else()
     message(FATAL_ERROR "clang is the only compiler supported (compiler id: ${CMAKE_CXX_COMPILER_ID})")
 endif()
 
+# Detect platform
+# ###########################
+# Supported platforms: Windows and Linux
+if(WIN32)
+    set(APERTURE_PLATFORM_WINDOWS 1)
+elseif(UNIX AND NOT APPLE)
+    set(APERTURE_PLATFORM_LINUX 1)
+else()
+    message(FATAL_ERROR "unsupported platform")
+endif()
+
 # Dependencies
 # See: vcpkg.json
 # ###########################
@@ -103,7 +114,13 @@ target_link_libraries(
 # -------------------------------------------------------
 
 # Define the executable target
-add_executable(${APERTURE_EXE_NAME} src/main.c)
+if(APERTURE_PLATFORM_WINDOWS)
+    # In a normal world, everything would use the same main.c file
+    # but Windows is a bit special
+    add_executable(${APERTURE_EXE_NAME} WIN32 src/windows/win_main.c)
+else()
+    add_executable(${APERTURE_EXE_NAME} src/unix/main.c)
+endif()
 
 # Compiler flags
 Aperture_SetCompilerFlags(${APERTURE_EXE_NAME})

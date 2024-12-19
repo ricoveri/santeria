@@ -82,12 +82,11 @@ apError ap_cvar_init(apConfigInitParams *params) {
         // parse arguments
         err = ap_cvar_parseArgs(params->argc, params->argv, &options);
         if (err != AP_OK) {
+            // let the caller know if the help flag was set
+            if (options.help) {
+                return AP_ERR_CVAR_HELP_REQUESTED;
+            }
             return err;
-        }
-
-        // let the caller know if the help flag was set
-        if (options.help) {
-            return AP_ERR_CVAR_HELP_REQUESTED;
         }
     }
 
@@ -97,7 +96,16 @@ apError ap_cvar_init(apConfigInitParams *params) {
         return err;
     }
 
-    // setup default values
+    // From this point, we can declare
+    // that the initialization process has been successful
+
+    // set the init flag
+    g_cvar_init = true;
+
+    // set the malloc pointer
+    g_cvar_malloc = params->mem_allocator;
+
+    // and now, we proceed to setup all the configuration variables
     if (params->setup_defaults) {
         ap_cvar_setDefaults();
     }
@@ -121,12 +129,6 @@ apError ap_cvar_init(apConfigInitParams *params) {
     AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
     AP_LOG_DEBUG("cvar: max string length: %d", AP_CVAR_MAX_STR_SIZE);
 
-    // set the init flag
-    g_cvar_init = true;
-
-    // set the malloc pointer
-    g_cvar_malloc = params->mem_allocator;
-
     return AP_OK;
 }
 
@@ -143,24 +145,21 @@ static inline void ap_cvar_purge(void) {
         apConfigVariable *cvar = (apConfigVariable *)ap_cl_hmapIterGet(itr);
 
         // deallocate the cvar
-        ap_mem_free(g_cvar_malloc, cvar);
+        AP_MEM_FREE(g_cvar_malloc, cvar);
     }
 }
 
 // ---------------------------------------------------------
 void ap_cvar_shutDown(void) {
     if (g_cvar_map) {
-        ap_cvar_purge();  // purge all cvars
-
+        ap_cvar_purge();                // purge all cvars
         ap_cl_hmapDestroy(g_cvar_map);  // destroy the hashmap
-        g_cvar_map = NULL;
     }
 
-    // reset the malloc pointer
-    g_cvar_malloc = NULL;
-
-    // set the init flag
-    g_cvar_init = false;
+    // reset global variables
+    g_cvar_map = NULL;     // reset the hashmap
+    g_cvar_malloc = NULL;  // reset the memory allocator
+    g_cvar_init = false;   // reset the initialization flag
 }
 
 // ---------------------------------------------------------
@@ -218,7 +217,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     err = ap_cl_hmapUpsert(g_cvar_map, params->name, new_cvar);
     if (err != AP_OK) {
         // deallocate the cvar
-        ap_mem_free(g_cvar_malloc, new_cvar);
+        AP_MEM_FREE(g_cvar_malloc, new_cvar);
         // return error
         AP_RETURN_ERR(err, "cvar: %s: failed to register cvar: %s",
                       params->name, ap_err_getLastError());

@@ -55,7 +55,7 @@ apError ap_job_init(apJobInitParams *params) {
     // set the memory allocator
     g_job_malloc = params->job_malloc;
 
-    AP_LOG_DEBUG("initializing job subsystem: num_workers=%d",
+    AP_LOG_DEBUG("job: initializing job subsystem: num_workers=%d",
                  params->num_workers);
 
     // initialize the worker thread pool
@@ -77,7 +77,7 @@ apError ap_job_init(apJobInitParams *params) {
     if (err != AP_OK) {
         return err;
     }
-    AP_LOG_DEBUG("job queue created");
+    AP_LOG_DEBUG("job: job queue created");
 
     // set the job subsystem initialization flag
     g_job_init = true;
@@ -122,7 +122,7 @@ void ap_job_destroy(apJob *job) {
     AP_ASSERT(ap_pal_wasInit());
 
     // free the job
-    ap_mem_free(g_job_malloc, job);
+    AP_MEM_FREE(g_job_malloc, job);
 }
 
 // ---------------------------------------------------------
@@ -132,22 +132,21 @@ apBool ap_job_wasInit(void) { return g_job_init; }
 static void ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
 
-    // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    if (!g_job_queue || !g_job_malloc) {
+        AP_LOG_DEBUG("job: job queue not initialized, nothing to purge ...");
+        return;
+    }
 
-    AP_LOG_DEBUG("purging job queue: current number of outstanding jobs: %d",
-                 ap_cl_queueSize(g_job_queue));
+    AP_LOG_DEBUG(
+        "job: purging job queue: current number of outstanding jobs: %d",
+        ap_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
     while (true) {
         ap_cl_queueDequeue(g_job_queue, (void **)&job);
         if (job) {
             // free the job
-            AP_LOG_DEBUG("deallocating job: id: %d", job->id);
-            ap_mem_free(g_job_malloc, job);
+            AP_LOG_DEBUG("job: deallocating job: id: %d", job->id);
+            AP_MEM_FREE(g_job_malloc, job);
             continue;
         }
         break;
@@ -155,19 +154,12 @@ static void ap_job_purgeJobQueue(void) {
 
     // destroy the job queue
     ap_cl_queueDestroy(g_job_queue);
-    AP_LOG_DEBUG("job queue purged");
+    AP_LOG_DEBUG("job: job queue purged");
 }
 
 // ---------------------------------------------------------
 void ap_job_shutDown(void) {
-    AP_LOG_INFO("shutting down job subsystem");
-
-    // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    AP_LOG_INFO("job: shutting down job subsystem");
 
     // shut down the worker thread subsystem
     ap_threadpool_shutDown();  // shut it down, don't mind the error
@@ -178,8 +170,11 @@ void ap_job_shutDown(void) {
     // destroy the job queue mutex
     ap_thread_mutexFree(g_jobqueue_mutex);
 
-    // reset the job subsystem initialization flag
-    g_job_init = false;
+    // reset all global variables
+    g_job_init = false;       // reset the job initialization flag
+    g_job_queue = NULL;       // reset the job queue
+    g_jobqueue_mutex = NULL;  // reset the job queue mutex
+    g_job_malloc = NULL;      // reset the job memory allocator
 }
 
 // ---------------------------------------------------------
@@ -194,18 +189,10 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     AP_ASSERT(g_jobqueue_mutex != NULL);
     AP_ASSERT(ap_pal_wasInit());
 
-    // verify the worker thread subsystem is pumping jobs from the job queue
-    if (ap_threadpool_hasHalted()) {
-        err = ap_threadpool_start();
-        if (err != AP_OK) {
-            return err;
-        }
-    }
-
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
     if (err != AP_OK) {
-        ap_mem_free(g_job_malloc, job);  // free the job
+        AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 
@@ -228,7 +215,7 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     ap_thread_mutexUnlock(g_jobqueue_mutex);
 
     if (err != AP_OK) {
-        ap_mem_free(g_job_malloc, job);  // free the job
+        AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 
@@ -245,6 +232,8 @@ void ap_job_join(void) {
     AP_ASSERT(g_jobqueue_mutex != NULL);
     AP_ASSERT(ap_pal_wasInit());
 
+    AP_LOG_DEBUG("job: waiting for all jobs to finish ...");
+
     ap_threadpool_join();
 }
 
@@ -258,4 +247,32 @@ void ap_job_halt(void) {
     AP_ASSERT(ap_pal_wasInit());
 
     ap_threadpool_halt();
+}
+
+// ---------------------------------------------------------
+apError ap_job_start() {
+    apError err = AP_OK;
+
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
+    AP_LOG_DEBUG(
+        "job: starting job subsystem: all previouly scheduled jobs "
+        "will be executed");
+    AP_LOG_DEBUG("job: number of scheduled jobs: %d",
+                 ap_cl_queueSize(g_job_queue));
+
+    // verify the worker thread subsystem is pumping jobs from the job queue
+    if (ap_threadpool_hasHalted()) {
+        err = ap_threadpool_start();
+        if (err != AP_OK) {
+            return err;
+        }
+    }
+
+    return err;
 }

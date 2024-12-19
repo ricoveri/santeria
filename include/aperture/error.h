@@ -81,6 +81,10 @@ typedef enum {
     AP_ERR_CVAR_PARSE_ARGS,   // Error parsing configuration arguments
     AP_ERR_CVAR_CONFIG_FILE,  // Error reading configuration file
     AP_ERR_CVAR_CONFIG_TOML_VALUE,  // Error reading TOML value
+
+    // Frontend errors (see: frontend.h)
+    // ---------------------------------------------------------
+    AP_ERR_FE_INVALID_ARGV,  // Invalid command-line arguments
 } apError;
 
 /**

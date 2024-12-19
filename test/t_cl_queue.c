@@ -58,7 +58,7 @@ void test_cl_queueConsistency(void) {
     // dequeue all items
     for (int j = 0; j < 100; j++) {
         ap_cl_queueDequeue(queue, (void**)&i);
-        ap_mem_free(allocator, i);
+        AP_MEM_FREE(allocator, i);
     }
 
     // check the size

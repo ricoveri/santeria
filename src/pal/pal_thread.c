@@ -36,11 +36,9 @@
 #include "aperture/pal/pal_thread.h"
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
+#include "aperture/limits.h"
 #include "pal_internal.h"
 // clang-format on
-
-#define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
-#define AP_THREAD_MAX_WORKERS 32          // maximum number of worker threads
 
 /**
  * @struct apMutex
@@ -94,7 +92,7 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     // create the mutex
     new_mutex->mutex = SDL_CreateMutex();
     if (new_mutex->mutex == NULL) {
-        ap_mem_free(g_threadpool_malloc, new_mutex);
+        AP_MEM_FREE(g_threadpool_malloc, new_mutex);
         AP_RETURN_ERR(AP_ERR_PAL_THREAD_MUTEX_INIT,
                       "failed to create mutex: %s", SDL_GetError());
     }
@@ -108,14 +106,16 @@ apError ap_thread_mutexNew(apMutex **mutex) {
 // ---------------------------------------------------------
 void ap_thread_mutexFree(apMutex *mutex) {
     // sanity checks
-    AP_ASSERT(mutex != NULL);
-    AP_ASSERT(g_threadpool_malloc != NULL);
+    if (!mutex || !mutex->mutex || !g_threadpool_malloc) {
+        AP_LOG_DEBUG("thread: mutex is NULL, nothing to free");
+        return;
+    }
 
     // destroy the mutex
     SDL_DestroyMutex(mutex->mutex);
 
     // free the mutex
-    ap_mem_free(g_threadpool_malloc, mutex);
+    AP_MEM_FREE(g_threadpool_malloc, mutex);
 }
 
 // ---------------------------------------------------------
@@ -247,6 +247,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
         apWorkerThread *worker = NULL;
         err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
+        AP_MEM_ZERO(worker, sizeof(apWorkerThread));
         if (err != AP_OK) {
             return err;
         }
@@ -300,11 +301,6 @@ void ap_threadpool_halt(void) {
 
 // ---------------------------------------------------------
 void ap_threadpool_shutDown(void) {
-    // sanity checks
-    AP_ASSERT(g_threadpool_num_workers > 0);
-    AP_ASSERT(g_threadpool_malloc != NULL);
-    AP_ASSERT(ap_pal_wasInit());
-
     AP_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
@@ -316,18 +312,22 @@ void ap_threadpool_shutDown(void) {
             }
 
             // free the worker thread
-            ap_mem_free(g_threadpool_malloc, g_worker_pool[i]);
-
-            // set the worker thread pointer to NULL
-            g_worker_pool[i] = NULL;
+            AP_MEM_FREE(g_threadpool_malloc, g_worker_pool[i]);
         }
+
+        // set the worker thread pointer to NULL
+        g_worker_pool[i] = NULL;
     }
 
-    // update the number of workers
-    g_threadpool_num_workers = 0;
+    // reset all global variables
+    // --------------------------------
 
-    // set the active flag to false
-    g_threadpool_isActive = false;
+    g_threadpool_num_workers = 0;   // reset the number of workers
+    g_threadpool_isActive = false;  // reset the active flag
+    g_threadpool_malloc = NULL;     // reset the memory allocator
+
+    // zero out the worker pool (just in case)
+    AP_MEM_ZERO(g_worker_pool, sizeof(g_worker_pool));
 }
 
 // ---------------------------------------------------------

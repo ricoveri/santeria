@@ -59,6 +59,22 @@
 #define AP_MEM_COPY(dst, src, size) memcpy(dst, src, size)
 
 /**
+ * @brief Safely frees a memory block and sets the pointer to NULL.
+ *
+ * This macro checks if the given pointer is not NULL, then frees the memory
+ * block using the provided allocator and sets the pointer to NULL to avoid
+ * dangling references.
+ *
+ * @param ptr The pointer to the memory block to be freed.
+ * @param alloc The allocator to be used for freeing the memory block.
+ */
+#define AP_MEM_FREE(alloc, ptr)  \
+    if (ptr) {                   \
+        ap_mem_free(alloc, ptr); \
+        ptr = NULL;              \
+    }
+
+/**
  * @typedef apMemoryAllocator
  * @brief A type definition for the memory allocator structure.
  *

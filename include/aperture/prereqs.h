@@ -38,8 +38,10 @@
 /* Finds the current platform */
 #if defined(__WIN32__) || defined(_WIN32)
 #define APERTURE_PLATFORM_WINDOWS
-#elif defined(__APPLE_CC__)
-#define APERTURE_PLATFORM_APPLE
+#elif defined(__linux__)
+#define APERTURE_PLATFORM_LINUX
+// #elif defined(__APPLE_CC__)
+// #define APERTURE_PLATFORM_APPLE
 #else
 #pragma error "Unknown platform/OS!"
 #endif
