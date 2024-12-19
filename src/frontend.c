@@ -25,11 +25,22 @@
  * Frontend implementation
  */
 
+#include <stdio.h>
+
 // clang-format off
 #include "aperture/frontend.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
 // clang-format on
+
+#define AP_FE_HELP_MSG                                      \
+    "--------------------------------------------------\n"  \
+    "Aperture - A simple game engine in C\n"                \
+    "Usage: aperture [options]\n"                           \
+    "Options:\n"                                            \
+    "  -h, --help  Display this help message\n"             \
+    "  -c, --config <file>  Specify a configuration file\n" \
+    "--------------------------------------------------\n"
 
 // FIXME: This will change for a better allocator hierarchy
 // including a stack allocator as the root one and subsequent
@@ -274,6 +285,11 @@ static void ap_fe_shutDown() {
     ap_fe_shutDownMemory();
 }
 
+/**
+ * @brief Displays the help message for the frontend.
+ */
+static void ap_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
+
 // ---------------------------------------------------------
 apError ap_fe_main(int argc, char *argv[]) {
     apError err = AP_OK;
@@ -294,7 +310,11 @@ apError ap_fe_main(int argc, char *argv[]) {
 
     // log any errors
     if (err != AP_OK) {
-        AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());
+        if (err == AP_ERR_CVAR_HELP_REQUESTED) {
+            ap_fe_help();  // display help
+        } else {
+            AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());
+        }
     }
 
     return err;
