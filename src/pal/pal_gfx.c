@@ -27,7 +27,7 @@
 
 // clang-format off
 #include "aperture/pal/pal_gfx.h"
-#include "aperture/prereqs.h"
+#include "aperture/log.h"
 #include "pal_internal.h"
 // clang-format on
 
@@ -35,6 +35,8 @@
 typedef struct apGfxCtx {
     SDL_Window *window;  // SDL window
 } apGfxCtx;
+
+#define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
 
 /**
  * @var g_gfx_malloc
@@ -76,13 +78,9 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     // zero out the memory
     AP_MEM_ZERO(new_ctx, sizeof(apGfxCtx));
 
-    // FIXME: SDL_WINDOW_VULKAN requires linking to the vulkan driver
-    // see: https://wiki.libsdl.org/SDL2/SDL_CreateWindow
-    // create window
-    // CONSIDER: using SDL_CreateWindowWithProperties:
-    // https://wiki.libsdl.org/SDL3/SDL_CreateWindowWithProperties
+    // create the SDL window
     new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,
-                                       SDL_WINDOW_HIDDEN);
+                                       AP_SDL_WINDOW_FLAGS);
 
     if (!new_ctx->window) {
         AP_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
@@ -100,17 +98,19 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 
 // ---------------------------------------------------------
 void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
-    // sanity checks
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    AP_LOG_DEBUG("Destroying graphics context ...");
 
     // destroy the window and the renderer
-    if (ctx->window) {
+    if (ctx && ctx->window) {
         SDL_DestroyWindow(ctx->window);
+        AP_LOG_DEBUG("SDL window destroyed ...");
     }
 
     // free the context
     AP_MEM_FREE(g_gfx_malloc, ctx);  // free the context
+
+    // reset global variables
+    g_gfx_malloc = NULL;  // reset the memory allocator
 }
 
 // ---------------------------------------------------------

@@ -34,6 +34,10 @@ this project, it should work "out of the box" ... not sure at this point to be h
 
 NOTE TO SELF: try this project in a Linux VM
 
+## About Vulkan
+
+- `vulkan-tools` are located at `build/vcpkg-installed/{platform}/tools/vulkan-tools`
+
 # Coding conventions
 
 ## Functions
@@ -136,6 +140,12 @@ Status: `pending`
             - Shut down job system and workers -> `ap_job_shutDown` [x]
             - Shutdown PAL -> `ap_pal_shutDown()` [x]
             - Shutdown config subsys [x]
+
+# Milestone #4: ???
+
+- Make sure we can measure aperture is thread-safe and leak-free
+  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds
+  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds
 
 ### Pending refactor / cleanups
 
