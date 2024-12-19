@@ -36,11 +36,9 @@
 #include "aperture/pal/pal_thread.h"
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
+#include "aperture/limits.h"
 #include "pal_internal.h"
 // clang-format on
-
-#define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
-#define AP_THREAD_MAX_WORKERS 32          // maximum number of worker threads
 
 /**
  * @struct apMutex

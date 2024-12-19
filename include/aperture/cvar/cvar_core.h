@@ -35,12 +35,8 @@
 #include "aperture/log.h"
 #include "aperture/types.h"
 #include "aperture/collection/cl_hashmap.h"
+#include "aperture/limits.h"
 // clang-format on
-
-// cvar limits
-#define AP_CVAR_MAX_NAME_LEN 64  // maximum length of a cvar name
-#define AP_CVAR_MAP_SIZE 128     // maximum number of cvars
-#define AP_CVAR_MAX_STR_SIZE 64  // maximum length of a cvar string
 
 // cvar flags
 #define AP_CVAR_NONE 0x00      // no flags

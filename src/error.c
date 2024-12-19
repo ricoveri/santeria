@@ -32,9 +32,8 @@
 
 // clang-format off
 #include "aperture/error.h"
+#include "aperture/limits.h"
 // clang-format on
-
-#define AP_ERR_MAX_LEN 256
 
 static char last_error[AP_ERR_MAX_LEN] = {0};  // last error message
 
