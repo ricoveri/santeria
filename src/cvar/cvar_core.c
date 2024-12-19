@@ -82,12 +82,11 @@ apError ap_cvar_init(apConfigInitParams *params) {
         // parse arguments
         err = ap_cvar_parseArgs(params->argc, params->argv, &options);
         if (err != AP_OK) {
+            // let the caller know if the help flag was set
+            if (options.help) {
+                return AP_ERR_CVAR_HELP_REQUESTED;
+            }
             return err;
-        }
-
-        // let the caller know if the help flag was set
-        if (options.help) {
-            return AP_ERR_CVAR_HELP_REQUESTED;
         }
     }
 

@@ -25,6 +25,7 @@ void tearDown(void) {
 void test_fe_main(void) {
     // call the main entry point (with no arguments)
     TEST_ASSERT_EQUAL(AP_ERR_FE_INVALID_ARGV, ap_fe_main(0, NULL));
+    TEST_ASSERT_EQUAL(AP_OK, ap_fe_main(1, (char *[]){"aperture"}));
 
     // call main with valid config
     char *argv[] = {"aperture", "-c", "test/files/config_ideal.toml"};
@@ -36,8 +37,12 @@ void test_fe_main(void) {
     TEST_ASSERT_EQUAL(AP_OK, ap_fe_main(3, argv));
 
     // call main with random arguments (should ignore them and return AP_OK)
-    char *argv3[] = {"aperture", "-c", "test/files/config_ideal.toml", "-r"};
-    TEST_ASSERT_EQUAL(AP_OK, ap_fe_main(4, argv));
+    char *argv3[] = {"aperture", "-r"};
+    TEST_ASSERT_EQUAL(AP_ERR_CVAR_HELP_REQUESTED, ap_fe_main(2, argv));
+
+    // call main with help flag
+    char *argv4[] = {"aperture", "-h"};
+    TEST_ASSERT_EQUAL(AP_ERR_CVAR_HELP_REQUESTED, ap_fe_main(2, argv));
 }
 
 // ---------------------------------------------------------
