@@ -25,9 +25,7 @@ static void shutDown(void) {
     printf("err: %s\n", ap_err_getLastError());
 
     // Destroy the graphics context.
-    if (ctx != NULL) {
-        ap_pal_gfxCtxDestroy(ctx);
-    }
+    ap_pal_gfxCtxDestroy(ctx);
 
     // Shutdown the platform abstraction layer.
     ap_pal_shutDown();
