@@ -191,14 +191,60 @@ static apError ap_fe_init(int argc, char *argv[]) {
 }
 
 /**
- * @brief Runs the frontend process.
+ * @brief Schedules main jobs and kickstarts the job system.
+ *
+ * @return apError Returns an error code indicating the success or failure of
+ * the job start operation.
+ */
+static apError ap_fe_jobStart() {
+    apError err = AP_OK;
+
+    // schedule jobs
+    // FIXME: implement me
+    // err = ap_job_schedule(...);
+    // at the time of writing, there are no job
+    // implementations to schedule
+
+    // start running jobs
+    err = ap_job_start();
+
+    return err;
+}
+
+/**
+ * @brief Runs the main engine loop.
  *
  * This function is responsible for executing the frontend process
  * and returns an error code indicating the success or failure of the operation.
  *
  * @return apError Returns AP_OK on success.
  */
-static apError ap_fe_run() { return AP_OK; }
+static apError ap_fe_run() {
+    apError err = AP_OK;
+
+    // start job system
+    err = ap_fe_jobStart();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // poll for platform events? (e.g. input, window events)
+    // (depends: what is the main thread's responsibilities?)
+    // ok, so this thread is the main thread, so it should be responsible for
+    // one of these two things:
+    // 1. polling for platform events (a.k.a. input subsystem)
+    // 2. running the main game loop (a.k.a. game logic)
+
+    // in the meantime: we'll have to halt the job system here
+    // otherwise, the main thread will be blocked by the job system
+    // FIXME: remove me
+    ap_job_halt();  // halt the job system
+
+    // wait for jobs to finish
+    ap_job_join();
+
+    return err;
+}
 
 /**
  * @brief Shuts down the frontend of the application.
