@@ -148,7 +148,7 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
                         sizeof(apHashMapNode*));
     if (err != AP_OK) {
-        ap_mem_free(allocator, new_hmap);
+        AP_MEM_FREE(allocator, new_hmap);
         *hmap = NULL;
         AP_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map nodes");
@@ -168,15 +168,15 @@ void ap_cl_hmapDestroy(apHashMap* hmap) {
         while (node != NULL) {
             apHashMapNode* temp = node;
             node = node->next;
-            ap_mem_free(hmap->allocator, temp);
+            AP_MEM_FREE(hmap->allocator, temp);
         }
     }
 
     // free the hash map node array
-    ap_mem_free(hmap->allocator, hmap->nodes);
+    AP_MEM_FREE(hmap->allocator, hmap->nodes);
 
     // free the hash map
-    ap_mem_free(hmap->allocator, hmap);
+    AP_MEM_FREE(hmap->allocator, hmap);
 }
 
 /**
@@ -294,7 +294,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
     // check if the first node is the one to remove
     if (node->hash == hash) {
         hmap->nodes[index] = node->next;
-        ap_mem_free(hmap->allocator, node);
+        AP_MEM_FREE(hmap->allocator, node);
     } else {
         // search for the node to remove
         apHashMapNode* prev = node;
@@ -302,7 +302,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
         while (node != NULL) {
             if (node->hash == hash) {
                 prev->next = node->next;
-                ap_mem_free(hmap->allocator, node);
+                AP_MEM_FREE(hmap->allocator, node);
                 return AP_OK;
             }
             prev = node;
@@ -349,7 +349,7 @@ size_t ap_cl_hmapGetSize(apHashMap* hmap) {
 // ---------------------------------------------------------
 void ap_cl_hmapIterDestroy(apHashMapIterator* itr) {
     if (itr != NULL) {
-        ap_mem_free(itr->hmap->allocator, itr);
+        AP_MEM_FREE(itr->hmap->allocator, itr);
     }
 }
 
@@ -412,7 +412,7 @@ apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
     // check if the iterator has reached the end of the hash map
     if (iter->index >= iter->hmap->size) {
         // free the iterator
-        ap_mem_free(iter->hmap->allocator, iter);
+        AP_MEM_FREE(iter->hmap->allocator, iter);
 
         return true;  // reached the end
     }

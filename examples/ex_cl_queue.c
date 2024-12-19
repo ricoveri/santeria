@@ -67,7 +67,7 @@ int main(void) {
         }
         printf("<< Dequeued item: %d: queue size: %d\n", *item,
                ap_cl_queueSize(queue));
-        ap_mem_free(allocator, item);
+        AP_MEM_FREE(allocator, item);
     }
 
     // Check if the queue is empty

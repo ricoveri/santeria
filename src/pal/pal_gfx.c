@@ -85,7 +85,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
                                        SDL_WINDOW_HIDDEN);
 
     if (!new_ctx->window) {
-        ap_mem_free(g_gfx_malloc, new_ctx);  // free the context
+        AP_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
         *ctx = NULL;
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
@@ -110,7 +110,7 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
     }
 
     // free the context
-    ap_mem_free(g_gfx_malloc, ctx);  // free the context
+    AP_MEM_FREE(g_gfx_malloc, ctx);  // free the context
 }
 
 // ---------------------------------------------------------

@@ -94,7 +94,7 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     // create the mutex
     new_mutex->mutex = SDL_CreateMutex();
     if (new_mutex->mutex == NULL) {
-        ap_mem_free(g_threadpool_malloc, new_mutex);
+        AP_MEM_FREE(g_threadpool_malloc, new_mutex);
         AP_RETURN_ERR(AP_ERR_PAL_THREAD_MUTEX_INIT,
                       "failed to create mutex: %s", SDL_GetError());
     }
@@ -117,7 +117,7 @@ void ap_thread_mutexFree(apMutex *mutex) {
     SDL_DestroyMutex(mutex->mutex);
 
     // free the mutex
-    ap_mem_free(g_threadpool_malloc, mutex);
+    AP_MEM_FREE(g_threadpool_malloc, mutex);
 }
 
 // ---------------------------------------------------------
@@ -314,7 +314,7 @@ void ap_threadpool_shutDown(void) {
             }
 
             // free the worker thread
-            ap_mem_free(g_threadpool_malloc, g_worker_pool[i]);
+            AP_MEM_FREE(g_threadpool_malloc, g_worker_pool[i]);
         }
 
         // set the worker thread pointer to NULL

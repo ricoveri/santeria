@@ -122,7 +122,7 @@ void ap_job_destroy(apJob *job) {
     AP_ASSERT(ap_pal_wasInit());
 
     // free the job
-    ap_mem_free(g_job_malloc, job);
+    AP_MEM_FREE(g_job_malloc, job);
 }
 
 // ---------------------------------------------------------
@@ -146,7 +146,7 @@ static void ap_job_purgeJobQueue(void) {
         if (job) {
             // free the job
             AP_LOG_DEBUG("job: deallocating job: id: %d", job->id);
-            ap_mem_free(g_job_malloc, job);
+            AP_MEM_FREE(g_job_malloc, job);
             continue;
         }
         break;
@@ -192,7 +192,7 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
     if (err != AP_OK) {
-        ap_mem_free(g_job_malloc, job);  // free the job
+        AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 
@@ -215,7 +215,7 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     ap_thread_mutexUnlock(g_jobqueue_mutex);
 
     if (err != AP_OK) {
-        ap_mem_free(g_job_malloc, job);  // free the job
+        AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 
