@@ -108,8 +108,10 @@ apError ap_thread_mutexNew(apMutex **mutex) {
 // ---------------------------------------------------------
 void ap_thread_mutexFree(apMutex *mutex) {
     // sanity checks
-    AP_ASSERT(mutex != NULL);
-    AP_ASSERT(g_threadpool_malloc != NULL);
+    if (!mutex || !mutex->mutex || !g_threadpool_malloc) {
+        AP_LOG_DEBUG("thread: mutex is NULL, nothing to free");
+        return;
+    }
 
     // destroy the mutex
     SDL_DestroyMutex(mutex->mutex);
@@ -301,11 +303,6 @@ void ap_threadpool_halt(void) {
 
 // ---------------------------------------------------------
 void ap_threadpool_shutDown(void) {
-    // sanity checks
-    AP_ASSERT(g_threadpool_num_workers > 0);
-    AP_ASSERT(g_threadpool_malloc != NULL);
-    AP_ASSERT(ap_pal_wasInit());
-
     AP_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
@@ -318,17 +315,21 @@ void ap_threadpool_shutDown(void) {
 
             // free the worker thread
             ap_mem_free(g_threadpool_malloc, g_worker_pool[i]);
-
-            // set the worker thread pointer to NULL
-            g_worker_pool[i] = NULL;
         }
+
+        // set the worker thread pointer to NULL
+        g_worker_pool[i] = NULL;
     }
 
-    // update the number of workers
-    g_threadpool_num_workers = 0;
+    // reset all global variables
+    // --------------------------------
 
-    // set the active flag to false
-    g_threadpool_isActive = false;
+    g_threadpool_num_workers = 0;   // reset the number of workers
+    g_threadpool_isActive = false;  // reset the active flag
+    g_threadpool_malloc = NULL;     // reset the memory allocator
+
+    // zero out the worker pool (just in case)
+    AP_MEM_ZERO(g_worker_pool, sizeof(g_worker_pool));
 }
 
 // ---------------------------------------------------------

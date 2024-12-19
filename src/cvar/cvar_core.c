@@ -153,17 +153,14 @@ static inline void ap_cvar_purge(void) {
 // ---------------------------------------------------------
 void ap_cvar_shutDown(void) {
     if (g_cvar_map) {
-        ap_cvar_purge();  // purge all cvars
-
+        ap_cvar_purge();                // purge all cvars
         ap_cl_hmapDestroy(g_cvar_map);  // destroy the hashmap
-        g_cvar_map = NULL;
     }
 
-    // reset the malloc pointer
-    g_cvar_malloc = NULL;
-
-    // set the init flag
-    g_cvar_init = false;
+    // reset global variables
+    g_cvar_map = NULL;     // reset the hashmap
+    g_cvar_malloc = NULL;  // reset the memory allocator
+    g_cvar_init = false;   // reset the initialization flag
 }
 
 // ---------------------------------------------------------

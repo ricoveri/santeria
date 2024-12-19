@@ -70,13 +70,14 @@ apBool ap_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
 void ap_pal_shutDown(void) {
-    // sanity checks
-    AP_ASSERT(g_pal_init == true);
-    AP_ASSERT(g_pal_malloc != NULL);
-
     AP_LOG_INFO("PAL: shutting down subsystem");
-    SDL_Quit();          // shut down SDL subsystems
-    g_pal_init = false;  // reset PAL initialization flag
+    if (SDL_WasInit(0)) {
+        SDL_Quit();  // shut down SDL subsystems
+    }
+
+    // reset global variables
+    g_pal_init = false;   // reset PAL initialization flag
+    g_pal_malloc = NULL;  // reset PAL memory allocator
 }
 
 // ---------------------------------------------------------

@@ -132,12 +132,10 @@ apBool ap_job_wasInit(void) { return g_job_init; }
 static void ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
 
-    // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    if (!g_job_queue || !g_job_malloc) {
+        AP_LOG_DEBUG("job: job queue not initialized, nothing to purge ...");
+        return;
+    }
 
     AP_LOG_DEBUG(
         "job: purging job queue: current number of outstanding jobs: %d",
@@ -163,13 +161,6 @@ static void ap_job_purgeJobQueue(void) {
 void ap_job_shutDown(void) {
     AP_LOG_INFO("job: shutting down job subsystem");
 
-    // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
-
     // shut down the worker thread subsystem
     ap_threadpool_shutDown();  // shut it down, don't mind the error
 
@@ -179,8 +170,11 @@ void ap_job_shutDown(void) {
     // destroy the job queue mutex
     ap_thread_mutexFree(g_jobqueue_mutex);
 
-    // reset the job subsystem initialization flag
-    g_job_init = false;
+    // reset all global variables
+    g_job_init = false;       // reset the job initialization flag
+    g_job_queue = NULL;       // reset the job queue
+    g_jobqueue_mutex = NULL;  // reset the job queue mutex
+    g_job_malloc = NULL;      // reset the job memory allocator
 }
 
 // ---------------------------------------------------------
@@ -258,6 +252,13 @@ void ap_job_halt(void) {
 // ---------------------------------------------------------
 apError ap_job_start() {
     apError err = AP_OK;
+
+    // sanity checks
+    AP_ASSERT(g_job_init == true);
+    AP_ASSERT(g_job_queue != NULL);
+    AP_ASSERT(g_job_malloc != NULL);
+    AP_ASSERT(g_jobqueue_mutex != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG(
         "job: starting job subsystem: all previouly scheduled jobs "
