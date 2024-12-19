@@ -25,8 +25,6 @@
  * Frontend entry point (where everything starts and ends)
  */
 
-// FIXME: doc me
-
 #ifndef AP_FRONTEND_H
 #define AP_FRONTEND_H
 
@@ -40,6 +38,15 @@
 #include "aperture/cvar/cvar.h"
 // clang-format on
 
+/**
+ * @brief Entry point for the Aperture engine.
+ *
+ * This function serves as the main entry point for the Aperture engine.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv An array of command-line arguments.
+ * @return An apError code indicating the success or failure of the operation.
+ */
 apError ap_fe_main(int argc, char *argv[]);
 
 #endif  // AP_FRONTEND_H

@@ -25,8 +25,6 @@
  * Frontend implementation
  */
 
-// FIXME: DOC ME
-
 // clang-format off
 #include "aperture/frontend.h"
 #include "aperture/error.h"
@@ -139,11 +137,14 @@ static void ap_fe_shutDownMemory(void) {
 static apError ap_fe_init(int argc, char *argv[]) {
     apError err = AP_OK;
 
+    // FIXME: init renderer
+    // FIXME: init input subsystem
+    // FIXME: init audio subsystem
+
     AP_LOG_WARN("Initializing engine ...");
     AP_LOG_WARN("----------------------");
 
     // Initialize the logger
-    // FIXME: set up log level via command line arguments
     ap_log_setLevel(AP_LOG_LEVEL_DEFAULT);
 
     // Initialize memory allocators
@@ -291,6 +292,7 @@ apError ap_fe_main(int argc, char *argv[]) {
 
     ap_fe_shutdown();  // shutdown
 
+    // log any errors
     if (err != AP_OK) {
         AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());
     }
