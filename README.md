@@ -116,30 +116,29 @@ Status: `pending`
   - renderer loop job? []
     - Vulkan renderer foundation (setup) []
       - Set up SDL and make sure it's vulkan-ready []
-- engine foundation []
+- engine foundation [x]
   - `cpu` subsystem as part of PAL [x]
     - `ap_cpu_getCoreCount()` [x]
   - `apHashMap` -> hash map implementation (base data struct needed for the config subsys) [x]
     - engine configuration: support for configuration via cvars [x]
       - engine foundation []
-        - `int aperture_main(int argc, char **argv);` []
-          - `ap_engine_init()` []
-            - Init configuration (cvars) `opts = ap_config_init(argc, argv)` []
-            - Initialize PAL []
-            - Initialize job system and workers []
-          - `ap_engine_enterGameLoop()` []
-            - Queue main jobs []
-            - `ap_job_start()` -> start pumping jobs. Not implemented, `ap_job_schedule` implicitely starts its ... remove that behaviour []
+        - `int aperture_main(int argc, char **argv);` [x]
+          - `ap_engine_init()` [x]
+            - Init configuration (cvars) `opts = ap_config_init(argc, argv)` [x]
+            - Initialize PAL [x]
+            - Initialize job system and workers [x]
+          - `ap_engine_enterGameLoop()` [x]
+            - Queue main jobs [x]
+            - `ap_job_start()` -> start pumping jobs. Not implemented, `ap_job_schedule` implicitely starts its ... remove that behaviour [x]
             - `while(condition);` main thread game loop
-            - `ap_job_join()` []
-          - `ap_engine_shutDown()` []
-            - Shut down job system and workers -> `ap_job_shutDown` []
-            - Shutdown PAL -> `ap_pal_shutDown()` []
-            - Shutdown config subsys []
+            - `ap_job_join()` [x]
+          - `ap_engine_shutDown()` [x]
+            - Shut down job system and workers -> `ap_job_shutDown` [x]
+            - Shutdown PAL -> `ap_pal_shutDown()` [x]
+            - Shutdown config subsys [x]
 
 ### Pending refactor / cleanups
 
 - Rename all globals to be named like g\_\*
-- all \_shutDown functions must do their thing without sanity checks
 - enforce platform detection and architecture via CMake and not via headers (prereqs.h)
 - only 64-bit binaries can be done ... enforce that
