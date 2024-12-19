@@ -15,6 +15,9 @@ set(testCases
     cvar_core # Test case for the core cvar system
     cvar_args # Test case for the cvar argument system
     cvar_configfile # Test case for the cvar config file system
+
+    # Frontend
+    fe_main # Test case for the main entry point of the frontend
 )
 
 # Copy test files to build directory
