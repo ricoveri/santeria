@@ -194,14 +194,6 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     AP_ASSERT(g_jobqueue_mutex != NULL);
     AP_ASSERT(ap_pal_wasInit());
 
-    // verify the worker thread subsystem is pumping jobs from the job queue
-    if (ap_threadpool_hasHalted()) {
-        err = ap_threadpool_start();
-        if (err != AP_OK) {
-            return err;
-        }
-    }
-
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
     if (err != AP_OK) {
@@ -258,4 +250,25 @@ void ap_job_halt(void) {
     AP_ASSERT(ap_pal_wasInit());
 
     ap_threadpool_halt();
+}
+
+// ---------------------------------------------------------
+apError ap_job_start() {
+    apError err = AP_OK;
+
+    AP_LOG_DEBUG(
+        "job: starting job subsystem: all previouly scheduled jobs "
+        "will be executed");
+    AP_LOG_DEBUG("job: number of scheduled jobs: %d",
+                 ap_cl_queueSize(g_job_queue));
+
+    // verify the worker thread subsystem is pumping jobs from the job queue
+    if (ap_threadpool_hasHalted()) {
+        err = ap_threadpool_start();
+        if (err != AP_OK) {
+            return err;
+        }
+    }
+
+    return err;
 }

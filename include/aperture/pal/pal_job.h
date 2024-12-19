@@ -192,4 +192,13 @@ void ap_job_halt(void);
  */
 void ap_job_shutDown(void);
 
+/**
+ * @brief This function kicks off the execution of all scheduled jobs,
+ * and it will do so until ap_job_halt() is called.
+ *
+ * @return apError Returns an error code indicating the success or failure of
+ * the job start operation.
+ */
+apError ap_job_start(void);
+
 #endif  // AP_PAL_JOB_H
