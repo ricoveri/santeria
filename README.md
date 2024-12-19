@@ -34,6 +34,10 @@ this project, it should work "out of the box" ... not sure at this point to be h
 
 NOTE TO SELF: try this project in a Linux VM
 
+## About Vulkan
+
+- `vulkan-tools` are located at `build/vcpkg-installed/{platform}/tools/vulkan-tools`
+
 # Coding conventions
 
 ## Functions

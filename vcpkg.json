@@ -1,6 +1,14 @@
 {
   "dependencies": [
-    "sdl3",
+    {
+      "name": "sdl3",
+      "features": [
+        "vulkan"
+      ]
+    },
+    "vulkan",
+    "vulkan-tools",
+    "vulkan-validationlayers",
     "xxhash"
   ]
 }

@@ -36,6 +36,8 @@ typedef struct apGfxCtx {
     SDL_Window *window;  // SDL window
 } apGfxCtx;
 
+#define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
+
 /**
  * @var g_gfx_malloc
  * @brief Global pointer to the graphics memory allocator.
@@ -76,13 +78,9 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     // zero out the memory
     AP_MEM_ZERO(new_ctx, sizeof(apGfxCtx));
 
-    // FIXME: SDL_WINDOW_VULKAN requires linking to the vulkan driver
-    // see: https://wiki.libsdl.org/SDL2/SDL_CreateWindow
-    // create window
-    // CONSIDER: using SDL_CreateWindowWithProperties:
-    // https://wiki.libsdl.org/SDL3/SDL_CreateWindowWithProperties
+    // create the SDL window
     new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,
-                                       SDL_WINDOW_HIDDEN);
+                                       AP_SDL_WINDOW_FLAGS);
 
     if (!new_ctx->window) {
         AP_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
