@@ -28,6 +28,7 @@
 
 // clang-format off
 #include "aperture/gl/gl_core.h"
+#include "aperture/error.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_gfx.h"
@@ -64,17 +65,39 @@ static void ap_gl_destroyWindow(void) {
     g_gl_ctx = NULL;
 }
 
+static apError ap_vk_init(void) {
+    apError err = AP_OK;
+
+    // Initialize Vulkan
+    AP_LOG_INFO("gl: initializing Vulkan");
+
+    return err;
+}
+
+static void ap_vk_shutDown(void) {
+    // Shutdown Vulkan
+    AP_LOG_INFO("gl: shutting down Vulkan");
+}
+
 // ---------------------------------------------------------
 apError ap_gl_init(apGLInitParams* params) {
     AP_ASSERT(params != NULL);
     AP_ASSERT(params->allocator != NULL);
     AP_ASSERT(ap_pal_wasInit());
 
+    apError err = AP_OK;
+
     // Initialize the renderer
     AP_LOG_INFO("gl: initializing the renderer");
 
     // Initialize the window
-    apError err = ap_gl_initGraphicsContext();
+    err = ap_gl_initGraphicsContext();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan
+    err = ap_vk_init();
     if (err != AP_OK) {
         return err;
     }
@@ -82,13 +105,16 @@ apError ap_gl_init(apGLInitParams* params) {
     // Store the allocator
     g_gl_allocator = params->allocator;
 
-    return AP_OK;
+    return err;
 }
 
 // ---------------------------------------------------------
 void ap_gl_shutDown(void) {
     // Destroy the graphics context
     ap_gl_destroyWindow();
+
+    // Shutdown Vulkan
+    ap_vk_shutDown();
 
     // Reset the allocator
     g_gl_allocator = NULL;
