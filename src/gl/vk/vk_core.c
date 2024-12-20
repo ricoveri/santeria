@@ -248,6 +248,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
 static void ap_vk_destroyInstance(VkInstance instance) {
     AP_LOG_DEBUG("vk: destroying Vulkan instance");
     vkDestroyInstance(instance, NULL);
+    g_vk_instance = VK_NULL_HANDLE;
 }
 
 // ---------------------------------------------------------
@@ -274,5 +275,4 @@ void ap_vk_shutDown(void) {
 
     // Destroy the Vulkan instance
     ap_vk_destroyInstance(g_vk_instance);
-    g_vk_instance = VK_NULL_HANDLE;
 }
