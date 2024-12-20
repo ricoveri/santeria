@@ -161,6 +161,12 @@ Status: `pending`
 
 # Milestone #4: ???
 
+# Log
+
+- Implement log drivers
+  - One for stdout/stderr []
+  - One for a file []
+
 ## Refactors
 
 - Rename all globals to be named like g\_\*
