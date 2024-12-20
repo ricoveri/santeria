@@ -32,6 +32,7 @@
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_gfx.h"
+#include "gl/vk/vk_core.h"
 // clang-format on
 
 // FIXME: doc me
@@ -63,20 +64,6 @@ static void ap_gl_destroyWindow(void) {
         ap_pal_gfxCtxDestroy(g_gl_ctx);
     }
     g_gl_ctx = NULL;
-}
-
-static apError ap_vk_init(void) {
-    apError err = AP_OK;
-
-    // Initialize Vulkan
-    AP_LOG_INFO("gl: initializing Vulkan");
-
-    return err;
-}
-
-static void ap_vk_shutDown(void) {
-    // Shutdown Vulkan
-    AP_LOG_INFO("gl: shutting down Vulkan");
 }
 
 // ---------------------------------------------------------

@@ -1,0 +1,60 @@
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * vk_core.h
+ * ---------------
+ * Vulkan: Core functions
+ */
+
+#ifndef AP_VK_CORE_H
+#define AP_VK_CORE_H
+
+// clang-format off
+#include "aperture/prereqs.h"
+#include "aperture/error.h"
+#include "aperture/log.h"
+#include "aperture/pal/pal.h"
+// clang-format on
+
+/**
+ * @brief Initializes the Vulkan core components.
+ *
+ * This function sets up the necessary Vulkan core components required for
+ * rendering. It must be called before any Vulkan rendering operations are
+ * performed.
+ *
+ * @return Returns an apError code indicating the success or failure of the
+ * initialization process.
+ */
+apError ap_vk_init(void);
+
+/**
+ * @brief Shuts down the Vulkan core subsystem.
+ *
+ * This function is responsible for cleaning up and releasing all resources
+ * associated with the Vulkan core subsystem. It should be called during the
+ * application's shutdown sequence to ensure proper resource management and
+ * avoid memory leaks.
+ */
+void ap_vk_shutDown(void);
+
+#endif /* AP_VK_CORE_H */
