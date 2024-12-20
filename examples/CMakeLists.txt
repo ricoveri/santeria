@@ -15,6 +15,9 @@ set(examples
 
     # job system
     job_basic
+
+    # renderer
+    gl_triangle
 )
 
 # This function creates an example executable for the Aperture project.
