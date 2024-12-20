@@ -42,6 +42,9 @@
 // the engine to the driver.
 static VkInstance g_vk_instance = VK_NULL_HANDLE;
 
+// FIXME: doc me
+static apMemoryAllocator* g_vk_allocator = NULL;
+
 /**
  * @brief Logs the enabled Vulkan extensions.
  *
@@ -252,11 +255,14 @@ static void ap_vk_destroyInstance(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_init(void) {
+apError ap_vk_init(apMemoryAllocator* allocator) {
     apError err = AP_OK;
 
     // Initialize Vulkan
     AP_LOG_INFO("vk: initializing Vulkan");
+
+    // Set up the memory allocator
+    g_vk_allocator = allocator;
 
     // Create the Vulkan instance
     err = ap_vk_createInstance(&g_vk_instance);

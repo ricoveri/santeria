@@ -91,6 +91,8 @@ typedef enum {
     // Renderer errors (see: gl/gl.h)
     // ---------------------------------------------------------
     AP_ERR_VK_FAILED_TO_CREATE_INSTANCE,  // Failed to create a Vulkan instance
+    AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,  // Validation layers requested but
+                                              // not available
 } apError;
 
 /**

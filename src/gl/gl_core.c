@@ -97,7 +97,7 @@ apError ap_gl_init(apGLInitParams* params) {
     }
 
     // Initialize Vulkan
-    err = ap_vk_init();
+    err = ap_vk_init(params->allocator);
     if (err != AP_OK) {
         return err;
     }
