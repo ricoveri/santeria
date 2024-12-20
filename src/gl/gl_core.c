@@ -1,0 +1,121 @@
+
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * gl_core.c
+ * ---------------
+ * Renderer (core functions)
+ */
+
+// clang-format off
+#include "aperture/gl/gl_core.h"
+#include "aperture/error.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_gfx.h"
+#include "gl/vk/vk_core.h"
+// clang-format on
+
+static apGfxCtx* g_gl_ctx = NULL;                 // graphics context
+static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
+
+/**
+ * @brief Initializes the graphics context for the application.
+ *
+ * This function sets up the graphics context by creating a new context with
+ * specified options such as width, height, and title. It logs the
+ * initialization process and handles any errors that occur during the creation
+ * of the graphics context. Finally, it shows the created window.
+ *
+ * @return apError Returns AP_OK on success, or an appropriate error code on
+ * failure.
+ */
+static apError ap_gl_initGraphicsContext(void) {
+    // Initialize the graphics context
+    AP_LOG_INFO("gl: initializing the graphics context");
+
+    // FIXME: this must be done in a more flexible way
+    apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
+                                                  .width = 640,
+                                                  .height = 480,
+                                                  .title = "Example Window",
+                                              });
+    if (err != AP_OK) {
+        AP_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
+                      ap_err_getLastError());
+    }
+
+    // finally, show the window
+    ap_pal_gfxCtxShow(g_gl_ctx);
+    return AP_OK;
+}
+
+/**
+ * @brief Destroys the current graphics context.
+ */
+static void ap_gl_destroyWindow(void) {
+    if (g_gl_ctx) {
+        ap_pal_gfxCtxDestroy(g_gl_ctx);
+    }
+    g_gl_ctx = NULL;
+}
+
+// ---------------------------------------------------------
+apError ap_gl_init(apGLInitParams* params) {
+    AP_ASSERT(params != NULL);
+    AP_ASSERT(params->allocator != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
+    apError err = AP_OK;
+
+    // Initialize the renderer
+    AP_LOG_INFO("gl: initializing the renderer");
+
+    // Initialize the window
+    err = ap_gl_initGraphicsContext();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan
+    err = ap_vk_init();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Store the allocator
+    g_gl_allocator = params->allocator;
+
+    return err;
+}
+
+// ---------------------------------------------------------
+void ap_gl_shutDown(void) {
+    // Destroy the graphics context
+    ap_gl_destroyWindow();
+
+    // Shutdown Vulkan
+    ap_vk_shutDown();
+
+    // Reset the allocator
+    g_gl_allocator = NULL;
+}

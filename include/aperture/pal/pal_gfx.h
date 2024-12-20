@@ -88,19 +88,6 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
 void ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
 
 /**
- * @brief Clears the graphics context with the specified color.
- *
- * This function clears the given graphics context (`ctx`) using the specified
- * color (`color`).
- *
- * @param ctx A pointer to the graphics context to be cleared.
- * @param color A pointer to the color to be used for clearing the graphics
- * context.
- * @return An `apError` indicating the success or failure of the operation.
- */
-apError ap_pal_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
-
-/**
  * @brief Displays the given graphics context.
  *
  * This function shows the specified graphics context, making it visible
@@ -109,5 +96,25 @@ apError ap_pal_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
  * @param ctx A pointer to the graphics context to be displayed.
  */
 void ap_pal_gfxCtxShow(apGfxCtx *ctx);
+
+/**
+ * @brief Retrieves the Vulkan instance extensions required by the PAL graphics
+ * module.
+ *
+ * This function provides the Vulkan instance extensions that are required by
+ * the PAL (Platform Abstraction Layer) graphics module. The extensions are
+ * returned as an array of strings, and the number of extensions is also
+ * provided.
+ *
+ * @param[out] extensions A pointer to an array of strings that will be filled
+ * with the required Vulkan instance extensions.
+ * @param[out] count A pointer to an unsigned integer that will be filled with
+ * the number of required Vulkan instance extensions.
+ *
+ * @return An error code of type apError indicating the success or failure of
+ * the operation.
+ */
+apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
+                                           apUInt32 *count);
 
 #endif  // AP_PAL_GFX_H
