@@ -35,10 +35,20 @@
 #include "gl/vk/vk_core.h"
 // clang-format on
 
-// FIXME: doc me
-static apGfxCtx* g_gl_ctx = NULL;
-static apMemoryAllocator* g_gl_allocator = NULL;
+static apGfxCtx* g_gl_ctx = NULL;                 // graphics context
+static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
 
+/**
+ * @brief Initializes the graphics context for the application.
+ *
+ * This function sets up the graphics context by creating a new context with
+ * specified options such as width, height, and title. It logs the
+ * initialization process and handles any errors that occur during the creation
+ * of the graphics context. Finally, it shows the created window.
+ *
+ * @return apError Returns AP_OK on success, or an appropriate error code on
+ * failure.
+ */
 static apError ap_gl_initGraphicsContext(void) {
     // Initialize the graphics context
     AP_LOG_INFO("gl: initializing the graphics context");
@@ -59,6 +69,9 @@ static apError ap_gl_initGraphicsContext(void) {
     return AP_OK;
 }
 
+/**
+ * @brief Destroys the current graphics context.
+ */
 static void ap_gl_destroyWindow(void) {
     if (g_gl_ctx) {
         ap_pal_gfxCtxDestroy(g_gl_ctx);
