@@ -37,6 +37,15 @@ NOTE TO SELF: try this project in a Linux VM
 ## About Vulkan
 
 - `vulkan-tools` are located at `build/vcpkg-installed/{platform}/tools/vulkan-tools`
+- `vulkan-validationlayers`:
+  ```
+  The package vulkan-validationlayers provides the vulkan validationlayers.
+  [cmake] To make vulkan use them you have to manually add the vcpkg path "<vcpkg_installed>/bin" to the environment variable VK_ADD_LAYER_PATH.
+  ```
+
+This means that in order for Vulkan to use validation layers provided
+by the SDK (`vulkan`) you'll need to set the environment variable
+`VK_ADD_LAYER_PATH` to `{project_root}/build/vcpkg_installed/bin`
 
 # Coding conventions
 
@@ -123,6 +132,7 @@ Status: `pending`
     - `ap_gl_renderOneFrame` []
       - Vulkan setup:
         - Create a VkInstance [x]
+          - Establish validation layers [x]
         - Select a supported graphics card (VkPhysicalDevice) []
         - Create a VkDevice and VkQueue for drawing and presentation []
         - Create a window, window surface and swap chain []
