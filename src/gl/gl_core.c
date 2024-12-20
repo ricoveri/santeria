@@ -1,0 +1,95 @@
+
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * gl_core.c
+ * ---------------
+ * Renderer (core functions)
+ */
+
+// clang-format off
+#include "aperture/gl/gl_core.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_gfx.h"
+// clang-format on
+
+// FIXME: doc me
+static apGfxCtx* g_gl_ctx = NULL;
+static apMemoryAllocator* g_gl_allocator = NULL;
+
+static apError ap_gl_initGraphicsContext(void) {
+    // Initialize the graphics context
+    AP_LOG_INFO("gl: initializing the graphics context");
+
+    // FIXME: this must be done in a more flexible way
+    apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
+                                                  .width = 640,
+                                                  .height = 480,
+                                                  .title = "Example Window",
+                                              });
+    if (err != AP_OK) {
+        AP_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
+                      ap_err_getLastError());
+    }
+
+    // finally, show the window
+    ap_pal_gfxCtxShow(g_gl_ctx);
+    return AP_OK;
+}
+
+static void ap_gl_destroyWindow(void) {
+    if (g_gl_ctx) {
+        ap_pal_gfxCtxDestroy(g_gl_ctx);
+    }
+    g_gl_ctx = NULL;
+}
+
+// ---------------------------------------------------------
+apError ap_gl_init(apGLInitParams* params) {
+    AP_ASSERT(params != NULL);
+    AP_ASSERT(params->allocator != NULL);
+    AP_ASSERT(ap_pal_wasInit());
+
+    // Initialize the renderer
+    AP_LOG_INFO("gl: initializing the renderer");
+
+    // Initialize the window
+    apError err = ap_gl_initGraphicsContext();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Store the allocator
+    g_gl_allocator = params->allocator;
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+void ap_gl_shutDown(void) {
+    // Destroy the graphics context
+    ap_gl_destroyWindow();
+
+    // Reset the allocator
+    g_gl_allocator = NULL;
+}
