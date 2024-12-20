@@ -85,9 +85,9 @@ static apBool ap_vk_checkValidationLayerSupport(void) {
         apBool requiredLayerFound = false;
 
         // check if the required validation layer is in the available layers
+        AP_LOG_DEBUG("vk: available validation layers:");
         for (apUInt32 j = 0; j < availableLayerCount; j++) {
-            AP_LOG_DEBUG("vk: available validation layer[%d]: %s", j,
-                         availableLayers[j].layerName);
+            AP_LOG_DEBUG("=> %s", availableLayers[j].layerName);
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
                 AP_LOG_DEBUG("vk: required validation layer found: %s",
                              requiredLayerName);
@@ -118,8 +118,10 @@ static apBool ap_vk_checkValidationLayerSupport(void) {
  */
 static void ap_vk_logEnabledExtensions(const char* const* exts,
                                        apUInt32 extCount) {
+    AP_LOG_DEBUG("vk: enabled extensions count: %d", extCount);
+    AP_LOG_DEBUG("vk: enabled extensions:");
     for (apUInt32 i = 0; i < extCount; i++) {
-        AP_LOG_DEBUG("vk: enabled extension: %s", exts[i]);
+        AP_LOG_DEBUG("=> %s", exts[i]);
     }
 }
 
