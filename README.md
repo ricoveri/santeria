@@ -117,9 +117,14 @@ Status: `pending`
 ### Dependencies
 
 - Ability to draw a triangle []
-  - renderer loop job? []
-    - Vulkan renderer foundation (setup) []
-      - Set up SDL and make sure it's vulkan-ready []
+  - `ap_gl_drawTriangle`
+    - `apVec3{x,y,z}`
+    - `ap_gl_renderOneFrame` []
+    - Render API foundation
+      - `ap_gl_init` []
+      - `ap_gl_shutDown` []
+    - Vulkan renderer foundation (setup) [x]
+      - Set up SDL and make sure it's vulkan-ready [x]
 - engine foundation [x]
   - `cpu` subsystem as part of PAL [x]
     - `ap_cpu_getCoreCount()` [x]
@@ -143,12 +148,26 @@ Status: `pending`
 
 # Milestone #4: ???
 
-- Make sure we can measure aperture is thread-safe and leak-free
-  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds
-  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds
-
-### Pending refactor / cleanups
+## Refactors
 
 - Rename all globals to be named like g\_\*
-- enforce platform detection and architecture via CMake and not via headers (prereqs.h)
-- only 64-bit binaries can be done ... enforce that
+
+## Renderer
+
+??
+
+## Input
+
+- Input subsystem []
+  - Support for input events []
+    - keyboard events []
+    - mouse events []
+      - input subsystem foundation []
+
+## Development environment
+
+- Make sure we can measure aperture is thread-safe and leak-free
+  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds []
+  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds []
+  - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) []
+  - cmake:only 64-bit binaries can be done ... enforce that []
