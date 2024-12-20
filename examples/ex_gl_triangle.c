@@ -21,10 +21,7 @@ static apGfxCtx *ctx = NULL;  // graphics context
 static apMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------
-static void shutDown(void) {
-    // Print the last error message.
-    printf("err: %s\n", ap_err_getLastError());
-
+static void shutDown(apError err) {
     // Destroy the renderer
     ap_gl_shutDown();
 
@@ -37,6 +34,11 @@ static void shutDown(void) {
     // Destroy the memory allocator.
     if (allocator != NULL) {
         ap_mem_allocDestroy(allocator);
+    }
+
+    // Print the error message.
+    if (err != AP_OK) {
+        printf("Error: %s\n", ap_err_getLastError());
     }
 }
 
@@ -55,13 +57,13 @@ int main(void) {
     err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
                                          .gfx_allocator = allocator});
     if (err != AP_OK) {
-        shutDown();
+        shutDown(err);
         return -1;
     }
     // FIXME: doc me
     err = ap_gl_init(&(apGLInitParams){.allocator = allocator});
     if (err != AP_OK) {
-        shutDown();
+        shutDown(err);
         return -1;
     }
 
@@ -88,7 +90,7 @@ int main(void) {
     }
 
     // Shutdown the platform abstraction layer.
-    shutDown();
+    shutDown(err);
 
     // Return success.
     return 0;
