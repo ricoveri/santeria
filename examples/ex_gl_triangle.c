@@ -60,7 +60,8 @@ int main(void) {
         shutDown(err);
         return -1;
     }
-    // FIXME: doc me
+
+    // Initialize the renderer
     err = ap_gl_init(&(apGLInitParams){.allocator = allocator});
     if (err != AP_OK) {
         shutDown(err);

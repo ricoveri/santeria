@@ -74,7 +74,7 @@ apError ap_cvar_init(apConfigInitParams *params) {
     apError err;
     apConfigOptions options = {0};  // argument parsing options
 
-    // parse arguments (FIXME: implement this)
+    // parse arguments
     if (params->parse_cmd_line) {
         AP_ASSERT(params->argc > 0);
         AP_ASSERT(params->argv != NULL);

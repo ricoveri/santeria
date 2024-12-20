@@ -25,8 +25,6 @@
  * Graphics renderer
  */
 
-// FIXME: doc me
-
 #ifndef AP_GL_H
 #define AP_GL_H
 

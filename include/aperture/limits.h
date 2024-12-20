@@ -25,8 +25,6 @@
  * All limits and constraints are defined here
  */
 
-// FIXME: transfer all previously set limits to this file
-
 #ifndef APERTURE_LIMITS_H
 #define APERTURE_LIMITS_H
 

@@ -88,19 +88,6 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
 void ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
 
 /**
- * @brief Clears the graphics context with the specified color.
- *
- * This function clears the given graphics context (`ctx`) using the specified
- * color (`color`).
- *
- * @param ctx A pointer to the graphics context to be cleared.
- * @param color A pointer to the color to be used for clearing the graphics
- * context.
- * @return An `apError` indicating the success or failure of the operation.
- */
-apError ap_pal_gfx_gfxCtxClear(apGfxCtx *ctx, apColor *color);
-
-/**
  * @brief Displays the given graphics context.
  *
  * This function shows the specified graphics context, making it visible
