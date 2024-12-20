@@ -97,4 +97,24 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
  */
 void ap_pal_gfxCtxShow(apGfxCtx *ctx);
 
+/**
+ * @brief Retrieves the Vulkan instance extensions required by the PAL graphics
+ * module.
+ *
+ * This function provides the Vulkan instance extensions that are required by
+ * the PAL (Platform Abstraction Layer) graphics module. The extensions are
+ * returned as an array of strings, and the number of extensions is also
+ * provided.
+ *
+ * @param[out] extensions A pointer to an array of strings that will be filled
+ * with the required Vulkan instance extensions.
+ * @param[out] count A pointer to an unsigned integer that will be filled with
+ * the number of required Vulkan instance extensions.
+ *
+ * @return An error code of type apError indicating the success or failure of
+ * the operation.
+ */
+apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
+                                           apUInt32 *count);
+
 #endif  // AP_PAL_GFX_H

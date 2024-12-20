@@ -25,6 +25,8 @@
  * PAL: Graphics context management
  */
 
+#include <SDL3/SDL_vulkan.h>
+
 // clang-format off
 #include "aperture/pal/pal_gfx.h"
 #include "aperture/log.h"
@@ -123,4 +125,24 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     if (ctx->window) {
         SDL_ShowWindow(ctx->window);
     }
+}
+
+// ---------------------------------------------------------
+apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
+                                           apUInt32 *count) {
+    AP_ASSERT(ap_pal_wasInit());
+    AP_ASSERT(extensions != NULL);
+    AP_ASSERT(count != NULL);
+
+    // get the number of required extensions
+    const char *const *vk_exts = SDL_Vulkan_GetInstanceExtensions(count);
+    if (vk_exts == NULL) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_VK_INST_EXT,
+                      "PAL: failed to get Vulkan instance extensions: %s",
+                      SDL_GetError());
+    }
+
+    *extensions = vk_exts;
+
+    return AP_OK;
 }
