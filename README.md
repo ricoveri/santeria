@@ -117,14 +117,27 @@ Status: `pending`
 ### Dependencies
 
 - Ability to draw a triangle []
+
   - `ap_gl_drawTriangle`
     - `apVec3{x,y,z}`
     - `ap_gl_renderOneFrame` []
-    - Render API foundation
-      - `ap_gl_init` []
-      - `ap_gl_shutDown` []
-    - Vulkan renderer foundation (setup) [x]
-      - Set up SDL and make sure it's vulkan-ready [x]
+      - Vulkan setup:
+        - Create a VkInstance [x]
+        - Select a supported graphics card (VkPhysicalDevice) []
+        - Create a VkDevice and VkQueue for drawing and presentation []
+        - Create a window, window surface and swap chain []
+        - Wrap the swap chain images into VkImageView []
+        - Create a render pass that specifies the render targets and usage []
+        - Create framebuffers for the render pass []
+        - Set up the graphics pipeline []
+        - Allocate and record a command buffer with the draw commands for every possible swap chain image []
+        - Draw frames by acquiring images, submitting the right draw command buffer and returning the images back to the swap chain []
+  - Render API foundation
+    - `ap_gl_init` []
+    - `ap_gl_shutDown` []
+  - Vulkan renderer foundation (setup) [x]
+    - Set up SDL and make sure it's vulkan-ready [x]
+
 - engine foundation [x]
   - `cpu` subsystem as part of PAL [x]
     - `ap_cpu_getCoreCount()` [x]
