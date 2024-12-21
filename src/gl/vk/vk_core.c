@@ -25,16 +25,9 @@
  * Vulkan: Core functions
  */
 
-#include <vulkan/vk_enum_string_helper.h>
-#include <vulkan/vulkan.h>
-#include <vulkan/vulkan_core.h>
-
 // clang-format off
+#include "gl/vk/vk.h"
 #include "gl/vk/vk_core.h"
-#include "aperture/error.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/types.h"
 // clang-format on
 
 // The instance is the connection between your application and
@@ -42,167 +35,8 @@
 // the engine to the driver.
 static VkInstance g_vk_instance = VK_NULL_HANDLE;
 
-// FIXME: doc me
+// Memory allocator
 static apMemoryAllocator* g_vk_allocator = NULL;
-
-// FIXME: doc me
-const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
-#define AP_VK_VALIDATION_LAYER_COUNT \
-    (sizeof(AP_VK_VALIDATION_LAYERS) / sizeof(AP_VK_VALIDATION_LAYERS[0]))
-
-// FIMXE: doc me
-#ifdef AP_CONFIG_DEBUG
-#define AP_VK_ENABLE_VALIDATION_LAYERS true
-#else
-#define AP_VK_ENABLE_VALIDATION_LAYERS false
-#endif
-
-// FIXME: doc me
-// checks if all of the requested layers are available.
-static apBool ap_vk_checkLayerSupport(void) {
-    AP_ASSERT(g_vk_allocator != NULL);
-
-    // the number of available layers
-    apUInt32 availableLayerCount;
-
-    // get the number of available layers only
-    vkEnumerateInstanceLayerProperties(&availableLayerCount, NULL);
-
-    // allocate memory for the available layers' list
-    VkLayerProperties availableLayers[availableLayerCount];
-
-    // do the same, but now get the available layers' properties into
-    // availableLayers
-    vkEnumerateInstanceLayerProperties(&availableLayerCount, availableLayers);
-
-    // Next, check if all of the layers in AP_VK_VALIDATION_LAYERS exist in
-    // availableLayers
-    AP_LOG_DEBUG("vk: checking layer support");
-    AP_LOG_DEBUG("vk: available layer count: %d", availableLayerCount);
-    for (apUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
-        const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
-        apBool requiredLayerFound = false;
-
-        // check if the required layer is in the available layers
-        AP_LOG_DEBUG("vk: available layer(s):");
-        for (apUInt32 j = 0; j < availableLayerCount; j++) {
-            AP_LOG_DEBUG("=> %s", availableLayers[j].layerName);
-            if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
-                AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
-                requiredLayerFound = true;
-                break;
-            }
-        }
-
-        // at this point we know that at
-        // least one of the required layers was not found
-        if (!requiredLayerFound) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-/**
- * @brief Logs the enabled Vulkan extensions.
- *
- * This function iterates through the list of enabled Vulkan extensions and logs
- * each one.
- *
- * @param enableExtensions A pointer to an array of strings, where each string
- * is the name of an enabled extension.
- * @param enableExtensionCount The number of enabled extensions in
- * the array.
- */
-static void ap_vk_logEnabledExtensions(const char* const* enableExtensions,
-                                       apUInt32 enableExtensionCount) {
-    AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
-    AP_LOG_DEBUG("vk: enabled extension(s):");
-    for (apUInt32 i = 0; i < enableExtensionCount; i++) {
-        AP_LOG_DEBUG("=> %s", enableExtensions[i]);
-    }
-}
-
-/**
- * @brief Retrieves the enabled Vulkan instance extensions.
- *
- * This function fetches the required Vulkan instance extensions and returns
- * them through the provided pointers. Currently, only the strictly required
- * extensions are enabled.
- *
- * @param[out] exts Pointer to an array of enabled extension names.
- * @param[out] extCount Pointer to the number of enabled extensions.
- * @return apError Error code indicating the success or failure of the
- * operation.
- */
-static apError ap_vk_getEnabledExtensions(const char* const** exts,
-                                          apUInt32* extCount) {
-    AP_ASSERT(exts != NULL);
-    AP_ASSERT(extCount != NULL);
-
-    apUInt32 requiredExtCount = 0;
-    const char* const* requiredExtNames = NULL;
-
-    // get the Vulkan instance extensions
-    apError err = ap_pal_gfxGetRequiredVkInstanceExt(&requiredExtNames,
-                                                     &requiredExtCount);
-    if (err != AP_OK) {
-        return err;
-    }
-
-    // FIXME: at this point, only strictly required extensions are enabled.
-    // This is a good starting point, but we might need to enable more, and
-    // put them in these variables.
-    // -----
-    // CONTINUEHERE: add VK_EXT_DEBUG_UTILS_EXTENSION_NAME if layers
-    // are enabled
-    // see: "Message callback" in Vulkan Tutorial
-    // (https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Validation_layers)
-    // -----
-    apUInt32 enabledExtensionCount = requiredExtCount;
-    const char* const* enabledExtensionNames = requiredExtNames;
-
-    // return the enabled extensions
-    *exts = enabledExtensionNames;
-    *extCount = enabledExtensionCount;
-
-    // log the enabled extensions
-    ap_vk_logEnabledExtensions(enabledExtensionNames, enabledExtensionCount);
-
-    return AP_OK;
-}
-
-/**
- * @brief Retrieves the enabled Vulkan layers.
- *
- * This function checks if the layers are supported and, if so,
- * returns the enabled layers and their count.
- *
- * @param[out] layers Pointer to a variable that will receive the array of
- * enabled layers.
- * @param[out] layerCount Pointer to a variable that will receive the count of
- * enabled layers.
- *
- * @return AP_OK on success, or an error code if layers are not
- * available.
- */
-static apError ap_vk_getEnabledLayers(const char* const** layers,
-                                      apUInt32* layerCount) {
-    AP_ASSERT(layers != NULL);
-    AP_ASSERT(layerCount != NULL);
-
-    if (!ap_vk_checkLayerSupport()) {
-        AP_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
-                      "vk: layers requested, but not available!");
-    }
-
-    // return the enabled layers
-    *layers = AP_VK_VALIDATION_LAYERS;
-    *layerCount = AP_VK_VALIDATION_LAYER_COUNT;
-
-    return AP_OK;
-}
 
 /**
  * @brief Creates a Vulkan instance.
@@ -257,17 +91,23 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      *
      * @see VkApplicationInfo
      */
-    VkApplicationInfo appInfo = {
-        .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-        .pNext = NULL,
-        .pApplicationName = "Aperture",  // FIXME: get the name from the engine
-        .applicationVersion =
-            VK_MAKE_VERSION(1, 0, 0),  // FIXME: get the version from the engine
-        .pEngineName = "Aperture",     // FIXME: get the name from the engine
-        .engineVersion =
-            VK_MAKE_VERSION(1, 0, 0),  // FIXME: get the version from the engine
-        .apiVersion = VK_API_VERSION_1_3};  // at the time of writing, 1.3 is
-                                            // the latest version of Vulkan
+
+    VkApplicationInfo appInfo;
+    AP_MEM_ZERO(&appInfo, sizeof(VkApplicationInfo));
+
+    appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+
+    appInfo.pApplicationName = "Aperture";  // FIXME: get the name from the app
+    appInfo.applicationVersion =
+        VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the app
+
+    appInfo.pEngineName = "Aperture";  // FIXME: get the name from the engine
+    appInfo.engineVersion =
+        VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the engine
+
+    appInfo.apiVersion = VK_API_VERSION_1_3;
+
+    appInfo.pNext = NULL;
 
     // get enabled layers
     // --------------------------
@@ -318,28 +158,27 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      * @param enabledLayerCount The number of global layers to enable.
      * @param ppEnabledLayerNames Pointer to an array of enabled layer names.
      *
-     * @note Validation layers are currently not enabled. Consider enabling
-     * layers for debugging purposes. SDL might have some involvement
-     * in this process. Standard layers should also be considered.
      */
-    VkInstanceCreateInfo createInfo = {
-        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-        .pNext = NULL,
-        .flags = 0,
 
-        // specify the application information from the appInfo structure
-        .pApplicationInfo = &appInfo,
+    VkInstanceCreateInfo createInfo;
+    AP_MEM_ZERO(&createInfo, sizeof(VkInstanceCreateInfo));
 
-        // global extensions
-        // --------------------------
-        .enabledExtensionCount = enabledExtensionCount,
-        .ppEnabledExtensionNames = enabledExtensionNames,
+    createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+    createInfo.pNext = NULL;
+    createInfo.flags = 0;
 
-        // layers
-        // --------------------------
-        .enabledLayerCount = enabledLayerCount,
-        .ppEnabledLayerNames = enabledLayers,
-    };
+    // specify the application information from the appInfo structure
+    createInfo.pApplicationInfo = &appInfo;
+
+    // global extensions
+    // --------------------------
+    createInfo.enabledExtensionCount = enabledExtensionCount;
+    createInfo.ppEnabledExtensionNames = enabledExtensionNames;
+
+    // layers
+    // --------------------------
+    createInfo.enabledLayerCount = enabledLayerCount;
+    createInfo.ppEnabledLayerNames = enabledLayers;
 
     // Create the Vulkan instance
     VkResult res = vkCreateInstance(&createInfo, NULL, instance);

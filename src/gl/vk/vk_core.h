@@ -29,8 +29,8 @@
 #define AP_VK_CORE_H
 
 // clang-format off
-#include "aperture/memory/memory.h"
 #include "aperture/prereqs.h"
+#include "aperture/memory/memory.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/pal/pal.h"
