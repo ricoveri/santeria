@@ -37,6 +37,35 @@ const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
 #define AP_VK_VALIDATION_LAYER_COUNT \
     (sizeof(AP_VK_VALIDATION_LAYERS) / sizeof(AP_VK_VALIDATION_LAYERS[0]))
 
+static apMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
+static apBool g_vk_layer_init = false;  // Vulkan extension initialization flag
+
+// ---------------------------------------------------------
+apError ap_vk_layer_init(apMemoryAllocator* allocator) {
+    // Initialize Vulkan extension submodule
+    AP_LOG_DEBUG("vk: initializing Vulkan extension submodule");
+
+    // Set up the memory allocator
+    g_vk_layer_allocator = allocator;
+
+    // Set initialization flag
+    g_vk_layer_init = true;
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+void ap_vk_layer_shutDown(void) {
+    // Shutdown Vulkan extension submodule
+    AP_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
+
+    // Reset memory allocator
+    g_vk_layer_allocator = NULL;
+
+    // Reset initialization flag
+    g_vk_layer_init = false;
+}
+
 /**
  * @brief Checks if all required Vulkan validation layers are supported.
  *
@@ -48,7 +77,7 @@ const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
  * @return apBool True if all required validation layers are supported, false
  * otherwise.
  */
-static apBool ap_vk_checkLayerSupport(void) {
+static apBool ap_vk_layer_checkLayerSupport(void) {
     // the number of available layers
     apUInt32 availableLayerCount;
 
@@ -92,12 +121,12 @@ static apBool ap_vk_checkLayerSupport(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_getEnabledLayers(const char* const** layers,
-                               apUInt32* layerCount) {
+apError ap_vk_layer_getEnabledLayers(const char* const** layers,
+                                     apUInt32* layerCount) {
     AP_ASSERT(layers != NULL);
     AP_ASSERT(layerCount != NULL);
 
-    if (!ap_vk_checkLayerSupport()) {
+    if (!ap_vk_layer_checkLayerSupport()) {
         AP_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
                       "vk: layers requested, but not available!");
     }

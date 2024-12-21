@@ -217,6 +217,23 @@ apError ap_vk_init(apMemoryAllocator* allocator) {
     // Set up the memory allocator
     g_vk_allocator = allocator;
 
+    // set up submodules
+    // Vulkan submodules need to be set up with what they need to work
+    // This is done in order to avoid having to either pass a lot of
+    // parameters to each function or having to share global variables
+    // between submodules.
+    err =
+        ap_vk_layer_init(g_vk_allocator);  // Initialize Vulkan layer submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    err = ap_vk_ext_init(
+        g_vk_allocator);  // Initialize Vulkan extension submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
     // Create the Vulkan instance
     err = ap_vk_createInstance(&g_vk_instance);
     if (err != AP_OK) {
@@ -231,6 +248,10 @@ apError ap_vk_init(apMemoryAllocator* allocator) {
 void ap_vk_shutDown(void) {
     // Shutdown Vulkan
     AP_LOG_INFO("vk: shutting down Vulkan");
+
+    // Shutdown Vulkan submodules
+    ap_vk_ext_shutDown();    // Shutdown Vulkan extension submodule
+    ap_vk_layer_shutDown();  // Shutdown Vulkan layer submodule
 
     // Destroy the Vulkan instance
     ap_vk_destroyInstance(g_vk_instance);

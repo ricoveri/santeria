@@ -30,6 +30,35 @@
 #include "gl/vk/vk_ext.h"
 // clang-format on
 
+static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator
+static apBool g_vk_ext_init = false;  // Vulkan extension initialization flag
+
+// ---------------------------------------------------------
+apError ap_vk_ext_init(apMemoryAllocator* allocator) {
+    // Initialize Vulkan extension submodule
+    AP_LOG_DEBUG("vk: initializing Vulkan extension submodule");
+
+    // Set up the memory allocator
+    g_vk_ext_allocator = allocator;
+
+    // Set initialization flag
+    g_vk_ext_init = true;
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+void ap_vk_ext_shutDown(void) {
+    // Shutdown Vulkan extension submodule
+    AP_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
+
+    // Reset memory allocator
+    g_vk_ext_allocator = NULL;
+
+    // Reset initialization flag
+    g_vk_ext_init = false;
+}
+
 /**
  * @brief Logs the enabled Vulkan extensions.
  *

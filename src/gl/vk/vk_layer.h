@@ -32,6 +32,7 @@
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
 #include "aperture/error.h"
+#include "aperture/memory/memory.h"
 // clang-format on
 
 // Enable validation layers only in debug mode
@@ -40,6 +41,27 @@
 #else
 #define AP_VK_ENABLE_VALIDATION_LAYERS false
 #endif
+
+/**
+ * @brief Initializes the Vulkan layer submodule.
+ *
+ * This function initializes the Vulkan layer submodule by setting up the
+ * memory allocator and setting the initialization flag.
+ *
+ * @param allocator The memory allocator to be used by the Vulkan layer
+ * submodule.
+ * @return apError Error code indicating the success or failure of the
+ * operation.
+ */
+apError ap_vk_layer_init(apMemoryAllocator* allocator);
+
+/**
+ * @brief Shuts down the Vulkan layer submodule.
+ *
+ * This function logs a debug message indicating that the Vulkan layer submodule
+ * is being shut down and resets the memory allocator.
+ */
+void ap_vk_layer_shutDown(void);
 
 /**
  * @brief Retrieves the enabled Vulkan layers.
@@ -55,7 +77,7 @@
  * @return AP_OK on success, or an error code if layers are not
  * available.
  */
-apError ap_vk_getEnabledLayers(const char* const** layers,
-                               apUInt32* layerCount);
+apError ap_vk_layer_getEnabledLayers(const char* const** layers,
+                                     apUInt32* layerCount);
 
 #endif  // AP_VK_LAYER_H

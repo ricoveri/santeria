@@ -32,21 +32,45 @@
 #include "aperture/prereqs.h"
 #include "aperture/types.h"
 #include "aperture/error.h"
+#include "aperture/memory/memory.h"
 // clang-format on
 
 /**
- * @brief Retrieves the enabled Vulkan instance extensions.
+ * @brief Initializes the Vulkan extension submodule.
  *
- * This function fetches the required Vulkan instance extensions and returns
- * them through the provided pointers. Currently, only the strictly required
- * extensions are enabled.
+ * This function initializes the Vulkan extension submodule by setting up the
+ * memory allocator and setting the initialization flag.
  *
- * @param[out] exts Pointer to an array of enabled extension names.
- * @param[out] extCount Pointer to the number of enabled extensions.
+ * @param allocator The memory allocator to be used by the Vulkan extension
+ * submodule.
  * @return apError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_getEnabledExtensions(const char* const** exts,
-                                   apUInt32* extCount);
+apError ap_vk_ext_init(apMemoryAllocator* allocator);
+
+/**
+ * @brief Shuts down the Vulkan extension submodule.
+ *
+ * This function logs a debug message indicating that the Vulkan extension
+ * submodule is being shut down and resets the memory allocator.
+ */
+void ap_vk_ext_shutDown(void);
+
+/**
+ * @brief Retrieves the required Vulkan instance extensions.
+ *
+ * This function fetches the required Vulkan instance extensions and returns
+ * them through the provided pointers. Only strictly required
+ * extensions are retrieved from this function.
+ *
+ * @param[out] enabledExtensionNames Pointer to an array of required extension
+ * names.
+ * @param[out] enabledExtensionCount Pointer to the number of required
+ * extensions.
+ * @return apError Error code indicating the success or failure of the
+ * operation.
+ */
+apError ap_vk_ext_getEnabledExtensions(
+    const char* const** enabledExtensionNames, apUInt32* enabledExtensionCount);
 
 #endif  // AP_VK_EXT_H
