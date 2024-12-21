@@ -168,6 +168,42 @@ static void ap_vk_destroyDebugUtilsMessengerEXT(
 }
 
 /**
+ * @brief Populates a VkDebugUtilsMessengerCreateInfoEXT structure with default
+ * values.
+ *
+ * This function initializes the provided VkDebugUtilsMessengerCreateInfoEXT
+ * structure with default values for creating a Vulkan debug messenger. It sets
+ * the structure type, message severity, message types, callback function, and
+ * user data.
+ *
+ * @param createInfo A pointer to the VkDebugUtilsMessengerCreateInfoEXT
+ * structure to be populated.
+ */
+static void ap_vk_populateDebugMessengerCreateInfo(
+    VkDebugUtilsMessengerCreateInfoEXT* createInfo) {
+    // zero out the structure
+    AP_MEM_ZERO(createInfo, sizeof(VkDebugUtilsMessengerCreateInfoEXT));
+
+    // set the structure type
+    createInfo->sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+
+    // set the severity and message types to be handled by the callback
+    createInfo->messageSeverity =
+        VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
+        VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
+        VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+    createInfo->messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
+                              VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
+                              VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
+
+    // set the callback function
+    createInfo->pfnUserCallback = ap_vk_debugCallback;
+
+    // set the user data
+    createInfo->pUserData = NULL;  // Optional
+}
+
+/**
  * @brief Sets up the Vulkan debug messenger.
  *
  * This function initializes and configures the Vulkan debug messenger, which
@@ -185,28 +221,10 @@ static apError ap_vk_setupDebugMessenger(
     AP_LOG_DEBUG("vk: setting up debug messenger");
 
     VkDebugUtilsMessengerCreateInfoEXT createInfo;
-    AP_MEM_ZERO(&createInfo, sizeof(VkDebugUtilsMessengerCreateInfoEXT));
 
     // configure the debug messenger
     // --------------------------
-
-    // set the structure type
-    createInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
-
-    // set the severity and message types to be handled by the callback
-    createInfo.messageSeverity =
-        VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
-        VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
-        VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
-    createInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
-                             VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
-                             VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
-
-    // set the callback function
-    createInfo.pfnUserCallback = ap_vk_debugCallback;
-
-    // set the user data
-    createInfo.pUserData = NULL;  // Optional
+    ap_vk_populateDebugMessengerCreateInfo(&createInfo);
 
     // create the debug messenger via its proxy function
     // --------------------------
@@ -345,8 +363,31 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     VkInstanceCreateInfo createInfo;
     AP_MEM_ZERO(&createInfo, sizeof(VkInstanceCreateInfo));
 
+    // set the structure type
     createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-    createInfo.pNext = NULL;
+
+    // From Vulkan tutorial:
+    // https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Validation_layers
+    // --------------------------
+    // Although we've now added debugging with validation layers to the program
+    // we're not covering everything quite yet. The
+    // vkCreateDebugUtilsMessengerEXT call requires a valid instance to have
+    // been created and vkDestroyDebugUtilsMessengerEXT must be called before
+    // the instance is destroyed. This currently leaves us unable to debug any
+    // issues in the vkCreateInstance and vkDestroyInstance calls.
+    VkDebugUtilsMessengerCreateInfoEXT
+        debugCreateInfo;  // purposely outside the
+                          // scope of the if block in order to avoid
+                          // destruction at the end of the block, where it might
+                          // be needed by vkCreateInstance
+    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+        ap_vk_populateDebugMessengerCreateInfo(&debugCreateInfo);
+        createInfo.pNext =
+            (VkDebugUtilsMessengerCreateInfoEXT*)&debugCreateInfo;
+    } else {
+        createInfo.pNext = NULL;
+    }
+
     createInfo.flags = 0;
 
     // specify the application information from the appInfo structure
