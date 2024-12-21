@@ -63,6 +63,9 @@ void ap_vk_ext_shutDown(void);
  * them through the provided pointers. Only strictly required
  * extensions are retrieved from this function.
  *
+ * @note: do not try to free the memory pointed to by the returned pointers.
+ * This is managed internally.
+ *
  * @param[out] enabledExtensionNames Pointer to an array of required extension
  * names.
  * @param[out] enabledExtensionCount Pointer to the number of required

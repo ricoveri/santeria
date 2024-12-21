@@ -32,6 +32,7 @@
 
 static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator
 static apBool g_vk_ext_init = false;  // Vulkan extension initialization flag
+static char** g_vk_ext_enabledExtensions = NULL;  // enabled extensions
 
 // ---------------------------------------------------------
 apError ap_vk_ext_init(apMemoryAllocator* allocator) {
@@ -51,6 +52,9 @@ apError ap_vk_ext_init(apMemoryAllocator* allocator) {
 void ap_vk_ext_shutDown(void) {
     // Shutdown Vulkan extension submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
+
+    // Free global extension list
+    AP_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
 
     // Reset memory allocator
     g_vk_ext_allocator = NULL;
@@ -95,6 +99,9 @@ static inline void ap_vk_ext_logEnabledExtensions(
  */
 static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
                                                apUInt32* extCount) {
+    AP_ASSERT(g_vk_ext_init);
+    AP_ASSERT(g_vk_ext_allocator);
+
     apUInt32 palRequiredExtCount =
         0;  // number of required extensions (from PAL)
     const char* const* palRequiredExtNames =
@@ -117,15 +124,41 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
     // see: "Message callback" in Vulkan Tutorial
     // (https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Validation_layers)
     // -----
-    apUInt32 enabledExtensionCount = requiredExtCount;
-    const char* const* enabledExtensionNames = requiredExtNames;
+    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+        // add VK_EXT_debug_utils extension
+        // --------------------------
+        apUInt32 enabledExtensionCount = palRequiredExtCount + 1;
 
-    // return the enabled extensions
-    *exts = enabledExtensionNames;
-    *extCount = enabledExtensionCount;
+        // free previously allocated memory (if any)
+        AP_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
 
-    // log the enabled extensions
-    ap_vk_logEnabledExtensions(enabledExtensionNames, enabledExtensionCount);
+        // allocate memory for enabled extensions
+        err = ap_mem_malloc(g_vk_ext_allocator,
+                            (void**)&g_vk_ext_enabledExtensions,
+                            enabledExtensionCount * sizeof(char*));
+        if (err != AP_OK) {
+            return err;
+        }
+
+        // // copy required extensions from PAL
+        for (apUInt32 i = 0; i < palRequiredExtCount; i++) {
+            g_vk_ext_enabledExtensions[i] = (char*)palRequiredExtNames[i];
+        }
+
+        // // add VK_EXT_debug_utils extension
+        g_vk_ext_enabledExtensions[enabledExtensionCount - 1] =
+            VK_EXT_DEBUG_UTILS_EXTENSION_NAME;
+
+        // return enabled extensions
+        *exts = (const char* const*)g_vk_ext_enabledExtensions;
+        *extCount = enabledExtensionCount;
+    }
+
+    else {
+        // return required extensions straigth from PAL
+        *exts = palRequiredExtNames;
+        *extCount = palRequiredExtCount;
+    }
 
     return AP_OK;
 }
