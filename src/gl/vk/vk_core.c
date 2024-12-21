@@ -118,7 +118,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     /* FIXME: this is currently crashing vulkan when creating the instance */
     // I guess it is because validations layers need to be fully set up
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        err = ap_vk_getEnabledLayers(&enabledLayers, &enabledLayerCount);
+        err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
         if (err != AP_OK) {
             return err;
         }
@@ -131,8 +131,8 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // system, which we will get from PAL.
     apUInt32 enabledExtensionCount = 0;
     const char* const* enabledExtensionNames = NULL;
-    err = ap_vk_getEnabledExtensions(&enabledExtensionNames,
-                                     &enabledExtensionCount);
+    err = ap_vk_ext_getEnabledExtensions(&enabledExtensionNames,
+                                         &enabledExtensionCount);
     if (err != AP_OK) {
         return err;
     }

@@ -41,27 +41,40 @@
  * @param enableExtensionCount The number of enabled extensions in
  * the array.
  */
-static void ap_vk_logEnabledExtensions(const char* const* enableExtensions,
-                                       apUInt32 enableExtensionCount) {
+static inline void ap_vk_ext_logEnabledExtensions(
+    const char* const* enabledExtensionNames, apUInt32 enableExtensionCount) {
     AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
     AP_LOG_DEBUG("vk: enabled extension(s):");
     for (apUInt32 i = 0; i < enableExtensionCount; i++) {
-        AP_LOG_DEBUG("=> %s", enableExtensions[i]);
+        AP_LOG_DEBUG("=> %s", enabledExtensionNames[i]);
     }
 }
 
-// ---------------------------------------------------------
-apError ap_vk_getEnabledExtensions(const char* const** exts,
-                                   apUInt32* extCount) {
-    AP_ASSERT(exts != NULL);
-    AP_ASSERT(extCount != NULL);
+/**
+ * @brief Retrieves the list of required Vulkan extensions.
+ *
+ * This function populates the provided pointers with the list of required
+ * Vulkan extensions and the count of those extensions.
+ *
+ * @param[out] exts Pointer to an array of strings that will be filled with
+ *                  the names of the required extensions.
+ * @param[out] extCount Pointer to an unsigned integer that will be filled
+ *                      with the number of required extensions.
+ *
+ * @return apError Error code indicating the success or failure of the
+ * operation.
+ */
+static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
+                                               apUInt32* extCount) {
+    apUInt32 palRequiredExtCount =
+        0;  // number of required extensions (from PAL)
+    const char* const* palRequiredExtNames =
+        NULL;  // required extensions (from PAL)
 
-    apUInt32 requiredExtCount = 0;
-    const char* const* requiredExtNames = NULL;
-
-    // get the Vulkan instance extensions
-    apError err = ap_pal_gfxGetRequiredVkInstanceExt(&requiredExtNames,
-                                                     &requiredExtCount);
+    // get the strictly required Vulkan instance extensions
+    // from PAL (Platform Abstraction Layer)
+    apError err = ap_pal_gfxGetRequiredVkInstanceExt(&palRequiredExtNames,
+                                                     &palRequiredExtCount);
     if (err != AP_OK) {
         return err;
     }
@@ -86,4 +99,23 @@ apError ap_vk_getEnabledExtensions(const char* const** exts,
     ap_vk_logEnabledExtensions(enabledExtensionNames, enabledExtensionCount);
 
     return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_vk_ext_getEnabledExtensions(
+    const char* const** enabledExtensionNames,
+    apUInt32* enabledExtensionCount) {
+    AP_ASSERT(g_vk_ext_init);
+    AP_ASSERT(g_vk_ext_allocator);
+
+    // NOTE: at the moment, only required extensions are enabled.
+    apError err = ap_vk_ext_getRequiredExtensions(enabledExtensionNames,
+                                                  enabledExtensionCount);
+    if (err == AP_OK) {
+        // log the enabled extensions
+        ap_vk_ext_logEnabledExtensions(*enabledExtensionNames,
+                                       *enabledExtensionCount);
+    }
+
+    return err;
 }
