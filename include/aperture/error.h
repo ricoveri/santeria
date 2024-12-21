@@ -93,6 +93,8 @@ typedef enum {
     AP_ERR_VK_FAILED_TO_CREATE_INSTANCE,  // Failed to create a Vulkan instance
     AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,  // Validation layers requested but
                                               // not available
+    AP_ERR_VK_FAILED_TO_SETUP_DEBUG_MESSENGER,  // Failed to set up debug
+                                                // messenger
 } apError;
 
 /**
