@@ -26,6 +26,7 @@
  */
 
 // clang-format off
+#include "aperture/prereqs.h"
 #include "gl/vk/vk.h"
 #include "gl/vk/vk_ext.h"
 // clang-format on
@@ -74,6 +75,8 @@ void ap_vk_ext_shutDown(void) {
  * @param enableExtensionCount The number of enabled extensions in
  * the array.
  */
+APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+// NOLINTBEGIN(misc-unused-parameters)
 static inline void ap_vk_ext_logEnabledExtensions(
     const char* const* enabledExtensionNames, apUInt32 enableExtensionCount) {
     AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
@@ -82,6 +85,8 @@ static inline void ap_vk_ext_logEnabledExtensions(
         AP_LOG_DEBUG("=> %s", enabledExtensionNames[i]);
     }
 }
+// NOLINTEND(misc-unused-parameters)
+APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 /**
  * @brief Retrieves the list of required Vulkan extensions.
