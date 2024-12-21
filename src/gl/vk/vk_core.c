@@ -390,6 +390,8 @@ static void ap_vk_destroyInstance(VkInstance instance) {
 
 // ---------------------------------------------------------
 apError ap_vk_init(apMemoryAllocator* allocator) {
+    AP_ASSERT(allocator);
+
     apError err = AP_OK;
 
     // Initialize Vulkan
