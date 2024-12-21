@@ -30,22 +30,24 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
+#include "aperture/memory/memory.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
 #include "aperture/pal/pal.h"
 // clang-format on
 
 /**
- * @brief Initializes the Vulkan core components.
+ * @brief Initializes the Vulkan core.
  *
- * This function sets up the necessary Vulkan core components required for
- * rendering. It must be called before any Vulkan rendering operations are
- * performed.
+ * This function sets up the necessary Vulkan core components using the provided
+ * memory allocator.
  *
+ * @param allocator A pointer to the memory allocator to be used for Vulkan core
+ * initialization.
  * @return Returns an apError code indicating the success or failure of the
  * initialization process.
  */
-apError ap_vk_init(void);
+apError ap_vk_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.

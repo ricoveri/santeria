@@ -6,9 +6,6 @@
         "vulkan"
       ]
     },
-    "vulkan",
-    "vulkan-tools",
-    "vulkan-validationlayers",
     "xxhash"
   ]
 }
