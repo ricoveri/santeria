@@ -36,12 +36,9 @@ NOTE TO SELF: try this project in a Linux VM
 
 ## About Vulkan
 
-- `vulkan-tools` are located at `build/vcpkg-installed/{platform}/tools/vulkan-tools`
-- `vulkan-validationlayers`:
-  ```
-  The package vulkan-validationlayers provides the vulkan validationlayers.
-  [cmake] To make vulkan use them you have to manually add the vcpkg path "<vcpkg_installed>/bin" to the environment variable VK_ADD_LAYER_PATH.
-  ```
+- Setting up `vulkan` via `vcpkg` was a pain. Therefore, I'm embracing
+  using the Vulkan SDK straight from LunarG, as it worked out of the box.
+  - Note to self: add [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows) as a requirement for building this project.
 
 This means that in order for Vulkan to use layers provided
 by the SDK (`vulkan`) you'll need to set the environment variable
