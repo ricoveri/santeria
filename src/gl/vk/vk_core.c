@@ -59,10 +59,10 @@ const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
 
 // FIXME: doc me
 // checks if all of the requested layers are available.
-static apBool ap_vk_checkValidationLayerSupport(void) {
+static apBool ap_vk_checkLayerSupport(void) {
     AP_ASSERT(g_vk_allocator != NULL);
 
-    // the number of available validation layers
+    // the number of available layers
     apUInt32 availableLayerCount;
 
     // get the number of available layers only
@@ -77,27 +77,25 @@ static apBool ap_vk_checkValidationLayerSupport(void) {
 
     // Next, check if all of the layers in AP_VK_VALIDATION_LAYERS exist in
     // availableLayers
-    AP_LOG_DEBUG("vk: checking validation layer support");
-    AP_LOG_DEBUG("vk: available validation layers count: %d",
-                 availableLayerCount);
+    AP_LOG_DEBUG("vk: checking layer support");
+    AP_LOG_DEBUG("vk: available layer count: %d", availableLayerCount);
     for (apUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
         const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
         apBool requiredLayerFound = false;
 
-        // check if the required validation layer is in the available layers
-        AP_LOG_DEBUG("vk: available validation layers:");
+        // check if the required layer is in the available layers
+        AP_LOG_DEBUG("vk: available layer(s):");
         for (apUInt32 j = 0; j < availableLayerCount; j++) {
             AP_LOG_DEBUG("=> %s", availableLayers[j].layerName);
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
-                AP_LOG_DEBUG("vk: required validation layer found: %s",
-                             requiredLayerName);
+                AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
                 requiredLayerFound = true;
                 break;
             }
         }
 
         // at this point we know that at
-        // least one of the required validation layers was not found
+        // least one of the required layers was not found
         if (!requiredLayerFound) {
             return false;
         }
@@ -112,16 +110,17 @@ static apBool ap_vk_checkValidationLayerSupport(void) {
  * This function iterates through the list of enabled Vulkan extensions and logs
  * each one.
  *
- * @param exts A pointer to an array of strings, where each string is the name
- * of an enabled extension.
- * @param extCount The number of enabled extensions in the array.
+ * @param enableExtensions A pointer to an array of strings, where each string
+ * is the name of an enabled extension.
+ * @param enableExtensionCount The number of enabled extensions in
+ * the array.
  */
-static void ap_vk_logEnabledExtensions(const char* const* exts,
-                                       apUInt32 extCount) {
-    AP_LOG_DEBUG("vk: enabled extensions count: %d", extCount);
-    AP_LOG_DEBUG("vk: enabled extensions:");
-    for (apUInt32 i = 0; i < extCount; i++) {
-        AP_LOG_DEBUG("=> %s", exts[i]);
+static void ap_vk_logEnabledExtensions(const char* const* enableExtensions,
+                                       apUInt32 enableExtensionCount) {
+    AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
+    AP_LOG_DEBUG("vk: enabled extension(s):");
+    for (apUInt32 i = 0; i < enableExtensionCount; i++) {
+        AP_LOG_DEBUG("=> %s", enableExtensions[i]);
     }
 }
 
@@ -156,7 +155,7 @@ static apError ap_vk_getEnabledExtensions(const char* const** exts,
     // This is a good starting point, but we might need to enable more, and
     // put them in these variables.
     // -----
-    // CONTINUEHERE: add VK_EXT_DEBUG_UTILS_EXTENSION_NAME if validation layers
+    // CONTINUEHERE: add VK_EXT_DEBUG_UTILS_EXTENSION_NAME if layers
     // are enabled
     // see: "Message callback" in Vulkan Tutorial
     // (https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Validation_layers)
@@ -175,30 +174,30 @@ static apError ap_vk_getEnabledExtensions(const char* const** exts,
 }
 
 /**
- * @brief Retrieves the enabled Vulkan validation layers.
+ * @brief Retrieves the enabled Vulkan layers.
  *
- * This function checks if the validation layers are supported and, if so,
- * returns the enabled validation layers and their count.
+ * This function checks if the layers are supported and, if so,
+ * returns the enabled layers and their count.
  *
  * @param[out] layers Pointer to a variable that will receive the array of
- * enabled validation layers.
+ * enabled layers.
  * @param[out] layerCount Pointer to a variable that will receive the count of
- * enabled validation layers.
+ * enabled layers.
  *
- * @return AP_OK on success, or an error code if validation layers are not
+ * @return AP_OK on success, or an error code if layers are not
  * available.
  */
-static apError ap_vk_getEnabledValidationLayers(const char* const** layers,
-                                                apUInt32* layerCount) {
+static apError ap_vk_getEnabledLayers(const char* const** layers,
+                                      apUInt32* layerCount) {
     AP_ASSERT(layers != NULL);
     AP_ASSERT(layerCount != NULL);
 
-    if (!ap_vk_checkValidationLayerSupport()) {
+    if (!ap_vk_checkLayerSupport()) {
         AP_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
-                      "vk: validation layers requested, but not available!");
+                      "vk: layers requested, but not available!");
     }
 
-    // return the enabled validation layers
+    // return the enabled layers
     *layers = AP_VK_VALIDATION_LAYERS;
     *layerCount = AP_VK_VALIDATION_LAYER_COUNT;
 
@@ -232,7 +231,7 @@ static apError ap_vk_getEnabledValidationLayers(const char* const** layers,
  * version are currently hardcoded and need to be retrieved from the engine.
  * These are marked with FIXME comments.
  * @note Validation layers are currently not enabled. Consider enabling
- * validation layers for debugging purposes.
+ * layers for debugging purposes.
  *
  * @see VkApplicationInfo
  * @see VkInstanceCreateInfo
@@ -270,17 +269,16 @@ static apError ap_vk_createInstance(VkInstance* instance) {
         .apiVersion = VK_API_VERSION_1_3};  // at the time of writing, 1.3 is
                                             // the latest version of Vulkan
 
-    // get enabled validation layers
+    // get enabled layers
     // --------------------------
-    // Initialize enabled validation layers for Vulkan if validation layers are
+    // Initialize enabled layers for Vulkan if layers are
     // enabled.
-    const char* const* enabledValidationLayers = NULL;  // validation layer list
-    apUInt32 enabledValidationLayerCount = 0;  // number of validation layers
+    const char* const* enabledLayers = NULL;  // layer list
+    apUInt32 enabledLayerCount = 0;           // number of layers
     /* FIXME: this is currently crashing vulkan when creating the instance */
     // I guess it is because validations layers need to be fully set up
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        err = ap_vk_getEnabledValidationLayers(&enabledValidationLayers,
-                                               &enabledValidationLayerCount);
+        err = ap_vk_getEnabledLayers(&enabledLayers, &enabledLayerCount);
         if (err != AP_OK) {
             return err;
         }
@@ -321,8 +319,8 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      * @param ppEnabledLayerNames Pointer to an array of enabled layer names.
      *
      * @note Validation layers are currently not enabled. Consider enabling
-     * validation layers for debugging purposes. SDL might have some involvement
-     * in this process. Standard validation layers should also be considered.
+     * layers for debugging purposes. SDL might have some involvement
+     * in this process. Standard layers should also be considered.
      */
     VkInstanceCreateInfo createInfo = {
         .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
@@ -337,10 +335,10 @@ static apError ap_vk_createInstance(VkInstance* instance) {
         .enabledExtensionCount = enabledExtensionCount,
         .ppEnabledExtensionNames = enabledExtensionNames,
 
-        // validation layers
+        // layers
         // --------------------------
-        .enabledLayerCount = enabledValidationLayerCount,
-        .ppEnabledLayerNames = enabledValidationLayers,
+        .enabledLayerCount = enabledLayerCount,
+        .ppEnabledLayerNames = enabledLayers,
     };
 
     // Create the Vulkan instance
