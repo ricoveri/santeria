@@ -115,15 +115,9 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
         return err;
     }
 
-    // FIXME: at this point, only strictly required extensions are enabled.
+    // NOTE: at this point, only strictly required extensions are enabled.
     // This is a good starting point, but we might need to enable more, and
     // put them in these variables.
-    // -----
-    // CONTINUEHERE: add VK_EXT_DEBUG_UTILS_EXTENSION_NAME if layers
-    // are enabled
-    // see: "Message callback" in Vulkan Tutorial
-    // (https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Validation_layers)
-    // -----
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         // add VK_EXT_debug_utils extension
         // --------------------------

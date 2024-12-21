@@ -121,7 +121,6 @@ static VkResult ap_vk_createDebugUtilsMessengerEXT(
     return VK_ERROR_EXTENSION_NOT_PRESENT;
 }
 
-// FIXME: doc me
 // From Vulkan tutorial:
 // https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Validation_layers
 
@@ -315,8 +314,6 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // enabled.
     const char* const* enabledLayers = NULL;  // layer list
     apUInt32 enabledLayerCount = 0;           // number of layers
-    /* FIXME: this is currently crashing vulkan when creating the instance */
-    // I guess it is because validations layers need to be fully set up
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
         if (err != AP_OK) {
