@@ -43,7 +43,7 @@ NOTE TO SELF: try this project in a Linux VM
   [cmake] To make vulkan use them you have to manually add the vcpkg path "<vcpkg_installed>/bin" to the environment variable VK_ADD_LAYER_PATH.
   ```
 
-This means that in order for Vulkan to use validation layers provided
+This means that in order for Vulkan to use layers provided
 by the SDK (`vulkan`) you'll need to set the environment variable
 `VK_ADD_LAYER_PATH` to `{project_root}/build/vcpkg_installed/bin`
 
