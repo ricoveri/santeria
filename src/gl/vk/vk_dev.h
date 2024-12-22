@@ -1,0 +1,74 @@
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * vk_dev.h
+ * ---------------
+ * Vulkan: Device configuration and management
+ */
+
+#ifndef AP_VK_DEV_H
+#define AP_VK_DEV_H
+
+// clang-format off
+#include "gl/vk/vk.h"
+#include "aperture/prereqs.h"
+#include "aperture/memory/memory.h"
+#include "aperture/error.h"
+#include "aperture/log.h"
+// clang-format on
+
+/**
+ * @brief Picks a suitable physical device for Vulkan operations.
+ *
+ * This function selects a physical device (GPU) from the available devices
+ * in the given Vulkan instance. The selected device will be used for
+ * subsequent Vulkan operations.
+ *
+ * @param instance The Vulkan instance containing the physical devices.
+ * @return Returns an apError code indicating the success or failure of the
+ * operation.
+ */
+apError ap_vk_dev_pickPhysicalDevice(VkInstance instance);
+
+/**
+ * @brief Initializes the Vulkan device.
+ *
+ * This function sets up the Vulkan device using the provided memory allocator.
+ *
+ * @param allocator A pointer to an apMemoryAllocator structure that will be
+ * used for memory allocation during the initialization process.
+ *
+ * @return An apError code indicating the success or failure of the
+ * initialization.
+ */
+apError ap_vk_dev_init(apMemoryAllocator* allocator);
+
+/**
+ * @brief Shuts down the Vulkan device.
+ *
+ * This function is responsible for properly shutting down and cleaning up
+ * the Vulkan device, releasing any resources that were allocated during
+ * its operation.
+ */
+void ap_vk_dev_shutDown(void);
+
+#endif  // !AP_VK_DEV_H

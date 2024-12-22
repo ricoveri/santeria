@@ -52,4 +52,7 @@
 // Extension configuration functions
 #include "gl/vk/vk_ext.h"
 
+// Physical and logical device configuration and management
+#include "gl/vk/vk_dev.h"
+
 #endif  // AP_VK_H

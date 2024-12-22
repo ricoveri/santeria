@@ -27,6 +27,7 @@
 
 // clang-format off
 #include "gl/vk/vk.h"
+#include "gl/vk/vk_dev.h"
 #include "gl/vk/vk_core.h"
 // clang-format on
 
@@ -455,6 +456,11 @@ apError ap_vk_init(apMemoryAllocator* allocator) {
         return err;
     }
 
+    err = ap_vk_dev_init(g_vk_allocator);  // Initialize Vulkan device submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
     // Create the Vulkan instance
     err = ap_vk_createInstance(&g_vk_instance);
     if (err != AP_OK) {
@@ -469,6 +475,12 @@ apError ap_vk_init(apMemoryAllocator* allocator) {
         }
     }
 
+    // pick up the physical device
+    err = ap_vk_dev_pickPhysicalDevice(g_vk_instance);
+    if (err != AP_OK) {
+        return err;
+    }
+
     AP_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
@@ -479,6 +491,7 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
+    ap_vk_dev_shutDown();    // Shutdown Vulkan device submodule
     ap_vk_ext_shutDown();    // Shutdown Vulkan extension submodule
     ap_vk_layer_shutDown();  // Shutdown Vulkan layer submodule
 
