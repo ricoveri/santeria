@@ -95,6 +95,8 @@ typedef enum {
                                               // not available
     AP_ERR_VK_FAILED_TO_SETUP_DEBUG_MESSENGER,  // Failed to set up debug
                                                 // messenger
+    AP_ERR_VK_NO_PHYSICAL_DEVICES,              // No physical devices found
+    AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,      // No suitable physical device
 } apError;
 
 /**

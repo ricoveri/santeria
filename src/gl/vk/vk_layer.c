@@ -102,7 +102,7 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
         // check if the required layer is in the available layers
         AP_LOG_DEBUG("vk: available layer(s):");
         for (apUInt32 j = 0; j < availableLayerCount; j++) {
-            AP_LOG_DEBUG("=> %s", availableLayers[j].layerName);
+            AP_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
                 AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
                 requiredLayerFound = true;
