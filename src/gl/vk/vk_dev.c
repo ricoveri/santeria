@@ -131,13 +131,15 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                 // presenting images, so we skip it
                 AP_LOG_DEBUG(
                     "vk: %s: queue family %d does not support "
-                    "presenting images",
+                    "presentation to the window surface",
                     deviceProperties.deviceName, qfam_index);
                 continue;
             }
 
-            AP_LOG_DEBUG("vk: %s: queue family %d supports presenting images",
-                         deviceProperties.deviceName, qfam_index);
+            AP_LOG_DEBUG(
+                "vk: %s: queue family %d supports presentation to the window "
+                "surface",
+                deviceProperties.deviceName, qfam_index);
 
             // set the index of the physical device queue family
             // which is located in the variable qfam_index
