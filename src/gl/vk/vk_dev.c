@@ -30,8 +30,10 @@
 #include "gl/vk/vk_dev.h"
 // clang-format on
 
-VkPhysicalDevice g_vk_dev_physdev = VK_NULL_HANDLE;  // Vulkan physical device
-apMemoryAllocator* g_vk_dev_allocator = NULL;        // memory allocator
+VkPhysicalDevice g_vk_dev_physdev = VK_NULL_HANDLE;    // Vulkan physical device
+VkDevice g_vk_dev_logicdev = VK_NULL_HANDLE;           // Vulkan logical device
+apUInt32* g_vk_dev_physdev_queue_family_index = NULL;  // queue family index
+apMemoryAllocator* g_vk_dev_allocator = NULL;          // memory allocator
 apBool g_vk_dev_init = false;  // submodule initialized flag
 
 // ---------------------------------------------------------
@@ -105,8 +107,22 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
     // now, we check if the device has at least one queue family that
     // supports graphics
     apBool isDeviceSuitable = false;
-    for (apUInt32 i = 0; i < queueFamilyCount; i++) {
-        if (queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+    for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
+        if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+            // set the index of the physical device queue family
+            // which is located in the variable qfam_index
+            err = ap_mem_malloc(g_vk_dev_allocator,
+                                (void**)&g_vk_dev_physdev_queue_family_index,
+                                sizeof(apUInt32));
+            if (err != AP_OK) {
+                AP_LOG_ERROR(
+                    "vk: failed to allocate memory for queue family index");
+                AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
+                return false;
+            }
+            *g_vk_dev_physdev_queue_family_index = qfam_index;
+
+            // set the device as suitable
             isDeviceSuitable = true;
             break;
         }
@@ -114,6 +130,8 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
     AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
     AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
+    AP_LOG_INFO("vk: %s: queue family index: %d", deviceProperties.deviceName,
+                *g_vk_dev_physdev_queue_family_index);
 
     return isDeviceSuitable;
 }
@@ -152,6 +170,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance) {
     // Pick the first suitable physical device from the list
     for (apUInt32 i = 0; i < deviceCount; i++) {
         if (ap_vk_dev_isPhysicalDeviceSuitable(devices[i])) {
+            // set the physical device
             g_vk_dev_physdev = devices[i];
             break;
         }
@@ -173,6 +192,15 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance) {
 void ap_vk_dev_shutDown(void) {
     AP_LOG_DEBUG("vk: shutting down Vulkan device submodule");
 
+    // Cleanup Vulkan logical device
+    if (g_vk_dev_logicdev != VK_NULL_HANDLE) {
+        vkDestroyDevice(g_vk_dev_logicdev, NULL);
+        g_vk_dev_logicdev = VK_NULL_HANDLE;
+    }
+
+    // Reset queue family index
+    AP_MEM_FREE(g_vk_dev_allocator, g_vk_dev_physdev_queue_family_index);
+
     // Reset physical device
     g_vk_dev_physdev = VK_NULL_HANDLE;
 
@@ -181,4 +209,72 @@ void ap_vk_dev_shutDown(void) {
 
     // Resetr initialized flag
     g_vk_dev_init = false;
+}
+
+// ---------------------------------------------------------
+apError ap_vk_dev_createLogicalDevice(void) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_allocator);
+
+    // having a physical device infers that we have a queue family index
+    // selected for it (see: ap_vk_dev_isPhysicalDeviceSuitable on
+    // how this is done)
+    AP_ASSERT(g_vk_dev_physdev != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_dev_physdev_queue_family_index);
+
+    // Specifying the queues to be created
+    // -----------------------------------
+
+    // create a queue creation info structure
+    VkDeviceQueueCreateInfo queueCreateInfo;
+    AP_MEM_ZERO(&queueCreateInfo, sizeof(VkDeviceQueueCreateInfo));
+    queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+
+    // set the queue family index
+    // previously set when selecting the physical device
+    // (see: ap_vk_dev_isPhysicalDeviceSuitable)
+    queueCreateInfo.queueFamilyIndex = *g_vk_dev_physdev_queue_family_index;
+
+    // According to Vulkan tutorial:
+    // The currently available drivers will only allow you to create a small
+    // number of queues for each queue family and you don't really need more
+    // than one. That's because you can create all of the command buffers on
+    // multiple threads and then submit them all at once on the main thread with
+    // a single low-overhead call.
+    // NOTE: I will listen to them and create only one queue for this family
+    queueCreateInfo.queueCount = 1;
+
+    // According to Vulkan tutorial:
+    // Vulkan lets you assign priorities to queues to influence the scheduling
+    // of command buffer execution using floating point numbers between 0.0
+    // and 1.0. This is required even if there is only a single queue:
+    float queuePriority = 1.0F;
+    queueCreateInfo.pQueuePriorities = &queuePriority;
+
+    // Specifying used device features
+    // FIXME: we'll come back to this later
+    // -------------------------------
+    VkPhysicalDeviceFeatures deviceFeatures;
+    AP_MEM_ZERO(&deviceFeatures, sizeof(VkPhysicalDeviceFeatures));
+
+    // setting up the VkDeviceCreateInfo structure
+    // to be used to create the logical device
+    VkDeviceCreateInfo createInfo;
+    AP_MEM_ZERO(&createInfo, sizeof(VkDeviceCreateInfo));
+
+    createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;  // structure type
+    createInfo.pQueueCreateInfos = &queueCreateInfo;  // queue creation info
+    createInfo.queueCreateInfoCount = 1;  // number of queue creation infos
+    createInfo.pEnabledFeatures = &deviceFeatures;  // device features
+
+    // FINALLY, we create the logical device
+    if (vkCreateDevice(g_vk_dev_physdev, &createInfo, NULL,
+                       &g_vk_dev_logicdev) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_LOGICAL_DEVICE,
+                      "vk: failed to create logical device");
+    }
+
+    AP_LOG_DEBUG("vk: logical device created successfully");
+
+    return AP_OK;
 }

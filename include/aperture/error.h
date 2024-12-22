@@ -97,6 +97,8 @@ typedef enum {
                                                 // messenger
     AP_ERR_VK_NO_PHYSICAL_DEVICES,              // No physical devices found
     AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,      // No suitable physical device
+    AP_ERR_VK_FAILED_TO_CREATE_LOGICAL_DEVICE,  // Failed to create a logical
+                                                // device
 } apError;
 
 /**

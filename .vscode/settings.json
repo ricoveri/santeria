@@ -10,5 +10,8 @@
     "search.exclude": {
         "**/build": true,
         "**/vcpkg": true,
-    }
+    },
+    "clangd.arguments": [
+        "--header-insertion=never",
+    ]
 }
