@@ -30,11 +30,13 @@
 #include "gl/vk/vk_dev.h"
 // clang-format on
 
-VkPhysicalDevice g_vk_dev_pdev = VK_NULL_HANDLE;  // Vulkan physical device
-VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;          // Vulkan logical device
-apUInt32* g_vk_dev_pdev_gfx_qfam_idx = NULL;      // Graphics queue family index
-apMemoryAllocator* g_vk_dev_allocator = NULL;     // memory allocator
-apBool g_vk_dev_init = false;                     // submodule initialized flag
+static VkPhysicalDevice g_vk_dev_pdev =
+    VK_NULL_HANDLE;                              // Vulkan physical device
+static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
+static apUInt32* g_vk_dev_pdev_gfx_qfam_idx =
+    NULL;  // Graphics queue family index
+static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
+static apBool g_vk_dev_init = false;  // submodule initialized flag
 
 // ---------------------------------------------------------
 apError ap_vk_dev_init(apMemoryAllocator* allocator) {
