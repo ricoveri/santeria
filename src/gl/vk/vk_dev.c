@@ -120,6 +120,8 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance) {
         return err;
     }
     AP_MEM_ZERO(devices, deviceCount * sizeof(VkPhysicalDevice));
+
+    // Get the list of physical devices
     vkEnumeratePhysicalDevices(instance, &deviceCount, devices);
 
     // Pick the first suitable physical device from the list
