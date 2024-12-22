@@ -131,7 +131,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance) {
     }
 
     // free the list of physical devices
-    ap_mem_free(g_vk_dev_allocator, devices);
+    AP_MEM_FREE(g_vk_dev_allocator, devices);
 
     // no suitable physical device found
     if (g_vk_dev_physdev == VK_NULL_HANDLE) {
