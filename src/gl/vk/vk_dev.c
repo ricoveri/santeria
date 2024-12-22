@@ -37,6 +37,12 @@ static apUInt32* g_vk_dev_pdev_gfx_qfam_idx =
     NULL;  // Graphics queue family index
 static apUInt32* g_vk_dev_pdev_pres_qfam_idx =
     NULL;  // Presentation queue family index
+
+static apUInt32 g_vk_dev_pdev_gfx_queue_idx =
+    0;  // Graphics queue index (see: ap_vk_dev_createLogicalDevice)
+static apUInt32 g_vk_dev_pdev_pres_queue_idx =
+    0;  // Presentation queue index (see: ap_vk_dev_createLogicalDevice)
+
 static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
 static apBool g_vk_dev_init = false;  // submodule initialized flag
 
@@ -290,6 +296,11 @@ static apError ap_vk_dev_createQueueCreateInfo(
 
     *queueCreateInfoCount = 1;  // default to one queue creation info structure
 
+    // set the queue index number for the graphics and presentation queues
+    // (this is set to 0 by default)
+    g_vk_dev_pdev_gfx_queue_idx = 0;   // graphics queue index
+    g_vk_dev_pdev_pres_queue_idx = 0;  // presentation queue index
+
     // check if the physical device has separate graphics and presentation
     // queue families, if so, we need to create two queue creation info
     // structures, one for each queue family
@@ -299,6 +310,10 @@ static apError ap_vk_dev_createQueueCreateInfo(
             "queue families");
         AP_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
         *queueCreateInfoCount = 2;
+
+        // set the queue index number for the graphics and presentation queues
+        g_vk_dev_pdev_gfx_queue_idx = 0;   // graphics queue index
+        g_vk_dev_pdev_pres_queue_idx = 1;  // presentation queue index
     }
 
     // allocate memory for the queue creation info structures
@@ -461,7 +476,8 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 
     // get the graphics queue
     VkQueue queue;
-    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_gfx_qfam_idx, 0, &queue);
+    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_gfx_qfam_idx,
+                     g_vk_dev_pdev_gfx_queue_idx, &queue);
 
     return queue;
 }
@@ -474,7 +490,8 @@ VkQueue ap_vk_dev_getPresentationQueue(void) {
 
     // get the graphics queue
     VkQueue queue;
-    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_pres_qfam_idx, 0, &queue);
+    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_pres_qfam_idx,
+                     g_vk_dev_pdev_pres_queue_idx, &queue);
 
     return queue;
 }
