@@ -60,13 +60,12 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
  */
 static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
     VkPhysicalDeviceProperties deviceProperties;  // device properties
-    VkPhysicalDeviceFeatures deviceFeatures;      // device features
 
     // get device properties
     vkGetPhysicalDeviceProperties(device, &deviceProperties);
 
     // log device properties
-    AP_LOG_DEBUG("vk: found physical device: %s", deviceProperties.deviceName);
+    AP_LOG_INFO("vk: found physical device: %s", deviceProperties.deviceName);
     AP_LOG_DEBUG("vk: device properties:");
     AP_LOG_DEBUG("\t>> API version: %u.%u.%u",
                  VK_VERSION_MAJOR(deviceProperties.apiVersion),
@@ -79,16 +78,42 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
     AP_LOG_DEBUG("\t>> device type: %s",
                  string_VkPhysicalDeviceType(deviceProperties.deviceType));
 
-    // get device features
-    vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
+    //////////////////////////////////////////////////////////////////////
+    // suitability selection process include checking for whether
+    // the device has at least one queue family that supports graphics
+    //////////////////////////////////////////////////////////////////////
 
-    // at the moment, we are only interested in discrete GPUs
-    apBool isDeviceSuitable =
-        deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU &&
-        deviceFeatures.geometryShader;
+    // First of all, we need to get the number of queue families
+    // present in the physical device
+    apUInt32 queueFamilyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, NULL);
 
-    AP_LOG_DEBUG("vk: physical device is %s",
-                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
+    // create a list to hold all queue families' properties
+    VkQueueFamilyProperties* queueFamilies = VK_NULL_HANDLE;
+    apError err =
+        ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
+                      queueFamilyCount * sizeof(VkQueueFamilyProperties));
+    if (err != AP_OK) {
+        AP_LOG_ERROR("vk: failed to allocate memory for queue families");
+        return false;
+    }
+
+    // we query the queue families' properties, this time storing them
+    vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
+                                             queueFamilies);
+
+    // now, we check if the device has at least one queue family that
+    // supports graphics
+    apBool isDeviceSuitable = false;
+    for (apUInt32 i = 0; i < queueFamilyCount; i++) {
+        if (queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+            isDeviceSuitable = true;
+            break;
+        }
+    }
+    AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
+    AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
+                isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
 
     return isDeviceSuitable;
 }
