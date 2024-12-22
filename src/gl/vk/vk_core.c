@@ -427,7 +427,7 @@ static void ap_vk_destroyInstance(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_init(apMemoryAllocator* allocator) {
+apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     AP_ASSERT(allocator);
 
     apError err = AP_OK;
@@ -474,6 +474,13 @@ apError ap_vk_init(apMemoryAllocator* allocator) {
         }
     }
 
+    // set up the window surface
+    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
+    err = ap_vk_wsurf_createWindowSurface(ctx, g_vk_instance);
+    if (err != AP_OK) {
+        return err;
+    }
+
     // pick up the physical device
     err = ap_vk_dev_pickPhysicalDevice(g_vk_instance);
     if (err != AP_OK) {
@@ -496,9 +503,10 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
-    ap_vk_dev_shutDown();    // Shutdown Vulkan device submodule
-    ap_vk_ext_shutDown();    // Shutdown Vulkan extension submodule
-    ap_vk_layer_shutDown();  // Shutdown Vulkan layer submodule
+    ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule
+    ap_vk_ext_shutDown();                 // Shutdown Vulkan extension submodule
+    ap_vk_layer_shutDown();               // Shutdown Vulkan layer submodule
+    ap_vk_wsurf_shutDown(g_vk_instance);  // Shutdown window surface submodule
 
     // Destroy the debug messenger
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {

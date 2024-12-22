@@ -44,10 +44,11 @@
  *
  * @param allocator A pointer to the memory allocator to be used for Vulkan core
  * initialization.
+ * @param ctx A pointer to the graphics context to be initialized.
  * @return Returns an apError code indicating the success or failure of the
  * initialization process.
  */
-apError ap_vk_init(apMemoryAllocator* allocator);
+apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.

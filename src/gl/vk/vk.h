@@ -55,4 +55,7 @@
 // Physical and logical device configuration and management
 #include "gl/vk/vk_dev.h"
 
+// Window surface management
+#include "gl/vk/vk_wsurf.h"
+
 #endif  // AP_VK_H

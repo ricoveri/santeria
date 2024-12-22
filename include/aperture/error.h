@@ -43,18 +43,19 @@ typedef enum {
     AP_ERR_INOP,  // Inoperative (not implemented)
     // PAL errors (see: pal/pal.h)
     // ---------------------------------------------------------
-    AP_ERR_PAL_INIT,                 // Error initializing PAL
-    AP_ERR_PAL_GFX_CTX_NEW,          // Error creating a new graphics context
-    AP_ERR_PAL_GFX_CTX_DESTROY,      // Error destroying a graphics context
-    AP_ERR_PAL_GFX_CTX_SHOW,         // Error showing a graphics context
-    AP_ERR_PAL_GFX_GET_VK_INST_EXT,  // Error getting Vulkan instance
-                                     // extensions
-    AP_ERR_PAL_SHUTDOWN,             // Error shutting down PAL
-    AP_ERR_PAL_POLL_EVENTS,          // Error polling events
-    AP_ERR_PAL_JOB_INIT,             // Error initializing the job system
-    AP_ERR_PAL_JOB_SCHEDULE,         // Error scheduling a job
-    AP_ERR_PAL_THREAD_INIT,          // Error initializing the thread system
-    AP_ERR_PAL_THREAD_MUTEX_INIT,    // Error initializing a mutex
+    AP_ERR_PAL_INIT,                   // Error initializing PAL
+    AP_ERR_PAL_GFX_CTX_NEW,            // Error creating a new graphics context
+    AP_ERR_PAL_GFX_CTX_DESTROY,        // Error destroying a graphics context
+    AP_ERR_PAL_GFX_CTX_SHOW,           // Error showing a graphics context
+    AP_ERR_PAL_GFX_GET_VK_INST_EXT,    // Error getting Vulkan instance
+                                       // extensions
+    AP_ERR_PAL_GFX_CREATE_VK_SURFACE,  // Error creating a Vulkan surface
+    AP_ERR_PAL_SHUTDOWN,               // Error shutting down PAL
+    AP_ERR_PAL_POLL_EVENTS,            // Error polling events
+    AP_ERR_PAL_JOB_INIT,               // Error initializing the job system
+    AP_ERR_PAL_JOB_SCHEDULE,           // Error scheduling a job
+    AP_ERR_PAL_THREAD_INIT,            // Error initializing the thread system
+    AP_ERR_PAL_THREAD_MUTEX_INIT,      // Error initializing a mutex
 
     // Memory management errors (see: memory/memory.h)
     // ---------------------------------------------------------

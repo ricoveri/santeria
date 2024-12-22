@@ -29,11 +29,11 @@
 #define AP_VK_DEV_H
 
 // clang-format off
-#include "gl/vk/vk.h"
 #include "aperture/prereqs.h"
 #include "aperture/memory/memory.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
+#include "gl/vk/vk.h"
 // clang-format on
 
 /**
