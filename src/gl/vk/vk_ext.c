@@ -82,7 +82,7 @@ static inline void ap_vk_ext_logEnabledExtensions(
     AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
     AP_LOG_DEBUG("vk: enabled extension(s):");
     for (apUInt32 i = 0; i < enableExtensionCount; i++) {
-        AP_LOG_DEBUG("=> %s", enabledExtensionNames[i]);
+        AP_LOG_DEBUG("\t>> %s", enabledExtensionNames[i]);
     }
 }
 // NOLINTEND(misc-unused-parameters)
