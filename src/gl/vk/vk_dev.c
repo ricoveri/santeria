@@ -465,3 +465,16 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 
     return queue;
 }
+
+// ---------------------------------------------------------
+VkQueue ap_vk_dev_getPresentationQueue(void) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_dev_pdev_pres_qfam_idx);
+
+    // get the graphics queue
+    VkQueue queue;
+    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_pres_qfam_idx, 0, &queue);
+
+    return queue;
+}

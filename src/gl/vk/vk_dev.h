@@ -92,4 +92,15 @@ apError ap_vk_dev_createLogicalDevice(void);
  */
 VkQueue ap_vk_dev_getGraphicsQueue(void);
 
+/**
+ * @brief Retrieves the Vulkan presentation queue.
+ *
+ * This function returns the Vulkan queue that is used for presentation
+ * operations. The presentation queue is responsible for presenting rendered
+ * images to the display.
+ *
+ * @return VkQueue The Vulkan presentation queue.
+ */
+VkQueue ap_vk_dev_getPresentationQueue(void);
+
 #endif  // !AP_VK_DEV_H
