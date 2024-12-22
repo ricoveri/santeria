@@ -35,6 +35,8 @@ static VkPhysicalDevice g_vk_dev_pdev =
 static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
 static apUInt32* g_vk_dev_pdev_gfx_qfam_idx =
     NULL;  // Graphics queue family index
+static apUInt32* g_vk_dev_pdev_pres_qfam_idx =
+    NULL;  // Presentation queue family index
 static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
 static apBool g_vk_dev_init = false;  // submodule initialized flag
 
@@ -86,9 +88,9 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 
     //////////////////////////////////////////////////////////////////////
     // suitability selection process include the following criterion:
+    // --------------------------------------------------------------
     // that the physical device has at least one queue family that
-    // 1. supports graphics
-    // 2. can present images to the window surface (see: vk_wsurf.c)
+    // supports graphics and one that can present images to the window surface
     //////////////////////////////////////////////////////////////////////
 
     // First of all, we need to get the number of queue families
@@ -122,25 +124,6 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             AP_LOG_DEBUG("vk: %s: queue family %d supports graphics",
                          deviceProperties.deviceName, qfam_index);
 
-            // now we check if this queue family can present images
-            VkBool32 presentSupport = false;
-            vkGetPhysicalDeviceSurfaceSupportKHR(device, qfam_index, surface,
-                                                 &presentSupport);
-            if (!presentSupport) {
-                // not good enough, this queue family does not support
-                // presenting images, so we skip it
-                AP_LOG_DEBUG(
-                    "vk: %s: queue family %d does not support "
-                    "presentation to the window surface",
-                    deviceProperties.deviceName, qfam_index);
-                continue;
-            }
-
-            AP_LOG_DEBUG(
-                "vk: %s: queue family %d supports presentation to the window "
-                "surface",
-                deviceProperties.deviceName, qfam_index);
-
             // set the index of the physical device queue family
             // which is located in the variable qfam_index
             err = ap_mem_malloc(g_vk_dev_allocator,
@@ -149,23 +132,56 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             if (err != AP_OK) {
                 AP_LOG_ERROR(
                     "vk: failed to allocate memory for setting graphic queue "
-                    "family index");
+                    "family index [VK_QUEUE_GRAPHICS_BIT]");
                 AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
                 return false;
             }
             // set the graphics queue family index
             *g_vk_dev_pdev_gfx_qfam_idx = qfam_index;
+        }
 
-            // set the device as suitable
-            isDeviceSuitable = true;
+        // now we check if this queue family can present images
+        VkBool32 presentSupport = false;
+        vkGetPhysicalDeviceSurfaceSupportKHR(device, qfam_index, surface,
+                                             &presentSupport);
+        if (presentSupport) {
+            AP_LOG_DEBUG(
+                "vk: %s: queue family %d supports presentation to the window "
+                "surface",
+                deviceProperties.deviceName, qfam_index);
+
+            err = ap_mem_malloc(g_vk_dev_allocator,
+                                (void**)&g_vk_dev_pdev_pres_qfam_idx,
+                                sizeof(apUInt32));
+            if (err != AP_OK) {
+                AP_LOG_ERROR(
+                    "vk: failed to allocate memory for setting presentation "
+                    "queue "
+                    "family index");
+                return false;
+            }
+
+            // set the presentation queue family index
+            *g_vk_dev_pdev_pres_qfam_idx = qfam_index;
+        }
+
+        if (g_vk_dev_pdev_gfx_qfam_idx && g_vk_dev_pdev_pres_qfam_idx) {
+            // at this point, we have found a suitable physical device
+            // since it has at least one queue family that supports
+            // graphics and one that can present images to the window surface
+            // These have been stored in the variables
+            // g_vk_dev_pdev_gfx_qfam_idx and g_vk_dev_pdev_pres_qfam_idx
+            isDeviceSuitable = true;  // set the device as suitable
             break;
         }
     }
     AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
     AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
-    AP_LOG_INFO("vk: %s: graphics queue family index: %d",
+    AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
                 deviceProperties.deviceName, *g_vk_dev_pdev_gfx_qfam_idx);
+    AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
+                deviceProperties.deviceName, *g_vk_dev_pdev_pres_qfam_idx);
 
     return isDeviceSuitable;
 }
@@ -246,45 +262,142 @@ void ap_vk_dev_shutDown(void) {
     g_vk_dev_init = false;
 }
 
+/**
+ * @brief Creates Vulkan device queue creation info structures.
+ *
+ * This function checks if the physical device has suitable queue families for
+ * graphics and presentation. If the physical device has separate queue families
+ * for graphics and presentation, it creates two queue creation info structures,
+ * one for each queue family. Otherwise, it creates a single queue creation info
+ * structure. These structures are used to create the logical device.
+ * (see: ap_vk_dev_createLogicalDevice)
+ *
+ * @param[out] queueCreateInfo Pointer to an array of VkDeviceQueueCreateInfo
+ *                             structures that will be allocated and populated
+ *                             by this function.
+ * @param[out] queueCreateInfoCount Pointer to the number of queue creation info
+ *                                  structures created.
+ * @return apError Error code indicating success or failure of the operation.
+ */
+static apError ap_vk_dev_createQueueCreateInfo(
+    VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
+    // check if the physical device has suitable queue families
+    // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
+    if (!g_vk_dev_pdev_gfx_qfam_idx && !g_vk_dev_pdev_pres_qfam_idx) {
+        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+                      "vk: no queue family indices found for physical device");
+    }
+
+    *queueCreateInfoCount = 1;  // default to one queue creation info structure
+
+    // check if the physical device has separate graphics and presentation
+    // queue families, if so, we need to create two queue creation info
+    // structures, one for each queue family
+    if (*g_vk_dev_pdev_gfx_qfam_idx != *g_vk_dev_pdev_pres_qfam_idx) {
+        AP_LOG_DEBUG(
+            "vk: physical device has separate graphics and presentation "
+            "queue families");
+        AP_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
+        *queueCreateInfoCount = 2;
+    }
+
+    // allocate memory for the queue creation info structures
+    apError err =
+        ap_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
+                      *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
+    if (err != AP_OK) {
+        return err;
+    }
+    AP_MEM_ZERO(*queueCreateInfo,
+                *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
+
+    // create the queue creation info structures
+    // one for each queue family (graphics and presentation)
+    for (apUInt32 i = 0; i < (*queueCreateInfoCount); i++) {
+        // create a queue creation info structure
+        (*queueCreateInfo)[i].sType =
+            VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+
+        // set the queue family index
+        if (i == 0) {
+            (*queueCreateInfo)[i].queueFamilyIndex =
+                *g_vk_dev_pdev_gfx_qfam_idx;
+        } else {
+            (*queueCreateInfo)[i].queueFamilyIndex =
+                *g_vk_dev_pdev_pres_qfam_idx;
+        }
+
+        // According to Vulkan tutorial:
+        // The currently available drivers will only allow you to create a small
+        // number of queues for each queue family and you don't really need more
+        // than one. That's because you can create all of the command buffers on
+        // multiple threads and then submit them all at once on the main thread
+        // with a single low-overhead call.
+        // NOTE: I will listen to them and create only one queue for this family
+        (*queueCreateInfo)[i].queueCount = 1;
+
+        // According to Vulkan tutorial:
+        // Vulkan lets you assign priorities to queues to influence the
+        // scheduling of command buffer execution using floating point numbers
+        // between 0.0 and 1.0. This is required even if there is only a single
+        // queue:
+        float* queuePriority = NULL;
+        err = ap_mem_malloc(g_vk_dev_allocator, (void**)&queuePriority,
+                            sizeof(float));
+        if (err != AP_OK) {
+            return err;
+        }
+
+        // set the queue priority (it's been set to 1.0F)
+        *queuePriority = 1.0F;
+        (*queueCreateInfo)[i].pQueuePriorities = queuePriority;
+    }
+
+    return AP_OK;
+}
+
+/**
+ * @brief Destroys an array of VkDeviceQueueCreateInfo structures.
+ *
+ * This function frees the memory allocated for the queue priorities in each
+ * VkDeviceQueueCreateInfo structure and then frees the memory allocated for
+ * the array of VkDeviceQueueCreateInfo structures itself.
+ *
+ * @param queueCreateInfo Pointer to an array of VkDeviceQueueCreateInfo
+ * structures.
+ * @param queueCreateInfoCount The number of elements in the queueCreateInfo
+ * array.
+ */
+static void ap_vk_dev_destroyQueueCreateInfo(
+    VkDeviceQueueCreateInfo* queueCreateInfo, apUInt32 queueCreateInfoCount) {
+    for (apUInt32 i = 0; i < queueCreateInfoCount; i++) {
+        float* queuePriority = (float*)queueCreateInfo[i].pQueuePriorities;
+        AP_MEM_FREE(g_vk_dev_allocator, queuePriority);
+    }
+    AP_MEM_FREE(g_vk_dev_allocator, queueCreateInfo);
+}
+
 // ---------------------------------------------------------
 apError ap_vk_dev_createLogicalDevice(void) {
     AP_ASSERT(g_vk_dev_init);
     AP_ASSERT(g_vk_dev_allocator);
 
     // having a physical device infers that we have a graphics and presentation
-    // queues family indexes selected for it (see:
+    // queue families selected for it (see:
     // ap_vk_dev_isPhysicalDeviceSuitable on how this is done)
     AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_pdev_gfx_qfam_idx);
 
     // Specifying the queues to be created
+    // (see: ap_vk_dev_createQueueCreateInfo)
+    // (see: ap_vk_pickPhysicalDevice)
     // -----------------------------------
-
-    // create a queue creation info structure
-    VkDeviceQueueCreateInfo queueCreateInfo;
-    AP_MEM_ZERO(&queueCreateInfo, sizeof(VkDeviceQueueCreateInfo));
-    queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-
-    // set the queue family index
-    // previously set when selecting the physical device
-    // (see: ap_vk_dev_isPhysicalDeviceSuitable)
-    queueCreateInfo.queueFamilyIndex = *g_vk_dev_pdev_gfx_qfam_idx;
-
-    // According to Vulkan tutorial:
-    // The currently available drivers will only allow you to create a small
-    // number of queues for each queue family and you don't really need more
-    // than one. That's because you can create all of the command buffers on
-    // multiple threads and then submit them all at once on the main thread with
-    // a single low-overhead call.
-    // NOTE: I will listen to them and create only one queue for this family
-    queueCreateInfo.queueCount = 1;
-
-    // According to Vulkan tutorial:
-    // Vulkan lets you assign priorities to queues to influence the scheduling
-    // of command buffer execution using floating point numbers between 0.0
-    // and 1.0. This is required even if there is only a single queue:
-    float queuePriority = 1.0F;
-    queueCreateInfo.pQueuePriorities = &queuePriority;
+    apUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
+    VkDeviceQueueCreateInfo* queueCreateInfos = NULL;  // queue creation infos
+    apError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
+                                                  &queueCreateInfoCount);
+    if (err != AP_OK) {
+        return err;
+    }
 
     // Specifying used device features
     // FIXME: we'll come back to this later
@@ -298,8 +411,9 @@ apError ap_vk_dev_createLogicalDevice(void) {
     AP_MEM_ZERO(&createInfo, sizeof(VkDeviceCreateInfo));
 
     createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;  // structure type
-    createInfo.pQueueCreateInfos = &queueCreateInfo;  // queue creation info
-    createInfo.queueCreateInfoCount = 1;  // number of queue creation infos
+    createInfo.pQueueCreateInfos = queueCreateInfos;  // queue creation info
+    createInfo.queueCreateInfoCount =
+        queueCreateInfoCount;  // number of queue creation infos
     createInfo.pEnabledFeatures = &deviceFeatures;  // device features
 
     // Vulkan tutorial says:
@@ -328,6 +442,12 @@ apError ap_vk_dev_createLogicalDevice(void) {
                       "vk: failed to create logical device");
     }
 
+    // free the queue creation info structures used to create the logical device
+    // these were allocated in ap_vk_dev_createQueueCreateInfo
+    // (see: ap_vk_dev_createQueueCreateInfo)
+    ap_vk_dev_destroyQueueCreateInfo(queueCreateInfos, queueCreateInfoCount);
+
+    // log the creation of the logical device
     AP_LOG_DEBUG("vk: logical device created successfully");
 
     return AP_OK;
