@@ -81,4 +81,14 @@ void ap_vk_dev_shutDown(void);
  */
 apError ap_vk_dev_createLogicalDevice(void);
 
+/**
+ * @brief Retrieves the Vulkan graphics queue.
+ *
+ * This function returns the Vulkan graphics queue which is used for
+ * submitting graphics commands to the GPU.
+ *
+ * @return VkQueue The Vulkan graphics queue handle.
+ */
+VkQueue ap_vk_dev_getGraphicsQueue(void);
+
 #endif  // !AP_VK_DEV_H
