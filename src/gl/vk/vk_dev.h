@@ -71,4 +71,14 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator);
  */
 void ap_vk_dev_shutDown(void);
 
+/**
+ * @brief Creates a logical device for Vulkan.
+ *
+ * This function initializes and creates a logical device for Vulkan operations.
+ *
+ * @return Returns an apError code indicating the success or failure of the
+ * operation.
+ */
+apError ap_vk_dev_createLogicalDevice(void);
+
 #endif  // !AP_VK_DEV_H

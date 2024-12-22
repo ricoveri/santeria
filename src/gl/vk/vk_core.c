@@ -27,7 +27,6 @@
 
 // clang-format off
 #include "gl/vk/vk.h"
-#include "gl/vk/vk_dev.h"
 #include "gl/vk/vk_core.h"
 // clang-format on
 
@@ -477,6 +476,12 @@ apError ap_vk_init(apMemoryAllocator* allocator) {
 
     // pick up the physical device
     err = ap_vk_dev_pickPhysicalDevice(g_vk_instance);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // create the logical device
+    err = ap_vk_dev_createLogicalDevice();
     if (err != AP_OK) {
         return err;
     }
