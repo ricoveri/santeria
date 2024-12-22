@@ -249,9 +249,9 @@ apError ap_vk_dev_createLogicalDevice(void) {
     AP_ASSERT(g_vk_dev_init);
     AP_ASSERT(g_vk_dev_allocator);
 
-    // having a physical device infers that we have a queue family index
-    // selected for it (see: ap_vk_dev_isPhysicalDeviceSuitable on
-    // how this is done)
+    // having a physical device infers that we have a graphics and presentation
+    // queues family indexes selected for it (see:
+    // ap_vk_dev_isPhysicalDeviceSuitable on how this is done)
     AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
     AP_ASSERT(g_vk_dev_pdev_gfx_qfam_idx);
 
@@ -299,6 +299,25 @@ apError ap_vk_dev_createLogicalDevice(void) {
     createInfo.pQueueCreateInfos = &queueCreateInfo;  // queue creation info
     createInfo.queueCreateInfoCount = 1;  // number of queue creation infos
     createInfo.pEnabledFeatures = &deviceFeatures;  // device features
+
+    // Vulkan tutorial says:
+    // -----------------------------
+    // Previous implementations of Vulkan made a distinction between instance
+    // and device specific validation layers, but this is no longer the case.
+    // That means that the enabledLayerCount and ppEnabledLayerNames fields of
+    // VkDeviceCreateInfo are ignored by up-to-date implementations. However, it
+    // is still a good idea to set them anyway to be compatible with older
+    // implementations:
+    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+        // enable validation layers
+        apUInt32 layerCount = 0;
+        const char* const* layers = NULL;
+        ap_vk_layer_getEnabledLayers(&layers, &layerCount);
+        createInfo.enabledLayerCount = layerCount;
+        createInfo.ppEnabledLayerNames = layers;
+    } else {
+        createInfo.enabledLayerCount = 0;
+    }
 
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
