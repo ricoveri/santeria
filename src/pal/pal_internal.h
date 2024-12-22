@@ -46,6 +46,11 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
 #include <SDL3/SDL_vulkan.h>
 APERTURE_CLANG_SUPPRESS_WARNING_POP
 
+// forward declarations
+// in order to keep the header file clean and internal
+// FIXME: maybe we should have all forward declarations in prereqs.h
+typedef struct apGfxCtx apGfxCtx;
+
 // clang-format on
 
 /**
@@ -79,5 +84,20 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
  */
 apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
                                            apUInt32 *count);
+
+/**
+ * @brief Creates a Vulkan surface for the given graphics context.
+ *
+ * This function initializes a Vulkan surface using the provided graphics
+ * context and Vulkan instance.
+ *
+ * @param ctx Pointer to the graphics context.
+ * @param instance The Vulkan instance to be used for surface creation.
+ * @param surface Pointer to the Vulkan surface handle that will be created.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the surface creation.
+ */
+apError ap_pal_gfxCreateVkSurface(apGfxCtx *ctx, VkInstance instance,
+                                  VkSurfaceKHR *surface);
 
 #endif  // AP_PALINTERNAL_H

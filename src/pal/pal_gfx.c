@@ -144,3 +144,14 @@ apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
 
     return AP_OK;
 }
+
+// ---------------------------------------------------------
+apError ap_pal_gfxCreateVkSurface(apGfxCtx *ctx, VkInstance instance,
+                                  VkSurfaceKHR *surface) {
+    if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
+                      "PAL: failed to create Vulkan surface: %s",
+                      SDL_GetError());
+    }
+    return AP_OK;
+}
