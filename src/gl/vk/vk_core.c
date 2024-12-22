@@ -482,7 +482,8 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     }
 
     // pick up the physical device
-    err = ap_vk_dev_pickPhysicalDevice(g_vk_instance);
+    VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
+    err = ap_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
     if (err != AP_OK) {
         return err;
     }

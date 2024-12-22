@@ -83,3 +83,11 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
 
     return AP_OK;
 }
+
+// ---------------------------------------------------------
+VkSurfaceKHR ap_vk_wsurf_getSurface(void) {
+    AP_ASSERT(g_vk_wsurf_init);
+    AP_ASSERT(g_vk_wsurf_surface != VK_NULL_HANDLE);
+
+    return g_vk_wsurf_surface;
+}

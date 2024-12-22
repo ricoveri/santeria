@@ -60,9 +60,11 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
  * supports geometry shaders.
  *
  * @param device The Vulkan physical device to check.
+ * @param surface The Vulkan window surface to check.
  * @return apBool True if the device is suitable, false otherwise.
  */
-static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
+static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
+                                                 VkSurfaceKHR surface) {
     VkPhysicalDeviceProperties deviceProperties;  // device properties
 
     // get device properties
@@ -83,8 +85,10 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
                  string_VkPhysicalDeviceType(deviceProperties.deviceType));
 
     //////////////////////////////////////////////////////////////////////
-    // suitability selection process include checking for whether
-    // the device has at least one queue family that supports graphics
+    // suitability selection process include the following criterion:
+    // that the physical device has at least one queue family that
+    // 1. supports graphics
+    // 2. can present images to the window surface (see: vk_wsurf.c)
     //////////////////////////////////////////////////////////////////////
 
     // First of all, we need to get the number of queue families
@@ -106,11 +110,35 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
     vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
                                              queueFamilies);
 
+    // set the device as not suitable by default
+    apBool isDeviceSuitable = false;
+
     // now, we check if the device has at least one queue family that
     // supports graphics
-    apBool isDeviceSuitable = false;
     for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+            // good, at this point we have found a queue family in
+            // the physical device that supports graphics
+            AP_LOG_DEBUG("vk: %s: queue family %d supports graphics",
+                         deviceProperties.deviceName, qfam_index);
+
+            // now we check if this queue family can present images
+            VkBool32 presentSupport = false;
+            vkGetPhysicalDeviceSurfaceSupportKHR(device, qfam_index, surface,
+                                                 &presentSupport);
+            if (!presentSupport) {
+                // not good enough, this queue family does not support
+                // presenting images, so we skip it
+                AP_LOG_DEBUG(
+                    "vk: %s: queue family %d does not support "
+                    "presenting images",
+                    deviceProperties.deviceName, qfam_index);
+                continue;
+            }
+
+            AP_LOG_DEBUG("vk: %s: queue family %d supports presenting images",
+                         deviceProperties.deviceName, qfam_index);
+
             // set the index of the physical device queue family
             // which is located in the variable qfam_index
             err = ap_mem_malloc(g_vk_dev_allocator,
@@ -141,7 +169,8 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance) {
+apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
+                                     VkSurfaceKHR surface) {
     AP_ASSERT(instance != VK_NULL_HANDLE);
     AP_ASSERT(g_vk_dev_allocator);
     AP_ASSERT(g_vk_dev_init);
@@ -173,7 +202,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance) {
 
     // Pick the first suitable physical device from the list
     for (apUInt32 i = 0; i < deviceCount; i++) {
-        if (ap_vk_dev_isPhysicalDeviceSuitable(devices[i])) {
+        if (ap_vk_dev_isPhysicalDeviceSuitable(devices[i], surface)) {
             // set the physical device
             g_vk_dev_pdev = devices[i];
             break;

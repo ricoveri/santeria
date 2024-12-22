@@ -70,4 +70,14 @@ void ap_vk_wsurf_shutDown(VkInstance instance);
  */
 apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance);
 
+/**
+ * @brief Retrieves the Vulkan surface.
+ *
+ * This function returns the Vulkan surface (VkSurfaceKHR) used by the
+ * application.
+ *
+ * @return VkSurfaceKHR The Vulkan surface handle.
+ */
+VkSurfaceKHR ap_vk_wsurf_getSurface(void);
+
 #endif  // !AP_VK_WSURF_H

@@ -44,10 +44,11 @@
  * subsequent Vulkan operations.
  *
  * @param instance The Vulkan instance containing the physical devices.
+ * @param surface The Vulkan surface to be used for rendering.
  * @return Returns an apError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance);
+apError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
 
 /**
  * @brief Initializes the Vulkan device.
