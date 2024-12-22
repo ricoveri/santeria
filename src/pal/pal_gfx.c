@@ -25,8 +25,6 @@
  * PAL: Graphics context management
  */
 
-#include <SDL3/SDL_vulkan.h>
-
 // clang-format off
 #include "aperture/pal/pal_gfx.h"
 #include "aperture/log.h"

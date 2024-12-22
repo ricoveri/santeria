@@ -26,9 +26,9 @@
  */
 
 // clang-format off
-#include "aperture/prereqs.h"
 #include "gl/vk/vk.h"
 #include "gl/vk/vk_ext.h"
+#include "pal/pal_internal.h"
 // clang-format on
 
 static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator

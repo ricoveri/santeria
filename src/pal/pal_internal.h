@@ -43,6 +43,7 @@
 // see: https://wiki.libsdl.org/SDL3/README/migration
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_vulkan.h>
 APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // clang-format on
@@ -58,5 +59,25 @@ APERTURE_CLANG_SUPPRESS_WARNING_POP
  * @param allocator A pointer to the memory allocator to be used.
  */
 void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
+
+/**
+ * @brief Retrieves the Vulkan instance extensions required by the PAL graphics
+ * module.
+ *
+ * This function provides the Vulkan instance extensions that are required by
+ * the PAL (Platform Abstraction Layer) graphics module. The extensions are
+ * returned as an array of strings, and the number of extensions is also
+ * provided.
+ *
+ * @param[out] extensions A pointer to an array of strings that will be filled
+ * with the required Vulkan instance extensions.
+ * @param[out] count A pointer to an unsigned integer that will be filled with
+ * the number of required Vulkan instance extensions.
+ *
+ * @return An error code of type apError indicating the success or failure of
+ * the operation.
+ */
+apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
+                                           apUInt32 *count);
 
 #endif  // AP_PALINTERNAL_H
