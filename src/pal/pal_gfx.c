@@ -25,8 +25,6 @@
  * PAL: Graphics context management
  */
 
-#include <SDL3/SDL_vulkan.h>
-
 // clang-format off
 #include "aperture/pal/pal_gfx.h"
 #include "aperture/log.h"
@@ -144,5 +142,16 @@ apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
 
     *extensions = vk_exts;
 
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_pal_gfxCreateVkSurface(apGfxCtx *ctx, VkInstance instance,
+                                  VkSurfaceKHR *surface) {
+    if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
+                      "PAL: failed to create Vulkan surface: %s",
+                      SDL_GetError());
+    }
     return AP_OK;
 }

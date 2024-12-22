@@ -29,11 +29,11 @@
 #define AP_VK_DEV_H
 
 // clang-format off
-#include "gl/vk/vk.h"
 #include "aperture/prereqs.h"
 #include "aperture/memory/memory.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
+#include "gl/vk/vk.h"
 // clang-format on
 
 /**
@@ -44,10 +44,11 @@
  * subsequent Vulkan operations.
  *
  * @param instance The Vulkan instance containing the physical devices.
+ * @param surface The Vulkan surface to be used for rendering.
  * @return Returns an apError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance);
+apError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
 
 /**
  * @brief Initializes the Vulkan device.
@@ -90,5 +91,16 @@ apError ap_vk_dev_createLogicalDevice(void);
  * @return VkQueue The Vulkan graphics queue handle.
  */
 VkQueue ap_vk_dev_getGraphicsQueue(void);
+
+/**
+ * @brief Retrieves the Vulkan presentation queue.
+ *
+ * This function returns the Vulkan queue that is used for presentation
+ * operations. The presentation queue is responsible for presenting rendered
+ * images to the display.
+ *
+ * @return VkQueue The Vulkan presentation queue.
+ */
+VkQueue ap_vk_dev_getPresentationQueue(void);
 
 #endif  // !AP_VK_DEV_H
