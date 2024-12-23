@@ -97,7 +97,29 @@ apError ap_gl_init(apGLInitParams* params) {
     }
 
     // Initialize Vulkan
-    err = ap_vk_init(params->allocator, g_gl_ctx);
+    // FIXME: maybe I should pass the window surface here from PAL
+    // instead of Vulkan looking for it directly from PAL
+    // FIXME: at the moment we're just passing the same allocator
+    // for every submodule, but we might need to change this later
+    // especially since we can isolate memory leaks to a specific
+    // submodule
+    // FIXME: at the moment, there is a memory somewhere, and since
+    // this code base is growing big and complex, we need to be able
+    // to track memory leaks to a specific submodule, and besides,
+    // I don't think it's a bad idea to have a memory allocator for
+    // each submodule anyway
+    err = ap_vk_init(&(apVkInitParams){
+        .core_allocator = params->allocator,  // core memory module allocator
+        .wsurf_allocator =
+            params->allocator,  // window surface submodule memory allocator
+        .layer_allocator =
+            params->allocator,  // layer submodule memory allocator
+        .ext_allocator =
+            params->allocator,  // extension submodule memory allocator
+        .dev_allocator =
+            params->allocator,  // device submodule memory allocator
+        .gfx_ctx = g_gl_ctx,    // graphics context from PAL
+    });
     if (err != AP_OK) {
         return err;
     }

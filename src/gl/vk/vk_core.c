@@ -427,8 +427,10 @@ static void ap_vk_destroyInstance(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
-    AP_ASSERT(allocator);
+apError ap_vk_init(apVkInitParams* params) {
+    AP_ASSERT(params->core_allocator);
+    AP_ASSERT(params->gfx_ctx);
+    AP_ASSERT(params->wsurf_allocator);
 
     apError err = AP_OK;
 
@@ -436,7 +438,7 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     AP_LOG_INFO("vk: initializing Vulkan");
 
     // Set up the memory allocator
-    g_vk_allocator = allocator;
+    g_vk_allocator = params->core_allocator;
 
     // --------------------------
     // set up submodules
@@ -445,19 +447,20 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     // parameters to each function or having to share global variables
     // --------------------------
     // between submodules.
-    err =
-        ap_vk_layer_init(g_vk_allocator);  // Initialize Vulkan layer submodule
+    err = ap_vk_layer_init(
+        params->layer_allocator);  // Initialize Vulkan layer submodule
     if (err != AP_OK) {
         return err;
     }
 
     err = ap_vk_ext_init(
-        g_vk_allocator);  // Initialize Vulkan extension submodule
+        params->ext_allocator);  // Initialize Vulkan extension submodule
     if (err != AP_OK) {
         return err;
     }
 
-    err = ap_vk_dev_init(g_vk_allocator);  // Initialize Vulkan device submodule
+    err = ap_vk_dev_init(
+        params->dev_allocator);  // Initialize Vulkan device submodule
     if (err != AP_OK) {
         return err;
     }
@@ -489,7 +492,7 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     // Step #3: Set up the window surface
     // --------------------------
     ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
-    err = ap_vk_wsurf_createWindowSurface(ctx, g_vk_instance);
+    err = ap_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
     if (err != AP_OK) {
         return err;
     }
