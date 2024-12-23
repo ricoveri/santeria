@@ -566,6 +566,10 @@ apError ap_vk_dev_createLogicalDevice(void) {
         createInfo.enabledLayerCount = 0;
     }
 
+    // add the required device extensions
+    createInfo.enabledExtensionCount = AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
+    createInfo.ppEnabledExtensionNames = AP_VK_REQUIRED_DEVICE_EXTENSIONS;
+
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
         VK_SUCCESS) {
