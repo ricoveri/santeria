@@ -292,6 +292,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
 // queue families, and checks regarding support for swap chain and
 // extensions have nothing to do with the queue families, so we need
 // to refactor this function properly
+// FIXME: update documentation
 /**
  * @brief Checks if a given Vulkan physical device is suitable for use.
  *
