@@ -30,6 +30,23 @@
 #include "gl/vk/vk_devices.h"
 // clang-format on
 
+/**
+ * @struct apVkSwapChainSupportDetails
+ * @brief Structure that holds details about swap chain support.
+ *
+ * This structure contains information about the swap chain support details
+ * for a Vulkan surface. It includes the surface capabilities, available
+ * formats, and present modes.
+ *
+ */
+typedef struct apVkSwapChainSupportDetails {
+    VkSurfaceCapabilitiesKHR capabilities;  // surface capabilities
+    VkSurfaceFormatKHR* formats;            // available surface formats
+    apUInt32 formatCount;            // number of available surface formats
+    VkPresentModeKHR* presentModes;  // available present modes
+    apUInt32 presentModeCount;       // number of available present modes
+} apVkSwapChainSupportDetails;       // swap chain support details
+
 static VkPhysicalDevice g_vk_dev_pdev =
     VK_NULL_HANDLE;                              // Vulkan physical device
 static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
@@ -64,6 +81,130 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
     g_vk_dev_init = true;
 
     return AP_OK;
+}
+
+/**
+ * @brief Destroys the swap chain support details by freeing allocated memory.
+ *
+ * This function releases the memory allocated for the formats, present modes,
+ * and the details structure itself using the specified allocator.
+ *
+ * @param details Pointer to the apVkSwapChainSupportDetails structure to be
+ * destroyed.
+ */
+static inline void ap_vk_dev_destroySwapChainSupportDetails(
+    apVkSwapChainSupportDetails* details) {
+    AP_MEM_FREE(g_vk_dev_allocator, details->formats);
+    AP_MEM_FREE(g_vk_dev_allocator, details->presentModes);
+    AP_MEM_FREE(g_vk_dev_allocator, details);
+}
+
+/**
+ * @brief Queries the swap chain support details for a given Vulkan physical
+ * device and surface.
+ *
+ * @param[out] details Pointer to a pointer that will be set to the swap chain
+ * support details.
+ * @param[in] device The Vulkan physical device to query.
+ * @param[in] surface The Vulkan surface to query.
+ * @return apError Error code indicating the success or failure of the
+ * operation.
+ */
+static apError ap_vk_dev_querySwapChainSupport(
+    apVkSwapChainSupportDetails** details, VkPhysicalDevice device,
+    VkSurfaceKHR surface) {
+    // get the surface capabilities
+    // ----------------------------
+    apError err = ap_mem_malloc(g_vk_dev_allocator, (void**)details,
+
+                                sizeof(apVkSwapChainSupportDetails));
+    if (err != AP_OK) {
+        return err;
+    }
+    AP_MEM_ZERO(*details, sizeof(apVkSwapChainSupportDetails));
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface,
+                                              &(*details)->capabilities);
+
+    // get the surface formats
+    // ----------------------------
+
+    // 1. get the number of surface formats
+    vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface,
+                                         &(*details)->formatCount, NULL);
+
+    // 2. get the surface formats
+    if ((*details)->formatCount != 0) {
+        apError err =
+            ap_mem_malloc(g_vk_dev_allocator, (void**)&(*details)->formats,
+                          (*details)->formatCount * sizeof(VkSurfaceFormatKHR));
+        if (err != AP_OK) {
+            ap_vk_dev_destroySwapChainSupportDetails(*details);
+            return err;
+        }
+        vkGetPhysicalDeviceSurfaceFormatsKHR(
+            device, surface, &(*details)->formatCount, (*details)->formats);
+    }
+
+    // get the presentation modes
+    // ----------------------------
+
+    // 1. get the number of presentation modes
+    vkGetPhysicalDeviceSurfacePresentModesKHR(
+        device, surface, &(*details)->presentModeCount, NULL);
+
+    // 2. get the presentation modes
+    if ((*details)->presentModeCount != 0) {
+        // details.presentModes.resize(presentModeCount);
+        apError err = ap_mem_malloc(
+            g_vk_dev_allocator, (void**)&(*details)->presentModes,
+            (*details)->presentModeCount * sizeof(VkPresentModeKHR));
+        if (err != AP_OK) {
+            ap_vk_dev_destroySwapChainSupportDetails(*details);
+            return err;
+        }
+        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface,
+                                                  &(*details)->presentModeCount,
+                                                  (*details)->presentModes);
+    }
+
+    return AP_OK;
+}
+
+/**
+ * @brief Checks if the given physical device supports swap chain functionality.
+ *
+ * This function evaluates whether the specified physical device has the
+ * necessary capabilities to support swap chains, which are essential for
+ * rendering operations in Vulkan.
+ *
+ * @param physicalDevice The Vulkan physical device to check.
+ * @param surface The Vulkan surface to check against.
+ * @return apBool True if the physical device supports swap chains, false
+ * otherwise.
+ */
+static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
+    VkPhysicalDevice device, VkSurfaceKHR surface) {
+    // query the swapchain support details
+    // -----------------------------------
+    // FIXME: something tells me that this data is gonna be used later
+    // to create the actual swapchain. At the moment, we're just checking
+    // if the device supports the swapchain and getting rid of the data
+    apVkSwapChainSupportDetails* details = NULL;
+    apError err = ap_vk_dev_querySwapChainSupport(&details, device, surface);
+    if (err != AP_OK) {
+        AP_LOG_ERROR("vk: failed to query swapchain support details: %s",
+                     ap_err_getLastError());
+        return false;
+    }
+
+    // check if the device has swapchain support
+    apBool hasSwapChainSupport =
+        details->formatCount != 0 && details->presentModeCount != 0;
+
+    // free the swapchain support details
+    ap_vk_dev_destroySwapChainSupportDetails(details);
+
+    return hasSwapChainSupport;
 }
 
 /**
@@ -178,7 +319,9 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // * has at least one queue family that can
     //   present images to the window surface
     // * supports the required extensions (see:
-    // AP_VK_REQUIRED_DEVICE_EXTENSIONS)
+    //   AP_VK_REQUIRED_DEVICE_EXTENSIONS)
+    // * has an adequate swapchain support (see:
+    //   ap_vk_dev_querySwapChainSupport)
     //////////////////////////////////////////////////////////////////////
 
     // First of all, we need to get the number of queue families
@@ -270,8 +413,8 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // (see: AP_VK_REQUIRED_DEVICE_EXTENSIONS)
         // we'll need to make sure that extensions such as
         // VK_KHR_SWAPCHAIN_EXTENSION_NAME are supported
-        // which are essential for having a viable framebuffer infrastructure
-        // (swapchain et al.) These are covered in
+        // which are essential for having a viable framebuffer
+        // infrastructure (swapchain et al.) These are covered in
         // AP_VK_REQUIRED_DEVICE_EXTENSIONS
         // ----------------------------------------------------------------
         apBool hasRequiredExtensions =
@@ -287,12 +430,29 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                          deviceProperties.deviceName);
         }
 
+        // Requirement #4:
+        // now we check if the device has an adequate swapchain support
+        // (see: ap_vk_dev_querySwapChainSupport)
+        // ----------------------------------------------------------------
+        apBool hasSwapChainSupport =
+            ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
+        if (!hasSwapChainSupport) {
+            AP_LOG_WARN(
+                "vk: %s: physical device does not have adequate swapchain "
+                "support",
+                deviceProperties.deviceName);
+        } else {
+            AP_LOG_DEBUG(
+                "vk: %s: physical device has adequate swapchain support",
+                deviceProperties.deviceName);
+        }
+
         if (hasGraphicsQueueFamily && hasPresentSupport &&
-            hasRequiredExtensions) {
+            hasRequiredExtensions && hasSwapChainSupport) {
             // at this point, we have found a suitable physical device
             // since it has at least one queue family that supports
-            // graphics and one that can present images to the window surface
-            // These have been stored in the variables
+            // graphics and one that can present images to the window
+            // surface These have been stored in the variables
             // g_vk_dev_pdev_gfx_qfam_idx and g_vk_dev_pdev_pres_qfam_idx
             isDeviceSuitable = true;  // set the device as suitable
             break;
