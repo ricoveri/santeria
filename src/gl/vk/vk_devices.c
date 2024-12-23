@@ -66,17 +66,40 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
     return AP_OK;
 }
 
-// FIXME: doc me
-static apBool ap_vk_dev_checkDeviceExtensionSupport(VkPhysicalDevice device) {
-    // uint32_t extensionCount;
+/**
+ * @brief Checks if a Vulkan device supports the required extensions.
+ *
+ * This function queries the available extensions for a given Vulkan device
+ * and checks if all the required extensions are supported.
+ *
+ * @param device The Vulkan device to check for extension support.
+ * @param requiredExtensions An array of required extension names.
+ * @param requiredExtensionCount The number of required extensions.
+ * @return apBool True if all required extensions are supported, false
+ * otherwise.
+ */
+static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
+    VkPhysicalDevice device, const char** requiredExtensions,
+    apUInt32 requiredExtensionCount) {
+    // log required extensions
+    // the macro might be overkill, but I wanna make sure that
+    // the required extensions are logged only in debug mode
+    // (especially that for loop)
+#ifdef AP_CONFIG_DEBUG
+    AP_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
+    AP_LOG_DEBUG("vk: required extensions from physical device:");
+    for (apUInt32 i = 0; i < requiredExtensionCount; i++) {
+        AP_LOG_DEBUG("\t>> %s", requiredExtensions[i]);
+    }
+#endif
 
+    // Get available extensions present in the physical device
+    // -------------------------------------------------------
     apUInt32 availableExtensionCount;
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
                                          NULL);
 
-    //     std::vector<VkExtensionProperties>
-    //     availableExtensions(availableExtensionCount);
-    // get available extensions in the physical device
+    //
     VkExtensionProperties* availableExtensions = NULL;
     ap_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
                   availableExtensionCount * sizeof(VkExtensionProperties));
@@ -86,22 +109,32 @@ static apBool ap_vk_dev_checkDeviceExtensionSupport(VkPhysicalDevice device) {
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
                                          availableExtensions);
 
+#ifdef AP_CONFIG_DEBUG
+    AP_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
+    AP_LOG_DEBUG("vk: available extensions from physical device:");
+    for (apUInt32 i = 0; i < availableExtensionCount; i++) {
+        AP_LOG_DEBUG("\t>> %s", availableExtensions[i].extensionName);
+    }
+#endif
+
+    // Check if all required extensions are supported
     apUInt32 requiredExtensionMatchCount = 0;
     for (apUInt32 i = 0; i < availableExtensionCount; i++) {
-        for (apUInt32 j = 0; j < AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT; j++) {
+        for (apUInt32 j = 0; j < requiredExtensionCount; j++) {
             if (strcmp(availableExtensions[i].extensionName,
-                       AP_VK_REQUIRED_DEVICE_EXTENSIONS[j]) == 0) {
+                       requiredExtensions[j]) == 0) {
                 AP_LOG_DEBUG("vk: found required extension: %s",
-                             AP_VK_REQUIRED_DEVICE_EXTENSIONS[j]);
+                             requiredExtensions[j]);
                 requiredExtensionMatchCount++;
             }
         }
     }
 
+    // free the list of available extensions
     AP_MEM_FREE(g_vk_dev_allocator, availableExtensions);
 
-    return requiredExtensionMatchCount ==
-           AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
+    // return true if all required extensions are supported
+    return requiredExtensionMatchCount == requiredExtensionCount;
 }
 
 /**
@@ -232,17 +265,17 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 
         // Requirement #3:
         // now we check if the device supports the required extensions
+        // (see: AP_VK_REQUIRED_DEVICE_EXTENSIONS)
+        // we'll need to make sure that extensions such as
+        // VK_KHR_SWAPCHAIN_EXTENSION_NAME are supported
+        // which are essential for having a viable framebuffer infrastructure
+        // (swapchain et al.) These are covered in
+        // AP_VK_REQUIRED_DEVICE_EXTENSIONS
         // ----------------------------------------------------------------
-        AP_LOG_DEBUG("vk: %s: required extensions count: %llu",
-                     deviceProperties.deviceName,
-                     AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
-        AP_LOG_DEBUG("vk: %s: required extensions:",
-                     deviceProperties.deviceName);
-        for (apUInt32 i = 0; i < AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT; i++) {
-            AP_LOG_DEBUG("\t%s", AP_VK_REQUIRED_DEVICE_EXTENSIONS[i]);
-        }
         apBool hasRequiredExtensions =
-            ap_vk_dev_checkDeviceExtensionSupport(device);
+            ap_vk_dev_checkPhysicalDeviceExtensionSupport(
+                device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
+                AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
         if (!hasRequiredExtensions) {
             AP_LOG_WARN("vk: %s: does not support required extensions",
                         deviceProperties.deviceName);
