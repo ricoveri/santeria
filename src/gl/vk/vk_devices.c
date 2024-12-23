@@ -27,7 +27,7 @@
 
 // clang-format off
 #include "gl/vk/vk.h"
-#include "gl/vk/vk_dev.h"
+#include "gl/vk/vk_devices.h"
 // clang-format on
 
 static VkPhysicalDevice g_vk_dev_pdev =
@@ -46,6 +46,13 @@ static apUInt32 g_vk_dev_pdev_pres_queue_idx =
 static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
 static apBool g_vk_dev_init = false;  // submodule initialized flag
 
+// FIXME: doc me
+const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+};
+#define AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT \
+    (sizeof(AP_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
+
 // ---------------------------------------------------------
 apError ap_vk_dev_init(apMemoryAllocator* allocator) {
     AP_ASSERT(allocator);
@@ -57,6 +64,44 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
     g_vk_dev_init = true;
 
     return AP_OK;
+}
+
+// FIXME: doc me
+static apBool ap_vk_dev_checkDeviceExtensionSupport(VkPhysicalDevice device) {
+    // uint32_t extensionCount;
+
+    apUInt32 availableExtensionCount;
+    vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
+                                         NULL);
+
+    //     std::vector<VkExtensionProperties>
+    //     availableExtensions(availableExtensionCount);
+    // get available extensions in the physical device
+    VkExtensionProperties* availableExtensions = NULL;
+    ap_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
+                  availableExtensionCount * sizeof(VkExtensionProperties));
+    AP_MEM_ZERO(availableExtensions,
+                availableExtensionCount * sizeof(VkExtensionProperties));
+
+    vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
+                                         availableExtensions);
+
+    apUInt32 requiredExtensionMatchCount = 0;
+    for (apUInt32 i = 0; i < availableExtensionCount; i++) {
+        for (apUInt32 j = 0; j < AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT; j++) {
+            if (strcmp(availableExtensions[i].extensionName,
+                       AP_VK_REQUIRED_DEVICE_EXTENSIONS[j]) == 0) {
+                AP_LOG_DEBUG("vk: found required extension: %s",
+                             AP_VK_REQUIRED_DEVICE_EXTENSIONS[j]);
+                requiredExtensionMatchCount++;
+            }
+        }
+    }
+
+    AP_MEM_FREE(g_vk_dev_allocator, availableExtensions);
+
+    return requiredExtensionMatchCount ==
+           AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
 }
 
 /**
@@ -95,9 +140,12 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     //////////////////////////////////////////////////////////////////////
     // suitability selection process include the following criterion:
     // --------------------------------------------------------------
-    // that the physical device has at least:
-    // - one queue family that supports graphics
-    // - one queue family that can present images to the window surface
+    // that the physical device:
+    // * has at least one queue family that supports graphics
+    // * has at least one queue family that can
+    //   present images to the window surface
+    // * supports the required extensions (see:
+    // AP_VK_REQUIRED_DEVICE_EXTENSIONS)
     //////////////////////////////////////////////////////////////////////
 
     // First of all, we need to get the number of queue families
@@ -126,6 +174,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // now, we check if the device has at least one queue family that
     // supports graphics
     // ----------------------------------------------------------------
+    apBool hasGraphicsQueueFamily = false;
     for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
             // good, at this point we have found a queue family in
@@ -147,16 +196,20 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             }
             // set the graphics queue family index
             *g_vk_dev_pdev_gfx_qfam_idx = qfam_index;
+
+            // set the flag indicating that we have found a queue family
+            // that supports graphics
+            hasGraphicsQueueFamily = true;
         }
 
         // Requirement #2:
         // now we check if this queue family can present images to the
         // specified window surface
         // ----------------------------------------------------------------
-        VkBool32 presentSupport = false;
+        VkBool32 hasPresentSupport = false;
         vkGetPhysicalDeviceSurfaceSupportKHR(device, qfam_index, surface,
-                                             &presentSupport);
-        if (presentSupport) {
+                                             &hasPresentSupport);
+        if (hasPresentSupport) {
             AP_LOG_DEBUG(
                 "vk: %s: queue family %d supports presentation to the window "
                 "surface",
@@ -177,7 +230,29 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             *g_vk_dev_pdev_pres_qfam_idx = qfam_index;
         }
 
-        if (g_vk_dev_pdev_gfx_qfam_idx && g_vk_dev_pdev_pres_qfam_idx) {
+        // Requirement #3:
+        // now we check if the device supports the required extensions
+        // ----------------------------------------------------------------
+        AP_LOG_DEBUG("vk: %s: required extensions count: %llu",
+                     deviceProperties.deviceName,
+                     AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
+        AP_LOG_DEBUG("vk: %s: required extensions:",
+                     deviceProperties.deviceName);
+        for (apUInt32 i = 0; i < AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT; i++) {
+            AP_LOG_DEBUG("\t%s", AP_VK_REQUIRED_DEVICE_EXTENSIONS[i]);
+        }
+        apBool hasRequiredExtensions =
+            ap_vk_dev_checkDeviceExtensionSupport(device);
+        if (!hasRequiredExtensions) {
+            AP_LOG_WARN("vk: %s: does not support required extensions",
+                        deviceProperties.deviceName);
+        } else {
+            AP_LOG_DEBUG("vk: %s: supports required extensions",
+                         deviceProperties.deviceName);
+        }
+
+        if (hasGraphicsQueueFamily && hasPresentSupport &&
+            hasRequiredExtensions) {
             // at this point, we have found a suitable physical device
             // since it has at least one queue family that supports
             // graphics and one that can present images to the window surface
@@ -190,10 +265,12 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
     AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
-    AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
-                deviceProperties.deviceName, *g_vk_dev_pdev_gfx_qfam_idx);
-    AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
-                deviceProperties.deviceName, *g_vk_dev_pdev_pres_qfam_idx);
+    if (isDeviceSuitable) {
+        AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
+                    deviceProperties.deviceName, *g_vk_dev_pdev_gfx_qfam_idx);
+        AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
+                    deviceProperties.deviceName, *g_vk_dev_pdev_pres_qfam_idx);
+    }
 
     return isDeviceSuitable;
 }
