@@ -286,6 +286,12 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     return requiredExtensionMatchCount == requiredExtensionCount;
 }
 
+// FIXME: this function is too long, we need to break it down
+// FIXME: we need to refactor this function, it is potentially buggy
+// FIXME: all checks are done within a loop that iterates over all
+// queue families, and checks regarding support for swap chain and
+// extensions have nothing to do with the queue families, so we need
+// to refactor this function properly
 /**
  * @brief Checks if a given Vulkan physical device is suitable for use.
  *
