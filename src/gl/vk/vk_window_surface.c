@@ -28,7 +28,7 @@
 
 // clang-format off
 #include "gl/vk/vk.h"
-#include "gl/vk/vk_wsurf.h"
+#include "gl/vk/vk_window_surface.h"
 #include "pal/pal_internal.h"
 // clang-format on
 
@@ -71,7 +71,7 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
     AP_ASSERT(ctx);
 
     // Create the window surface
-    AP_LOG_DEBUG("vk: creating window surface ...");
+    AP_LOG_DEBUG("vk: creating window surface from PAL ...");
 
     // Create the window surface
     apError err = ap_pal_gfxCreateVkSurface(ctx, instance, &g_vk_wsurf_surface);

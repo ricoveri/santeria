@@ -27,7 +27,7 @@
 
 // clang-format off
 #include "gl/vk/vk.h"
-#include "gl/vk/vk_layer.h"
+#include "gl/vk/vk_layers.h"
 // clang-format on
 
 // The list of validation layers to enable in Vulkan

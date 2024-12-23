@@ -47,15 +47,15 @@
 #include "gl/vk/vk_core.h"
 
 // Layer configuration functions
-#include "gl/vk/vk_layer.h"
+#include "gl/vk/vk_layers.h"
 
 // Extension configuration functions
-#include "gl/vk/vk_ext.h"
+#include "gl/vk/vk_extensions.h"
 
 // Physical and logical device configuration and management
-#include "gl/vk/vk_dev.h"
+#include "gl/vk/vk_devices.h"
 
 // Window surface management
-#include "gl/vk/vk_wsurf.h"
+#include "gl/vk/vk_window_surface.h"
 
 #endif  // AP_VK_H
