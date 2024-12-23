@@ -95,8 +95,9 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     //////////////////////////////////////////////////////////////////////
     // suitability selection process include the following criterion:
     // --------------------------------------------------------------
-    // that the physical device has at least one queue family that
-    // supports graphics and one that can present images to the window surface
+    // that the physical device has at least:
+    // - one queue family that supports graphics
+    // - one queue family that can present images to the window surface
     //////////////////////////////////////////////////////////////////////
 
     // First of all, we need to get the number of queue families
@@ -121,8 +122,10 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // set the device as not suitable by default
     apBool isDeviceSuitable = false;
 
+    // Requirement #1:
     // now, we check if the device has at least one queue family that
     // supports graphics
+    // ----------------------------------------------------------------
     for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
             // good, at this point we have found a queue family in
@@ -146,7 +149,10 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             *g_vk_dev_pdev_gfx_qfam_idx = qfam_index;
         }
 
-        // now we check if this queue family can present images
+        // Requirement #2:
+        // now we check if this queue family can present images to the
+        // specified window surface
+        // ----------------------------------------------------------------
         VkBool32 presentSupport = false;
         vkGetPhysicalDeviceSurfaceSupportKHR(device, qfam_index, surface,
                                              &presentSupport);
