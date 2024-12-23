@@ -438,10 +438,12 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     // Set up the memory allocator
     g_vk_allocator = allocator;
 
+    // --------------------------
     // set up submodules
     // Vulkan submodules need to be set up with what they need to work
     // This is done in order to avoid having to either pass a lot of
     // parameters to each function or having to share global variables
+    // --------------------------
     // between submodules.
     err =
         ap_vk_layer_init(g_vk_allocator);  // Initialize Vulkan layer submodule
@@ -460,13 +462,23 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
         return err;
     }
 
-    // Create the Vulkan instance
+    // --------------------------
+    // Initialize Vulkan:
+    // This is the bulk of the initialization process
+    // It involves creating the Vulkan instance, setting up the debug messenger,
+    // creating the window surface, picking a suitable physical device, and
+    // creating the logical device, among other things ...
+    // --------------------------
+
+    // Step #1: Create the Vulkan instance
+    // --------------------------
     err = ap_vk_createInstance(&g_vk_instance);
     if (err != AP_OK) {
         return err;
     }
 
-    // set up debug messenger
+    // Step #2: Set up the debug messenger
+    // --------------------------
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_setupDebugMessenger(&g_vk_instance, &g_vk_debugMessenger);
         if (err != AP_OK) {
@@ -474,21 +486,24 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
         }
     }
 
-    // set up the window surface
+    // Step #3: Set up the window surface
+    // --------------------------
     ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
     err = ap_vk_wsurf_createWindowSurface(ctx, g_vk_instance);
     if (err != AP_OK) {
         return err;
     }
 
-    // pick up the physical device
+    // Step #4: Pick a suitable physical device using the window surface
+    // --------------------------
     VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
     err = ap_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
     if (err != AP_OK) {
         return err;
     }
 
-    // create the logical device
+    // Step #5: Create the logical device
+    // --------------------------
     err = ap_vk_dev_createLogicalDevice();
     if (err != AP_OK) {
         return err;
