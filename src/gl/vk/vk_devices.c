@@ -212,8 +212,9 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
             // good, at this point we have found a queue family in
             // the physical device that supports graphics
-            AP_LOG_DEBUG("vk: %s: queue family %d supports graphics",
-                         deviceProperties.deviceName, qfam_index);
+            AP_LOG_DEBUG(
+                "vk: %s: physical device queue family %d supports graphics",
+                deviceProperties.deviceName, qfam_index);
 
             // set the index of the physical device queue family
             // which is located in the variable qfam_index
@@ -244,7 +245,8 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                                              &hasPresentSupport);
         if (hasPresentSupport) {
             AP_LOG_DEBUG(
-                "vk: %s: queue family %d supports presentation to the window "
+                "vk: %s: physical device queue family %d supports presentation "
+                "to the window "
                 "surface",
                 deviceProperties.deviceName, qfam_index);
 
@@ -277,10 +279,11 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                 device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
                 AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
         if (!hasRequiredExtensions) {
-            AP_LOG_WARN("vk: %s: does not support required extensions",
-                        deviceProperties.deviceName);
+            AP_LOG_WARN(
+                "vk: %s: physical device does not support required extensions",
+                deviceProperties.deviceName);
         } else {
-            AP_LOG_DEBUG("vk: %s: supports required extensions",
+            AP_LOG_DEBUG("vk: %s: physical device supports required extensions",
                          deviceProperties.deviceName);
         }
 
