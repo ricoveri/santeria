@@ -20,7 +20,7 @@
  */
 
 /*
- * vk_layer.c
+ * vk_layers.c
  * ---------------
  * Vulkan: Layer configuration functions
  */

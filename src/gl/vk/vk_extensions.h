@@ -20,7 +20,7 @@
  */
 
 /*
- * vk_ext.h
+ * vk_extensions.h
  * ---------------
  * Vulkan: Extension configuration and management
  */

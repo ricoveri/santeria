@@ -20,7 +20,7 @@
  */
 
 /*
- * vk_wsurf.h
+ * vk_window_surface.h
  * ---------------
  * Vulkan: Window surface management
  */

@@ -21,7 +21,7 @@
  */
 
 /*
- * vk_wsurf.c
+ * vk_window_surface.c
  * ---------------
  * Vulkan: Window surface management
  */
