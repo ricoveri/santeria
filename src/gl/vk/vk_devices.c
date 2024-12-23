@@ -20,7 +20,7 @@
  */
 
 /*
- * vk_dev.c
+ * vk_devices.c
  * ---------------
  * Vulkan: Device configuration and management
  */
