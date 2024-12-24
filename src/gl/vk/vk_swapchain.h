@@ -54,6 +54,19 @@ typedef struct apVkSwapChainSupportDetails {
 } apVkSwapChainSupportDetails;       // swap chain support details
 
 /**
+ * @struct apVkCreateSwapChainParams
+ * @brief Parameters for creating a Vulkan swap chain.
+ */
+typedef struct apVkCreateSwapChainParams {
+    apGfxCtx* ctx;                      // graphics context
+    VkPhysicalDevice physicalDevice;    // Vulkan physical device
+    VkDevice logicalDevice;             // Vulkan logical device
+    VkSurfaceKHR surface;               // Vulkan surface
+    apUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
+    apUInt32 presentQueueFamilyIndex;   // presentation queue family index
+} apVkCreateSwapChainParams;            // create swap chain parameters
+
+/**
  * @brief Initializes the Vulkan swapchain submodule.
  *
  * This function sets up the Vulkan swapchain submodule using the provided
@@ -67,14 +80,14 @@ typedef struct apVkSwapChainSupportDetails {
 apError ap_vk_swap_init(apMemoryAllocator* allocator);
 
 /**
- * @brief Shuts down the Vulkan swapchain submodule.
+ * @brief Shuts down the Vulkan swapchain.
  *
  * This function is responsible for properly shutting down and cleaning up
- * the Vulkan swapchain submodule resources. It should be called during the
- * cleanup phase of the application to ensure that all swapchain-related
- * resources are released correctly.
+ * the Vulkan swapchain associated with the given logical device.
+ *
+ * @param logicalDevice The Vulkan logical device associated with the swapchain.
  */
-void ap_vk_swap_shutDown(void);
+void ap_vk_swap_shutDown(VkDevice logicalDevice);
 
 /**
  * @brief Destroys the swap chain support details by freeing allocated memory.
@@ -104,4 +117,16 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface);
 
+/**
+ * @brief Creates a Vulkan swap chain.
+ *
+ * This function initializes and creates a Vulkan swap chain using the provided
+ * parameters.
+ *
+ * @param params A pointer to a structure containing the parameters required to
+ * create the swap chain.
+ * @return Returns an error code of type apError indicating the success or
+ * failure of the swap chain creation.
+ */
+apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
 #endif  // !AP_VK_SWAP_H
