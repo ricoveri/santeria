@@ -63,8 +63,13 @@ static apBool g_vk_dev_init = false;  // submodule initialized flag
 
 // FIXME doc me
 static struct {
-    apBool hasGraphicsQueueFamily;
-    apBool hasPresentationQueueFamily;
+    apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
+                                    // queue family?
+    apBool hasPresentationQueueFamily;  // does the physical device have a
+                                        // presentation queue family?
+    apUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
+    apUInt32 presentationQueueFamilyIndex;  // index of the presentation queue
+                                            // family
 } g_vk_dev_physicalDeviceInfo = {0};
 
 /**
@@ -538,9 +543,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // FIXME: doc me
 
         // set the index of the physical device queue family
-        // FIXME: replace me with
-        // g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex
-        g_vk_dev_pdev_gfx_queue_idx =
+        g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex =
             queueFamilySupport.graphicsQueueFamilyIndex;
 
         // set the flag indicating that we have found a queue family
@@ -548,9 +551,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily = true;
 
         // set the index of the physical device queue family
-        // FIXME: replace me with
-        // g_vk_dev_physicalDeviceInfo.presentQueueFamilyIndex
-        g_vk_dev_pdev_pres_queue_idx =
+        g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex =
             queueFamilySupport.presentQueueFamilyIndex;
 
         // set the flag indicating that we have found a queue family
@@ -558,9 +559,11 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily = true;
 
         AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
-                    deviceProperties.deviceName, g_vk_dev_pdev_gfx_qfam_idx);
+                    deviceProperties.deviceName,
+                    g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex);
         AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
-                    deviceProperties.deviceName, g_vk_dev_pdev_pres_qfam_idx);
+                    deviceProperties.deviceName,
+                    g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex);
     }
 
     return isDeviceSuitable;
@@ -629,9 +632,6 @@ void ap_vk_dev_shutDown(void) {
         g_vk_dev_ldev = VK_NULL_HANDLE;
     }
 
-    // Reset queue family index
-    AP_MEM_FREE(g_vk_dev_allocator, g_vk_dev_pdev_gfx_qfam_idx);
-
     // Reset physical device
     g_vk_dev_pdev = VK_NULL_HANDLE;
 
@@ -682,7 +682,8 @@ static apError ap_vk_dev_createQueueCreateInfo(
     // check if the physical device has separate graphics and presentation
     // queue families, if so, we need to create two queue creation info
     // structures, one for each queue family
-    if (g_vk_dev_pdev_gfx_qfam_idx != g_vk_dev_pdev_pres_qfam_idx) {
+    if (g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex !=
+        g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex) {
         AP_LOG_DEBUG(
             "vk: physical device has separate graphics and presentation "
             "queue families");
@@ -714,10 +715,11 @@ static apError ap_vk_dev_createQueueCreateInfo(
 
         // set the queue family index
         if (i == 0) {
-            (*queueCreateInfo)[i].queueFamilyIndex = g_vk_dev_pdev_gfx_qfam_idx;
+            (*queueCreateInfo)[i].queueFamilyIndex =
+                g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex;
         } else {
             (*queueCreateInfo)[i].queueFamilyIndex =
-                g_vk_dev_pdev_pres_qfam_idx;
+                g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex;
         }
 
         // According to Vulkan tutorial:
@@ -854,11 +856,11 @@ apError ap_vk_dev_createLogicalDevice(void) {
 VkQueue ap_vk_dev_getGraphicsQueue(void) {
     AP_ASSERT(g_vk_dev_init);
     AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_pdev_gfx_qfam_idx);
 
     // get the graphics queue
     VkQueue queue;
-    vkGetDeviceQueue(g_vk_dev_ldev, g_vk_dev_pdev_gfx_qfam_idx,
+    vkGetDeviceQueue(g_vk_dev_ldev,
+                     g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex,
                      g_vk_dev_pdev_gfx_queue_idx, &queue);
 
     return queue;
@@ -868,11 +870,11 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 VkQueue ap_vk_dev_getPresentationQueue(void) {
     AP_ASSERT(g_vk_dev_init);
     AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_pdev_pres_qfam_idx);
 
     // get the graphics queue
     VkQueue queue;
-    vkGetDeviceQueue(g_vk_dev_ldev, g_vk_dev_pdev_pres_qfam_idx,
+    vkGetDeviceQueue(g_vk_dev_ldev,
+                     g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex,
                      g_vk_dev_pdev_pres_queue_idx, &queue);
 
     return queue;
