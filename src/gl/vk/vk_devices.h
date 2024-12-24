@@ -103,4 +103,38 @@ VkQueue ap_vk_dev_getGraphicsQueue(void);
  */
 VkQueue ap_vk_dev_getPresentationQueue(void);
 
+/**
+ * @brief Retrieves the physical device used by the Vulkan application.
+ *
+ * This function returns the VkPhysicalDevice handle that represents the
+ * physical device (GPU) being used by the Vulkan application. The physical
+ * device is selected during the initialization of the Vulkan instance and is
+ * used for creating logical devices, querying device properties, and other
+ * operations that require interaction with the physical hardware.
+ *
+ * @return VkPhysicalDevice The handle to the physical device.
+ */
+VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void);
+
+/**
+ * @brief Retrieves the logical Vulkan device.
+ *
+ * @return VkDevice The logical Vulkan device.
+ */
+VkDevice ap_vk_dev_getLogicalDevice(void);
+
+/**
+ * @brief Retrieves the index of the graphics queue family.
+ *
+ * @return apUInt32 The index of the graphics queue family.
+ */
+apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void);
+
+/**
+ * @brief Retrieves the index of the presentation queue family.
+ *
+ * @return apUInt32 The index of the presentation queue family.
+ */
+apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void);
+
 #endif  // !AP_VK_DEV_H

@@ -792,3 +792,35 @@ VkQueue ap_vk_dev_getPresentationQueue(void) {
 
     return queue;
 }
+
+// ---------------------------------------------------------
+VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+
+    return g_vk_dev_pdev;
+}
+
+// ---------------------------------------------------------
+VkDevice ap_vk_dev_getLogicalDevice(void) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+
+    return g_vk_dev_ldev;
+}
+
+// ---------------------------------------------------------
+apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+
+    return g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex;
+}
+
+// ---------------------------------------------------------
+apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+
+    return g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex;
+}
