@@ -49,11 +49,9 @@ typedef struct apVkSwapChainSupportDetails {
 
 static VkPhysicalDevice g_vk_dev_pdev =
     VK_NULL_HANDLE;                              // Vulkan physical device
-static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
-static apUInt32* g_vk_dev_pdev_gfx_qfam_idx =
-    NULL;  // Graphics queue family index
-static apUInt32* g_vk_dev_pdev_pres_qfam_idx =
-    NULL;  // Presentation queue family index
+static apUInt32 g_vk_dev_pdev_gfx_qfam_idx = 0;  // Graphics queue family index
+static apUInt32 g_vk_dev_pdev_pres_qfam_idx =
+    0;  // Presentation queue family index
 
 static apUInt32 g_vk_dev_pdev_gfx_queue_idx =
     0;  // Graphics queue index (see: ap_vk_dev_createLogicalDevice)
@@ -62,6 +60,12 @@ static apUInt32 g_vk_dev_pdev_pres_queue_idx =
 
 static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
 static apBool g_vk_dev_init = false;  // submodule initialized flag
+
+// FIXME doc me
+static struct {
+    apBool hasGraphicsQueueFamily;
+    apBool hasPresentationQueueFamily;
+} g_vk_dev_physicalDeviceInfo = {0};
 
 /**
  * @brief An array of required Vulkan device extension names.
@@ -660,7 +664,10 @@ static apError ap_vk_dev_createQueueCreateInfo(
     VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
     // check if the physical device has suitable queue families
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
-    if (!g_vk_dev_pdev_gfx_qfam_idx && !g_vk_dev_pdev_pres_qfam_idx) {
+    // FIXME: remove me after refactoring
+    // if (!g_vk_dev_pdev_gfx_qfam_idx && !g_vk_dev_pdev_pres_qfam_idx) {
+    if (!g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily ||
+        !g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily) {
         AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: no queue family indices found for physical device");
     }
@@ -675,7 +682,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
     // check if the physical device has separate graphics and presentation
     // queue families, if so, we need to create two queue creation info
     // structures, one for each queue family
-    if (*g_vk_dev_pdev_gfx_qfam_idx != *g_vk_dev_pdev_pres_qfam_idx) {
+    if (g_vk_dev_pdev_gfx_qfam_idx != g_vk_dev_pdev_pres_qfam_idx) {
         AP_LOG_DEBUG(
             "vk: physical device has separate graphics and presentation "
             "queue families");
@@ -707,11 +714,10 @@ static apError ap_vk_dev_createQueueCreateInfo(
 
         // set the queue family index
         if (i == 0) {
-            (*queueCreateInfo)[i].queueFamilyIndex =
-                *g_vk_dev_pdev_gfx_qfam_idx;
+            (*queueCreateInfo)[i].queueFamilyIndex = g_vk_dev_pdev_gfx_qfam_idx;
         } else {
             (*queueCreateInfo)[i].queueFamilyIndex =
-                *g_vk_dev_pdev_pres_qfam_idx;
+                g_vk_dev_pdev_pres_qfam_idx;
         }
 
         // According to Vulkan tutorial:
@@ -852,7 +858,7 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 
     // get the graphics queue
     VkQueue queue;
-    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_gfx_qfam_idx,
+    vkGetDeviceQueue(g_vk_dev_ldev, g_vk_dev_pdev_gfx_qfam_idx,
                      g_vk_dev_pdev_gfx_queue_idx, &queue);
 
     return queue;
@@ -866,7 +872,7 @@ VkQueue ap_vk_dev_getPresentationQueue(void) {
 
     // get the graphics queue
     VkQueue queue;
-    vkGetDeviceQueue(g_vk_dev_ldev, *g_vk_dev_pdev_pres_qfam_idx,
+    vkGetDeviceQueue(g_vk_dev_ldev, g_vk_dev_pdev_pres_qfam_idx,
                      g_vk_dev_pdev_pres_queue_idx, &queue);
 
     return queue;
