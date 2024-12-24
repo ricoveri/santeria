@@ -427,8 +427,14 @@ static void ap_vk_destroyInstance(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
-    AP_ASSERT(allocator);
+apError ap_vk_init(apVkInitParams* params) {
+    AP_ASSERT(params->core_allocator);
+    AP_ASSERT(params->gfx_ctx);
+    AP_ASSERT(params->ext_allocator);
+    AP_ASSERT(params->layer_allocator);
+    AP_ASSERT(params->wsurf_allocator);
+    AP_ASSERT(params->swap_allocator);
+    AP_ASSERT(params->dev_allocator);
 
     apError err = AP_OK;
 
@@ -436,37 +442,56 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
     AP_LOG_INFO("vk: initializing Vulkan");
 
     // Set up the memory allocator
-    g_vk_allocator = allocator;
+    g_vk_allocator = params->core_allocator;
 
+    // --------------------------
     // set up submodules
     // Vulkan submodules need to be set up with what they need to work
     // This is done in order to avoid having to either pass a lot of
     // parameters to each function or having to share global variables
+    // --------------------------
     // between submodules.
-    err =
-        ap_vk_layer_init(g_vk_allocator);  // Initialize Vulkan layer submodule
+    err = ap_vk_layer_init(
+        params->layer_allocator);  // Initialize Vulkan layer submodule
     if (err != AP_OK) {
         return err;
     }
 
     err = ap_vk_ext_init(
-        g_vk_allocator);  // Initialize Vulkan extension submodule
+        params->ext_allocator);  // Initialize Vulkan extension submodule
     if (err != AP_OK) {
         return err;
     }
 
-    err = ap_vk_dev_init(g_vk_allocator);  // Initialize Vulkan device submodule
+    err =
+        ap_vk_swap_init(params->swap_allocator);  // Initialize Vulkan swapchain
     if (err != AP_OK) {
         return err;
     }
 
-    // Create the Vulkan instance
+    err = ap_vk_dev_init(
+        params->dev_allocator);  // Initialize Vulkan device submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // --------------------------
+    // Initialize Vulkan:
+    // This is the bulk of the initialization process
+    // It involves creating the Vulkan instance, setting up the debug messenger,
+    // creating the window surface, picking a suitable physical device, and
+    // creating the logical device, among other things ...
+    // --------------------------
+
+    // Step #1: Create the Vulkan instance
+    // --------------------------
     err = ap_vk_createInstance(&g_vk_instance);
     if (err != AP_OK) {
         return err;
     }
 
-    // set up debug messenger
+    // Step #2: Set up the debug messenger
+    // --------------------------
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_setupDebugMessenger(&g_vk_instance, &g_vk_debugMessenger);
         if (err != AP_OK) {
@@ -474,22 +499,43 @@ apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx) {
         }
     }
 
-    // set up the window surface
+    // Step #3: Set up the window surface
+    // --------------------------
     ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
-    err = ap_vk_wsurf_createWindowSurface(ctx, g_vk_instance);
+    err = ap_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
     if (err != AP_OK) {
         return err;
     }
 
-    // pick up the physical device
+    // Step #4: Pick a suitable physical device using the window surface
+    // --------------------------
     VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
     err = ap_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
     if (err != AP_OK) {
         return err;
     }
 
-    // create the logical device
+    // Step #5: Create the logical device
+    // --------------------------
     err = ap_vk_dev_createLogicalDevice();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Step #6: Create the swapchain
+    // --------------------------
+    VkPhysicalDevice pdev = ap_vk_dev_getPhysicalDevice();
+    VkDevice ldev = ap_vk_dev_getLogicalDevice();
+    apUInt32 qfam_gfx_idx = ap_vk_dev_getGraphicsQueueFamilyIndex();
+    apUInt32 qfam_pres_idx = ap_vk_dev_getPresentationQueueFamilyIndex();
+    err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
+        .ctx = params->gfx_ctx,
+        .physicalDevice = pdev,
+        .logicalDevice = ldev,
+        .surface = surface,
+        .graphicsQueueFamilyIndex = qfam_gfx_idx,
+        .presentQueueFamilyIndex = qfam_pres_idx,
+    });
     if (err != AP_OK) {
         return err;
     }
@@ -504,6 +550,8 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
+    ap_vk_swap_shutDown(
+        ap_vk_dev_getLogicalDevice());    // Shutdown Vulkan swapchain submodule
     ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule
     ap_vk_ext_shutDown();                 // Shutdown Vulkan extension submodule
     ap_vk_layer_shutDown();               // Shutdown Vulkan layer submodule

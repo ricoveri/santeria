@@ -176,6 +176,8 @@ Status: `pending`
 
 ## Refactors
 
+- `pal_vulkan.h` private header only to be shared with gl/vk
+  - At the moment relevant functions are located in `pal_internal.h` but `pal_internal.h` must stay ... internal
 - Rename all globals to be named like g\_\*
 
 ## Renderer

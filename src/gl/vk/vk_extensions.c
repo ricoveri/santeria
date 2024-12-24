@@ -20,14 +20,14 @@
  */
 
 /*
- * vk_ext.c
+ * vk_extensions.c
  * ---------------
  * Vulkan: Extension configuration and management
  */
 
 // clang-format off
 #include "gl/vk/vk.h"
-#include "gl/vk/vk_ext.h"
+#include "gl/vk/vk_extensions.h"
 #include "pal/pal_internal.h"
 // clang-format on
 

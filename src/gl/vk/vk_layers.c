@@ -20,14 +20,14 @@
  */
 
 /*
- * vk_layer.c
+ * vk_layers.c
  * ---------------
  * Vulkan: Layer configuration functions
  */
 
 // clang-format off
 #include "gl/vk/vk.h"
-#include "gl/vk/vk_layer.h"
+#include "gl/vk/vk_layers.h"
 // clang-format on
 
 // The list of validation layers to enable in Vulkan
@@ -93,16 +93,20 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
 
     // Next, check if all of the layers in AP_VK_VALIDATION_LAYERS exist in
     // availableLayers
-    AP_LOG_DEBUG("vk: checking layer support");
-    AP_LOG_DEBUG("vk: available layer count: %d", availableLayerCount);
+    AP_LOG_DEBUG("vk: checking layers support");
+    AP_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
     for (apUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
         const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
         apBool requiredLayerFound = false;
 
-        // check if the required layer is in the available layers
+#ifdef AP_CONFIG_DEBUG
         AP_LOG_DEBUG("vk: available layer(s):");
         for (apUInt32 j = 0; j < availableLayerCount; j++) {
             AP_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
+        }
+#endif
+        // check if the required layer is in the available layers
+        for (apUInt32 j = 0; j < availableLayerCount; j++) {
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
                 AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
                 requiredLayerFound = true;

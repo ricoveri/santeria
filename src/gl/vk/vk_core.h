@@ -37,18 +37,42 @@
 // clang-format on
 
 /**
- * @brief Initializes the Vulkan core.
+ * @struct apVkInitParams
+ * @brief Structure containing initialization parameters for Vulkan.
  *
- * This function sets up the necessary Vulkan core components using the provided
- * memory allocator.
+ * This structure holds various memory allocators and a graphics context
+ * required for initializing Vulkan components.
  *
- * @param allocator A pointer to the memory allocator to be used for Vulkan core
- * initialization.
- * @param ctx A pointer to the graphics context to be initialized.
- * @return Returns an apError code indicating the success or failure of the
- * initialization process.
+ * @var apVkInitParams::core_allocator
+ * Core memory module allocator.
+ *
+ * @var apVkInitParams::wsurf_allocator
+ * Window surface submodule memory allocator.
+ *
+ * @var apVkInitParams::layer_allocator
+ * Layer submodule memory allocator.
+ *
+ * @var apVkInitParams::ext_allocator
+ * Extension submodule memory allocator.
+ *
+ * @var apVkInitParams::dev_allocator
+ * Device submodule memory allocator.
+ *
+ * @var apVkInitParams::gfx_ctx
+ * Graphics context.
  */
-apError ap_vk_init(apMemoryAllocator* allocator, apGfxCtx* ctx);
+typedef struct apVkInitParams {
+    apMemoryAllocator* core_allocator;  // core memory module allocator
+    apMemoryAllocator*
+        wsurf_allocator;  // window surface submodule memory allocator
+    apMemoryAllocator* layer_allocator;  // layer submodule memory allocator
+    apMemoryAllocator* ext_allocator;    // extension submodule memory allocator
+    apMemoryAllocator* dev_allocator;    // device submodule memory allocator
+    apMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
+    apGfxCtx* gfx_ctx;                   // graphics context from PAL
+} apVkInitParams;
+
+apError ap_vk_init(apVkInitParams* params);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.
