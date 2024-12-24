@@ -148,10 +148,31 @@ apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
 // ---------------------------------------------------------
 apError ap_pal_gfxCreateVkSurface(apGfxCtx *ctx, VkInstance instance,
                                   VkSurfaceKHR *surface) {
+    // sanity checks
+    AP_ASSERT(ap_pal_wasInit());
+    AP_ASSERT(ctx != NULL);
+
     if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
                       "PAL: failed to create Vulkan surface: %s",
                       SDL_GetError());
     }
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, apInt32 *width, apInt32 *height) {
+    // sanity checks
+    AP_ASSERT(ap_pal_wasInit());
+    AP_ASSERT(ctx != NULL);
+    AP_ASSERT(width != NULL);
+    AP_ASSERT(height != NULL);
+
+    // get the window size
+    if (SDL_GetWindowSizeInPixels(ctx->window, width, height) != 0) {
+        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_CTX_SIZE,
+                      "PAL: failed to get window size: %s", SDL_GetError());
+    }
+
     return AP_OK;
 }

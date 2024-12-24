@@ -97,4 +97,21 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
  */
 void ap_pal_gfxCtxShow(apGfxCtx *ctx);
 
+/**
+ * @brief Retrieves the width and height of the given graphics context.
+ *
+ * This function obtains the dimensions of the specified graphics context and
+ * stores them in the provided width and height pointers.
+ *
+ * @param ctx A pointer to the graphics context whose dimensions are to be
+ * retrieved.
+ * @param width A pointer to an integer where the width of the context will be
+ * stored.
+ * @param height A pointer to an integer where the height of the context will be
+ * stored.
+ * @return An error code of type apError indicating the success or failure of
+ * the operation.
+ */
+apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, apInt32 *width, apInt32 *height);
+
 #endif  // AP_PAL_GFX_H
