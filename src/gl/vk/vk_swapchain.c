@@ -33,6 +33,9 @@
 // Memory allocator
 static apMemoryAllocator* g_vk_swap_allocator = NULL;
 
+// submodule initialization flag
+static apBool g_vk_swap_init = false;
+
 // ---------------------------------------------------------
 void ap_vk_swap_destroySwapChainSupportDetails(
     apVkSwapChainSupportDetails* details) {
@@ -109,6 +112,9 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
     // Set up the memory allocator
     g_vk_swap_allocator = allocator;
 
+    // Set initialized flag
+    g_vk_swap_init = true;
+
     return AP_OK;
 }
 
@@ -116,4 +122,7 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
 void ap_vk_swap_shutDown(void) {
     AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
     g_vk_swap_allocator = NULL;
+
+    // Reset initialized flag
+    g_vk_swap_init = false;
 }
