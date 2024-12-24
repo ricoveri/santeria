@@ -357,6 +357,15 @@ static apError ap_vk_dev_checkQueueFamilySupport(
                                              queueFamilies);
 
     for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
+        if (params->details->hasGraphicsQueueFamily &&
+            params->details->hasPresentQueueFamily) {
+            // no need to continue if we have already found the queue families
+            AP_LOG_DEBUG(
+                "vk: both graphics and presentation queue families found, "
+                "moving on ...");
+            break;
+        }
+
         // check if the device has at least one queue family that
         // supports graphics
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
