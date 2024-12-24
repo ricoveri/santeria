@@ -47,21 +47,39 @@ typedef struct apVkSwapChainSupportDetails {
     apUInt32 presentModeCount;       // number of available present modes
 } apVkSwapChainSupportDetails;       // swap chain support details
 
-static VkPhysicalDevice g_vk_dev_pdev =
-    VK_NULL_HANDLE;                              // Vulkan physical device
-static apUInt32 g_vk_dev_pdev_gfx_qfam_idx = 0;  // Graphics queue family index
-static apUInt32 g_vk_dev_pdev_pres_qfam_idx =
-    0;  // Presentation queue family index
+/**
+ * @brief Structure to hold details about Vulkan queue family support.
+ */
+typedef struct apVkQueueFamilySupportDetails {
+    apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
+                                    // queue family?
+    apBool hasPresentQueueFamily;   // does the physical device have a
+                                    // presentation queue family?
+    apUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
+    apUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
+} apVkQueueFamilySupportDetails;
 
-static apUInt32 g_vk_dev_pdev_gfx_queue_idx =
-    0;  // Graphics queue index (see: ap_vk_dev_createLogicalDevice)
-static apUInt32 g_vk_dev_pdev_pres_queue_idx =
-    0;  // Presentation queue index (see: ap_vk_dev_createLogicalDevice)
+/**
+ * @brief Parameters for checking Vulkan queue family support.
+ * @see ap_vk_dev_checkQueueFamilySupport
+ */
+typedef struct apVkCheckQueFamilySupportParams {
+    VkPhysicalDevice device;                      // Vulkan physical device
+    VkPhysicalDeviceProperties deviceProperties;  // device properties
+    VkSurfaceKHR surface;                         // Vulkan surface
+    apVkQueueFamilySupportDetails* details;  // queue family support details
+} apVkCheckQueFamilySupportParams;  // check queue family support parameters
+
+static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
+static VkPhysicalDevice g_vk_dev_pdev =
+    VK_NULL_HANDLE;  // Vulkan physical device
 
 static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
 static apBool g_vk_dev_init = false;  // submodule initialized flag
 
-// FIXME doc me
+/**
+ * @brief Structure to hold information about the physical device
+ */
 static struct {
     apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
                                     // queue family?
@@ -206,6 +224,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     // FIXME: something tells me that this data is gonna be used later
     // to create the actual swapchain. At the moment, we're just checking
     // if the device supports the swapchain and getting rid of the data
+    // apVkSwapChainSupportDetails details;
     apVkSwapChainSupportDetails* details = NULL;
     apError err = ap_vk_dev_querySwapChainSupport(&details, device, surface);
     if (err != AP_OK) {
@@ -295,26 +314,18 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     return requiredExtensionMatchCount == requiredExtensionCount;
 }
 
-// FIXME: doc me
-// FIXME: move me to the top
-typedef struct apVkQueueFamilySupportDetails {
-    apBool hasGraphicsQueueFamily;
-    apBool hasPresentQueueFamily;
-    apUInt32 graphicsQueueFamilyIndex;
-    apUInt32 presentQueueFamilyIndex;
-} apVkQueueFamilySupportDetails;
-
-// FIXME: doc me
-// FIXME: move me to the top
-typedef struct apVkCheckQueFamilySupportParams {
-    VkPhysicalDevice device;
-    VkPhysicalDeviceProperties deviceProperties;
-    VkSurfaceKHR surface;
-    apVkQueueFamilySupportDetails* details;
-} apVkCheckQueFamilySupportParams;
-
-// FIXME: doc me
-// CONTINUEHERE
+/**
+ * @brief Checks feature support in queue families of a Vulkan physical device.
+ *
+ * This function checks whether queue families in a Vulkan physical device
+ * support the required features for rendering operations. These features
+ * include graphics and presentation capabilities. Support for these features
+ * are set in the details structure (see apVkQueueFamilySupportDetails).
+ *
+ * @param params A pointer to a structure containing the parameters
+ *               required to check queue family support.
+ * @return An error code of type apError indicating the result of the check.
+ */
 static apError ap_vk_dev_checkQueueFamilySupport(
     apVkCheckQueFamilySupportParams* params) {
     // sanity checks
@@ -396,20 +407,16 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     return AP_OK;
 }
 
-// FIXME: this function is too long, we need to break it down
-// FIXME: we need to refactor this function, it is potentially buggy
-// FIXME: all checks are done within a loop that iterates over all
-// queue families, and checks regarding support for swap chain and
-// extensions have nothing to do with the queue families, so we need
-// to refactor this function properly
-// FIXME: update documentation
 /**
  * @brief Checks if a given Vulkan physical device is suitable for use.
  *
  * This function evaluates whether a Vulkan physical device meets the
  * criteria for suitability. It retrieves and logs the device properties and
- * features, and currently considers a device suitable if it is a discrete
- * GPU and supports geometry shaders.
+ * features, and currently considers a device suitable according to
+ * a certain criteria. This criteria includes:
+ * - having at least one queue family that supports graphics
+ * - having at least one queue family that can present images to the window
+ * surface
  *
  * @param device The Vulkan physical device to check.
  * @param surface The Vulkan window surface to check.
@@ -449,8 +456,11 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     //   ap_vk_dev_querySwapChainSupport)
     //////////////////////////////////////////////////////////////////////
 
-    // FIXME: doc me
+    // queue family feature support details are stored here
     apVkQueueFamilySupportDetails queueFamilySupport = {0};
+
+    // flags indicating whether the physical device has the required
+    // features for queue families.
     apBool hasGraphicsQueueFamily = false;
     apBool hasPresentQueueFamily = false;
 
@@ -532,7 +542,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                      deviceProperties.deviceName);
     }
 
-    // FIXME: doc me
+    // check if the physical device is suitable
     apBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
                               hasRequiredExtensions && hasSwapChainSupport;
 
@@ -540,7 +550,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
     if (isDeviceSuitable) {
         // wrap up
-        // FIXME: doc me
+        // --------------------------------------------------------------
 
         // set the index of the physical device queue family
         g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex =
@@ -664,8 +674,6 @@ static apError ap_vk_dev_createQueueCreateInfo(
     VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
     // check if the physical device has suitable queue families
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
-    // FIXME: remove me after refactoring
-    // if (!g_vk_dev_pdev_gfx_qfam_idx && !g_vk_dev_pdev_pres_qfam_idx) {
     if (!g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily ||
         !g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily) {
         AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
@@ -673,11 +681,6 @@ static apError ap_vk_dev_createQueueCreateInfo(
     }
 
     *queueCreateInfoCount = 1;  // default to one queue creation info structure
-
-    // set the queue index number for the graphics and presentation queues
-    // (this is set to 0 by default)
-    g_vk_dev_pdev_gfx_queue_idx = 0;   // graphics queue index
-    g_vk_dev_pdev_pres_queue_idx = 0;  // presentation queue index
 
     // check if the physical device has separate graphics and presentation
     // queue families, if so, we need to create two queue creation info
@@ -689,11 +692,6 @@ static apError ap_vk_dev_createQueueCreateInfo(
             "queue families");
         AP_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
         *queueCreateInfoCount = 2;
-
-        // set the queue index number for the graphics and presentation
-        // queues
-        g_vk_dev_pdev_gfx_queue_idx = 0;   // graphics queue index
-        g_vk_dev_pdev_pres_queue_idx = 1;  // presentation queue index
     }
 
     // allocate memory for the queue creation info structures
@@ -860,9 +858,8 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
     // get the graphics queue
     VkQueue queue;
     vkGetDeviceQueue(g_vk_dev_ldev,
-                     g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex,
-                     g_vk_dev_pdev_gfx_queue_idx, &queue);
-
+                     g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex, 0,
+                     &queue);
     return queue;
 }
 
@@ -875,7 +872,7 @@ VkQueue ap_vk_dev_getPresentationQueue(void) {
     VkQueue queue;
     vkGetDeviceQueue(g_vk_dev_ldev,
                      g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex,
-                     g_vk_dev_pdev_pres_queue_idx, &queue);
+                     0, &queue);
 
     return queue;
 }
