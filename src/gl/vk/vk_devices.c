@@ -286,6 +286,107 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     return requiredExtensionMatchCount == requiredExtensionCount;
 }
 
+// FIXME: doc me
+// FIXME: move me to the top
+typedef struct apVkQueueFamilySupportDetails {
+    apBool hasGraphicsQueueFamily;
+    apBool hasPresentQueueFamily;
+    apUInt32 graphicsQueueFamilyIndex;
+    apUInt32 presentQueueFamilyIndex;
+} apVkQueueFamilySupportDetails;
+
+// FIXME: doc me
+// FIXME: move me to the top
+typedef struct apVkCheckQueFamilySupportParams {
+    VkPhysicalDevice device;
+    VkPhysicalDeviceProperties deviceProperties;
+    VkSurfaceKHR surface;
+    apVkQueueFamilySupportDetails* details;
+} apVkCheckQueFamilySupportParams;
+
+// FIXME: doc me
+// CONTINUEHERE
+static apError ap_vk_dev_checkQueueFamilySupport(
+    apVkCheckQueFamilySupportParams* params) {
+    // sanity checks
+    AP_ASSERT(params->details);
+    AP_ASSERT(params->device);
+    AP_ASSERT(params->surface);
+
+    // just in case, we set an clean state for the details
+    AP_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
+
+    // First of all, we need to get the number of queue families
+    // present in the physical device
+    apUInt32 queueFamilyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(params->device, &queueFamilyCount,
+                                             NULL);
+
+    // create a list to hold all queue families' properties
+    VkQueueFamilyProperties* queueFamilies = VK_NULL_HANDLE;
+    apError err =
+        ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
+                      queueFamilyCount * sizeof(VkQueueFamilyProperties));
+    if (err != AP_OK) {
+        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+                      "vk: failed to allocate memory for queue families");
+    }
+
+    // we query the queue families' properties, this time storing them
+    vkGetPhysicalDeviceQueueFamilyProperties(params->device, &queueFamilyCount,
+                                             queueFamilies);
+
+    for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
+        // check if the device has at least one queue family that
+        // supports graphics
+        if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+            // good, at this point we have found a queue family in
+            // the physical device that supports graphics
+            AP_LOG_DEBUG(
+                "vk: %s: physical device queue family %d supports graphics",
+                params->deviceProperties.deviceName, qfam_index);
+
+            // set the index of the physical device queue family
+            // which is located in the variable qfam_index
+            params->details->graphicsQueueFamilyIndex = qfam_index;
+
+            // set the flag indicating that we have found a queue family
+            // that supports graphics
+            params->details->hasGraphicsQueueFamily = true;
+        }
+
+        // Requirement #2:
+        // now we check if this queue family can present images to the
+        // specified window surface
+        // ----------------------------------------------------------------
+        VkBool32 hasPresentSupport = false;
+        vkGetPhysicalDeviceSurfaceSupportKHR(
+            params->device, qfam_index, params->surface, &hasPresentSupport);
+        if (hasPresentSupport) {
+            AP_LOG_DEBUG(
+                "vk: %s: physical device queue family %d supports "
+                "presentation "
+                "to the window "
+                "surface",
+                params->deviceProperties.deviceName, qfam_index);
+
+            // set the presentation queue family index
+            // which is located in the variable qfam_index
+            params->details->presentQueueFamilyIndex = qfam_index;
+
+            // set the flag indicating that we have found a queue family
+            // that supports presentation
+            params->details->hasPresentQueueFamily = true;
+        }
+    }
+
+    // free the list of queue families
+    AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
+
+    // all good
+    return AP_OK;
+}
+
 // FIXME: this function is too long, we need to break it down
 // FIXME: we need to refactor this function, it is potentially buggy
 // FIXME: all checks are done within a loop that iterates over all
@@ -339,152 +440,123 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     //   ap_vk_dev_querySwapChainSupport)
     //////////////////////////////////////////////////////////////////////
 
-    // First of all, we need to get the number of queue families
-    // present in the physical device
-    apUInt32 queueFamilyCount = 0;
-    vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, NULL);
-
-    // create a list to hold all queue families' properties
-    VkQueueFamilyProperties* queueFamilies = VK_NULL_HANDLE;
-    apError err =
-        ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
-                      queueFamilyCount * sizeof(VkQueueFamilyProperties));
-    if (err != AP_OK) {
-        AP_LOG_ERROR("vk: failed to allocate memory for queue families");
-        return false;
-    }
-
-    // we query the queue families' properties, this time storing them
-    vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
-                                             queueFamilies);
-
-    // set the device as not suitable by default
-    apBool isDeviceSuitable = false;
-
-    // Requirement #1:
-    // now, we check if the device has at least one queue family that
-    // supports graphics
-    // ----------------------------------------------------------------
+    // FIXME: doc me
+    apVkQueueFamilySupportDetails queueFamilySupport = {0};
     apBool hasGraphicsQueueFamily = false;
-    for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
-        if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
-            // good, at this point we have found a queue family in
-            // the physical device that supports graphics
-            AP_LOG_DEBUG(
-                "vk: %s: physical device queue family %d supports graphics",
-                deviceProperties.deviceName, qfam_index);
+    apBool hasPresentQueueFamily = false;
 
-            // set the index of the physical device queue family
-            // which is located in the variable qfam_index
-            err = ap_mem_malloc(g_vk_dev_allocator,
-                                (void**)&g_vk_dev_pdev_gfx_qfam_idx,
-                                sizeof(apUInt32));
-            if (err != AP_OK) {
-                AP_LOG_ERROR(
-                    "vk: failed to allocate memory for setting graphic "
-                    "queue "
-                    "family index [VK_QUEUE_GRAPHICS_BIT]");
-                AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
-                return false;
-            }
-            // set the graphics queue family index
-            *g_vk_dev_pdev_gfx_qfam_idx = qfam_index;
-
-            // set the flag indicating that we have found a queue family
-            // that supports graphics
-            hasGraphicsQueueFamily = true;
+    // First of all, we query support for queue families we need
+    // to be present in the physical device
+    apError err =
+        ap_vk_dev_checkQueueFamilySupport(&(apVkCheckQueFamilySupportParams){
+            .device = device,
+            .deviceProperties = deviceProperties,
+            .surface = surface,
+            .details = &queueFamilySupport,
+        });
+    if (err != AP_OK) {
+        AP_LOG_ERROR("vk: failed to check queue family support");
+    } else {
+        // Requirement #1:
+        // now, we check if the device has at least one queue family that
+        // supports graphics
+        // ----------------------------------------------------------------
+        hasGraphicsQueueFamily = queueFamilySupport.hasGraphicsQueueFamily;
+        if (!hasGraphicsQueueFamily) {
+            AP_LOG_ERROR("vk: %s: no graphics queue family support",
+                         deviceProperties.deviceName);
+        } else {
+            AP_LOG_DEBUG("vk: %s: device has graphics queue family support",
+                         deviceProperties.deviceName);
         }
 
         // Requirement #2:
         // now we check if this queue family can present images to the
         // specified window surface
         // ----------------------------------------------------------------
-        VkBool32 hasPresentSupport = false;
-        vkGetPhysicalDeviceSurfaceSupportKHR(device, qfam_index, surface,
-                                             &hasPresentSupport);
-        if (hasPresentSupport) {
-            AP_LOG_DEBUG(
-                "vk: %s: physical device queue family %d supports "
-                "presentation "
-                "to the window "
-                "surface",
-                deviceProperties.deviceName, qfam_index);
-
-            err = ap_mem_malloc(g_vk_dev_allocator,
-                                (void**)&g_vk_dev_pdev_pres_qfam_idx,
-                                sizeof(apUInt32));
-            if (err != AP_OK) {
-                AP_LOG_ERROR(
-                    "vk: failed to allocate memory for setting "
-                    "presentation "
-                    "queue "
-                    "family index");
-                return false;
-            }
-
-            // set the presentation queue family index
-            *g_vk_dev_pdev_pres_qfam_idx = qfam_index;
-        }
-
-        // Requirement #3:
-        // now we check if the device supports the required extensions
-        // (see: AP_VK_REQUIRED_DEVICE_EXTENSIONS)
-        // we'll need to make sure that extensions such as
-        // VK_KHR_SWAPCHAIN_EXTENSION_NAME are supported
-        // which are essential for having a viable framebuffer
-        // infrastructure (swapchain et al.) These are covered in
-        // AP_VK_REQUIRED_DEVICE_EXTENSIONS
-        // ----------------------------------------------------------------
-        apBool hasRequiredExtensions =
-            ap_vk_dev_checkPhysicalDeviceExtensionSupport(
-                device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
-                AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
-        if (!hasRequiredExtensions) {
-            AP_LOG_WARN(
-                "vk: %s: physical device does not support required "
-                "extensions",
-                deviceProperties.deviceName);
+        hasPresentQueueFamily = queueFamilySupport.hasPresentQueueFamily;
+        if (!hasPresentQueueFamily) {
+            AP_LOG_ERROR("vk: %s: no present queue family support",
+                         deviceProperties.deviceName);
         } else {
-            AP_LOG_DEBUG("vk: %s: physical device supports required extensions",
+            AP_LOG_DEBUG("vk: %s: has present queue family support",
                          deviceProperties.deviceName);
         }
-
-        // Requirement #4:
-        // now we check if the device has an adequate swapchain support
-        // (see: ap_vk_dev_querySwapChainSupport)
-        // ----------------------------------------------------------------
-        apBool hasSwapChainSupport =
-            ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
-        if (!hasSwapChainSupport) {
-            AP_LOG_WARN(
-                "vk: %s: physical device does not have adequate swapchain "
-                "support",
-                deviceProperties.deviceName);
-        } else {
-            AP_LOG_DEBUG(
-                "vk: %s: physical device has adequate swapchain support",
-                deviceProperties.deviceName);
-        }
-
-        if (hasGraphicsQueueFamily && hasPresentSupport &&
-            hasRequiredExtensions && hasSwapChainSupport) {
-            // at this point, we have found a suitable physical device
-            // since it has at least one queue family that supports
-            // graphics and one that can present images to the window
-            // surface These have been stored in the variables
-            // g_vk_dev_pdev_gfx_qfam_idx and g_vk_dev_pdev_pres_qfam_idx
-            isDeviceSuitable = true;  // set the device as suitable
-            break;
-        }
     }
-    AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
+
+    // Requirement #3:
+    // now we check if the device supports the required extensions
+    // (see: AP_VK_REQUIRED_DEVICE_EXTENSIONS)
+    // we'll need to make sure that extensions such as
+    // VK_KHR_SWAPCHAIN_EXTENSION_NAME are supported
+    // which are essential for having a viable framebuffer
+    // infrastructure (swapchain et al.) These are covered in
+    // AP_VK_REQUIRED_DEVICE_EXTENSIONS
+    // ----------------------------------------------------------------
+    apBool hasRequiredExtensions =
+        ap_vk_dev_checkPhysicalDeviceExtensionSupport(
+            device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
+            AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
+    if (!hasRequiredExtensions) {
+        AP_LOG_ERROR(
+            "vk: %s: physical device does not support required "
+            "extensions",
+            deviceProperties.deviceName);
+    } else {
+        AP_LOG_DEBUG("vk: %s: physical device supports required extensions",
+                     deviceProperties.deviceName);
+    }
+
+    // Requirement #4:
+    // now we check if the device has an adequate swapchain support
+    // (see: ap_vk_dev_querySwapChainSupport)
+    // ----------------------------------------------------------------
+    apBool hasSwapChainSupport =
+        ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
+    if (!hasSwapChainSupport) {
+        AP_LOG_WARN(
+            "vk: %s: physical device does not have adequate swapchain "
+            "support",
+            deviceProperties.deviceName);
+    } else {
+        AP_LOG_DEBUG("vk: %s: physical device has adequate swapchain support",
+                     deviceProperties.deviceName);
+    }
+
+    // FIXME: doc me
+    apBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
+                              hasRequiredExtensions && hasSwapChainSupport;
+
     AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
     if (isDeviceSuitable) {
+        // wrap up
+        // FIXME: doc me
+
+        // set the index of the physical device queue family
+        // FIXME: replace me with
+        // g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex
+        g_vk_dev_pdev_gfx_queue_idx =
+            queueFamilySupport.graphicsQueueFamilyIndex;
+
+        // set the flag indicating that we have found a queue family
+        // that supports graphics
+        g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily = true;
+
+        // set the index of the physical device queue family
+        // FIXME: replace me with
+        // g_vk_dev_physicalDeviceInfo.presentQueueFamilyIndex
+        g_vk_dev_pdev_pres_queue_idx =
+            queueFamilySupport.presentQueueFamilyIndex;
+
+        // set the flag indicating that we have found a queue family
+        // that supports presentation
+        g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily = true;
+
         AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
-                    deviceProperties.deviceName, *g_vk_dev_pdev_gfx_qfam_idx);
+                    deviceProperties.deviceName, g_vk_dev_pdev_gfx_qfam_idx);
         AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
-                    deviceProperties.deviceName, *g_vk_dev_pdev_pres_qfam_idx);
+                    deviceProperties.deviceName, g_vk_dev_pdev_pres_qfam_idx);
     }
 
     return isDeviceSuitable;
