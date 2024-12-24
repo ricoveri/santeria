@@ -34,6 +34,35 @@
 // clang-format on
 
 /**
+ * @brief Returns the minimum of two values.
+ *
+ * @param x The first value.
+ * @param y The second value.
+ * @return The minimum of x and y.
+ */
+#define ap_math_min(x, y) ((x) < (y) ? (x) : (y))
+
+/**
+ * @brief Returns the maximum of two values.
+ *
+ * @param x The first value.
+ * @param y The second value.
+ * @return The maximum of x and y.
+ */
+#define ap_math_max(x, y) ((x) > (y) ? (x) : (y))
+
+/**
+ * @brief Clamps a value between an upper and lower bound.
+ *
+ * @param x The value to clamp.
+ * @param upper The upper bound.
+ * @param lower The lower bound.
+ * @return The clamped value.
+ */
+#define ap_math_clamp(x, upper, lower) \
+    (ap_math_min(upper, ap_math_max(x, lower)))
+
+/**
  * @brief Finds the closest prime number to the given integer.
  *
  * This function takes an integer `n` and returns the closest prime number.
