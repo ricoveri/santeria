@@ -522,6 +522,24 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Step #6: Create the swapchain
+    // --------------------------
+    VkPhysicalDevice pdev = ap_vk_dev_getPhysicalDevice();
+    VkDevice ldev = ap_vk_dev_getLogicalDevice();
+    apUInt32 qfam_gfx_idx = ap_vk_dev_getGraphicsQueueFamilyIndex();
+    apUInt32 qfam_pres_idx = ap_vk_dev_getPresentationQueueFamilyIndex();
+    err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
+        .ctx = params->gfx_ctx,
+        .physicalDevice = pdev,
+        .logicalDevice = ldev,
+        .surface = surface,
+        .graphicsQueueFamilyIndex = qfam_gfx_idx,
+        .presentQueueFamilyIndex = qfam_pres_idx,
+    });
+    if (err != AP_OK) {
+        return err;
+    }
+
     AP_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
@@ -532,8 +550,9 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
+    ap_vk_swap_shutDown(
+        ap_vk_dev_getLogicalDevice());    // Shutdown Vulkan swapchain submodule
     ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule
-    ap_vk_swap_shutDown();                // Shutdown Vulkan swapchain submodule
     ap_vk_ext_shutDown();                 // Shutdown Vulkan extension submodule
     ap_vk_layer_shutDown();               // Shutdown Vulkan layer submodule
     ap_vk_wsurf_shutDown(g_vk_instance);  // Shutdown window surface submodule
