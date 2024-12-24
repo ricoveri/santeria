@@ -154,6 +154,10 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
 static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkPhysicalDevice device, const char** requiredExtensions,
     apUInt32 requiredExtensionCount) {
+    AP_ASSERT(device != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_dev_allocator);
+    AP_ASSERT(g_vk_dev_init);
+
     // log required extensions
     // the macro might be overkill, but I wanna make sure that
     // the required extensions are logged only in debug mode
@@ -228,6 +232,8 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     AP_ASSERT(params->details);
     AP_ASSERT(params->device);
     AP_ASSERT(params->surface);
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_allocator);
 
     // just in case, we set an clean state for the details
     AP_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
@@ -577,6 +583,11 @@ void ap_vk_dev_shutDown(void) {
  */
 static apError ap_vk_dev_createQueueCreateInfo(
     VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
+    AP_ASSERT(g_vk_dev_init);
+    AP_ASSERT(g_vk_dev_allocator);
+    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    AP_ASSERT(queueCreateInfoCount);
+
     // check if the physical device has suitable queue families
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
     if (!g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily ||
