@@ -58,4 +58,7 @@
 // Window surface management
 #include "gl/vk/vk_window_surface.h"
 
+// Swap chain management
+#include "gl/vk/vk_swapchain.h"
+
 #endif  // AP_VK_H

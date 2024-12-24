@@ -68,6 +68,7 @@ typedef struct apVkInitParams {
     apMemoryAllocator* layer_allocator;  // layer submodule memory allocator
     apMemoryAllocator* ext_allocator;    // extension submodule memory allocator
     apMemoryAllocator* dev_allocator;    // device submodule memory allocator
+    apMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
     apGfxCtx* gfx_ctx;                   // graphics context from PAL
 } apVkInitParams;
 

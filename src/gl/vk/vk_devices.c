@@ -31,23 +31,6 @@
 // clang-format on
 
 /**
- * @struct apVkSwapChainSupportDetails
- * @brief Structure that holds details about swap chain support.
- *
- * This structure contains information about the swap chain support details
- * for a Vulkan surface. It includes the surface capabilities, available
- * formats, and present modes.
- *
- */
-typedef struct apVkSwapChainSupportDetails {
-    VkSurfaceCapabilitiesKHR capabilities;  // surface capabilities
-    VkSurfaceFormatKHR* formats;            // available surface formats
-    apUInt32 formatCount;            // number of available surface formats
-    VkPresentModeKHR* presentModes;  // available present modes
-    apUInt32 presentModeCount;       // number of available present modes
-} apVkSwapChainSupportDetails;       // swap chain support details
-
-/**
  * @brief Structure to hold details about Vulkan queue family support.
  */
 typedef struct apVkQueueFamilySupportDetails {
@@ -119,93 +102,6 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
 }
 
 /**
- * @brief Destroys the swap chain support details by freeing allocated memory.
- *
- * This function releases the memory allocated for the formats, present modes,
- * and the details structure itself using the specified allocator.
- *
- * @param details Pointer to the apVkSwapChainSupportDetails structure to be
- * destroyed.
- */
-static inline void ap_vk_dev_destroySwapChainSupportDetails(
-    apVkSwapChainSupportDetails* details) {
-    AP_MEM_FREE(g_vk_dev_allocator, details->formats);
-    AP_MEM_FREE(g_vk_dev_allocator, details->presentModes);
-    AP_MEM_FREE(g_vk_dev_allocator, details);
-}
-
-/**
- * @brief Queries the swap chain support details for a given Vulkan physical
- * device and surface.
- *
- * @param[out] details Pointer to a pointer that will be set to the swap chain
- * support details.
- * @param[in] device The Vulkan physical device to query.
- * @param[in] surface The Vulkan surface to query.
- * @return apError Error code indicating the success or failure of the
- * operation.
- */
-static apError ap_vk_dev_querySwapChainSupport(
-    apVkSwapChainSupportDetails** details, VkPhysicalDevice device,
-    VkSurfaceKHR surface) {
-    // get the surface capabilities
-    // ----------------------------
-    apError err = ap_mem_malloc(g_vk_dev_allocator, (void**)details,
-
-                                sizeof(apVkSwapChainSupportDetails));
-    if (err != AP_OK) {
-        return err;
-    }
-    AP_MEM_ZERO(*details, sizeof(apVkSwapChainSupportDetails));
-    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface,
-                                              &(*details)->capabilities);
-
-    // get the surface formats
-    // ----------------------------
-
-    // 1. get the number of surface formats
-    vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface,
-                                         &(*details)->formatCount, NULL);
-
-    // 2. get the surface formats
-    if ((*details)->formatCount != 0) {
-        apError err =
-            ap_mem_malloc(g_vk_dev_allocator, (void**)&(*details)->formats,
-                          (*details)->formatCount * sizeof(VkSurfaceFormatKHR));
-        if (err != AP_OK) {
-            ap_vk_dev_destroySwapChainSupportDetails(*details);
-            return err;
-        }
-        vkGetPhysicalDeviceSurfaceFormatsKHR(
-            device, surface, &(*details)->formatCount, (*details)->formats);
-    }
-
-    // get the presentation modes
-    // ----------------------------
-
-    // 1. get the number of presentation modes
-    vkGetPhysicalDeviceSurfacePresentModesKHR(
-        device, surface, &(*details)->presentModeCount, NULL);
-
-    // 2. get the presentation modes
-    if ((*details)->presentModeCount != 0) {
-        // details.presentModes.resize(presentModeCount);
-        apError err = ap_mem_malloc(
-            g_vk_dev_allocator, (void**)&(*details)->presentModes,
-            (*details)->presentModeCount * sizeof(VkPresentModeKHR));
-        if (err != AP_OK) {
-            ap_vk_dev_destroySwapChainSupportDetails(*details);
-            return err;
-        }
-        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface,
-                                                  &(*details)->presentModeCount,
-                                                  (*details)->presentModes);
-    }
-
-    return AP_OK;
-}
-
-/**
  * @brief Checks if the given physical device supports swap chain functionality.
  *
  * This function evaluates whether the specified physical device has the
@@ -226,7 +122,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     // if the device supports the swapchain and getting rid of the data
     // apVkSwapChainSupportDetails details;
     apVkSwapChainSupportDetails* details = NULL;
-    apError err = ap_vk_dev_querySwapChainSupport(&details, device, surface);
+    apError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
     if (err != AP_OK) {
         AP_LOG_ERROR("vk: failed to query swapchain support details: %s",
                      ap_err_getLastError());
@@ -238,7 +134,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
         details->formatCount != 0 && details->presentModeCount != 0;
 
     // free the swapchain support details
-    ap_vk_dev_destroySwapChainSupportDetails(details);
+    ap_vk_swap_destroySwapChainSupportDetails(details);
 
     return hasSwapChainSupport;
 }

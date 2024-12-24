@@ -118,6 +118,8 @@ apError ap_gl_init(apGLInitParams* params) {
             params->allocator,  // extension submodule memory allocator
         .dev_allocator =
             params->allocator,  // device submodule memory allocator
+        .swap_allocator =
+            params->allocator,  // swapchain submodule memory allocator
         .gfx_ctx = g_gl_ctx,    // graphics context from PAL
     });
     if (err != AP_OK) {

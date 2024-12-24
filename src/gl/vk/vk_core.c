@@ -430,7 +430,11 @@ static void ap_vk_destroyInstance(VkInstance instance) {
 apError ap_vk_init(apVkInitParams* params) {
     AP_ASSERT(params->core_allocator);
     AP_ASSERT(params->gfx_ctx);
+    AP_ASSERT(params->ext_allocator);
+    AP_ASSERT(params->layer_allocator);
     AP_ASSERT(params->wsurf_allocator);
+    AP_ASSERT(params->swap_allocator);
+    AP_ASSERT(params->dev_allocator);
 
     apError err = AP_OK;
 
@@ -455,6 +459,12 @@ apError ap_vk_init(apVkInitParams* params) {
 
     err = ap_vk_ext_init(
         params->ext_allocator);  // Initialize Vulkan extension submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    err =
+        ap_vk_swap_init(params->swap_allocator);  // Initialize Vulkan swapchain
     if (err != AP_OK) {
         return err;
     }
@@ -523,6 +533,7 @@ void ap_vk_shutDown(void) {
 
     // Shutdown Vulkan submodules
     ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule
+    ap_vk_swap_shutDown();                // Shutdown Vulkan swapchain submodule
     ap_vk_ext_shutDown();                 // Shutdown Vulkan extension submodule
     ap_vk_layer_shutDown();               // Shutdown Vulkan layer submodule
     ap_vk_wsurf_shutDown(g_vk_instance);  // Shutdown window surface submodule
