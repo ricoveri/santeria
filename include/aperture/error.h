@@ -50,6 +50,7 @@ typedef enum {
     AP_ERR_PAL_GFX_GET_VK_INST_EXT,    // Error getting Vulkan instance
                                        // extensions
     AP_ERR_PAL_GFX_CREATE_VK_SURFACE,  // Error creating a Vulkan surface
+    AP_ERR_PAL_GFX_GET_CTX_SIZE,       // Error getting the context size
     AP_ERR_PAL_SHUTDOWN,               // Error shutting down PAL
     AP_ERR_PAL_POLL_EVENTS,            // Error polling events
     AP_ERR_PAL_JOB_INIT,               // Error initializing the job system
@@ -101,6 +102,7 @@ typedef enum {
     AP_ERR_VK_FAILED_TO_CREATE_LOGICAL_DEVICE,  // Failed to create a logical
                                                 // device
     AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,       // No suitable queue families
+    AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN        // Failed to create a swap chain
 } apError;
 
 /**
