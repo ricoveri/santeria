@@ -40,10 +40,6 @@ NOTE TO SELF: try this project in a Linux VM
   using the Vulkan SDK straight from LunarG, as it worked out of the box.
   - Note to self: add [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows) as a requirement for building this project.
 
-This means that in order for Vulkan to use layers provided
-by the SDK (`vulkan`) you'll need to set the environment variable
-`VK_ADD_LAYER_PATH` to `{project_root}/build/vcpkg_installed/bin`
-
 # Coding conventions
 
 ## Functions
@@ -168,6 +164,42 @@ Status: `pending`
 
 # Milestone #4: ???
 
+# Linux
+
+- Make a linux binary happen []
+
+  - Does it compile? []
+    - Correct compile errors []
+      - Set up VSCode on the Linux VM []
+  - Do all the tests pass? []
+  - Do all the examples run? []
+  - Polishing the CMake environment and reduce all the pain points []
+
+    - Automating requirements []
+
+      - Setting up Vagrant on Windows machine []
+
+        - Make a vagrant-based build-from-scratch automation []
+        - Installing the environment
+          ```sh
+          apt install clang build-essential automake autoconf ninja cmake cmake-gui
+          ```
+        - Having CC set to `/usr/bin/clang`
+        - Having `CMAKE_TOOLCHAIN_FILE` pre-set to the one located at `vcpkg`
+          - `CMakePresets.json` ?
+        - Dependencies installed
+
+        ```sh
+        apt install python3-jinja2
+
+        # Dependencies for SDL3
+        apt install libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev libxext-dev
+
+        # Having Vulkan SDK installed
+        # Follow instruction for adding repo at: https://vulkan.lunarg.com/sdk/home#linux
+        apt install vulkan-sdk
+        ```
+
 # Log
 
 - Implement log drivers
@@ -176,8 +208,7 @@ Status: `pending`
 
 ## Refactors
 
-- `pal_vulkan.h` private header only to be shared with gl/vk
-  - At the moment relevant functions are located in `pal_internal.h` but `pal_internal.h` must stay ... internal
+- Tidy up all header includes
 - Rename all globals to be named like g\_\*
 
 ## Renderer

@@ -102,7 +102,8 @@ typedef enum {
     AP_ERR_VK_FAILED_TO_CREATE_LOGICAL_DEVICE,  // Failed to create a logical
                                                 // device
     AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,       // No suitable queue families
-    AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN        // Failed to create a swap chain
+    AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN,       // Failed to create a swap chain
+    AP_ERR_VK_FAILED_TO_CREATE_IMAGE_VIEWS,     // Failed to create image views
 } apError;
 
 /**

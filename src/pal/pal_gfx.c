@@ -31,11 +31,6 @@
 #include "pal_internal.h"
 // clang-format on
 
-// apGfxCtx structure implementation
-typedef struct apGfxCtx {
-    SDL_Window *window;  // SDL window
-} apGfxCtx;
-
 #define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
 
 /**
@@ -123,41 +118,6 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     if (ctx->window) {
         SDL_ShowWindow(ctx->window);
     }
-}
-
-// ---------------------------------------------------------
-apError ap_pal_gfxGetRequiredVkInstanceExt(const char *const **extensions,
-                                           apUInt32 *count) {
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(extensions != NULL);
-    AP_ASSERT(count != NULL);
-
-    // get the number of required extensions
-    const char *const *vk_exts = SDL_Vulkan_GetInstanceExtensions(count);
-    if (vk_exts == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_VK_INST_EXT,
-                      "PAL: failed to get Vulkan instance extensions: %s",
-                      SDL_GetError());
-    }
-
-    *extensions = vk_exts;
-
-    return AP_OK;
-}
-
-// ---------------------------------------------------------
-apError ap_pal_gfxCreateVkSurface(apGfxCtx *ctx, VkInstance instance,
-                                  VkSurfaceKHR *surface) {
-    // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(ctx != NULL);
-
-    if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
-                      "PAL: failed to create Vulkan surface: %s",
-                      SDL_GetError());
-    }
-    return AP_OK;
 }
 
 // ---------------------------------------------------------

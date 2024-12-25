@@ -57,7 +57,7 @@ apError ap_vk_layer_init(apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 void ap_vk_layer_shutDown(void) {
     // Shutdown Vulkan extension submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
+    AP_LOG_DEBUG("vk: shutting down Vulkan layer submodule");
 
     // Reset memory allocator
     g_vk_layer_allocator = NULL;

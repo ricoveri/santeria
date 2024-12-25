@@ -31,8 +31,20 @@
 #include "aperture/math/math.h"
 // clang-format on
 
-// The swap chain is a queue of images that are waiting to be presented to the
-static VkSwapchainKHR g_vk_swap_swapChain = VK_NULL_HANDLE;
+/**
+ * @brief Structure to hold Vulkan swap chain information.
+ *
+ * This structure contains the Vulkan swap chain handle, the images associated
+ * with the swap chain, the image format, and the extent (resolution in pixels).
+ */
+static struct {
+    VkSwapchainKHR swapChain;  // the swap chain
+    VkImage* images;           // the swap chain images
+    VkImageView* imageViews;   // the image views
+    VkFormat imageFormat;      // the image format
+    apUInt32 imageCount;       // the number of images in the swap chain
+    VkExtent2D extent;  // the extent (resolution in pixels, width and height)
+} g_vk_swapChainInfo = {0};
 
 // Swap chain preferred format and color space
 #define AP_VK_SWAPCHAIN_SURF_FORMAT VK_FORMAT_B8G8R8A8_SRGB
@@ -219,11 +231,11 @@ static apError ap_vk_swap_chooseSwapExtent(
         VkExtent2D actualExtent = {(apUInt32)(width), (apUInt32)(height)};
 
         // clamp the width and height to the min and max extents
-        actualExtent.width = ap_math_clamp(actualExtent.width,
+        actualExtent.width = AP_MATH_CLAMP(actualExtent.width,
                                            capabilities->minImageExtent.width,
                                            capabilities->maxImageExtent.width);
 
-        actualExtent.height = ap_math_clamp(
+        actualExtent.height = AP_MATH_CLAMP(
             actualExtent.height, capabilities->minImageExtent.height,
             capabilities->maxImageExtent.height);
 
@@ -256,15 +268,22 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // surface format
     VkSurfaceFormatKHR surfaceFormat = ap_vk_swap_chooseSwapSurfaceFormat(
         details->formats, details->formatCount);
+    AP_LOG_DEBUG("vk: swap chain image format: %s",
+                 string_VkFormat(surfaceFormat.format));
+    AP_LOG_DEBUG("vk: swap chain color space: %s",
+                 string_VkColorSpaceKHR(surfaceFormat.colorSpace));
 
     // present mode
     VkPresentModeKHR presentMode = ap_vk_swap_chooseSwapPresentMode(
         details->presentModes, details->presentModeCount);
+    AP_LOG_DEBUG("vk: swap chain present mode: %s",
+                 string_VkPresentModeKHR(presentMode));
 
     // extent (resolution)
     VkExtent2D extent;
     err = ap_vk_swap_chooseSwapExtent(params->ctx, &details->capabilities,
                                       &extent);
+    AP_LOG_DEBUG("vk: swap chain extent: %ux%u", extent.width, extent.height);
 
     // get the number of images in the swap chain
     // ------------------------------------------
@@ -317,6 +336,8 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
         createInfo.queueFamilyIndexCount = 0;   // Optional
         createInfo.pQueueFamilyIndices = NULL;  // Optional
     }
+    AP_LOG_DEBUG("vk: swap chain image sharing mode: %s",
+                 string_VkSharingMode(createInfo.imageSharingMode));
 
     // Handle the transformation of the images in the swap chain
     // we don't want any transformation to be applied to the images
@@ -340,20 +361,112 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // e.g. when the window is resized etc.
     createInfo.oldSwapchain = VK_NULL_HANDLE;
 
-    // create the swap chain
-
+    // actually, create the swap chain
+    // -------------------------------
     if (vkCreateSwapchainKHR(params->logicalDevice, &createInfo, NULL,
-                             &g_vk_swap_swapChain) != VK_SUCCESS) {
+                             &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
         AP_LOG_ERROR("vk: failed to create swap chain");
         ap_vk_swap_destroySwapChainSupportDetails(details);
-        return AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN;
+        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN,
+                      "vk: failed to create swap chain");
     }
 
     // free the swapchain support details
     ap_vk_swap_destroySwapChainSupportDetails(details);
 
+    // Retrieving the swap chain images
+    // --------------------------------
+    // In this step, we retrieve the swap chain images and store them in the
+    // g_vk_swapChainInfo.images array.
+    // These images will be used to render stuff :).
+
+    // 1. get the number of images in the swap chain
+    vkGetSwapchainImagesKHR(params->logicalDevice, g_vk_swapChainInfo.swapChain,
+                            &imageCount, NULL);
+
+    // 2. Allocate memory for the images
+    err = ap_mem_malloc(g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.images,
+                        imageCount * sizeof(VkImage));
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // 3. Get the images
+    vkGetSwapchainImagesKHR(params->logicalDevice, g_vk_swapChainInfo.swapChain,
+                            &imageCount, g_vk_swapChainInfo.images);
+
+    // store the image format and extent in the swap chain info
+    // we'll use them
+    g_vk_swapChainInfo.imageFormat = surfaceFormat.format;
+    g_vk_swapChainInfo.extent = extent;
+    g_vk_swapChainInfo.imageCount = imageCount;
+
     // log it
     AP_LOG_DEBUG("vk: swap chain created successfully");
+    AP_LOG_DEBUG("vk: swap chain image count: %u",
+                 g_vk_swapChainInfo.imageCount);
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_vk_swap_createImageViews(VkDevice device) {
+    // sanity checks
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    AP_ASSERT(device != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_swapChainInfo.imageCount > 0);
+    AP_ASSERT(g_vk_swapChainInfo.images);
+
+    // allocate memory for the image views
+    apError err = ap_mem_malloc(
+        g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.imageViews,
+        g_vk_swapChainInfo.imageCount * sizeof(VkImageView));
+    if (err != AP_OK) {
+        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_IMAGE_VIEWS,
+                      "vk: failed to allocate memory for image views");
+    }
+
+    // create the image views
+    // ----------------------
+    for (size_t i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+        VkImageViewCreateInfo createInfo = {0};
+        createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        createInfo.image = g_vk_swapChainInfo.images[i];
+
+        // The viewType and format fields specify how the image data should be
+        // interpreted.
+        createInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        createInfo.format = g_vk_swapChainInfo.imageFormat;
+
+        // The components field allows you to swizzle (mix) the color channels
+        // around.
+        createInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+        createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+        createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+        createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+
+        // The subresourceRange field describes what the image's purpose is and
+        // which part of the image should be accessed. Our images will be used
+        // as color targets without any mipmapping levels or multiple layers.
+        createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        createInfo.subresourceRange.baseMipLevel = 0;
+        createInfo.subresourceRange.levelCount = 1;
+        createInfo.subresourceRange.baseArrayLayer = 0;
+        createInfo.subresourceRange.layerCount = 1;
+
+        // actually create the image views
+        // --------------------------------
+        if (vkCreateImageView(device, &createInfo, NULL,
+                              &g_vk_swapChainInfo.imageViews[i]) !=
+            VK_SUCCESS) {
+            AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_IMAGE_VIEWS,
+                          "vk: failed to create image views");
+        }
+    }
+
+    AP_LOG_DEBUG("vk: image views created successfully");
 
     return AP_OK;
 }
@@ -376,11 +489,26 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
     AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
     // Cleanup Vulkan swap chain
-    if (g_vk_swap_swapChain != VK_NULL_HANDLE) {
-        vkDestroySwapchainKHR(logicalDevice, g_vk_swap_swapChain, NULL);
-        g_vk_swap_swapChain = VK_NULL_HANDLE;
+    if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
+        vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
+                              NULL);
+        g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
     }
 
+    // Free image views
+    for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+        vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
+                           NULL);
+    }
+    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
+
+    // Free swap chain images
+    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
+
+    // Reset swap chain info
+    AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
+
+    // Reset memory allocator
     g_vk_swap_allocator = NULL;
 
     // Reset initialized flag
