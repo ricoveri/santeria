@@ -186,6 +186,7 @@ Status: `pending`
           ```
         - Having CC set to `/usr/bin/clang`
         - Having `CMAKE_TOOLCHAIN_FILE` pre-set to the one located at `vcpkg`
+          - `CMakePresets.json` ?
         - Dependencies installed
 
         ```sh
