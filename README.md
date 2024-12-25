@@ -164,6 +164,41 @@ Status: `pending`
 
 # Milestone #4: ???
 
+# Linux
+
+- Make a linux binary happen []
+
+  - Does it compile? []
+    - Correct compile errors []
+      - Set up VSCode on the Linux VM []
+  - Do all the tests pass? []
+  - Do all the examples run? []
+  - Polishing the CMake environment and reduce all the pain points []
+
+    - Automating requirements []
+
+      - Setting up Vagrant on Windows machine []
+
+        - Make a vagrant-based build-from-scratch automation []
+        - Installing the environment
+          ```sh
+          apt install clang build-essential automake autoconf ninja cmake cmake-gui
+          ```
+        - Having CC set to `/usr/bin/clang`
+        - Having `CMAKE_TOOLCHAIN_FILE` pre-set to the one located at `vcpkg`
+        - Dependencies installed
+
+        ```sh
+        apt install python3-jinja2
+
+        # Dependencies for SDL3
+        apt install libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev libxext-dev
+
+        # Having Vulkan SDK installed
+        # Follow instruction for adding repo at: https://vulkan.lunarg.com/sdk/home#linux
+        apt install vulkan-sdk
+        ```
+
 # Log
 
 - Implement log drivers
