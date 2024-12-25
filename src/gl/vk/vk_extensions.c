@@ -28,7 +28,7 @@
 // clang-format off
 #include "gl/vk/vk.h"
 #include "gl/vk/vk_extensions.h"
-#include "pal/pal_internal.h"
+#include "pal/pal_vulkan.h"
 // clang-format on
 
 static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator
@@ -114,8 +114,8 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 
     // get the strictly required Vulkan instance extensions
     // from PAL (Platform Abstraction Layer)
-    apError err = ap_pal_gfxGetRequiredVkInstanceExt(&palRequiredExtNames,
-                                                     &palRequiredExtCount);
+    apError err = ap_pal_VkGetRequiredInstanceExt(&palRequiredExtNames,
+                                                  &palRequiredExtCount);
     if (err != AP_OK) {
         return err;
     }

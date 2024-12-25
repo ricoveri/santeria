@@ -40,10 +40,6 @@ NOTE TO SELF: try this project in a Linux VM
   using the Vulkan SDK straight from LunarG, as it worked out of the box.
   - Note to self: add [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows) as a requirement for building this project.
 
-This means that in order for Vulkan to use layers provided
-by the SDK (`vulkan`) you'll need to set the environment variable
-`VK_ADD_LAYER_PATH` to `{project_root}/build/vcpkg_installed/bin`
-
 # Coding conventions
 
 ## Functions
@@ -176,8 +172,7 @@ Status: `pending`
 
 ## Refactors
 
-- `pal_vulkan.h` private header only to be shared with gl/vk
-  - At the moment relevant functions are located in `pal_internal.h` but `pal_internal.h` must stay ... internal
+- Tidy up all header includes
 - Rename all globals to be named like g\_\*
 
 ## Renderer

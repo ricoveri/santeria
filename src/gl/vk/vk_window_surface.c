@@ -29,7 +29,7 @@
 // clang-format off
 #include "gl/vk/vk.h"
 #include "gl/vk/vk_window_surface.h"
-#include "pal/pal_internal.h"
+#include "pal/pal_vulkan.h"
 // clang-format on
 
 // Vulkan window surface
@@ -74,7 +74,7 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
     AP_LOG_DEBUG("vk: creating window surface from PAL ...");
 
     // Create the window surface
-    apError err = ap_pal_gfxCreateVkSurface(ctx, instance, &g_vk_wsurf_surface);
+    apError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
     if (err != AP_OK) {
         return err;
     }
