@@ -435,6 +435,7 @@ apError ap_vk_init(apVkInitParams* params) {
     AP_ASSERT(params->wsurf_allocator);
     AP_ASSERT(params->swap_allocator);
     AP_ASSERT(params->dev_allocator);
+    AP_ASSERT(params->pipeline_allocator);
 
     apError err = AP_OK;
 
@@ -471,6 +472,12 @@ apError ap_vk_init(apVkInitParams* params) {
 
     err = ap_vk_dev_init(
         params->dev_allocator);  // Initialize Vulkan device submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    err = ap_vk_pipeline_init(
+        params->pipeline_allocator);  // Initialize Vulkan pipeline submodule
     if (err != AP_OK) {
         return err;
     }
@@ -547,6 +554,13 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Step #8: Create the graphics pipeline
+    // --------------------------
+    err = ap_vk_pipeline_createGraphicsPipeline();
+    if (err != AP_OK) {
+        return err;
+    }
+
     AP_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
@@ -557,6 +571,7 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
+    ap_vk_pipeline_shutDown();  // Shutdown Vulkan pipeline submodule
     ap_vk_swap_shutDown(
         ap_vk_dev_getLogicalDevice());    // Shutdown Vulkan swapchain submodule
     ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule

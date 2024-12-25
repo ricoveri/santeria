@@ -61,4 +61,7 @@
 // Swap chain management
 #include "gl/vk/vk_swapchain.h"
 
+// Graphics pipeline management
+#include "gl/vk/vk_pipeline.h"
+
 #endif  // AP_VK_H

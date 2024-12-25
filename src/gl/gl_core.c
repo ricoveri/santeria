@@ -121,6 +121,8 @@ apError ap_gl_init(apGLInitParams* params) {
         .swap_allocator =
             params->allocator,  // swapchain submodule memory allocator
         .gfx_ctx = g_gl_ctx,    // graphics context from PAL
+        .pipeline_allocator =
+            params->allocator,  // pipeline submodule memory allocator
     });
     if (err != AP_OK) {
         return err;
