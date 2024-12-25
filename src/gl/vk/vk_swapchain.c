@@ -32,7 +32,13 @@
 // clang-format on
 
 // The swap chain is a queue of images that are waiting to be presented to the
-static VkSwapchainKHR g_vk_swap_swapChain = VK_NULL_HANDLE;
+// FIXME: remove me
+// static VkSwapchainKHR g_vk_swap_swapChain = VK_NULL_HANDLE;
+
+// FIXME: doc me
+static struct {
+    VkSwapchainKHR swapChain;
+} g_vk_swapChainInfo = {0};
 
 // Swap chain preferred format and color space
 #define AP_VK_SWAPCHAIN_SURF_FORMAT VK_FORMAT_B8G8R8A8_SRGB
@@ -343,7 +349,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // actually, create the swap chain
     // -------------------------------
     if (vkCreateSwapchainKHR(params->logicalDevice, &createInfo, NULL,
-                             &g_vk_swap_swapChain) != VK_SUCCESS) {
+                             &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
         AP_LOG_ERROR("vk: failed to create swap chain");
         ap_vk_swap_destroySwapChainSupportDetails(details);
         return AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN;
@@ -376,9 +382,10 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
     AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
     // Cleanup Vulkan swap chain
-    if (g_vk_swap_swapChain != VK_NULL_HANDLE) {
-        vkDestroySwapchainKHR(logicalDevice, g_vk_swap_swapChain, NULL);
-        g_vk_swap_swapChain = VK_NULL_HANDLE;
+    if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
+        vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
+                              NULL);
+        g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
     }
 
     g_vk_swap_allocator = NULL;
