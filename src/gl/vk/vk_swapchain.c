@@ -265,15 +265,22 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // surface format
     VkSurfaceFormatKHR surfaceFormat = ap_vk_swap_chooseSwapSurfaceFormat(
         details->formats, details->formatCount);
+    AP_LOG_DEBUG("vk: swap chain image format: %s",
+                 string_VkFormat(surfaceFormat.format));
+    AP_LOG_DEBUG("vk: swap chain color space: %s",
+                 string_VkColorSpaceKHR(surfaceFormat.colorSpace));
 
     // present mode
     VkPresentModeKHR presentMode = ap_vk_swap_chooseSwapPresentMode(
         details->presentModes, details->presentModeCount);
+    AP_LOG_DEBUG("vk: swap chain present mode: %s",
+                 string_VkPresentModeKHR(presentMode));
 
     // extent (resolution)
     VkExtent2D extent;
     err = ap_vk_swap_chooseSwapExtent(params->ctx, &details->capabilities,
                                       &extent);
+    AP_LOG_DEBUG("vk: swap chain extent: %ux%u", extent.width, extent.height);
 
     // get the number of images in the swap chain
     // ------------------------------------------
@@ -355,7 +362,8 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
                              &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
         AP_LOG_ERROR("vk: failed to create swap chain");
         ap_vk_swap_destroySwapChainSupportDetails(details);
-        return AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN;
+        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN,
+                      "vk: failed to create swap chain");
     }
 
     // free the swapchain support details
@@ -389,6 +397,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
 
     // log it
     AP_LOG_DEBUG("vk: swap chain created successfully");
+    AP_LOG_DEBUG("vk: swap chain image count: %u", imageCount);
 
     return AP_OK;
 }
