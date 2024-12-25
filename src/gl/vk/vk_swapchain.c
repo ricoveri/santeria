@@ -426,6 +426,13 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
         g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
     }
 
+    // Free swap chain images
+    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
+
+    // Reset swap chain info
+    AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
+
+    // Reset memory allocator
     g_vk_swap_allocator = NULL;
 
     // Reset initialized flag
