@@ -333,6 +333,8 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
         createInfo.queueFamilyIndexCount = 0;   // Optional
         createInfo.pQueueFamilyIndices = NULL;  // Optional
     }
+    AP_LOG_DEBUG("vk: swap chain image sharing mode: %s",
+                 string_VkSharingMode(createInfo.imageSharingMode));
 
     // Handle the transformation of the images in the swap chain
     // we don't want any transformation to be applied to the images
