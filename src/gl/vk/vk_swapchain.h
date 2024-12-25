@@ -129,4 +129,18 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
  * failure of the swap chain creation.
  */
 apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
+
+/**
+ * @brief Creates image views for the Vulkan swapchain.
+ *
+ * This function is responsible for creating image views for the images in the
+ * Vulkan swapchain. Image views are required to use the images in the swapchain
+ * as render targets.
+ *
+ * @param logicalDevice The Vulkan logical device that will be used to create
+ * the image views.
+ * @return Returns an apError code indicating the success or failure of the
+ * operation.
+ */
+apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
 #endif  // !AP_VK_SWAP_H

@@ -540,6 +540,13 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Step #7: Create the image views
+    // --------------------------
+    err = ap_vk_swap_createImageViews(ldev);
+    if (err != AP_OK) {
+        return err;
+    }
+
     AP_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
