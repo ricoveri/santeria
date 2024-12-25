@@ -40,7 +40,7 @@
  * @param y The second value.
  * @return The minimum of x and y.
  */
-#define ap_math_min(x, y) ((x) < (y) ? (x) : (y))
+#define AP_MATH_MIN(x, y) ((x) < (y) ? (x) : (y))
 
 /**
  * @brief Returns the maximum of two values.
@@ -49,7 +49,7 @@
  * @param y The second value.
  * @return The maximum of x and y.
  */
-#define ap_math_max(x, y) ((x) > (y) ? (x) : (y))
+#define AP_MATH_MAX(x, y) ((x) > (y) ? (x) : (y))
 
 /**
  * @brief Clamps a value between an upper and lower bound.
@@ -59,8 +59,8 @@
  * @param lower The lower bound.
  * @return The clamped value.
  */
-#define ap_math_clamp(x, upper, lower) \
-    (ap_math_min(upper, ap_math_max(x, lower)))
+#define AP_MATH_CLAMP(x, upper, lower) \
+    (AP_MATH_MIN(upper, AP_MATH_MAX(x, lower)))
 
 /**
  * @brief Finds the closest prime number to the given integer.

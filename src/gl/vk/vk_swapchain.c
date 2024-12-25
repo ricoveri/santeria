@@ -219,11 +219,11 @@ static apError ap_vk_swap_chooseSwapExtent(
         VkExtent2D actualExtent = {(apUInt32)(width), (apUInt32)(height)};
 
         // clamp the width and height to the min and max extents
-        actualExtent.width = ap_math_clamp(actualExtent.width,
+        actualExtent.width = AP_MATH_CLAMP(actualExtent.width,
                                            capabilities->minImageExtent.width,
                                            capabilities->maxImageExtent.width);
 
-        actualExtent.height = ap_math_clamp(
+        actualExtent.height = AP_MATH_CLAMP(
             actualExtent.height, capabilities->minImageExtent.height,
             capabilities->maxImageExtent.height);
 
@@ -340,8 +340,8 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // e.g. when the window is resized etc.
     createInfo.oldSwapchain = VK_NULL_HANDLE;
 
-    // create the swap chain
-
+    // actually, create the swap chain
+    // -------------------------------
     if (vkCreateSwapchainKHR(params->logicalDevice, &createInfo, NULL,
                              &g_vk_swap_swapChain) != VK_SUCCESS) {
         AP_LOG_ERROR("vk: failed to create swap chain");
