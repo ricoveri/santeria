@@ -37,7 +37,10 @@
 
 // FIXME: doc me
 static struct {
-    VkSwapchainKHR swapChain;
+    VkSwapchainKHR swapChain;  // the swap chain
+    VkImage* images;           // the swap chain images
+    VkFormat imageFormat;      // the image format
+    VkExtent2D extent;  // the extent (resolution in pixels, width and height)
 } g_vk_swapChainInfo = {0};
 
 // Swap chain preferred format and color space
@@ -357,6 +360,32 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
 
     // free the swapchain support details
     ap_vk_swap_destroySwapChainSupportDetails(details);
+
+    // Retrieving the swap chain images
+    // --------------------------------
+    // In this step, we retrieve the swap chain images and store them in the
+    // g_vk_swapChainInfo.images array.
+    // These images will be used to render stuff :).
+
+    // 1. get the number of images in the swap chain
+    vkGetSwapchainImagesKHR(params->logicalDevice, g_vk_swapChainInfo.swapChain,
+                            &imageCount, NULL);
+
+    // 2. Allocate memory for the images
+    err = ap_mem_malloc(g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.images,
+                        imageCount * sizeof(VkImage));
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // 3. Get the images
+    vkGetSwapchainImagesKHR(params->logicalDevice, g_vk_swapChainInfo.swapChain,
+                            &imageCount, g_vk_swapChainInfo.images);
+
+    // store the image format and extent in the swap chain info
+    // we'll use them
+    g_vk_swapChainInfo.imageFormat = surfaceFormat.format;
+    g_vk_swapChainInfo.extent = extent;
 
     // log it
     AP_LOG_DEBUG("vk: swap chain created successfully");
