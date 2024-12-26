@@ -529,3 +529,17 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
     // Reset initialized flag
     g_vk_swap_init = false;
 }
+
+// ---------------------------------------------------------
+apUInt32 ap_vk_swap_getImageCount(void) {
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    return g_vk_swapChainInfo.imageCount;
+}
+
+// ---------------------------------------------------------
+VkImageView* ap_vk_swap_getImageViews(void) {
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    return g_vk_swapChainInfo.imageViews;
+}

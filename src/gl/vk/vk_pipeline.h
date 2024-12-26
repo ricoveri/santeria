@@ -36,6 +36,20 @@
 // clang-format on
 
 /**
+ * @brief Parameters for creating Vulkan framebuffers in the pipeline.
+ *
+ * This structure contains the necessary parameters to create framebuffers
+ * for a Vulkan pipeline, including the logical device, swap chain image views,
+ * the number of swap chain images, and the swap chain extent.
+ */
+typedef struct apVkPipelineCreateFramebuffersParams {
+    VkDevice logicalDevice;
+    VkImageView* swapChainImageViews;
+    apUInt32 swapChainImageCount;
+    VkExtent2D swapChainExtent;
+} apVkPipelineCreateFramebuffersParams;
+
+/**
  * @brief Initializes the Vulkan pipeline submodule.
  *
  * This function initializes the Vulkan pipeline submodule, setting up the
@@ -73,5 +87,19 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
  * @param device The Vulkan device whose pipeline is to be shut down.
  */
 void ap_vk_pipeline_shutDown(VkDevice device);
+
+/**
+ * @brief Creates Vulkan framebuffers for the given pipeline.
+ *
+ * This function initializes and creates framebuffers based on the provided
+ * parameters. It is a part of the Vulkan pipeline creation process.
+ *
+ * @param params A pointer to a structure containing the parameters required
+ *               for creating the framebuffers.
+ * @return Returns an error code of type apError indicating the success or
+ *         failure of the framebuffer creation process.
+ */
+apError ap_vk_pipeline_createFramebuffers(
+    apVkPipelineCreateFramebuffersParams* params);
 
 #endif  // !AP_VK_PIPELINE_H
