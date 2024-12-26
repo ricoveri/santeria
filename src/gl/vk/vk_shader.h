@@ -54,8 +54,17 @@ apError ap_vk_shader_init(apMemoryAllocator* allocator);
  */
 void ap_vk_shader_shutDown(void);
 
-// FIXME: rename me?
-// FIXME: doc me
+/**
+ * @brief Loads a SPIR-V Vulkan shader from a file.
+ *
+ * This function reads the contents of a file specified by the given path
+ * and loads it into the provided apFileBuffer structure.
+ *
+ * @param path The path to the shader file to be loaded.
+ * @param buffer A pointer to an apFileBuffer structure where the file contents
+ * will be stored.
+ * @return An apError code indicating the success or failure of the operation.
+ */
 apError ap_vk_shader_loadFromFile(const char* path, apFileBuffer* buffer);
 
 #endif  // !AP_VK_SHADER_H

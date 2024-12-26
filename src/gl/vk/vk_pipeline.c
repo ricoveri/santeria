@@ -37,12 +37,35 @@ static VkPipelineLayout g_vk_pipeline_layout =
 static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;           // graphics pipeline
 static VkRenderPass g_vk_pipeline_render = VK_NULL_HANDLE;  // render pass
 
-// FIXME: doc me
+/**
+ * @brief Parameters for creating a Vulkan shader module.
+ *
+ * This structure contains the necessary parameters to create a Vulkan shader
+ * module.
+ *
+ * @param code Pointer to the shader code.
+ * @param code_size Size of the shader code in bytes.
+ * @param shaderModule Pointer to the VkShaderModule that will be created.
+ * @param device The Vulkan device to be used for creating the shader module.
+ */
+typedef struct apVkPipelineCreateShaderModuleParams {
+    const char* code;              // shader code
+    size_t code_size;              // shader code size
+    VkShaderModule* shaderModule;  // shader module
+    VkDevice device;               // Vulkan device
+} apVkPipelineCreateShaderModuleParams;
+
+/**
+ * @brief Structure to hold Vulkan pipeline shader information.
+ *
+ * This structure contains the Vulkan shader modules and file buffers
+ * for the vertex and fragment shaders used in the Vulkan pipeline.
+ */
 static struct {
-    VkShaderModule vert_module;
-    VkShaderModule frag_module;
-    apFileBuffer vert_buffer;
-    apFileBuffer frag_buffer;
+    VkShaderModule vert_module;  // vertex shader module
+    VkShaderModule frag_module;  // fragment shader module
+    apFileBuffer vert_buffer;    // vertex shader code buffer
+    apFileBuffer frag_buffer;    // fragment shader code buffer
 } g_vk_pipeline_shader_info = {0};
 
 // ---------------------------------------------------------
@@ -63,8 +86,6 @@ static apError ap_vk_pipeline_loadVertexShader(apFileBuffer* buffer) {
     // Load the vertex shader
     // FIXME: this is a hack, we need to replace this with libshaderc
     // FIXME ASAP: remove this and replace with libshaderc
-    // return ap_vk_shader_loadFromFile("build/shaders/shader.vert.spv",
-    // buffer);
     return ap_vk_shader_loadFromFile("build/shaders/shader.vert.spv", buffer);
 }
 
@@ -75,16 +96,23 @@ static apError ap_vk_pipeline_loadFragmentShader(apFileBuffer* buffer) {
     return ap_vk_shader_loadFromFile("build/shaders/shader.frag.spv", buffer);
 }
 
-// FIXME: move me
-// FIXME: doc me
-typedef struct apVkPipelineCreateShaderModuleParams {
-    const char* code;
-    size_t code_size;
-    VkShaderModule* shaderModule;
-    VkDevice device;
-} apVkPipelineCreateShaderModuleParams;
-
-// FIXME: doc me
+/**
+ * @brief Creates a Vulkan shader module.
+ *
+ * This function initializes a Vulkan shader module using the provided
+ * parameters.
+ *
+ * @param params A pointer to a structure containing the parameters for creating
+ * the shader module.
+ *               - device: The Vulkan device to use for creating the shader
+ * module.
+ *               - code_size: The size of the shader code.
+ *               - code: A pointer to the shader code.
+ *               - shaderModule: A pointer to the VkShaderModule handle that
+ * will be created.
+ *
+ * @return Returns AP_OK on success, or an appropriate error code on failure.
+ */
 static apError ap_vk_pipeline_createShaderModule(
     apVkPipelineCreateShaderModuleParams* params) {
     VkShaderModuleCreateInfo createInfo = {0};

@@ -1,6 +1,9 @@
-# FIXME: doc me
-# Define a function to compile shaders
-# function(compile_shader SHADER_SOURCE SHADER_BINARY SHADER_TYPE)
+# CMakeLists.txt
+# ~~~
+# aperture: shaders build file
+
+# Compile a shader using glslc
+# #####################################################################
 function(compile_shader SHADER_SOURCE SHADER_BINARY)
     add_custom_command(
         OUTPUT ${SHADER_BINARY}
@@ -18,6 +21,7 @@ endfunction()
 file(GLOB SHADER_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/shader*)
 
 # Compile each shader
+# - The compiled shaders are stored in the build directory
 foreach(SHADER_SOURCE ${SHADER_SOURCES})
     cmake_path(GET SHADER_SOURCE FILENAME SHADER_NAME)
     set(SHADER_BINARY ${CMAKE_BINARY_DIR}/shaders/${SHADER_NAME}.spv)

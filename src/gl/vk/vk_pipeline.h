@@ -46,7 +46,20 @@
  */
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
 
-// FIXME: doc me
+/**
+ * @brief Creates a Vulkan graphics pipeline.
+ *
+ * This function initializes and creates a Vulkan graphics pipeline using the
+ * specified device, swap chain extent, and swap chain image format.
+ *
+ * @param device The Vulkan device to use for creating the graphics pipeline.
+ * @param swapChainExtent The extent (width and height) of the swap chain
+ * images.
+ * @param swapChainImageFormat The format of the swap chain images.
+ *
+ * @return An error code of type apError indicating the success or failure of
+ * the pipeline creation.
+ */
 apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat);
