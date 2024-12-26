@@ -34,6 +34,7 @@ static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
     VK_NULL_HANDLE;                                         // pipeline layout
+static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;           // graphics pipeline
 static VkRenderPass g_vk_pipeline_render = VK_NULL_HANDLE;  // render pass
 
 // FIXME: doc me
@@ -100,7 +101,19 @@ static apError ap_vk_pipeline_createShaderModule(
     return AP_OK;
 }
 
-// FIXME: doc me
+/**
+ * @brief Creates a Vulkan render pass.
+ *
+ * This function initializes a Vulkan render pass object using the provided
+ * device, render pass handle, and swap chain image format.
+ *
+ * @param device The Vulkan device to use for creating the render pass.
+ * @param renderPass A pointer to a VkRenderPass handle where the created render
+ * pass will be stored.
+ * @param swapChainImageFormat The format of the swap chain images.
+ * @return apError An error code indicating the success or failure of the render
+ * pass creation.
+ */
 static apError ap_vk_pipeline_createRenderPass(VkDevice device,
                                                VkRenderPass* renderPass,
                                                VkFormat swapChainImageFormat) {
@@ -256,13 +269,11 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     fragShaderStageInfo.module = g_vk_pipeline_shader_info.frag_module;
     fragShaderStageInfo.pName = "main";  // entry point of the shader
 
-    // FIXME: doc me
     // apparently, we need to create an array of VkPipelineShaderStageCreateInfo
     // structures to pass them to the
     // VkGraphicsPipelineCreateInfo::pStages field
-    // FIXME: enable me later
-    // VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo,
-    //                                                   fragShaderStageInfo};
+    VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo,
+                                                      fragShaderStageInfo};
 
     // 4. Dynamic state creation
     // --------------------------------
@@ -453,7 +464,79 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     AP_LOG_DEBUG("vk: pipeline render pass created");
 
-    // CONTINUEHERE
+    // 13. Graphics pipeline creation
+    // --------------------------------
+    // The final step is to create the graphics pipeline. This is done through
+    // the VkGraphicsPipelineCreateInfo structure.
+    // A graphics pipeline is the sequence of operations that take the vertices
+    // and textures of your meshes all the way to the pixels in the framebuffer.
+
+    VkGraphicsPipelineCreateInfo pipelineInfo = {0};
+    pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+
+    // We can now combine all of the structures and objects defined above into
+    // the VkGraphicsPipelineCreateInfo structure.
+
+    // Shader stages: the shader modules that define the functionality of the
+    // programmable stages of the graphics pipeline
+    pipelineInfo.stageCount = 2;
+    pipelineInfo.pStages = shaderStages;
+
+    // Fixed-function state: all of the structures that define the
+    // fixed-function stages of the pipeline, like input assembly, rasterizer,
+    // viewport and color blending
+
+    // Vertex input
+    // --------------------------
+    pipelineInfo.pVertexInputState = &vertexInputInfo;
+
+    // Input assembly
+    // --------------------------
+    pipelineInfo.pInputAssemblyState = &inputAssembly;
+
+    // Viewport and scissor
+    // --------------------------
+    pipelineInfo.pViewportState = &viewportState;
+
+    // Rasterizer
+    // --------------------------
+    pipelineInfo.pRasterizationState = &rasterizer;
+
+    // Multisampling
+    // --------------------------
+    pipelineInfo.pMultisampleState = &multisampling;
+
+    // Color blending
+    // --------------------------
+    pipelineInfo.pColorBlendState = &colorBlending;
+
+    // Dynamic state
+    // --------------------------
+    pipelineInfo.pDynamicState = &dynamicState;
+
+    // Pipeline layout
+    // --------------------------
+    pipelineInfo.layout = g_vk_pipeline_layout;
+
+    // Render pass
+    // --------------------------
+    pipelineInfo.renderPass = g_vk_pipeline_render;
+    pipelineInfo.subpass = 0;  // index of the subpass in the render pass
+
+    // Base pipeline handle
+    pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;  // Optional
+    pipelineInfo.basePipelineIndex = -1;               // Optional
+
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // Finally, we can create the graphics pipeline by calling
+    // vkCreateGraphicsPipelines.
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
+                                  NULL, &g_vk_pipeline) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_PIPELINE_CREATE,
+                      "vk: failed to create graphics pipeline");
+    }
+
     AP_LOG_DEBUG("vk: graphics pipeline created successfully");
 
     return AP_OK;
@@ -463,6 +546,11 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 void ap_vk_pipeline_shutDown(VkDevice device) {
     // Shutdown Vulkan pipeline submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
+
+    // Destroy the graphics pipeline
+    if (g_vk_pipeline != VK_NULL_HANDLE) {
+        vkDestroyPipeline(device, g_vk_pipeline, NULL);
+    }
 
     // Destroy the pipeline layout
     if (g_vk_pipeline_layout != VK_NULL_HANDLE) {
