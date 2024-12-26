@@ -47,14 +47,16 @@
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
 
 // FIXME: doc me
-apError ap_vk_pipeline_createGraphicsPipeline(void);
+apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device);
 
 /**
- * @brief Shuts down the Vulkan pipeline submodule.
+ * @brief Shuts down the Vulkan pipeline.
  *
- * This function shuts down the Vulkan pipeline submodule, releasing any
- * resources associated with the submodule.
+ * This function is responsible for cleaning up and releasing any resources
+ * associated with the Vulkan pipeline for the given device.
+ *
+ * @param device The Vulkan device whose pipeline is to be shut down.
  */
-void ap_vk_pipeline_shutDown(void);
+void ap_vk_pipeline_shutDown(VkDevice device);
 
 #endif  // !AP_VK_PIPELINE_H

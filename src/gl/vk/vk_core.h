@@ -70,8 +70,9 @@ typedef struct apVkInitParams {
     apMemoryAllocator* dev_allocator;    // device submodule memory allocator
     apMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
     apMemoryAllocator*
-        pipeline_allocator;  // pipeline submodule memory allocator
-    apGfxCtx* gfx_ctx;       // graphics context from PAL
+        pipeline_allocator;               // pipeline submodule memory allocator
+    apMemoryAllocator* shader_allocator;  // shader submodule memory allocator
+    apGfxCtx* gfx_ctx;                    // graphics context from PAL
 } apVkInitParams;
 
 apError ap_vk_init(apVkInitParams* params);

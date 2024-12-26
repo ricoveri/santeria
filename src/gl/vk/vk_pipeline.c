@@ -31,6 +31,15 @@
 // clang-format on
 
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
+static apBool g_vk_pipeline_init = false;  // submodule initialized flag
+
+// FIXME: doc me
+static struct {
+    VkShaderModule vert_module;
+    VkShaderModule frag_module;
+    apFileBuffer vert_buffer;
+    apFileBuffer frag_buffer;
+} g_vk_pipeline_shader_info = {0};
 
 // ---------------------------------------------------------
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
@@ -40,17 +49,142 @@ apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
     // Set up the memory allocator
     g_vk_pipeline_allocator = allocator;
 
+    // Set initialized flag
+    g_vk_pipeline_init = true;
+
+    return AP_OK;
+}
+
+static apError ap_vk_pipeline_loadVertexShader(apFileBuffer* buffer) {
+    // Load the vertex shader
+    // FIXME: this is a hack, we need to replace this with libshaderc
+    // FIXME ASAP: remove this and replace with libshaderc
+    // return ap_vk_shader_loadFromFile("build/shaders/shader.vert.spv",
+    // buffer);
+    return ap_vk_shader_loadFromFile("build/shaders/shader.vert.spv", buffer);
+}
+
+static apError ap_vk_pipeline_loadFragmentShader(apFileBuffer* buffer) {
+    // Load the fragment shader
+    // FIXME: this is a hack, we need to replace this with libshaderc
+    // FIXME ASAP: remove this and replace with libshaderc
+    return ap_vk_shader_loadFromFile("build/shaders/shader.frag.spv", buffer);
+}
+
+// FIXME: move me
+// FIXME: doc me
+typedef struct apVkPipelineCreateShaderModuleParams {
+    const char* code;
+    size_t code_size;
+    VkShaderModule* shaderModule;
+    VkDevice device;
+} apVkPipelineCreateShaderModuleParams;
+
+// FIXME: doc me
+static apError ap_vk_pipeline_createShaderModule(
+    apVkPipelineCreateShaderModuleParams* params) {
+    VkShaderModuleCreateInfo createInfo = {0};
+    createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    createInfo.codeSize = params->code_size;
+    createInfo.pCode = (uint32_t*)params->code;
+
+    if (vkCreateShaderModule(params->device, &createInfo, NULL,
+                             params->shaderModule) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_CREATE_SHADER_MODULE,
+                      "vk: failed to create shader module");
+    }
+
     return AP_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_vk_pipeline_createGraphicsPipeline(void) { return AP_OK; }
+apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
+    AP_ASSERT(g_vk_pipeline_init);
+    AP_ASSERT(g_vk_pipeline_allocator);
+
+    AP_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
+
+    // FIXME: doc me
+    // first of all we load the SPIR-V shaders for
+    // the vertex and fragment stages
+
+    // apFileBuffer vert_shader_buffer = {0};
+    // apFileBuffer frag_shader_buffer = {0};
+
+    // load the vertex shader
+    apError err =
+        ap_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_buffer);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // load the fragment shader
+    err = ap_vk_pipeline_loadFragmentShader(
+        &g_vk_pipeline_shader_info.frag_buffer);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Shader module creation
+    // --------------------------------
+
+    // create the vertex shader module
+    err = ap_vk_pipeline_createShaderModule(
+        &(apVkPipelineCreateShaderModuleParams){
+            .code = g_vk_pipeline_shader_info.vert_buffer.data,
+            .code_size = g_vk_pipeline_shader_info.vert_buffer.size,
+            .shaderModule = &g_vk_pipeline_shader_info.vert_module,
+            .device = device,
+        });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("vk: vertex shader module created");
+
+    // create the fragment shader module
+    err = ap_vk_pipeline_createShaderModule(
+        &(apVkPipelineCreateShaderModuleParams){
+            .code = g_vk_pipeline_shader_info.frag_buffer.data,
+            .code_size = g_vk_pipeline_shader_info.frag_buffer.size,
+            .shaderModule = &g_vk_pipeline_shader_info.frag_module,
+            .device = device,
+        });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("vk: fragment shader module created");
+    AP_LOG_DEBUG("vk: graphics pipeline created successfully");
+
+    return AP_OK;
+}
 
 // ---------------------------------------------------------
-void ap_vk_pipeline_shutDown(void) {
+void ap_vk_pipeline_shutDown(VkDevice device) {
     // Shutdown Vulkan pipeline submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
 
+    // Destroy the shader modules
+    if (g_vk_pipeline_shader_info.vert_module != VK_NULL_HANDLE) {
+        vkDestroyShaderModule(device, g_vk_pipeline_shader_info.vert_module,
+                              NULL);
+    }
+
+    if (g_vk_pipeline_shader_info.frag_module != VK_NULL_HANDLE) {
+        vkDestroyShaderModule(device, g_vk_pipeline_shader_info.frag_module,
+                              NULL);
+    }
+
+    // Free the shader buffers
+    AP_MEM_FREE(g_vk_pipeline_allocator,
+                g_vk_pipeline_shader_info.vert_buffer.data);
+    AP_MEM_FREE(g_vk_pipeline_allocator,
+                g_vk_pipeline_shader_info.frag_buffer.data);
+
     // Reset memory allocator
     g_vk_pipeline_allocator = NULL;
+
+    // Reset initialized flag
+    g_vk_pipeline_init = false;
 }
