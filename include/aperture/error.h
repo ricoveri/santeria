@@ -111,8 +111,9 @@ typedef enum {
     AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,       // No suitable queue families
     AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN,       // Failed to create a swap chain
     AP_ERR_VK_FAILED_TO_CREATE_IMAGE_VIEWS,     // Failed to create image views
-    AP_ERR_VK_CREATE_SHADER_MODULE,    // Failed to create a shader module
-    AP_ERR_VK_CREATE_PIPELINE_LAYOUT,  // Failed to create a pipeline layout
+    AP_ERR_VK_CREATE_SHADER_MODULE,        // Failed to create a shader module
+    AP_ERR_VK_CREATE_PIPELINE_LAYOUT,      // Failed to create a pipeline layout
+    AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,  // Failed to create a render pass
 } apError;
 
 /**

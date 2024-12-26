@@ -146,4 +146,7 @@ apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
 
 // FIXME: doc me
 VkExtent2D ap_vk_swap_getExtent(void);
+
+// FIXME: doc me
+VkFormat ap_vk_swap_getImageFormat(void);
 #endif  // !AP_VK_SWAP_H

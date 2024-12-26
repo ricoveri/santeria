@@ -33,7 +33,8 @@
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
-    VK_NULL_HANDLE;  // pipeline layout
+    VK_NULL_HANDLE;                                         // pipeline layout
+static VkRenderPass g_vk_pipeline_render = VK_NULL_HANDLE;  // render pass
 
 // FIXME: doc me
 static struct {
@@ -99,9 +100,78 @@ static apError ap_vk_pipeline_createShaderModule(
     return AP_OK;
 }
 
+// FIXME: doc me
+static apError ap_vk_pipeline_createRenderPass(VkDevice device,
+                                               VkRenderPass* renderPass,
+                                               VkFormat swapChainImageFormat) {
+    // 1. set up framebuffer attachments
+    // --------------------------------
+    VkAttachmentDescription colorAttachment = {0};
+
+    // The format of the color attachment should match the format of the swap
+    // chain images, and we're not doing anything with multisampling yet, so
+    // we'll stick to 1 sample.
+    colorAttachment.format = swapChainImageFormat;
+    colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+
+    // The loadOp and storeOp determine what to do with the data in the
+    // attachment before rendering and after rendering. In this case, we clear
+    // the values to a constant at the start.
+    colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+
+    // The stencilLoadOp and stencilStoreOp are similar, but for the stencil
+    // buffer.
+    // We're not using it, so we don't care about these.
+    colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+
+    // layouts are used for color and depth data, but we're not doing anything
+    colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+    // 2. set up subpasses
+    // --------------------------------
+
+    // The subpass references the attachment by index, so we need to specify
+    // which attachment to reference by its index in this array.
+    VkAttachmentReference colorAttachmentRef = {0};
+    colorAttachmentRef.attachment = 0;
+    colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+    // The subpass itself is defined next.
+    VkSubpassDescription subpass = {0};
+    subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+
+    // The index of the attachment in this array is directly referenced from the
+    // fragment shader with the layout(location = 0) out vec4 outColor
+    // (see: shader.frag)
+    subpass.colorAttachmentCount = 1;
+    subpass.pColorAttachments = &colorAttachmentRef;
+
+    // 3. Create the render pass
+    // --------------------------------
+
+    VkRenderPassCreateInfo renderPassInfo = {0};
+    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+    renderPassInfo.attachmentCount = 1;
+    renderPassInfo.pAttachments = &colorAttachment;
+    renderPassInfo.subpassCount = 1;
+    renderPassInfo.pSubpasses = &subpass;
+
+    if (vkCreateRenderPass(device, &renderPassInfo, NULL, renderPass) !=
+        VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,
+                      "vk: failed to create render pass");
+    }
+
+    return AP_OK;
+}
+
 // ---------------------------------------------------------
 apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
-                                              VkExtent2D swapChainExtent) {
+                                              VkExtent2D swapChainExtent,
+                                              VkFormat swapChainImageFormat) {
     AP_ASSERT(g_vk_pipeline_init);
     AP_ASSERT(g_vk_pipeline_allocator);
 
@@ -346,12 +416,14 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     colorBlending.blendConstants[2] = 0.0F;  // Optional
     colorBlending.blendConstants[3] = 0.0F;  // Optional
 
-    // 10. Pipeline layout
+    // 11. Pipeline layout
     // --------------------------------
     // The next step is to set up the pipeline layout. This is done through the
     // VkPipelineLayoutCreateInfo structure.
     // A pipeline layout is a collection of resources that are used in a
     // pipeline.
+
+    AP_LOG_DEBUG("vk: creating pipeline layout");
 
     VkPipelineLayoutCreateInfo pipelineLayoutInfo = {0};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
@@ -365,9 +437,23 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
         AP_RETURN_ERR(AP_ERR_VK_CREATE_PIPELINE_LAYOUT,
                       "vk: failed to create pipeline layout");
     }
-
     AP_LOG_DEBUG("vk: pipeline layout created");
 
+    // 12. Create a render pass
+    // --------------------------------
+    // The next step is to create a render pass. This is done through the
+    // VkRenderPassCreateInfo structure.
+    // A render pass is a collection of attachments, subpasses, and dependencies
+    // that describe how the rendering will be performed.
+    err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_render,
+                                          swapChainImageFormat);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("vk: pipeline render pass created");
+
+    // CONTINUEHERE
     AP_LOG_DEBUG("vk: graphics pipeline created successfully");
 
     return AP_OK;
@@ -381,6 +467,11 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
     // Destroy the pipeline layout
     if (g_vk_pipeline_layout != VK_NULL_HANDLE) {
         vkDestroyPipelineLayout(device, g_vk_pipeline_layout, NULL);
+    }
+
+    // Destroy the render pass
+    if (g_vk_pipeline_render != VK_NULL_HANDLE) {
+        vkDestroyRenderPass(device, g_vk_pipeline_render, NULL);
     }
 
     // Destroy the shader modules
