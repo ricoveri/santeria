@@ -104,12 +104,10 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
 
     AP_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
-    // FIXME: doc me
-    // first of all we load the SPIR-V shaders for
-    // the vertex and fragment stages
-
-    // apFileBuffer vert_shader_buffer = {0};
-    // apFileBuffer frag_shader_buffer = {0};
+    // 1. Load the shader code
+    // --------------------------------
+    // Load SPIR-V shader code from file and create shader modules.
+    // FIXME: this is a hack, we need to replace this with libshaderc
 
     // load the vertex shader
     apError err =
@@ -125,8 +123,10 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
         return err;
     }
 
-    // Shader module creation
+    // 2. Shader module creation
     // --------------------------------
+    // Before we can pass the shader code to the pipeline, we have to wrap it in
+    // VkShaderModule objects.
 
     // create the vertex shader module
     err = ap_vk_pipeline_createShaderModule(
@@ -155,6 +155,16 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
     }
 
     AP_LOG_DEBUG("vk: fragment shader module created");
+
+    // 3. Shader stage creation
+    // --------------------------------
+    // To actually use the shaders we'll need to assign them to a specific
+    // pipeline stage through VkPipelineShaderStageCreateInfo structures as part
+    // of the actual pipeline creation process.To actually use the shaders we'll
+    // need to assign them to a specific pipeline stage through
+    // VkPipelineShaderStageCreateInfo structures as part of the actual pipeline
+    // creation process.
+
     AP_LOG_DEBUG("vk: graphics pipeline created successfully");
 
     return AP_OK;
