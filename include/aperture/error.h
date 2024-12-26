@@ -90,8 +90,15 @@ typedef enum {
     // ---------------------------------------------------------
     AP_ERR_FE_INVALID_ARGV,  // Invalid command-line arguments
 
+    // File system errors (see: file.h)
+    // ---------------------------------------------------------
+    AP_ERR_FILE_OPEN,  // Error opening a file
+    AP_ERR_FILE_SEEK,  // Error seeking in a file
+    AP_ERR_FILE_READ,  // Error reading a file
+
     // Renderer errors (see: gl/gl.h)
     // ---------------------------------------------------------
+    // FIXME: nomenclature is horrible
     AP_ERR_VK_FAILED_TO_CREATE_INSTANCE,  // Failed to create a Vulkan instance
     AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,  // Validation layers requested but
                                               // not available
@@ -104,6 +111,10 @@ typedef enum {
     AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,       // No suitable queue families
     AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN,       // Failed to create a swap chain
     AP_ERR_VK_FAILED_TO_CREATE_IMAGE_VIEWS,     // Failed to create image views
+    AP_ERR_VK_CREATE_SHADER_MODULE,        // Failed to create a shader module
+    AP_ERR_VK_CREATE_PIPELINE_LAYOUT,      // Failed to create a pipeline layout
+    AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,  // Failed to create a render pass
+    AP_ERR_VK_PIPELINE_CREATE,  // Failed to create a graphics pipeline
 } apError;
 
 /**

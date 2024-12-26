@@ -143,4 +143,26 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
  * operation.
  */
 apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
+
+/**
+ * @brief Retrieves the extent (width and height) of the Vulkan swapchain.
+ *
+ * This function returns the dimensions of the swapchain's images, which
+ * are used for rendering. The extent is represented by a VkExtent2D
+ * structure containing the width and height.
+ *
+ * @return VkExtent2D The extent of the swapchain.
+ */
+VkExtent2D ap_vk_swap_getExtent(void);
+
+/**
+ * @brief Retrieves the image format used by the Vulkan swapchain.
+ *
+ * This function returns the VkFormat that is used for the images in the
+ * Vulkan swapchain. The VkFormat specifies the format and type of the
+ * image data.
+ *
+ * @return VkFormat The format of the images in the swapchain.
+ */
+VkFormat ap_vk_swap_getImageFormat(void);
 #endif  // !AP_VK_SWAP_H

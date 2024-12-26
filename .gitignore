@@ -33,3 +33,6 @@ build/
 
 # cmake-generated files
 config.h
+
+# GLSL shaders
+*.spv

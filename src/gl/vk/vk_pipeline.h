@@ -1,0 +1,77 @@
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * vk_pipeline.h
+ * ---------------
+ * Vulkan: Graphics pipeline implementation
+ */
+
+#ifndef AP_VK_PIPELINE_H
+#define AP_VK_PIPELINE_H
+
+// clang-format off
+#include "aperture/prereqs.h"
+#include "aperture/memory/memory.h"
+#include "aperture/error.h"
+#include "gl/vk/vk.h"
+// clang-format on
+
+/**
+ * @brief Initializes the Vulkan pipeline submodule.
+ *
+ * This function initializes the Vulkan pipeline submodule, setting up the
+ * memory allocator for the submodule.
+ *
+ * @param allocator The memory allocator to use for the pipeline submodule.
+ * @return An error code indicating the success or failure of the operation.
+ */
+apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
+
+/**
+ * @brief Creates a Vulkan graphics pipeline.
+ *
+ * This function initializes and creates a Vulkan graphics pipeline using the
+ * specified device, swap chain extent, and swap chain image format.
+ *
+ * @param device The Vulkan device to use for creating the graphics pipeline.
+ * @param swapChainExtent The extent (width and height) of the swap chain
+ * images.
+ * @param swapChainImageFormat The format of the swap chain images.
+ *
+ * @return An error code of type apError indicating the success or failure of
+ * the pipeline creation.
+ */
+apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+                                              VkExtent2D swapChainExtent,
+                                              VkFormat swapChainImageFormat);
+
+/**
+ * @brief Shuts down the Vulkan pipeline.
+ *
+ * This function is responsible for cleaning up and releasing any resources
+ * associated with the Vulkan pipeline for the given device.
+ *
+ * @param device The Vulkan device whose pipeline is to be shut down.
+ */
+void ap_vk_pipeline_shutDown(VkDevice device);
+
+#endif  // !AP_VK_PIPELINE_H

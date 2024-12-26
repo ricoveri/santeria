@@ -7,11 +7,14 @@
     "cmake.configureArgs": [
         "-DCMAKE_TOOLCHAIN_FILE=${workspaceFolder}/vcpkg/scripts/buildsystems/vcpkg.cmake"
     ],
+    "cmake.debugConfig": {
+        "cwd": "${workspaceFolder}"
+    },
     "search.exclude": {
         "**/build": true,
         "**/vcpkg": true,
     },
     "clangd.arguments": [
         "--header-insertion=never",
-    ]
+    ],
 }

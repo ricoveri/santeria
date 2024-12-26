@@ -117,10 +117,6 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     VkPhysicalDevice device, VkSurfaceKHR surface) {
     // query the swapchain support details
     // -----------------------------------
-    // FIXME: something tells me that this data is gonna be used later
-    // to create the actual swapchain. At the moment, we're just checking
-    // if the device supports the swapchain and getting rid of the data
-    // apVkSwapChainSupportDetails details;
     apVkSwapChainSupportDetails* details = NULL;
     apError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
     if (err != AP_OK) {

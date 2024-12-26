@@ -435,6 +435,8 @@ apError ap_vk_init(apVkInitParams* params) {
     AP_ASSERT(params->wsurf_allocator);
     AP_ASSERT(params->swap_allocator);
     AP_ASSERT(params->dev_allocator);
+    AP_ASSERT(params->pipeline_allocator);
+    AP_ASSERT(params->shader_allocator);
 
     apError err = AP_OK;
 
@@ -471,6 +473,18 @@ apError ap_vk_init(apVkInitParams* params) {
 
     err = ap_vk_dev_init(
         params->dev_allocator);  // Initialize Vulkan device submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    err = ap_vk_pipeline_init(
+        params->pipeline_allocator);  // Initialize Vulkan pipeline submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    err = ap_vk_shader_init(
+        params->shader_allocator);  // Initialize Vulkan shader submodule
     if (err != AP_OK) {
         return err;
     }
@@ -522,12 +536,19 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Get handles to the physical and logical devices
+    // as well as the graphics and presentation queue family indices
+    // as they will be needed by other submodules along the road
+    VkPhysicalDevice pdev = ap_vk_dev_getPhysicalDevice();  // physical device
+    VkDevice ldev = ap_vk_dev_getLogicalDevice();           // logical device
+    apUInt32 qfam_gfx_idx =
+        ap_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
+    apUInt32 qfam_pres_idx =
+        ap_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
+                                                      // family index
+
     // Step #6: Create the swapchain
     // --------------------------
-    VkPhysicalDevice pdev = ap_vk_dev_getPhysicalDevice();
-    VkDevice ldev = ap_vk_dev_getLogicalDevice();
-    apUInt32 qfam_gfx_idx = ap_vk_dev_getGraphicsQueueFamilyIndex();
-    apUInt32 qfam_pres_idx = ap_vk_dev_getPresentationQueueFamilyIndex();
     err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
         .ctx = params->gfx_ctx,
         .physicalDevice = pdev,
@@ -540,9 +561,23 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Get the extent of the swapchain
+    VkExtent2D swapChainExtent = ap_vk_swap_getExtent();
+
+    // Get the image format of the swapchain
+    VkFormat swapChainImageFormat = ap_vk_swap_getImageFormat();
+
     // Step #7: Create the image views
     // --------------------------
     err = ap_vk_swap_createImageViews(ldev);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Step #8: Create the graphics pipeline
+    // --------------------------
+    err = ap_vk_pipeline_createGraphicsPipeline(ldev, swapChainExtent,
+                                                swapChainImageFormat);
     if (err != AP_OK) {
         return err;
     }
@@ -557,6 +592,8 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
+    ap_vk_pipeline_shutDown(
+        ap_vk_dev_getLogicalDevice());  // Shutdown Vulkan pipeline submodule
     ap_vk_swap_shutDown(
         ap_vk_dev_getLogicalDevice());    // Shutdown Vulkan swapchain submodule
     ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule

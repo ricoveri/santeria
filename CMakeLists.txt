@@ -105,6 +105,12 @@ Aperture_SetCompilerFlags(${APERTURE_LIB_NAME})
 # Include directories
 target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
 
+# GLSL shaders: Vulkan
+# ###########################
+# Ensure shaders are compiled before building the executable
+add_subdirectory(src/gl/vk/shaders)
+add_dependencies(${APERTURE_LIB_NAME} compile_shaders)
+
 # Libraries and dependencies
 target_link_libraries(
     ${APERTURE_LIB_NAME} PRIVATE SDL3::SDL3 xxHash::xxhash Vulkan::Vulkan)
