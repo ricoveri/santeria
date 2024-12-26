@@ -32,6 +32,8 @@
 
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
+static VkPipelineLayout g_vk_pipeline_layout =
+    VK_NULL_HANDLE;  // pipeline layout
 
 // FIXME: doc me
 static struct {
@@ -98,7 +100,8 @@ static apError ap_vk_pipeline_createShaderModule(
 }
 
 // ---------------------------------------------------------
-apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
+apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+                                              VkExtent2D swapChainExtent) {
     AP_ASSERT(g_vk_pipeline_init);
     AP_ASSERT(g_vk_pipeline_allocator);
 
@@ -183,11 +186,187 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
     fragShaderStageInfo.module = g_vk_pipeline_shader_info.frag_module;
     fragShaderStageInfo.pName = "main";  // entry point of the shader
 
+    // FIXME: doc me
     // apparently, we need to create an array of VkPipelineShaderStageCreateInfo
     // structures to pass them to the
     // VkGraphicsPipelineCreateInfo::pStages field
-    VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo,
-                                                      fragShaderStageInfo};
+    // FIXME: enable me later
+    // VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo,
+    //                                                   fragShaderStageInfo};
+
+    // 4. Dynamic state creation
+    // --------------------------------
+    // We need to specify the dynamic states that we'll be using with the
+    // pipeline. This is done by creating a VkPipelineDynamicStateCreateInfo
+    // structure and passing it to the
+    // VkGraphicsPipelineCreateInfo::pDynamicState field.
+    // While most of the pipeline state needs to be baked into the pipeline
+    // state, a limited amount of the state can actually be changed without
+    // recreating the pipeline at draw time.
+    // This will allow us to change the viewport size dynamically.
+    VkDynamicState dynamicStates[] = {VK_DYNAMIC_STATE_VIEWPORT,
+                                      VK_DYNAMIC_STATE_SCISSOR};
+
+    VkPipelineDynamicStateCreateInfo dynamicState = {0};
+    dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    dynamicState.dynamicStateCount = 2;
+    dynamicState.pDynamicStates = dynamicStates;
+
+    // 5. Vertex input set up
+    // --------------------------------
+    // The next step is to specify the format of the vertex data that will be
+    // passed to the vertex shader. This is done through the
+    // VkPipelineVertexInputStateCreateInfo structure.
+
+    VkPipelineVertexInputStateCreateInfo vertexInputInfo = {0};
+    vertexInputInfo.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    vertexInputInfo.vertexBindingDescriptionCount = 0;
+    vertexInputInfo.pVertexBindingDescriptions = NULL;  // Optional
+    vertexInputInfo.vertexAttributeDescriptionCount = 0;
+    vertexInputInfo.pVertexAttributeDescriptions = NULL;  // Optional
+
+    // 6. Input assembly set up
+    // --------------------------------
+    // The next step is to specify what kind of geometry will be drawn from the
+    // vertices and if primitive restart should be enabled. This is specified in
+    // the VkPipelineInputAssemblyStateCreateInfo structure.
+
+    VkPipelineInputAssemblyStateCreateInfo inputAssembly = {0};
+    inputAssembly.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    inputAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+    inputAssembly.primitiveRestartEnable = VK_FALSE;
+
+    // 7. Viewport and scissor set up
+    // --------------------------------
+    // The next step is to set up the viewport and scissor rectangle. This is
+    // done through the VkPipelineViewportStateCreateInfo structure.
+
+    // viewport:
+    // --------------------------
+    // This is used to specify the region of the framebuffer that the output
+    // will be rendered to. This is done through the
+    // VkPipelineViewportStateCreateInfo
+    VkViewport viewport = {0};
+    viewport.x = 0.0F;
+    viewport.y = 0.0F;
+    viewport.width = (float)swapChainExtent.width;
+    viewport.height = (float)swapChainExtent.height;
+    viewport.minDepth = 0.0F;
+    viewport.maxDepth = 1.0F;
+
+    // scissor rectangle:
+    // --------------------------
+    // This is used to specify the region of the framebuffer that the output
+    // will be rendered to. This is done through the
+    // VkPipelineViewportStateCreateInfo
+    VkRect2D scissor = {0};
+    scissor.offset.x = 0;
+    scissor.offset.y = 0;
+    scissor.extent = swapChainExtent;
+
+    VkPipelineViewportStateCreateInfo viewportState = {0};
+    viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    viewportState.viewportCount = 1;
+    viewportState.scissorCount = 1;
+
+    // 8. Rasterizer set up
+    // --------------------------------
+    // The next step is to set up the rasterizer. This is done through the
+    // VkPipelineRasterizationStateCreateInfo structure.
+
+    VkPipelineRasterizationStateCreateInfo rasterizer = {0};
+    rasterizer.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    rasterizer.depthClampEnable = VK_FALSE;
+    rasterizer.rasterizerDiscardEnable = VK_FALSE;
+    // The polygonMode determines how fragments are generated for geometry.
+    rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
+    rasterizer.lineWidth = 1.0F;
+    // The cullMode variable determines the type of face culling to use.
+    rasterizer.cullMode = VK_CULL_MODE_BACK_BIT;
+    rasterizer.frontFace = VK_FRONT_FACE_CLOCKWISE;
+
+    // The depthBiasEnable variable determines whether to add a constant value
+    // to the depth of a fragment.
+    rasterizer.depthBiasEnable = VK_FALSE;
+    rasterizer.depthBiasConstantFactor = 0.0F;  // Optional
+    rasterizer.depthBiasClamp = 0.0F;           // Optional
+    rasterizer.depthBiasSlopeFactor = 0.0F;     // Optional
+
+    // 9. Multisampling set up (Anti-aliasing)
+    // --------------------------------
+    // The next step is to set up multisampling. This is done through the
+    // VkPipelineMultisampleStateCreateInfo structure.
+    // Multisampling is one of the ways to perform anti-aliasing.
+    // It works by combining the fragment shader results of multiple polygons
+    // that rasterize to the same pixel.
+
+    VkPipelineMultisampleStateCreateInfo multisampling = {0};
+    multisampling.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    multisampling.sampleShadingEnable = VK_FALSE;
+    multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    multisampling.minSampleShading = 1.0F;           // Optional
+    multisampling.pSampleMask = NULL;                // Optional
+    multisampling.alphaToCoverageEnable = VK_FALSE;  // Optional
+    multisampling.alphaToOneEnable = VK_FALSE;       // Optional
+
+    // 10. Color blending set up
+    // --------------------------------
+    // The next step is to set up color blending. This is done through the
+    // VkPipelineColorBlendAttachmentState structure.
+    // Color blending determines how the new color is combined with the old
+    // color in the framebuffer.
+
+    VkPipelineColorBlendAttachmentState colorBlendAttachment = {0};
+    colorBlendAttachment.colorWriteMask =
+        VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    colorBlendAttachment.blendEnable = VK_FALSE;
+    colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;  // Optional
+    colorBlendAttachment.dstColorBlendFactor =
+        VK_BLEND_FACTOR_ZERO;                                        // Optional
+    colorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;             // Optional
+    colorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;  // Optional
+    colorBlendAttachment.dstAlphaBlendFactor =
+        VK_BLEND_FACTOR_ZERO;                             // Optional
+    colorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;  // Optional
+
+    VkPipelineColorBlendStateCreateInfo colorBlending = {0};
+    colorBlending.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    colorBlending.logicOpEnable = VK_FALSE;
+    colorBlending.logicOp = VK_LOGIC_OP_COPY;  // Optional
+    colorBlending.attachmentCount = 1;
+    colorBlending.pAttachments = &colorBlendAttachment;
+    colorBlending.blendConstants[0] = 0.0F;  // Optional
+    colorBlending.blendConstants[1] = 0.0F;  // Optional
+    colorBlending.blendConstants[2] = 0.0F;  // Optional
+    colorBlending.blendConstants[3] = 0.0F;  // Optional
+
+    // 10. Pipeline layout
+    // --------------------------------
+    // The next step is to set up the pipeline layout. This is done through the
+    // VkPipelineLayoutCreateInfo structure.
+    // A pipeline layout is a collection of resources that are used in a
+    // pipeline.
+
+    VkPipelineLayoutCreateInfo pipelineLayoutInfo = {0};
+    pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    pipelineLayoutInfo.setLayoutCount = 0;          // Optional
+    pipelineLayoutInfo.pSetLayouts = NULL;          // Optional
+    pipelineLayoutInfo.pushConstantRangeCount = 0;  // Optional
+    pipelineLayoutInfo.pPushConstantRanges = NULL;  // Optional
+
+    if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, NULL,
+                               &g_vk_pipeline_layout) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_CREATE_PIPELINE_LAYOUT,
+                      "vk: failed to create pipeline layout");
+    }
+
+    AP_LOG_DEBUG("vk: pipeline layout created");
 
     AP_LOG_DEBUG("vk: graphics pipeline created successfully");
 
@@ -198,6 +377,11 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
 void ap_vk_pipeline_shutDown(VkDevice device) {
     // Shutdown Vulkan pipeline submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
+
+    // Destroy the pipeline layout
+    if (g_vk_pipeline_layout != VK_NULL_HANDLE) {
+        vkDestroyPipelineLayout(device, g_vk_pipeline_layout, NULL);
+    }
 
     // Destroy the shader modules
     if (g_vk_pipeline_shader_info.vert_module != VK_NULL_HANDLE) {

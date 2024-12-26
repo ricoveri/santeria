@@ -167,6 +167,13 @@ static VkSurfaceFormatKHR ap_vk_swap_chooseSwapSurfaceFormat(
     return availableFormats[0];
 }
 
+// ---------------------------------------------------------
+VkExtent2D ap_vk_swap_getExtent(void) {
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    return g_vk_swapChainInfo.extent;
+}
+
 /**
  * @brief Chooses the swapchain present mode from the available modes.
  *

@@ -561,6 +561,9 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Get the extent of the swapchain
+    VkExtent2D swapChainExtent = ap_vk_swap_getExtent();
+
     // Step #7: Create the image views
     // --------------------------
     err = ap_vk_swap_createImageViews(ldev);
@@ -570,7 +573,7 @@ apError ap_vk_init(apVkInitParams* params) {
 
     // Step #8: Create the graphics pipeline
     // --------------------------
-    err = ap_vk_pipeline_createGraphicsPipeline(ldev);
+    err = ap_vk_pipeline_createGraphicsPipeline(ldev, swapChainExtent);
     if (err != AP_OK) {
         return err;
     }

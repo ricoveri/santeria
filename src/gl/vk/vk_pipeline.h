@@ -47,7 +47,8 @@
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
 
 // FIXME: doc me
-apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device);
+apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+                                              VkExtent2D swapChainExtent);
 
 /**
  * @brief Shuts down the Vulkan pipeline.

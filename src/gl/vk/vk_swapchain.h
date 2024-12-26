@@ -143,4 +143,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
  * operation.
  */
 apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
+
+// FIXME: doc me
+VkExtent2D ap_vk_swap_getExtent(void);
 #endif  // !AP_VK_SWAP_H
