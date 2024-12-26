@@ -42,24 +42,6 @@
  *
  * This structure holds various memory allocators and a graphics context
  * required for initializing Vulkan components.
- *
- * @var apVkInitParams::core_allocator
- * Core memory module allocator.
- *
- * @var apVkInitParams::wsurf_allocator
- * Window surface submodule memory allocator.
- *
- * @var apVkInitParams::layer_allocator
- * Layer submodule memory allocator.
- *
- * @var apVkInitParams::ext_allocator
- * Extension submodule memory allocator.
- *
- * @var apVkInitParams::dev_allocator
- * Device submodule memory allocator.
- *
- * @var apVkInitParams::gfx_ctx
- * Graphics context.
  */
 typedef struct apVkInitParams {
     apMemoryAllocator* core_allocator;  // core memory module allocator
@@ -72,7 +54,8 @@ typedef struct apVkInitParams {
     apMemoryAllocator*
         pipeline_allocator;               // pipeline submodule memory allocator
     apMemoryAllocator* shader_allocator;  // shader submodule memory allocator
-    apGfxCtx* gfx_ctx;                    // graphics context from PAL
+    apMemoryAllocator* command_allocator;  // command submodule memory allocator
+    apGfxCtx* gfx_ctx;                     // graphics context from PAL
 } apVkInitParams;
 
 apError ap_vk_init(apVkInitParams* params);

@@ -437,6 +437,7 @@ apError ap_vk_init(apVkInitParams* params) {
     AP_ASSERT(params->dev_allocator);
     AP_ASSERT(params->pipeline_allocator);
     AP_ASSERT(params->shader_allocator);
+    AP_ASSERT(params->command_allocator);
 
     apError err = AP_OK;
 
@@ -485,6 +486,12 @@ apError ap_vk_init(apVkInitParams* params) {
 
     err = ap_vk_shader_init(
         params->shader_allocator);  // Initialize Vulkan shader submodule
+    if (err != AP_OK) {
+        return err;
+    }
+
+    err = ap_vk_command_init(
+        params->command_allocator);  // Initialize Vulkan command submodule
     if (err != AP_OK) {
         return err;
     }
@@ -603,6 +610,20 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
+    // Step #10: Create a command pool for the graphics queue family
+    // --------------------------
+    err = ap_vk_command_createCommandPool(ldev, qfam_gfx_idx);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Step 11: Create the command buffers
+    // --------------------------
+    err = ap_vk_command_createCommandBuffer(ldev);
+    if (err != AP_OK) {
+        return err;
+    }
+
     AP_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
@@ -613,6 +634,8 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
+    ap_vk_command_shutDown();  // Shutdown Vulkan command submodule
+    ap_vk_shader_shutDown();   // Shutdown Vulkan shader submodule
     ap_vk_pipeline_shutDown(
         ap_vk_dev_getLogicalDevice());  // Shutdown Vulkan pipeline submodule
     ap_vk_swap_shutDown(
