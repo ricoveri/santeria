@@ -165,6 +165,30 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device) {
     // VkPipelineShaderStageCreateInfo structures as part of the actual pipeline
     // creation process.
 
+    // Vertex shader stage
+    // --------------------------
+    VkPipelineShaderStageCreateInfo vertShaderStageInfo = {0};
+    vertShaderStageInfo.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    vertShaderStageInfo.stage = VK_SHADER_STAGE_VERTEX_BIT;
+    vertShaderStageInfo.module = g_vk_pipeline_shader_info.vert_module;
+    vertShaderStageInfo.pName = "main";  // entry point of the shader
+
+    // Fragment shader stage
+    // --------------------------
+    VkPipelineShaderStageCreateInfo fragShaderStageInfo = {0};
+    fragShaderStageInfo.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    fragShaderStageInfo.stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    fragShaderStageInfo.module = g_vk_pipeline_shader_info.frag_module;
+    fragShaderStageInfo.pName = "main";  // entry point of the shader
+
+    // apparently, we need to create an array of VkPipelineShaderStageCreateInfo
+    // structures to pass them to the
+    // VkGraphicsPipelineCreateInfo::pStages field
+    VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo,
+                                                      fragShaderStageInfo};
+
     AP_LOG_DEBUG("vk: graphics pipeline created successfully");
 
     return AP_OK;
