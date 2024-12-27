@@ -50,6 +50,7 @@ typedef struct {
     VkExtent2D swapChainExtent;            // The extent of the swap chain
     VkFramebuffer* swapChainFramebuffers;  // The swap chain framebuffers
     VkPipeline graphicsPipeline;           // The graphics pipeline to use
+    VkCommandBuffer commandBuffer;         // The command buffer to record into
 } apVkRecordCommandBufferParams;
 
 /**
@@ -97,10 +98,12 @@ apError ap_vk_command_createCommandPool(VkDevice device,
  *
  * @param device The Vulkan device for which the command buffer is to be
  * created.
+ * @param commandBuffer A pointer to a VkCommandBuffer where the created command
  * @return Returns an apError code indicating the success or failure of the
  * command buffer creation.
  */
-apError ap_vk_command_createCommandBuffer(VkDevice device);
+apError ap_vk_command_createCommandBuffer(VkDevice device,
+                                          VkCommandBuffer* commandBuffer);
 
 /**
  * @brief Records a command buffer with the specified parameters.
@@ -115,6 +118,6 @@ apError ap_vk_command_createCommandBuffer(VkDevice device);
  * FIXME: This function is likely very short-lived
  */
 apError ap_vk_command_recordCommandBuffer(
-    const apVkRecordCommandBufferParams* params);
+    apVkRecordCommandBufferParams* params);
 
 #endif  // !AP_VK_COMMAND_H

@@ -76,18 +76,12 @@ int main(void) {
         }
 
         // render a triangle
-        // FIXME: could be like this
-        // ap_gl_begin();
-        // ap_gl_vertex2f(-0.5f, -0.5f);
-        // ap_gl_vertex2f(0.5f, -0.5f);
-        // ap_gl_vertex2f(0.0f, 0.5f);
-        // ap_gl_end();
-
-        // or like this
-        // ap_gl_drawTriangle(-0.5F, -0.5F, 0.5F, -0.5F, 0.0F, 0.5F);
-
-        // Swap the buffers.
-        // ap_gl_swap();
+        // FIXME: at the moment of writing this, the triangle is
+        // being rendered within the Vulkan graphics pipeline.
+        // There's much work left to do here, but this is a good
+        // starting point.
+        // In any case, we need to render a frame here.
+        ap_gl_renderOneFrame();
     }
 
     // Shutdown the platform abstraction layer.

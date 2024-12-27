@@ -747,7 +747,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
         VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_LOGICAL_DEVICE,
+        AP_RETURN_ERR(AP_ERR_VK_LOGICAL_DEVICE_CREATE,
                       "vk: failed to create logical device");
     }
 
