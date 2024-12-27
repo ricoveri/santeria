@@ -111,8 +111,8 @@ typedef enum {
     AP_ERR_VK_SWAPCHAIN_CREATE,               // Failed to create a swap chain
     AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,  // Failed to create framebuffers
     AP_ERR_VK_IMAGE_VIEW_CREATE,              // Failed to create image views
-    AP_ERR_VK_CREATE_SHADER_MODULE,        // Failed to create a shader module
-    AP_ERR_VK_CREATE_PIPELINE_LAYOUT,      // Failed to create a pipeline layout
+    AP_ERR_VK_SHADER_MODULE_CREATE,        // Failed to create a shader module
+    AP_ERR_VK_PIPELINE_LAYOUT_CREATE,      // Failed to create a pipeline layout
     AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,  // Failed to create a render pass
     AP_ERR_VK_PIPELINE_CREATE,           // Failed to create a graphics pipeline
     AP_ERR_VK_COMMAND_POOL_CREATE,       // Failed to create a command pool

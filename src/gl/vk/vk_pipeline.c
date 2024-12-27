@@ -124,7 +124,7 @@ static apError ap_vk_pipeline_createShaderModule(
 
     if (vkCreateShaderModule(params->device, &createInfo, NULL,
                              params->shaderModule) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_CREATE_SHADER_MODULE,
+        AP_RETURN_ERR(AP_ERR_VK_SHADER_MODULE_CREATE,
                       "vk: failed to create shader module");
     }
 
@@ -516,7 +516,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, NULL,
                                &g_vk_pipeline_layout) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_CREATE_PIPELINE_LAYOUT,
+        AP_RETURN_ERR(AP_ERR_VK_PIPELINE_LAYOUT_CREATE,
                       "vk: failed to create pipeline layout");
     }
     AP_LOG_DEBUG("vk: pipeline layout created");
