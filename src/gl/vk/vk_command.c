@@ -65,6 +65,9 @@ apError ap_vk_command_createCommandPool(VkDevice device,
     poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
     poolInfo.queueFamilyIndex = queueFamilyIndex;
 
+    AP_LOG_DEBUG("vk: creating command pool, queue family index: %d",
+                 queueFamilyIndex);
+
     // Create the command pool
     if (vkCreateCommandPool(device, &poolInfo, NULL, &g_vk_command_pool) !=
         VK_SUCCESS) {
@@ -95,7 +98,7 @@ apError ap_vk_command_createCommandBuffer(VkDevice device) {
                       "vk: failed to allocate command buffer");
     }
 
-    AP_LOG_DEBUG("vk: command buffer created successfully");
+    AP_LOG_DEBUG("vk: command buffer allocated successfully");
 
     return AP_OK;
 }
