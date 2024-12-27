@@ -195,12 +195,53 @@ static apError ap_vk_pipeline_createRenderPass(VkDevice device,
     // 3. Create the render pass
     // --------------------------------
 
+    // This comes straight from the Vulkan tutorial:
+    //
+    // Remember that the subpasses in a render pass automatically take care of
+    // image layout transitions. These transitions are controlled by subpass
+    // dependencies, which specify memory and execution dependencies between
+    // subpasses. We have only a single subpass right now, but the operations
+    // right before and right after this subpass also count as implicit
+    // "subpasses".
+    //
+    // There are two built-in dependencies that take care of the transition at
+    // the start of the render pass and at the end of the render pass, but the
+    // former does not occur at the right time. It assumes that the transition
+    // occurs at the start of the pipeline, but we haven't acquired the image
+    // yet at that point! There are two ways to deal with this problem. We could
+    // change the waitStages for the imageAvailableSemaphore to
+    // VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT to ensure that the render passes don't
+    // begin until the image is available, or we can make the render pass wait
+    // for the VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT stage. I've decided
+    // to go with the second option here, because it's a good excuse to have a
+    // look at subpass dependencies and how they work.
+    //
+    VkSubpassDependency dependency = {0};
+
+    // The first two fields specify the indices of the dependency and the
+    // dependent subpass.
+    dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+    dependency.dstSubpass = 0;
+
+    // The next two fields specify the operations to wait on and the stages
+    // in which these operations occur. We need to wait for the swap chain
+    // to finish reading from the image before we can access it.
+    dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    dependency.srcAccessMask = 0;
+
+    // The operations that should wait on this are in the color attachment
+    // stage and involve the color attachment of the framebuffer
+    dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
     VkRenderPassCreateInfo renderPassInfo = {0};
     renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
     renderPassInfo.attachmentCount = 1;
     renderPassInfo.pAttachments = &colorAttachment;
     renderPassInfo.subpassCount = 1;
     renderPassInfo.pSubpasses = &subpass;
+    renderPassInfo.dependencyCount = 1;
+    renderPassInfo.pDependencies = &dependency;
 
     if (vkCreateRenderPass(device, &renderPassInfo, NULL, renderPass) !=
         VK_SUCCESS) {
@@ -669,4 +710,25 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
 
     // Reset initialized flag
     g_vk_pipeline_init = false;
+}
+
+// ---------------------------------------------------------
+VkPipeline ap_vk_pipeline_getGraphicsPipeline(void) {
+    AP_ASSERT(g_vk_pipeline_init);
+    AP_ASSERT(g_vk_pipeline != VK_NULL_HANDLE);
+    return g_vk_pipeline;
+}
+
+// ---------------------------------------------------------
+VkRenderPass ap_vk_pipeline_getRenderPass(void) {
+    AP_ASSERT(g_vk_pipeline_init);
+    AP_ASSERT(g_vk_pipeline_render != VK_NULL_HANDLE);
+    return g_vk_pipeline_render;
+}
+
+// ---------------------------------------------------------
+VkFramebuffer* ap_vk_pipeline_getFramebuffers(void) {
+    AP_ASSERT(g_vk_pipeline_init);
+    AP_ASSERT(g_vk_pipeline_framebuffers);
+    return g_vk_pipeline_framebuffers;
 }
