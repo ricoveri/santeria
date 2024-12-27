@@ -112,6 +112,7 @@ apError ap_vk_command_createCommandBuffer(VkDevice device);
  *               contains the parameters for recording the command buffer.
  *
  * @return An `apError` code indicating the success or failure of the operation.
+ * FIXME: This function is likely very short-lived
  */
 apError ap_vk_command_recordCommandBuffer(
     const apVkRecordCommandBufferParams* params);
