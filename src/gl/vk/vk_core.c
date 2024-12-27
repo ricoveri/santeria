@@ -454,6 +454,9 @@ apError ap_vk_init(apVkInitParams* params) {
     // parameters to each function or having to share global variables
     // --------------------------
     // between submodules.
+    // Initialize Vulkan window surface submodule
+    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
+
     err = ap_vk_layer_init(
         params->layer_allocator);  // Initialize Vulkan layer submodule
     if (err != AP_OK) {
@@ -522,7 +525,6 @@ apError ap_vk_init(apVkInitParams* params) {
 
     // Step #3: Set up the window surface
     // --------------------------
-    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
     err = ap_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
     if (err != AP_OK) {
         return err;
@@ -634,8 +636,9 @@ void ap_vk_shutDown(void) {
     AP_LOG_INFO("vk: shutting down Vulkan");
 
     // Shutdown Vulkan submodules
-    ap_vk_command_shutDown();  // Shutdown Vulkan command submodule
-    ap_vk_shader_shutDown();   // Shutdown Vulkan shader submodule
+    ap_vk_command_shutDown(
+        ap_vk_dev_getLogicalDevice());  // Shutdown Vulkan command submodule
+    ap_vk_shader_shutDown();            // Shutdown Vulkan shader submodule
     ap_vk_pipeline_shutDown(
         ap_vk_dev_getLogicalDevice());  // Shutdown Vulkan pipeline submodule
     ap_vk_swap_shutDown(
