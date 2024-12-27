@@ -170,14 +170,13 @@ apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_command_shutDown(void) {
+void ap_vk_command_shutDown(VkDevice device) {
     // Shutdown Vulkan command buffer submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
 
     // Destroy the command pool
     if (g_vk_command_pool != VK_NULL_HANDLE) {
-        vkDestroyCommandPool(ap_vk_dev_getLogicalDevice(), g_vk_command_pool,
-                             NULL);
+        vkDestroyCommandPool(device, g_vk_command_pool, NULL);
         g_vk_command_pool = VK_NULL_HANDLE;
     }
 

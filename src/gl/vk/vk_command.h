@@ -68,10 +68,12 @@ apError ap_vk_command_init(apMemoryAllocator* allocator);
 /**
  * @brief Shuts down the Vulkan command buffer submodule.
  *
- * This function shuts down the Vulkan command buffer submodule by resetting the
- * memory allocator and the initialization flag.
+ * @param device The Vulkan device to shut down the command buffer submodule
+ *
+ * for. This function shuts down the Vulkan command buffer submodule by
+ * resetting the memory allocator and the initialization flag.
  */
-void ap_vk_command_shutDown(void);
+void ap_vk_command_shutDown(VkDevice device);
 
 /**
  * @brief Creates a Vulkan command pool.
