@@ -135,11 +135,15 @@ apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
                       "vk: failed to begin recording command buffer");
     }
 
+    // Begin the render pass
+    // Drawing starts by beginning the render pass with vkCmdBeginRenderPass
     VkRenderPassBeginInfo renderPassInfo = {0};
     renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     renderPassInfo.renderPass = params->renderPass;
     renderPassInfo.framebuffer =
         params->swapChainFramebuffers[params->imageIndex];
+
+    // The next two parameters define the size of the render area.
     renderPassInfo.renderArea.offset.x = 0;
     renderPassInfo.renderArea.offset.y = 0;
     renderPassInfo.renderArea.extent = params->swapChainExtent;
@@ -148,7 +152,6 @@ apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     renderPassInfo.clearValueCount = 1;
     renderPassInfo.pClearValues = &clearColor;
 
-    // Begin the render pass
     vkCmdBeginRenderPass(g_vk_command_buffer, &renderPassInfo,
                          VK_SUBPASS_CONTENTS_INLINE);
 
