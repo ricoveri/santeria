@@ -125,6 +125,8 @@ apError ap_gl_init(apGLInitParams* params) {
             params->allocator,  // pipeline submodule memory allocator
         .shader_allocator =
             params->allocator,  // shader submodule memory allocator
+        .command_allocator =
+            params->allocator,  // command submodule memory allocator
     });
     if (err != AP_OK) {
         return err;

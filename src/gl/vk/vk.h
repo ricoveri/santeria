@@ -67,4 +67,7 @@
 // Shader management
 #include "gl/vk/vk_shader.h"
 
+// Command buffer management
+#include "gl/vk/vk_command.h"
+
 #endif  // AP_VK_H
