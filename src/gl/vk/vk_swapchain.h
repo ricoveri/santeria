@@ -186,4 +186,14 @@ apUInt32 ap_vk_swap_getImageCount(void);
  */
 VkImageView* ap_vk_swap_getImageViews(void);
 
+/**
+ * @brief Retrieves the Vulkan swapchain.
+ *
+ * This function returns the Vulkan swapchain handle (VkSwapchainKHR)
+ * that is currently in use.
+ *
+ * @return VkSwapchainKHR The handle to the Vulkan swapchain.
+ */
+VkSwapchainKHR ap_vk_swap_getSwapChain(void);
+
 #endif  // !AP_VK_SWAP_H

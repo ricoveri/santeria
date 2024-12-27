@@ -534,6 +534,7 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
 apUInt32 ap_vk_swap_getImageCount(void) {
     AP_ASSERT(g_vk_swap_init);
     AP_ASSERT(g_vk_swap_allocator);
+    AP_ASSERT(g_vk_swapChainInfo.imageCount > 0);
     return g_vk_swapChainInfo.imageCount;
 }
 
@@ -541,5 +542,14 @@ apUInt32 ap_vk_swap_getImageCount(void) {
 VkImageView* ap_vk_swap_getImageViews(void) {
     AP_ASSERT(g_vk_swap_init);
     AP_ASSERT(g_vk_swap_allocator);
+    AP_ASSERT(g_vk_swapChainInfo.imageViews != VK_NULL_HANDLE);
     return g_vk_swapChainInfo.imageViews;
+}
+
+// ---------------------------------------------------------
+VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
+    return g_vk_swapChainInfo.swapChain;
 }
