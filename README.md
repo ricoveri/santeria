@@ -208,9 +208,10 @@ Status: `done`
 
 ## Refactors
 
-- Tidy up all header includes []
-  - Investigate how to best organize headers in C
-    - Reorganize them so that source files have as little indirection as possible
+- Tidy up renderer source files []
+  - Tidy up all header includes []
+    - Investigate how to best organize headers in C
+      - Reorganize them so that source files have as little indirection as possible
 - Rename all globals to be named like g\_\* []
 
 ## Renderer

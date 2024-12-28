@@ -1,4 +1,4 @@
-# Platform Abstraction Layer (PAL)
+# Memory management
 
 ## Overview
 
