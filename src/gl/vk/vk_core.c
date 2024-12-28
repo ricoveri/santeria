@@ -816,10 +816,14 @@ void ap_vk_shutDown(void) {
 // ---------------------------------------------------------
 void ap_vk_drawOneFrame(void) {
     // Note: This function is called every frame to draw the scene
+
     // Note: consider caching the following handles to avoid calling the
     // functions every frame
     // I'm not optimizing this since one man once said:
     // "Premature optimization is the root of all evil"
+
+    // Note: this function likely will be short-lived, as I don't know
+    // know if this is the way rendering is going to be in this engine
 
     // Logical device
     VkDevice device = ap_vk_dev_getLogicalDevice();
