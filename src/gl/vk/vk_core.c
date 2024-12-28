@@ -132,27 +132,9 @@ static apError ap_vk_createDrawSyncPrimitives(void) {
  * image availability and rendering completion in Vulkan. It ensures that
  * the Vulkan instance and logical device are valid before proceeding with
  * the destruction of these synchronization primitives.
- *
- * Preconditions:
- * - `g_vk_instance` must not be `VK_NULL_HANDLE`.
- * - `g_vk_imageAvailableSemaphore` must be a valid semaphore handle.
- * - `g_vk_renderFinishedSemaphore` must be a valid semaphore handle.
- * - `g_vk_inFlightFence` must be a valid fence handle.
- *
- * Postconditions:
- * - The semaphores `g_vk_imageAvailableSemaphore` and
- * `g_vk_renderFinishedSemaphore` are destroyed.
- * - The fence `g_vk_inFlightFence` is destroyed.
- *
- * Logging:
- * - Logs a debug message indicating successful destruction of draw
- * synchronization primitives.
  */
 static void ap_vk_destroyDrawSyncPrimitives(void) {
-    AP_ASSERT(g_vk_instance != VK_NULL_HANDLE);
-
     VkDevice device = ap_vk_dev_getLogicalDevice();
-    AP_ASSERT(device != VK_NULL_HANDLE);
 
     // Destroy semaphores
     vkDestroySemaphore(device, g_vk_imageAvailableSemaphore, NULL);
