@@ -105,6 +105,11 @@ apError ap_vk_command_createCommandPool(VkDevice device,
 apError ap_vk_command_createCommandBuffer(VkDevice device,
                                           VkCommandBuffer* commandBuffer);
 
+// FIXME: This function is likely very short-lived
+// FIXME: it is used to record commands that will be executed by the GPU
+// but I don't know at the time of writing whether recording command
+// buffers will be done in a more generic way like this one or whether
+// there will be more specific functions for recording specific commands
 /**
  * @brief Records a command buffer with the specified parameters.
  *
@@ -115,7 +120,6 @@ apError ap_vk_command_createCommandBuffer(VkDevice device,
  *               contains the parameters for recording the command buffer.
  *
  * @return An `apError` code indicating the success or failure of the operation.
- * FIXME: This function is likely very short-lived
  */
 apError ap_vk_command_recordCommandBuffer(
     apVkRecordCommandBufferParams* params);
