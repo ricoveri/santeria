@@ -23,6 +23,9 @@
  * vk_window_surface.h
  * ---------------
  * Vulkan: Window surface management
+ * ---------------
+ * Ownership:
+ * - A Vulkan window surface
  */
 
 #ifndef AP_VK_WSURF_H

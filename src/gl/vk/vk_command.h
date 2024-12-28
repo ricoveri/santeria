@@ -23,6 +23,9 @@
  * vk_command.h
  * ---------------
  * Vulkan: Command buffer management
+ * ---------------
+ * Ownership:
+ * - A Vulkan command pool
  */
 
 #ifndef AP_VK_COMMAND_H

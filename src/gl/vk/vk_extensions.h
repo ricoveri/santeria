@@ -23,6 +23,9 @@
  * vk_extensions.h
  * ---------------
  * Vulkan: Extension configuration and management
+ * ---------------
+ * Ownership:
+ * - A list of all enabled Vulkan extensions
  */
 
 #ifndef AP_VK_EXT_H

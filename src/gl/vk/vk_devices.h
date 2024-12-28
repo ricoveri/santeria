@@ -23,6 +23,12 @@
  * vk_devices.h
  * ---------------
  * Vulkan: Device configuration and management
+ * ---------------
+ * Ownership:
+ * - The physical device
+ * - The logical device
+ * - The graphics queue
+ * - The presentation queue
  */
 
 #ifndef AP_VK_DEV_H

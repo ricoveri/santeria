@@ -23,6 +23,13 @@
  * vk_core.h
  * ---------------
  * Vulkan: Core functions
+ * ---------------
+ * Ownership
+ * - The Vulkan instance
+ * - The debug messenger
+ * - Draw synchronization primitives (FIXME: subject to change)
+ * - Draw command buffer (FIXME: subject to change)
+ * ---------------
  */
 
 #ifndef AP_VK_CORE_H

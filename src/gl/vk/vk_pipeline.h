@@ -23,6 +23,12 @@
  * vk_pipeline.h
  * ---------------
  * Vulkan: Graphics pipeline implementation
+ * ---------------
+ * Ownership:
+ * - A Vulkan graphics pipeline
+ * - A vulkan pipeline layout
+ * - A Vulkan render pass
+ * - A collection of Vulkan framebuffers
  */
 
 #ifndef AP_VK_PIPELINE_H
