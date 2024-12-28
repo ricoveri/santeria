@@ -32,7 +32,7 @@
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_gfx.h"
-#include "gl/vk/vk_core.h"
+#include "gl/vk/vk.h"
 // clang-format on
 
 static apGfxCtx* g_gl_ctx = NULL;                 // graphics context
@@ -149,3 +149,6 @@ void ap_gl_shutDown(void) {
     // Reset the allocator
     g_gl_allocator = NULL;
 }
+
+// ---------------------------------------------------------
+void ap_gl_renderOneFrame(void) { ap_vk_drawOneFrame(); }

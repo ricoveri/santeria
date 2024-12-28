@@ -41,6 +41,111 @@ static VkDebugUtilsMessengerEXT g_vk_debugMessenger = VK_NULL_HANDLE;
 // Memory allocator
 static apMemoryAllocator* g_vk_allocator = NULL;
 
+// Drawing synchronization primitives
+// -------------------------------
+// We'll need one semaphore to signal that an image has been acquired from
+// the swapchain and is ready for rendering, another one to signal that
+// rendering has finished and presentation can happen, and a fence to make
+// sure only one frame is rendering at a time.
+
+// this semaphore is signaled when an image has been acquired from the swapchain
+static VkSemaphore g_vk_imageAvailableSemaphore = VK_NULL_HANDLE;
+
+// this semaphore is signaled when rendering has finished and presentation can
+// happen
+static VkSemaphore g_vk_renderFinishedSemaphore = VK_NULL_HANDLE;
+
+// this fence is used to make sure only one frame is rendering at a time
+static VkFence g_vk_inFlightFence = VK_NULL_HANDLE;
+
+// Command buffer used for drawing
+// NOTE: I'm not entirely sure if this is going to be the
+// way rendering is going to be in this engine, we'll see about it
+static VkCommandBuffer g_vk_drawCommandBuffer = VK_NULL_HANDLE;
+
+/**
+ * @brief Creates synchronization primitives for Vulkan drawing operations.
+ *
+ * This function creates semaphores and a fence to synchronize rendering and
+ * presentation in a Vulkan application. It ensures that only one frame is
+ * rendered at a time and that rendering and presentation operations are
+ * properly synchronized.
+ *
+ * @return apError Returns AP_OK on success, or an appropriate error code on
+ * failure.
+ *
+ * @note This function asserts that the Vulkan instance and logical device are
+ * valid. It also initializes the semaphores and fence in the signaled state to
+ * prevent the first frame from getting stuck.
+ *
+ * @see
+ * https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
+ * @see ap_vk_drawOneFrame
+ */
+static apError ap_vk_createDrawSyncPrimitives(void) {
+    AP_ASSERT(g_vk_instance != VK_NULL_HANDLE);
+
+    // Create semaphores for drawing synchronization
+    // see:
+    // https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
+    // see: ap_vk_drawOneFrame
+
+    VkDevice device = ap_vk_dev_getLogicalDevice();
+    AP_ASSERT(device != VK_NULL_HANDLE);
+
+    // Create semaphores for drawing synchronization
+    // These are used to synchronize rendering and presentation
+    VkSemaphoreCreateInfo semaphoreInfo = {0};
+    semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+    if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
+                          &g_vk_imageAvailableSemaphore) != VK_SUCCESS ||
+        vkCreateSemaphore(device, &semaphoreInfo, NULL,
+                          &g_vk_renderFinishedSemaphore) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                      "vk: error creating semaphores");
+    }
+
+    // Create fence to make sure only one frame is rendering at a time
+    VkFenceCreateInfo fenceInfo = {0};
+    fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+
+    // This will create the fence in the signaled state so that our first
+    // frame won't get stuck waiting for the fence.
+    // see: ap_vk_drawOneFrame
+    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+    if (vkCreateFence(device, &fenceInfo, NULL, &g_vk_inFlightFence) !=
+        VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                      "vk: error creating fence");
+    }
+
+    AP_LOG_DEBUG("vk: draw synchronization primitives created successfully");
+    return AP_OK;
+}
+
+/**
+ * @brief Destroys Vulkan draw synchronization primitives.
+ *
+ * This function destroys the semaphores and fence used for synchronizing
+ * image availability and rendering completion in Vulkan. It ensures that
+ * the Vulkan instance and logical device are valid before proceeding with
+ * the destruction of these synchronization primitives.
+ */
+static void ap_vk_destroyDrawSyncPrimitives(void) {
+    VkDevice device = ap_vk_dev_getLogicalDevice();
+
+    // Destroy semaphores
+    vkDestroySemaphore(device, g_vk_imageAvailableSemaphore, NULL);
+    vkDestroySemaphore(device, g_vk_renderFinishedSemaphore, NULL);
+
+    // Destroy fence
+    vkDestroyFence(device, g_vk_inFlightFence, NULL);
+
+    AP_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
+}
+
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters, bugprone-easily-swappable-parameters)
 //  ---------------------------------------------------------
@@ -219,7 +324,7 @@ static apError ap_vk_setupDebugMessenger(
     VkInstance* instance, VkDebugUtilsMessengerEXT* debugMessenger) {
     AP_LOG_DEBUG("vk: setting up debug messenger");
 
-    VkDebugUtilsMessengerCreateInfoEXT createInfo;
+    VkDebugUtilsMessengerCreateInfoEXT createInfo = {0};
 
     // configure the debug messenger
     // --------------------------
@@ -229,7 +334,7 @@ static apError ap_vk_setupDebugMessenger(
     // --------------------------
     if (ap_vk_createDebugUtilsMessengerEXT(*instance, &createInfo, NULL,
                                            debugMessenger) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_SETUP_DEBUG_MESSENGER,
+        AP_RETURN_ERR(AP_ERR_VK_DEBUG_MESSENGER,
                       "vk: error setting up debug messenger");
     }
 
@@ -403,7 +508,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // Create the Vulkan instance
     VkResult res = vkCreateInstance(&createInfo, NULL, instance);
     if (res != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_FAILED_TO_CREATE_INSTANCE,
+        AP_RETURN_ERR(AP_ERR_VK_INSTANCE_CREATE,
                       "vk: error creating Vulkan instance: %s",
                       string_VkResult(res));
     }
@@ -621,7 +726,14 @@ apError ap_vk_init(apVkInitParams* params) {
 
     // Step 11: Create the command buffers
     // --------------------------
-    err = ap_vk_command_createCommandBuffer(ldev);
+    err = ap_vk_command_createCommandBuffer(ldev, &g_vk_drawCommandBuffer);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Step 12: Create the semaphores and fences
+    // --------------------------
+    err = ap_vk_createDrawSyncPrimitives();
     if (err != AP_OK) {
         return err;
     }
@@ -632,27 +744,45 @@ apError ap_vk_init(apVkInitParams* params) {
 
 // ---------------------------------------------------------
 void ap_vk_shutDown(void) {
+    VkDevice device = ap_vk_dev_getLogicalDevice();
+
     // Shutdown Vulkan
     AP_LOG_INFO("vk: shutting down Vulkan");
 
+    // Wait for the device to finish
+    // --------------------------
+    // This has to be done before destroying the synchronization primitives
+    // because they are used in the drawOneFrame function
+    // Also, this is a good practice to ensure that the device is not in use
+    // before proceeding with tearing down all Vulkan subsystems
+    AP_LOG_DEBUG("vk: waiting for logical device to finish");
+    vkDeviceWaitIdle(device);
+    AP_LOG_DEBUG("vk: logical device done");
+
+    // Destroy drawing synchronization primitives
+    // --------------------------
+    ap_vk_destroyDrawSyncPrimitives();
+
     // Shutdown Vulkan submodules
-    ap_vk_command_shutDown(
-        ap_vk_dev_getLogicalDevice());  // Shutdown Vulkan command submodule
-    ap_vk_shader_shutDown();            // Shutdown Vulkan shader submodule
-    ap_vk_pipeline_shutDown(
-        ap_vk_dev_getLogicalDevice());  // Shutdown Vulkan pipeline submodule
-    ap_vk_swap_shutDown(
-        ap_vk_dev_getLogicalDevice());    // Shutdown Vulkan swapchain submodule
+    // --------------------------
+    ap_vk_command_shutDown(device);       // Shutdown Vulkan command submodule
+    ap_vk_shader_shutDown();              // Shutdown Vulkan shader submodule
+    ap_vk_pipeline_shutDown(device);      // Shutdown Vulkan pipeline submodule
+    ap_vk_swap_shutDown(device);          // Shutdown Vulkan swapchain submodule
     ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule
     ap_vk_ext_shutDown();                 // Shutdown Vulkan extension submodule
     ap_vk_layer_shutDown();               // Shutdown Vulkan layer submodule
     ap_vk_wsurf_shutDown(g_vk_instance);  // Shutdown window surface submodule
 
     // Destroy the debug messenger
+    // --------------------------
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         ap_vk_destroyDebugUtilsMessengerEXT(g_vk_instance, g_vk_debugMessenger,
                                             NULL);
     }
+
+    // Reset global variables
+    // --------------------------
 
     // Reset debug messenger
     g_vk_debugMessenger = VK_NULL_HANDLE;
@@ -663,4 +793,146 @@ void ap_vk_shutDown(void) {
 
     // Reset memory allocator
     g_vk_allocator = NULL;
+}
+
+// ---------------------------------------------------------
+void ap_vk_drawOneFrame(void) {
+    // Note: This function is called every frame to draw the scene
+
+    // Note: consider caching the following handles to avoid calling the
+    // functions every frame
+    // I'm not optimizing this since one man once said:
+    // "Premature optimization is the root of all evil"
+
+    // Note: this function likely will be short-lived, as I don't know
+    // know if this is the way rendering is going to be in this engine
+
+    // Logical device
+    VkDevice device = ap_vk_dev_getLogicalDevice();
+
+    // Get handles to the graphics and presentation queues
+    VkQueue graphicsQueue = ap_vk_dev_getGraphicsQueue();
+    VkQueue presentQueue = ap_vk_dev_getPresentationQueue();
+
+    // graphics pipeline
+    VkPipeline graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline();
+    VkRenderPass renderPass = ap_vk_pipeline_getRenderPass();
+
+    // swapchain properties
+    VkExtent2D swapChainExtent = ap_vk_swap_getExtent();
+    VkFramebuffer* swapChainFramebuffers = ap_vk_pipeline_getFramebuffers();
+    VkSwapchainKHR swapChain = ap_vk_swap_getSwapChain();
+
+    AP_ASSERT(g_vk_instance != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_imageAvailableSemaphore != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_renderFinishedSemaphore != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_inFlightFence != VK_NULL_HANDLE);
+    AP_ASSERT(device != VK_NULL_HANDLE);
+    AP_ASSERT(swapChain != VK_NULL_HANDLE);
+    AP_ASSERT(graphicsQueue != VK_NULL_HANDLE);
+
+    // 1. Wait for the previous frame to finish
+    // --------------------------
+    // note: a timeout setting of UINT64_MAX means that the function will wait
+    // indefinitely
+    vkWaitForFences(device, 1, &g_vk_inFlightFence, VK_TRUE, UINT64_MAX);
+
+    // 2. reset the fence after waiting
+    // --------------------------
+    vkResetFences(device, 1, &g_vk_inFlightFence);
+
+    // 3. Acquire an image from the swap chain
+    // --------------------------
+    uint32_t imageIndex;
+    vkAcquireNextImageKHR(device, swapChain, UINT64_MAX,
+                          g_vk_imageAvailableSemaphore, VK_NULL_HANDLE,
+                          &imageIndex);
+
+    // 4. Record a command buffer which draws the scene onto that image
+    // --------------------------
+
+    // reset the command buffer
+    vkResetCommandBuffer(g_vk_drawCommandBuffer, 0);
+
+    // Record the command buffer
+    apError err =
+        ap_vk_command_recordCommandBuffer(&(apVkRecordCommandBufferParams){
+            .imageIndex = imageIndex,
+            .renderPass = renderPass,
+            .swapChainExtent = swapChainExtent,
+            .swapChainFramebuffers = swapChainFramebuffers,
+            .graphicsPipeline = graphicsPipeline,
+            .commandBuffer = g_vk_drawCommandBuffer,
+        });
+    if (err != AP_OK) {
+        AP_LOG_ERROR("vk: failed to record command buffer");
+        return;
+    }
+
+    // 3. Submit the recorded command buffer
+    // --------------------------
+    VkSubmitInfo submitInfo = {0};
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+
+    // The first two parameters specify which semaphores to wait on before
+    // execution begins
+    VkSemaphore waitSemaphores[] = {g_vk_imageAvailableSemaphore};
+    submitInfo.pWaitSemaphores = waitSemaphores;
+    submitInfo.waitSemaphoreCount = 1;
+
+    // We want to wait with writing colors to the image until it's available, so
+    // we're specifying the stage of the graphics pipeline that writes to the
+    // color attachment. That means that theoretically the implementation can
+    // already start executing our vertex shader and such while the image is not
+    // yet available.
+    VkPipelineStageFlags waitStages[] = {
+        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+    submitInfo.pWaitDstStageMask = waitStages;
+
+    // The next two parameters specify which command buffers to actually submit
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &g_vk_drawCommandBuffer;
+
+    // The last two parameters specify which semaphores to signal once the
+    // command buffer has finished execution
+    VkSemaphore signalSemaphores[] = {g_vk_renderFinishedSemaphore};
+    submitInfo.signalSemaphoreCount = 1;
+    submitInfo.pSignalSemaphores = signalSemaphores;
+
+    // Submit the command buffer to the graphics queue
+    // The graphics queue is the one that is capable of executing the command
+    // buffer
+    if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, g_vk_inFlightFence) !=
+        VK_SUCCESS) {
+        AP_LOG_ERROR("vk: failed to submit draw command buffer");
+        return;
+    }
+
+    // 3. Present the swap chain image
+    // --------------------------
+    VkPresentInfoKHR presentInfo = {0};
+    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+
+    // The first parameter specifies which semaphores to wait on before
+    // presentation can happen
+    presentInfo.waitSemaphoreCount = 1;
+    presentInfo.pWaitSemaphores = signalSemaphores;
+
+    // The next parameters specify the swap chains to present images to
+    // and the index of the image to present
+    VkSwapchainKHR swapChains[] = {swapChain};
+    presentInfo.swapchainCount = 1;
+    presentInfo.pSwapchains = swapChains;
+    presentInfo.pImageIndices = &imageIndex;
+
+    // The last parameter is an array of VkResult values to check for every
+    // swap chain if presentation was successful
+    // It's not necessary to check for success every time, but it's good
+    // practice to do so if needed be
+    presentInfo.pResults = NULL;  // Optional
+
+    // Present the swap chain image (i.e. display the rendered image)
+    // The presentation queue is the one that is capable of presenting the image
+    // !!!!!! FUCKING FINALLY !!!!!! :D
+    vkQueuePresentKHR(presentQueue, &presentInfo);
 }

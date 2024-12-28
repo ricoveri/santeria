@@ -58,7 +58,28 @@ typedef struct apVkInitParams {
     apGfxCtx* gfx_ctx;                     // graphics context from PAL
 } apVkInitParams;
 
+/**
+ * @brief Initializes the Vulkan core with the given parameters.
+ *
+ * This function sets up the necessary Vulkan resources and configurations
+ * based on the provided initialization parameters.
+ *
+ * @param params A pointer to an apVkInitParams structure containing the
+ *               initialization parameters.
+ *
+ * @return An apError code indicating the success or failure of the
+ * initialization.
+ */
 apError ap_vk_init(apVkInitParams* params);
+
+/**
+ * @brief Renders a single frame using Vulkan.
+ *
+ * This function is responsible for rendering one frame in the Vulkan rendering
+ * pipeline. It should be called once per frame to update the display with the
+ * latest rendered content.
+ */
+void ap_vk_drawOneFrame(void);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.

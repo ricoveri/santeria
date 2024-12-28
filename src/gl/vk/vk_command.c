@@ -32,8 +32,7 @@
 
 static apMemoryAllocator* g_vk_command_allocator = NULL;  // memory allocator
 static apBool g_vk_command_init = false;  // submodule initialized flag
-static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;      // command pool
-static VkCommandBuffer g_vk_command_buffer = VK_NULL_HANDLE;  // command buffer
+static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 
 // ---------------------------------------------------------
 apError ap_vk_command_init(apMemoryAllocator* allocator) {
@@ -81,7 +80,8 @@ apError ap_vk_command_createCommandPool(VkDevice device,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_command_createCommandBuffer(VkDevice device) {
+apError ap_vk_command_createCommandBuffer(VkDevice device,
+                                          VkCommandBuffer* commandBuffer) {
     AP_ASSERT(g_vk_command_init);
     AP_ASSERT(g_vk_command_allocator);
     AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
@@ -96,7 +96,7 @@ apError ap_vk_command_createCommandBuffer(VkDevice device) {
 
     // Allocate the command buffer
     // The command buffer is allocated from the command pool
-    if (vkAllocateCommandBuffers(device, &allocInfo, &g_vk_command_buffer) !=
+    if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffer) !=
         VK_SUCCESS) {
         AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
                       "vk: failed to allocate command buffer");
@@ -108,12 +108,13 @@ apError ap_vk_command_createCommandBuffer(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
+apError ap_vk_command_recordCommandBuffer(
+    apVkRecordCommandBufferParams* params) {
     // sanity checks
     AP_ASSERT(g_vk_command_init);
     AP_ASSERT(g_vk_command_allocator);
     AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_command_buffer != VK_NULL_HANDLE);
+    AP_ASSERT(params);
 
     // In short:
     // This is a command buffer
@@ -130,7 +131,7 @@ apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     VkCommandBufferBeginInfo beginInfo = {0};
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
-    if (vkBeginCommandBuffer(g_vk_command_buffer, &beginInfo) != VK_SUCCESS) {
+    if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
         AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
                       "vk: failed to begin recording command buffer");
     }
@@ -152,11 +153,11 @@ apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     renderPassInfo.clearValueCount = 1;
     renderPassInfo.pClearValues = &clearColor;
 
-    vkCmdBeginRenderPass(g_vk_command_buffer, &renderPassInfo,
+    vkCmdBeginRenderPass(params->commandBuffer, &renderPassInfo,
                          VK_SUBPASS_CONTENTS_INLINE);
 
     // Bind the graphics pipeline
-    vkCmdBindPipeline(g_vk_command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+    vkCmdBindPipeline(params->commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
                       params->graphicsPipeline);
 
     // Set the viewport
@@ -167,23 +168,23 @@ apError ap_vk_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     viewport.height = (float)(params->swapChainExtent.height);
     viewport.minDepth = 0.0F;
     viewport.maxDepth = 1.0F;
-    vkCmdSetViewport(g_vk_command_buffer, 0, 1, &viewport);
+    vkCmdSetViewport(params->commandBuffer, 0, 1, &viewport);
 
     // Set the scissor
     VkRect2D scissor = {0};
     scissor.offset.x = 0;
     scissor.offset.y = 0;
     scissor.extent = params->swapChainExtent;
-    vkCmdSetScissor(g_vk_command_buffer, 0, 1, &scissor);
+    vkCmdSetScissor(params->commandBuffer, 0, 1, &scissor);
 
     // Actually, draw!
-    vkCmdDraw(g_vk_command_buffer, 3, 1, 0, 0);
+    vkCmdDraw(params->commandBuffer, 3, 1, 0, 0);
 
     // End the render pass
-    vkCmdEndRenderPass(g_vk_command_buffer);
+    vkCmdEndRenderPass(params->commandBuffer);
 
     // -- End recording the command buffer
-    if (vkEndCommandBuffer(g_vk_command_buffer) != VK_SUCCESS) {
+    if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
         AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
                       "vk: failed to record command buffer");
     }

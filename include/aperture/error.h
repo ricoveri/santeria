@@ -98,22 +98,21 @@ typedef enum {
 
     // Renderer errors (see: gl/gl.h)
     // ---------------------------------------------------------
-    // FIXME: nomenclature is horrible
-    AP_ERR_VK_FAILED_TO_CREATE_INSTANCE,  // Failed to create a Vulkan instance
+    AP_ERR_VK_INSTANCE_CREATE,  // Failed to create a Vulkan instance
     AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,  // Validation layers requested but
                                               // not available
-    AP_ERR_VK_FAILED_TO_SETUP_DEBUG_MESSENGER,  // Failed to set up debug
-                                                // messenger
-    AP_ERR_VK_NO_PHYSICAL_DEVICES,              // No physical devices found
-    AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,      // No suitable physical device
-    AP_ERR_VK_FAILED_TO_CREATE_LOGICAL_DEVICE,  // Failed to create a logical
-                                                // device
-    AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,       // No suitable queue families
-    AP_ERR_VK_FAILED_TO_CREATE_SWAPCHAIN,       // Failed to create a swap chain
-    AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,    // Failed to create framebuffers
-    AP_ERR_VK_FAILED_TO_CREATE_IMAGE_VIEWS,     // Failed to create image views
-    AP_ERR_VK_CREATE_SHADER_MODULE,        // Failed to create a shader module
-    AP_ERR_VK_CREATE_PIPELINE_LAYOUT,      // Failed to create a pipeline layout
+    AP_ERR_VK_DEBUG_MESSENGER,                // Failed to set up debug
+                                              // messenger
+    AP_ERR_VK_NO_PHYSICAL_DEVICES,            // No physical devices found
+    AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,    // No suitable physical device
+    AP_ERR_VK_LOGICAL_DEVICE_CREATE,          // Failed to create a logical
+                                              // device
+    AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,     // No suitable queue families
+    AP_ERR_VK_SWAPCHAIN_CREATE,               // Failed to create a swap chain
+    AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,  // Failed to create framebuffers
+    AP_ERR_VK_IMAGE_VIEW_CREATE,              // Failed to create image views
+    AP_ERR_VK_SHADER_MODULE_CREATE,        // Failed to create a shader module
+    AP_ERR_VK_PIPELINE_LAYOUT_CREATE,      // Failed to create a pipeline layout
     AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,  // Failed to create a render pass
     AP_ERR_VK_PIPELINE_CREATE,           // Failed to create a graphics pipeline
     AP_ERR_VK_COMMAND_POOL_CREATE,       // Failed to create a command pool
@@ -122,6 +121,8 @@ typedef enum {
                                          // buffer
     AP_ERR_VK_COMMAND_BUFFER_REC_END,    // Failed to end recording a command
                                          // buffer
+    AP_ERR_VK_SYNC_PRIMITIVES_CREATE,    // Failed to create a synchronization
+                                         // primitive
 } apError;
 
 /**

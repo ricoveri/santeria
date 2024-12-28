@@ -73,4 +73,12 @@ apError ap_gl_init(apGLInitParams* params);
  */
 void ap_gl_shutDown(void);
 
+/**
+ * @brief Renders a single frame.
+ *
+ * This function renders a single frame of the scene. It should be called
+ * once per frame to update the display.
+ */
+void ap_gl_renderOneFrame(void);
+
 #endif /* AP_GL_H */

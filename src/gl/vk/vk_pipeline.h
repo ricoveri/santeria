@@ -102,4 +102,36 @@ void ap_vk_pipeline_shutDown(VkDevice device);
 apError ap_vk_pipeline_createFramebuffers(
     apVkPipelineCreateFramebuffersParams* params);
 
+/**
+ * @brief Retrieves the Vulkan render pass.
+ *
+ * This function returns the Vulkan render pass used in the pipeline.
+ *
+ * @return VkRenderPass The Vulkan render pass.
+ */
+VkRenderPass ap_vk_pipeline_getRenderPass(void);
+
+/**
+ * @brief Retrieves the framebuffers associated with the Vulkan pipeline.
+ *
+ * This function returns a pointer to an array of VkFramebuffer objects that are
+ * used in the Vulkan pipeline. The framebuffers are essential for rendering
+ * operations as they represent the collection of attachments that a render pass
+ * instance uses.
+ *
+ * @return VkFramebuffer* Pointer to the array of framebuffers.
+ */
+VkFramebuffer* ap_vk_pipeline_getFramebuffers(void);
+
+/**
+ * @brief Retrieves the Vulkan graphics pipeline.
+ *
+ * This function returns a handle to the Vulkan graphics pipeline that is used
+ * for rendering graphics. The returned pipeline can be used to configure the
+ * graphics pipeline state and to bind it for rendering operations.
+ *
+ * @return VkPipeline Handle to the Vulkan graphics pipeline.
+ */
+VkPipeline ap_vk_pipeline_getGraphicsPipeline(void);
+
 #endif  // !AP_VK_PIPELINE_H

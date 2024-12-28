@@ -50,6 +50,7 @@ typedef struct {
     VkExtent2D swapChainExtent;            // The extent of the swap chain
     VkFramebuffer* swapChainFramebuffers;  // The swap chain framebuffers
     VkPipeline graphicsPipeline;           // The graphics pipeline to use
+    VkCommandBuffer commandBuffer;         // The command buffer to record into
 } apVkRecordCommandBufferParams;
 
 /**
@@ -97,11 +98,18 @@ apError ap_vk_command_createCommandPool(VkDevice device,
  *
  * @param device The Vulkan device for which the command buffer is to be
  * created.
+ * @param commandBuffer A pointer to a VkCommandBuffer where the created command
  * @return Returns an apError code indicating the success or failure of the
  * command buffer creation.
  */
-apError ap_vk_command_createCommandBuffer(VkDevice device);
+apError ap_vk_command_createCommandBuffer(VkDevice device,
+                                          VkCommandBuffer* commandBuffer);
 
+// FIXME: This function is likely very short-lived
+// FIXME: it is used to record commands that will be executed by the GPU
+// but I don't know at the time of writing whether recording command
+// buffers will be done in a more generic way like this one or whether
+// there will be more specific functions for recording specific commands
 /**
  * @brief Records a command buffer with the specified parameters.
  *
@@ -112,9 +120,8 @@ apError ap_vk_command_createCommandBuffer(VkDevice device);
  *               contains the parameters for recording the command buffer.
  *
  * @return An `apError` code indicating the success or failure of the operation.
- * FIXME: This function is likely very short-lived
  */
 apError ap_vk_command_recordCommandBuffer(
-    const apVkRecordCommandBufferParams* params);
+    apVkRecordCommandBufferParams* params);
 
 #endif  // !AP_VK_COMMAND_H

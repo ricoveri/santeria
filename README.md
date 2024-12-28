@@ -114,15 +114,15 @@ Status: `done`
 
 ## Milestone #2 - Vulkan-based renderer foundation
 
-Status: `pending`
+Status: `done`
 
 ### Dependencies
 
-- Ability to draw a triangle []
+- Ability to draw a triangle [x]
 
   - `ap_gl_drawTriangle`
     - `apVec3{x,y,z}`
-    - `ap_gl_renderOneFrame` []
+    - `ap_gl_renderOneFrame` [x]
       - Vulkan setup:
         - Create a VkInstance [x]
           - Establish validation layers [x]
@@ -134,7 +134,7 @@ Status: `pending`
         - Create framebuffers for the render pass [x]
         - Set up the graphics pipeline [x]
         - Allocate and record a command buffer with the draw commands for every possible swap chain image [x]
-        - Draw frames by acquiring images, submitting the right draw command buffer and returning the images back to the swap chain []
+        - Draw frames by acquiring images, submitting the right draw command buffer and returning the images back to the swap chain [x]
   - Render API foundation
     - `ap_gl_init` [x]
     - `ap_gl_shutDown` [x]
@@ -202,26 +202,32 @@ Status: `pending`
 
 # Log
 
-- Implement log drivers
+- Implement log drivers []
   - One for stdout/stderr []
   - One for a file []
 
 ## Refactors
 
-- Tidy up all header includes
-- Rename all globals to be named like g\_\*
+- Tidy up all header includes []
+  - Investigate how to best organize headers in C
+    - Reorganize them so that source files have as little indirection as possible
+- Rename all globals to be named like g\_\* []
 
 ## Renderer
 
-??
+- Renderer API foundation []
+  - Implement main API calls []
+    - Investigate the main paradigm by which the API is to be used in the engine []
+      - Investigate how it's done in DOOM3/quake3
+      - Use the blue book
+- Improvements []
+  - Compile pipeline shaders from strings rather than files upon startup []
 
 ## Input
 
-- Input subsystem []
-  - Support for input events []
+- Input subsystem foundation []
+  - Support for input _actions_ []
     - keyboard events []
-    - mouse events []
-      - input subsystem foundation []
 
 ## Development environment
 
@@ -230,3 +236,9 @@ Status: `pending`
   - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds []
   - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) []
   - cmake:only 64-bit binaries can be done ... enforce that []
+
+# Milestone #5: go open source!
+
+## Documentation
+
+- Implement a proper `README.md` file []
