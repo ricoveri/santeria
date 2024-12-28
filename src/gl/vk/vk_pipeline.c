@@ -33,11 +33,28 @@
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
-    VK_NULL_HANDLE;                                         // pipeline layout
-static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;           // graphics pipeline
+    VK_NULL_HANDLE;                                // pipeline layout
+static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;  // graphics pipeline
+// FIXME: rename me to g_vk_pipeline_render_pass
 static VkRenderPass g_vk_pipeline_render = VK_NULL_HANDLE;  // render pass
-static VkFramebuffer* g_vk_pipeline_framebuffers;           // the framebuffers
+
+// FIXME: move framebuffers to a separate submodule
+static VkFramebuffer* g_vk_pipeline_framebuffers;     // the framebuffers
 static apUInt32 g_vk_pipeline_framebuffer_count = 0;  // number of framebuffers
+
+/**
+ * @brief Structure to hold Vulkan pipeline shader information.
+ *
+ * This structure contains the Vulkan shader modules and file buffers
+ * for the vertex and fragment shaders used in the Vulkan pipeline.
+ */
+// FIXME: rename me to g_vk_pipeline_shader_modules
+static struct {
+    VkShaderModule vert_module;  // vertex shader module
+    VkShaderModule frag_module;  // fragment shader module
+    apFileBuffer vert_buffer;    // vertex shader code buffer
+    apFileBuffer frag_buffer;    // fragment shader code buffer
+} g_vk_pipeline_shader_info = {0};
 
 /**
  * @brief Parameters for creating a Vulkan shader module.
@@ -56,19 +73,6 @@ typedef struct apVkPipelineCreateShaderModuleParams {
     VkShaderModule* shaderModule;  // shader module
     VkDevice device;               // Vulkan device
 } apVkPipelineCreateShaderModuleParams;
-
-/**
- * @brief Structure to hold Vulkan pipeline shader information.
- *
- * This structure contains the Vulkan shader modules and file buffers
- * for the vertex and fragment shaders used in the Vulkan pipeline.
- */
-static struct {
-    VkShaderModule vert_module;  // vertex shader module
-    VkShaderModule frag_module;  // fragment shader module
-    apFileBuffer vert_buffer;    // vertex shader code buffer
-    apFileBuffer frag_buffer;    // fragment shader code buffer
-} g_vk_pipeline_shader_info = {0};
 
 // ---------------------------------------------------------
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {

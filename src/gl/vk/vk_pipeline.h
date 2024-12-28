@@ -29,6 +29,7 @@
  * - A vulkan pipeline layout
  * - A Vulkan render pass
  * - A collection of Vulkan framebuffers
+ * - Shader modules (vertex and fragment)
  */
 
 #ifndef AP_VK_PIPELINE_H
