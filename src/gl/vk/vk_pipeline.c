@@ -35,8 +35,7 @@ static apBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
     VK_NULL_HANDLE;                                // pipeline layout
 static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;  // graphics pipeline
-// FIXME: rename me to g_vk_pipeline_render_pass
-static VkRenderPass g_vk_pipeline_render = VK_NULL_HANDLE;  // render pass
+static VkRenderPass g_vk_pipeline_renderPass = VK_NULL_HANDLE;  // render pass
 
 // FIXME: move framebuffers to a separate submodule
 static VkFramebuffer* g_vk_pipeline_framebuffers;     // the framebuffers
@@ -530,7 +529,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // VkRenderPassCreateInfo structure.
     // A render pass is a collection of attachments, subpasses, and dependencies
     // that describe how the rendering will be performed.
-    err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_render,
+    err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_renderPass,
                                           swapChainImageFormat);
     if (err != AP_OK) {
         return err;
@@ -594,7 +593,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     // Render pass
     // --------------------------
-    pipelineInfo.renderPass = g_vk_pipeline_render;
+    pipelineInfo.renderPass = g_vk_pipeline_renderPass;
     pipelineInfo.subpass = 0;  // index of the subpass in the render pass
 
     // Base pipeline handle
@@ -644,7 +643,7 @@ apError ap_vk_pipeline_createFramebuffers(
 
         VkFramebufferCreateInfo framebufferInfo = {0};
         framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-        framebufferInfo.renderPass = g_vk_pipeline_render;
+        framebufferInfo.renderPass = g_vk_pipeline_renderPass;
         framebufferInfo.attachmentCount = 1;
         framebufferInfo.pAttachments = attachments;
         framebufferInfo.width = (params->swapChainExtent).width;
@@ -687,8 +686,8 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
     }
 
     // Destroy the render pass
-    if (g_vk_pipeline_render != VK_NULL_HANDLE) {
-        vkDestroyRenderPass(device, g_vk_pipeline_render, NULL);
+    if (g_vk_pipeline_renderPass != VK_NULL_HANDLE) {
+        vkDestroyRenderPass(device, g_vk_pipeline_renderPass, NULL);
     }
 
     // Destroy the shader modules
@@ -725,8 +724,8 @@ VkPipeline ap_vk_pipeline_getGraphicsPipeline(void) {
 // ---------------------------------------------------------
 VkRenderPass ap_vk_pipeline_getRenderPass(void) {
     AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline_render != VK_NULL_HANDLE);
-    return g_vk_pipeline_render;
+    AP_ASSERT(g_vk_pipeline_renderPass != VK_NULL_HANDLE);
+    return g_vk_pipeline_renderPass;
 }
 
 // ---------------------------------------------------------
