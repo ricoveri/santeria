@@ -124,9 +124,9 @@ target_link_libraries(
 if(APERTURE_PLATFORM_WINDOWS)
     # In a normal world, everything would use the same main.c file
     # but Windows is a bit special
-    add_executable(${APERTURE_EXE_NAME} WIN32 src/windows/win_main.c)
+    add_executable(${APERTURE_EXE_NAME} WIN32 src/sys/win32/win_main.c)
 else()
-    add_executable(${APERTURE_EXE_NAME} src/unix/main.c)
+    add_executable(${APERTURE_EXE_NAME} src/sys/unix/main.c)
 endif()
 
 # Compiler flags
