@@ -142,6 +142,58 @@ static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
     AP_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
 }
 
+typedef struct apVkSubmitCommandBufferParams {
+    VkQueue graphicsQueue;          // The graphics queue
+    VkCommandBuffer commandBuffer;  // The command buffer to submit
+    VkSemaphore waitSemaphore;      // Semaphore to wait on before execution
+    VkSemaphore signalSemaphore;    // Semaphore to signal when rendering
+                                    // is finished
+    VkFence inFlightFence;  // Fence to make sure only one frame is rendering at
+                            // a time
+} apVkSubmitCommandBufferParams;
+
+// FIXME: doc me
+apError ap_vk_draw_submitCommandBuffer(apVkSubmitCommandBufferParams* params) {
+    VkSubmitInfo submitInfo = {0};
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+
+    // The first two parameters specify which semaphores to wait on before
+    // execution begins
+    VkSemaphore waitSemaphores[] = {params->waitSemaphore};
+    submitInfo.pWaitSemaphores = waitSemaphores;
+    submitInfo.waitSemaphoreCount = 1;
+
+    // We want to wait with writing colors to the image until it's available, so
+    // we're specifying the stage of the graphics pipeline that writes to the
+    // color attachment. That means that theoretically the implementation can
+    // already start executing our vertex shader and such while the image is not
+    // yet available.
+    VkPipelineStageFlags waitStages[] = {
+        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+    submitInfo.pWaitDstStageMask = waitStages;
+
+    // The next two parameters specify which command buffers to actually submit
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &params->commandBuffer;
+
+    // The last two parameters specify which semaphores to signal once the
+    // command buffer has finished execution
+    VkSemaphore signalSemaphores[] = {params->signalSemaphore};
+    submitInfo.signalSemaphoreCount = 1;
+    submitInfo.pSignalSemaphores = signalSemaphores;
+
+    // Submit the command buffer to the graphics queue
+    // The graphics queue is the one that is capable of executing the command
+    // buffer
+    if (vkQueueSubmit(params->graphicsQueue, 1, &submitInfo,
+                      g_vk_draw_inFlightFence) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+                      "vk: failed to submit draw command buffer");
+    }
+
+    return AP_OK;
+}
+
 // ---------------------------------------------------------
 void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(g_vk_draw_init);
@@ -213,40 +265,55 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 3. Submit the recorded command buffer
     // --------------------------
-    VkSubmitInfo submitInfo = {0};
-    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    // VkSubmitInfo submitInfo = {0};
+    // submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-    // The first two parameters specify which semaphores to wait on before
-    // execution begins
-    VkSemaphore waitSemaphores[] = {g_vk_draw_imageAvailableSemaphore};
-    submitInfo.pWaitSemaphores = waitSemaphores;
-    submitInfo.waitSemaphoreCount = 1;
+    // // The first two parameters specify which semaphores to wait on before
+    // // execution begins
+    // FIXME: remove me
+    // VkSemaphore waitSemaphores[] = {g_vk_draw_imageAvailableSemaphore};
+    // submitInfo.pWaitSemaphores = waitSemaphores;
+    // submitInfo.waitSemaphoreCount = 1;
 
-    // We want to wait with writing colors to the image until it's available, so
-    // we're specifying the stage of the graphics pipeline that writes to the
-    // color attachment. That means that theoretically the implementation can
-    // already start executing our vertex shader and such while the image is not
-    // yet available.
-    VkPipelineStageFlags waitStages[] = {
-        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
-    submitInfo.pWaitDstStageMask = waitStages;
+    // // We want to wait with writing colors to the image until it's available,
+    // so
+    // // we're specifying the stage of the graphics pipeline that writes to the
+    // // color attachment. That means that theoretically the implementation can
+    // // already start executing our vertex shader and such while the image is
+    // not
+    // // yet available.
+    // VkPipelineStageFlags waitStages[] = {
+    //     VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+    // submitInfo.pWaitDstStageMask = waitStages;
 
-    // The next two parameters specify which command buffers to actually submit
-    submitInfo.commandBufferCount = 1;
-    submitInfo.pCommandBuffers = &g_vk_draw_commandBuffer;
+    // // The next two parameters specify which command buffers to actually
+    // submit submitInfo.commandBufferCount = 1; submitInfo.pCommandBuffers =
+    // &g_vk_draw_commandBuffer;
 
-    // The last two parameters specify which semaphores to signal once the
-    // command buffer has finished execution
+    // // The last two parameters specify which semaphores to signal once the
+    // // command buffer has finished execution
+    // FIXME: remove me
     VkSemaphore signalSemaphores[] = {g_vk_draw_renderFinishedSemaphore};
-    submitInfo.signalSemaphoreCount = 1;
-    submitInfo.pSignalSemaphores = signalSemaphores;
+    // submitInfo.signalSemaphoreCount = 1;
+    // submitInfo.pSignalSemaphores = signalSemaphores;
 
-    // Submit the command buffer to the graphics queue
-    // The graphics queue is the one that is capable of executing the command
-    // buffer
-    if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, g_vk_draw_inFlightFence) !=
-        VK_SUCCESS) {
-        AP_LOG_ERROR("vk: failed to submit draw command buffer");
+    // // Submit the command buffer to the graphics queue
+    // // The graphics queue is the one that is capable of executing the command
+    // // buffer
+    // if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, g_vk_draw_inFlightFence)
+    // !=
+    //     VK_SUCCESS) {
+    //     AP_LOG_ERROR("vk: failed to submit draw command buffer");
+    //     return;
+    // }
+    if (ap_vk_draw_submitCommandBuffer(&(apVkSubmitCommandBufferParams){
+            .graphicsQueue = graphicsQueue,
+            .commandBuffer = g_vk_draw_commandBuffer,
+            .waitSemaphore = g_vk_draw_imageAvailableSemaphore,
+            .signalSemaphore = g_vk_draw_renderFinishedSemaphore,
+            .inFlightFence = g_vk_draw_inFlightFence,
+        }) != AP_OK) {
+        AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
     }
 
