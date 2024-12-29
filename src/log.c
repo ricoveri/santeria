@@ -26,12 +26,12 @@
 #include "aperture/log.h"
 // clang-format on
 
-static apLogLevel apLogLvl = AP_LOG_LEVEL_DEFAULT;  // Log level
+static apLogLevel g_log_level = AP_LOG_LEVEL_DEFAULT;  // Log level
 
 // ---------------------------------------------------------
 void ap_log_setLevel(apLogLevel level) {
     // Set the log level
-    apLogLvl = level;
+    g_log_level = level;
 }
 
 // ---------------------------------------------------------
@@ -44,7 +44,7 @@ void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
     int ret;                    // Return value of vsnprintf
 
     // Check if the log level is less than the current log level
-    if (level < apLogLvl) {
+    if (level < g_log_level) {
         return;
     }
 

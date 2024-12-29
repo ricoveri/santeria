@@ -35,10 +35,10 @@
 #include "aperture/limits.h"
 // clang-format on
 
-static char last_error[AP_ERR_MAX_LEN] = {0};  // last error message
+static char g_last_error[AP_ERR_MAX_LEN] = {0};  // last error message
 
 // ---------------------------------------------------------
-const char *ap_err_getLastError(void) { return last_error; }
+const char *ap_err_getLastError(void) { return g_last_error; }
 
 // ---------------------------------------------------------
 void ap_err_setLastError(const char *fmt, ...) {
@@ -46,13 +46,13 @@ void ap_err_setLastError(const char *fmt, ...) {
     va_list args;
 
     va_start(args, fmt);  // reset the va_list
-    ret = vsnprintf(last_error, AP_ERR_MAX_LEN, fmt, args);
+    ret = vsnprintf(g_last_error, AP_ERR_MAX_LEN, fmt, args);
     if (ret < 0) {
         // Handle encoding error
-        strncpy_s(last_error, AP_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
+        strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
     } else if (ret >= AP_ERR_MAX_LEN) {
         // Handle truncation
-        strncpy_s(last_error, AP_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
+        strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
     }
     va_end(args);  // cleanup
 }

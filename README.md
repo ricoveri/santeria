@@ -176,7 +176,7 @@ Status: `done`
   - Tidy up all header includes []
     - Investigate how to best organize headers in C
       - Reorganize them so that source files have as little indirection as possible
-- Rename all globals to be named like g\_\* []
+- Rename all globals to be named like g\_\* [x]
 - [`vk`] Refactor: `vk_drawOneFrame` to be on its own source file at `src/gl/vk/vk_draw.c` [x]
 - [`vk`] Refactor: move swapchain framebuffers from `vk_pipeline.c/h` to `vk_swapchain.c/h` [x]
 
