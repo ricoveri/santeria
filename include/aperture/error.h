@@ -123,6 +123,7 @@ typedef enum {
                                          // buffer
     AP_ERR_VK_SYNC_PRIMITIVES_CREATE,    // Failed to create a synchronization
                                          // primitive
+    AP_ERR_VK_DRAW_FRAME,                // Failed to draw a frame
 } apError;
 
 /**
