@@ -260,6 +260,10 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkFormat swapChainImageFormat) {
     AP_ASSERT(g_vk_pipeline_init);
     AP_ASSERT(g_vk_pipeline_allocator);
+    AP_ASSERT(device != VK_NULL_HANDLE);
+    AP_ASSERT(swapChainExtent.width > 0);
+    AP_ASSERT(swapChainExtent.height > 0);
+    AP_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
 
     AP_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
