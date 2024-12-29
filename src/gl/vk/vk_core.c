@@ -592,27 +592,22 @@ apError ap_vk_init(apVkInitParams* params) {
     // Get the image format of the swapchain
     VkFormat swapChainImageFormat = ap_vk_swap_getImageFormat();
 
-    // Get the number of images in the swapchain
-    apUInt32 swapChainImageCount = ap_vk_swap_getImageCount();
-
-    // Get the image views of the swapchain after they have been created
-    VkImageView* swapChainImageViews = ap_vk_swap_getImageViews();
-
+    // Create the graphics pipeline
     err = ap_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
                                                 swapChainImageFormat);
     if (err != AP_OK) {
         return err;
     }
 
+    // Get the render pass from the pipeline
+    VkRenderPass renderPass = ap_vk_pipeline_getRenderPass();
+
     // Step #9: Create the framebuffers
     // --------------------------
-    err = ap_vk_pipeline_createFramebuffers(
-        &(apVkPipelineCreateFramebuffersParams){
-            .logicalDevice = device,
-            .swapChainImageViews = swapChainImageViews,
-            .swapChainImageCount = swapChainImageCount,
-            .swapChainExtent = swapChainExtent,
-
+    err =
+        ap_vk_swap_createFramebuffers(&(apVkSwapChainCreateFramebuffersParams){
+            .device = device,
+            .renderPass = renderPass,
         });
     if (err != AP_OK) {
         return err;

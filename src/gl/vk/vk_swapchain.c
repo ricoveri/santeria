@@ -31,21 +31,6 @@
 #include "aperture/math/math.h"
 // clang-format on
 
-/**
- * @brief Structure to hold Vulkan swap chain information.
- *
- * This structure contains the Vulkan swap chain handle, the images associated
- * with the swap chain, the image format, and the extent (resolution in pixels).
- */
-static struct {
-    VkSwapchainKHR swapChain;  // the swap chain
-    VkImage* images;           // the swap chain images
-    VkImageView* imageViews;   // the image views
-    VkFormat imageFormat;      // the image format
-    apUInt32 imageCount;       // the number of images in the swap chain
-    VkExtent2D extent;  // the extent (resolution in pixels, width and height)
-} g_vk_swapChainInfo = {0};
-
 // Swap chain preferred format and color space
 #define AP_VK_SWAPCHAIN_SURF_FORMAT VK_FORMAT_B8G8R8A8_SRGB
 #define AP_VK_SWAPCHAIN_SURF_COLOR_SPACE VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
@@ -65,6 +50,22 @@ static apMemoryAllocator* g_vk_swap_allocator = NULL;
 
 // submodule initialization flag
 static apBool g_vk_swap_init = false;
+
+/**
+ * @brief Structure to hold Vulkan swap chain information.
+ *
+ * This structure contains the Vulkan swap chain handle, the images associated
+ * with the swap chain, the image format, and the extent (resolution in pixels).
+ */
+static struct {
+    VkSwapchainKHR swapChain;  // the swap chain
+    VkImage* images;           // the swap chain images
+    VkImageView* imageViews;   // the image views
+    VkFormat imageFormat;      // the image format
+    apUInt32 imageCount;       // the number of images in the swap chain
+    VkExtent2D extent;  // the extent (resolution in pixels, width and height)
+    VkFramebuffer* framebuffers;  // the framebuffers
+} g_vk_swapChainInfo = {0};
 
 // ---------------------------------------------------------
 void ap_vk_swap_destroySwapChainSupportDetails(
@@ -503,6 +504,15 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
 void ap_vk_swap_shutDown(VkDevice logicalDevice) {
     AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
+    // Free framebuffers
+    if (g_vk_swapChainInfo.framebuffers) {
+        for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+            vkDestroyFramebuffer(logicalDevice,
+                                 g_vk_swapChainInfo.framebuffers[i], NULL);
+        }
+        AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
+    }
+
     // Cleanup Vulkan swap chain
     if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
         vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
@@ -552,4 +562,58 @@ VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
     AP_ASSERT(g_vk_swap_allocator);
     AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
     return g_vk_swapChainInfo.swapChain;
+}
+
+// ---------------------------------------------------------
+apError ap_vk_swap_createFramebuffers(
+    apVkSwapChainCreateFramebuffersParams* params) {
+    // sanity checks
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    AP_ASSERT(params);
+    AP_ASSERT(params->device != VK_NULL_HANDLE);
+    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
+
+    // allocate memory for the framebuffers
+    apError err = ap_mem_malloc(
+        g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.framebuffers,
+        g_vk_swapChainInfo.imageCount * sizeof(VkFramebuffer));
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // create the framebuffers
+    // -----------------------
+    // The framebuffers are created for each image view in the swap chain.
+    // The framebuffers are used to render the images to the screen.
+    for (size_t i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+        VkImageView attachments[] = {g_vk_swapChainInfo.imageViews[i]};
+
+        VkFramebufferCreateInfo framebufferInfo = {0};
+        framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+        framebufferInfo.renderPass = params->renderPass;
+        framebufferInfo.attachmentCount = 1;
+        framebufferInfo.pAttachments = attachments;
+        framebufferInfo.width = (g_vk_swapChainInfo.extent).width;
+        framebufferInfo.height = (g_vk_swapChainInfo.extent).height;
+        framebufferInfo.layers = 1;
+
+        if (vkCreateFramebuffer(params->device, &framebufferInfo, NULL,
+                                &g_vk_swapChainInfo.framebuffers[i]) !=
+            VK_SUCCESS) {
+            AP_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,
+                          "vk: failed to create framebuffers");
+        }
+    }
+
+    AP_LOG_DEBUG("vk: framebuffer(s) created successfully");
+
+    return AP_OK;
+}
+
+// // ---------------------------------------------------------
+VkFramebuffer* ap_vk_swap_getFramebuffers(void) {
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swapChainInfo.framebuffers);
+    return g_vk_swapChainInfo.framebuffers;
 }

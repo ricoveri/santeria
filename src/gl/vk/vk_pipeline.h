@@ -43,20 +43,6 @@
 // clang-format on
 
 /**
- * @brief Parameters for creating Vulkan framebuffers in the pipeline.
- *
- * This structure contains the necessary parameters to create framebuffers
- * for a Vulkan pipeline, including the logical device, swap chain image views,
- * the number of swap chain images, and the swap chain extent.
- */
-typedef struct apVkPipelineCreateFramebuffersParams {
-    VkDevice logicalDevice;
-    VkImageView* swapChainImageViews;
-    apUInt32 swapChainImageCount;
-    VkExtent2D swapChainExtent;
-} apVkPipelineCreateFramebuffersParams;
-
-/**
  * @brief Initializes the Vulkan pipeline submodule.
  *
  * This function initializes the Vulkan pipeline submodule, setting up the
@@ -96,20 +82,6 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 void ap_vk_pipeline_shutDown(VkDevice device);
 
 /**
- * @brief Creates Vulkan framebuffers for the given pipeline.
- *
- * This function initializes and creates framebuffers based on the provided
- * parameters. It is a part of the Vulkan pipeline creation process.
- *
- * @param params A pointer to a structure containing the parameters required
- *               for creating the framebuffers.
- * @return Returns an error code of type apError indicating the success or
- *         failure of the framebuffer creation process.
- */
-apError ap_vk_pipeline_createFramebuffers(
-    apVkPipelineCreateFramebuffersParams* params);
-
-/**
  * @brief Retrieves the Vulkan render pass.
  *
  * This function returns the Vulkan render pass used in the pipeline.
@@ -117,18 +89,6 @@ apError ap_vk_pipeline_createFramebuffers(
  * @return VkRenderPass The Vulkan render pass.
  */
 VkRenderPass ap_vk_pipeline_getRenderPass(void);
-
-/**
- * @brief Retrieves the framebuffers associated with the Vulkan pipeline.
- *
- * This function returns a pointer to an array of VkFramebuffer objects that are
- * used in the Vulkan pipeline. The framebuffers are essential for rendering
- * operations as they represent the collection of attachments that a render pass
- * instance uses.
- *
- * @return VkFramebuffer* Pointer to the array of framebuffers.
- */
-VkFramebuffer* ap_vk_pipeline_getFramebuffers(void);
 
 /**
  * @brief Retrieves the Vulkan graphics pipeline.

@@ -37,10 +37,6 @@ static VkPipelineLayout g_vk_pipeline_layout =
 static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;  // graphics pipeline
 static VkRenderPass g_vk_pipeline_renderPass = VK_NULL_HANDLE;  // render pass
 
-// FIXME: move framebuffers to a separate submodule
-static VkFramebuffer* g_vk_pipeline_framebuffers;     // the framebuffers
-static apUInt32 g_vk_pipeline_framebuffer_count = 0;  // number of framebuffers
-
 /**
  * @brief Structure to hold Vulkan pipeline shader information.
  *
@@ -620,64 +616,9 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_pipeline_createFramebuffers(
-    apVkPipelineCreateFramebuffersParams* params) {
-    // sanity checks
-    AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline_allocator);
-    AP_ASSERT(params->logicalDevice != VK_NULL_HANDLE);
-
-    // allocate memory for the framebuffers
-    apError err = ap_mem_malloc(
-        g_vk_pipeline_allocator, (void**)&g_vk_pipeline_framebuffers,
-        params->swapChainImageCount * sizeof(VkFramebuffer));
-    if (err != AP_OK) {
-        return err;
-    }
-
-    // set the number of framebuffers
-    g_vk_pipeline_framebuffer_count = params->swapChainImageCount;
-
-    // create the framebuffers
-    // -----------------------
-    // The framebuffers are created for each image view in the swap chain.
-    // The framebuffers are used to render the images to the screen.
-    for (size_t i = 0; i < params->swapChainImageCount; i++) {
-        VkImageView attachments[] = {params->swapChainImageViews[i]};
-
-        VkFramebufferCreateInfo framebufferInfo = {0};
-        framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-        framebufferInfo.renderPass = g_vk_pipeline_renderPass;
-        framebufferInfo.attachmentCount = 1;
-        framebufferInfo.pAttachments = attachments;
-        framebufferInfo.width = (params->swapChainExtent).width;
-        framebufferInfo.height = (params->swapChainExtent).height;
-        framebufferInfo.layers = 1;
-
-        if (vkCreateFramebuffer(params->logicalDevice, &framebufferInfo, NULL,
-                                &g_vk_pipeline_framebuffers[i]) != VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,
-                          "vk: failed to create framebuffers");
-        }
-    }
-
-    AP_LOG_DEBUG("vk: framebuffer(s) created successfully");
-
-    return AP_OK;
-}
-
-// ---------------------------------------------------------
 void ap_vk_pipeline_shutDown(VkDevice device) {
     // Shutdown Vulkan pipeline submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
-
-    // Free framebuffers
-    if (g_vk_pipeline_framebuffers) {
-        for (apUInt32 i = 0; i < g_vk_pipeline_framebuffer_count; i++) {
-            vkDestroyFramebuffer(device, g_vk_pipeline_framebuffers[i], NULL);
-        }
-        AP_MEM_FREE(g_vk_pipeline_allocator, g_vk_pipeline_framebuffers);
-    }
 
     // Destroy the graphics pipeline
     if (g_vk_pipeline != VK_NULL_HANDLE) {
@@ -730,11 +671,4 @@ VkRenderPass ap_vk_pipeline_getRenderPass(void) {
     AP_ASSERT(g_vk_pipeline_init);
     AP_ASSERT(g_vk_pipeline_renderPass != VK_NULL_HANDLE);
     return g_vk_pipeline_renderPass;
-}
-
-// ---------------------------------------------------------
-VkFramebuffer* ap_vk_pipeline_getFramebuffers(void) {
-    AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline_framebuffers);
-    return g_vk_pipeline_framebuffers;
 }

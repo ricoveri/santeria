@@ -44,6 +44,18 @@
 // clang-format on
 
 /**
+ * @brief Parameters for creating Vulkan framebuffers in the pipeline.
+ *
+ * This structure contains the necessary parameters to create framebuffers
+ * for a Vulkan pipeline, including the logical device, swap chain image views,
+ * the number of swap chain images, and the swap chain extent.
+ */
+typedef struct apVkSwapChainCreateFramebuffersParams {
+    VkDevice device;          // Vulkan logical device
+    VkRenderPass renderPass;  // Vulkan render pass
+} apVkSwapChainCreateFramebuffersParams;
+
+/**
  * @struct apVkSwapChainSupportDetails
  * @brief Structure that holds details about swap chain support.
  *
@@ -202,5 +214,33 @@ VkImageView* ap_vk_swap_getImageViews(void);
  * @return VkSwapchainKHR The handle to the Vulkan swapchain.
  */
 VkSwapchainKHR ap_vk_swap_getSwapChain(void);
+
+// /**
+//  * @brief Retrieves the framebuffers associated with the Vulkan pipeline.
+//  *
+//  * This function returns a pointer to an array of VkFramebuffer objects that
+//  are
+//  * used in the Vulkan pipeline. The framebuffers are essential for rendering
+//  * operations as they represent the collection of attachments that a render
+//  pass
+//  * instance uses.
+//  *
+//  * @return VkFramebuffer* Pointer to the array of framebuffers.
+//  */
+VkFramebuffer* ap_vk_swap_getFramebuffers(void);
+
+// /**
+//  * @brief Creates Vulkan framebuffers for the given pipeline.
+//  *
+//  * This function initializes and creates framebuffers based on the provided
+//  * parameters. It is a part of the Vulkan pipeline creation process.
+//  *
+//  * @param params A pointer to a structure containing the parameters required
+//  *               for creating the framebuffers.
+//  * @return Returns an error code of type apError indicating the success or
+//  *         failure of the framebuffer creation process.
+//  */
+apError ap_vk_swap_createFramebuffers(
+    apVkSwapChainCreateFramebuffersParams* params);
 
 #endif  // !AP_VK_SWAP_H
