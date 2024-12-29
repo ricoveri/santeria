@@ -30,10 +30,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// clang-format off
-#include "aperture/prereqs.h"
-// clang-format on
-
 // Integer types
 typedef int8_t apInt8;
 typedef int16_t apInt16;
@@ -49,19 +45,6 @@ typedef uint64_t apUInt64;
 typedef float apFloat32;
 typedef double apFloat64;
 typedef long double apFloat128;
-
-/**
- * @brief Represents a color with red, green, and blue components.
- *
- * This structure is used to define a color in terms of its red, green, and blue
- * components, each represented by an 8-bit unsigned integer.
- */
-// FIXME: move me
-typedef struct {
-    apUInt8 red;
-    apUInt8 green;
-    apUInt8 blue;
-} apColor;
 
 // Boolean type
 typedef bool apBool;
