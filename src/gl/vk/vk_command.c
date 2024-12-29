@@ -80,119 +80,6 @@ apError ap_vk_command_createCommandPool(VkDevice device,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_command_createCommandBuffer(VkDevice device,
-                                          VkCommandBuffer* commandBuffer) {
-    AP_ASSERT(g_vk_command_init);
-    AP_ASSERT(g_vk_command_allocator);
-    AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
-
-    // This structure is used to allocate command buffers
-    // from the command pool set in g_vk_command_pool
-    VkCommandBufferAllocateInfo allocInfo = {0};
-    allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    allocInfo.commandPool = g_vk_command_pool;
-    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocInfo.commandBufferCount = 1;
-
-    // Allocate the command buffer
-    // The command buffer is allocated from the command pool
-    if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffer) !=
-        VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
-                      "vk: failed to allocate command buffer");
-    }
-
-    AP_LOG_DEBUG("vk: command buffer allocated successfully");
-
-    return AP_OK;
-}
-
-// ---------------------------------------------------------
-apError ap_vk_command_recordCommandBuffer(
-    apVkRecordCommandBufferParams* params) {
-    // sanity checks
-    AP_ASSERT(g_vk_command_init);
-    AP_ASSERT(g_vk_command_allocator);
-    AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
-    AP_ASSERT(params);
-
-    // In short:
-    // This is a command buffer
-    // Its job is to record commands that will be executed
-    // by the GPU when the command buffer is submitted to a queue
-
-    // NOTE: very likely this code will be short-lived
-    // as command buffers and their use will greatly depend
-    // on how the engine will be structured and especially
-    // on how the rendering API will be implemented
-    // but for now, this will do
-
-    // -- Begin recording the command buffer
-    VkCommandBufferBeginInfo beginInfo = {0};
-    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-
-    if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
-                      "vk: failed to begin recording command buffer");
-    }
-
-    // Begin the render pass
-    // Drawing starts by beginning the render pass with vkCmdBeginRenderPass
-    VkRenderPassBeginInfo renderPassInfo = {0};
-    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-    renderPassInfo.renderPass = params->renderPass;
-    renderPassInfo.framebuffer =
-        params->swapChainFramebuffers[params->imageIndex];
-
-    // The next two parameters define the size of the render area.
-    renderPassInfo.renderArea.offset.x = 0;
-    renderPassInfo.renderArea.offset.y = 0;
-    renderPassInfo.renderArea.extent = params->swapChainExtent;
-
-    VkClearValue clearColor = {{{0.0F, 0.0F, 0.0F, 1.0F}}};
-    renderPassInfo.clearValueCount = 1;
-    renderPassInfo.pClearValues = &clearColor;
-
-    vkCmdBeginRenderPass(params->commandBuffer, &renderPassInfo,
-                         VK_SUBPASS_CONTENTS_INLINE);
-
-    // Bind the graphics pipeline
-    vkCmdBindPipeline(params->commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                      params->graphicsPipeline);
-
-    // Set the viewport
-    VkViewport viewport = {0};
-    viewport.x = 0.0F;
-    viewport.y = 0.0F;
-    viewport.width = (float)(params->swapChainExtent.width);
-    viewport.height = (float)(params->swapChainExtent.height);
-    viewport.minDepth = 0.0F;
-    viewport.maxDepth = 1.0F;
-    vkCmdSetViewport(params->commandBuffer, 0, 1, &viewport);
-
-    // Set the scissor
-    VkRect2D scissor = {0};
-    scissor.offset.x = 0;
-    scissor.offset.y = 0;
-    scissor.extent = params->swapChainExtent;
-    vkCmdSetScissor(params->commandBuffer, 0, 1, &scissor);
-
-    // Actually, draw!
-    vkCmdDraw(params->commandBuffer, 3, 1, 0, 0);
-
-    // End the render pass
-    vkCmdEndRenderPass(params->commandBuffer);
-
-    // -- End recording the command buffer
-    if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
-                      "vk: failed to record command buffer");
-    }
-
-    return AP_OK;
-}
-
-// ---------------------------------------------------------
 void ap_vk_command_shutDown(VkDevice device) {
     // Shutdown Vulkan command buffer submodule
     AP_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
@@ -208,4 +95,13 @@ void ap_vk_command_shutDown(VkDevice device) {
 
     // Reset initialized flag
     g_vk_command_init = false;
+}
+
+// ---------------------------------------------------------
+VkCommandPool ap_vk_command_getCommandPool() {
+    AP_ASSERT(g_vk_command_init);
+    AP_ASSERT(g_vk_command_allocator);
+    AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
+
+    return g_vk_command_pool;
 }
