@@ -28,7 +28,7 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/cvar/cvar.h"
+#include "aperture/cvar/cvar_core.h"
 #include "aperture/log.h"
 // clang-format on
 
