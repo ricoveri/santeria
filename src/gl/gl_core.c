@@ -157,8 +157,7 @@ void ap_gl_renderOneFrame(void) {
         .graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline(),
         .renderPass = ap_vk_pipeline_getRenderPass(),
         .swapchainExtent = ap_vk_swap_getExtent(),
-        // FIXME: move framebuffers to vk_swap
-        .swapchainFramebuffers = ap_vk_pipeline_getFramebuffers(),
+        .swapchainFramebuffers = ap_vk_swap_getFramebuffers(),
         .swapchain = ap_vk_swap_getSwapChain(),
     });
 }

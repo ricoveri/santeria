@@ -178,7 +178,7 @@ Status: `done`
       - Reorganize them so that source files have as little indirection as possible
 - Rename all globals to be named like g\_\* []
 - [`vk`] Refactor: `vk_drawOneFrame` to be on its own source file at `src/gl/vk/vk_draw.c` [x]
-- [`vk`] Refactor: move swapchain framebuffers from `vk_pipeline.c/h` to `vk_swapchain.c/h`
+- [`vk`] Refactor: move swapchain framebuffers from `vk_pipeline.c/h` to `vk_swapchain.c/h` [x]
 
 ## Renderer
 
