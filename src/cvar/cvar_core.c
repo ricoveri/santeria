@@ -31,7 +31,9 @@
 #include "aperture/cvar/cvar_core.h"
 #include "aperture/cvar/cvar_args.h"
 #include "aperture/cvar/cvar_configfile.h"
-#include "aperture/error.h"
+#include "aperture/memory/memory.h"
+#include "aperture/log.h"
+#include "aperture/collection/cl_hashmap.h"
 // clang-format on
 
 /**

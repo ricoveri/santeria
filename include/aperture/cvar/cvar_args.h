@@ -31,7 +31,6 @@
 // clang-format off
 #include "aperture/prereqs.h"
 #include "aperture/error.h"
-#include "aperture/log.h"
 // clang-format on
 
 /**
