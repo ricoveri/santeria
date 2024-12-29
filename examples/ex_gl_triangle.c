@@ -13,8 +13,8 @@
 #include "aperture/pal/pal_core.h"
 #include "aperture/types.h"
 
-#define GCTX_WIDTH 640               // window width
-#define GCTX_HEIGHT 480              // window height
+#define GCTX_WIDTH 800  // window width
+#define GCTX_HEIGHT 600
 #define GCTX_TITLE "Example Window"  // window title
 
 static apGfxCtx *ctx = NULL;  // graphics context
