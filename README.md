@@ -174,8 +174,11 @@ Status: `done`
 
 - Tidy up renderer source files []
   - Tidy up all header includes []
-    - Investigate how to best organize headers in C
-      - Reorganize them so that source files have as little indirection as possible
+    - Investigate how to best organize headers in C [x]
+      - Reorganize them so that source files have as little indirection as possible []
+        - Include all predeclarations in `prereqs.h`
+          - `prereqs.` is the only file that has to be _directly_ included in every translation unit
+          - Inclusion have to be direct, that is: any symbol not recognized within the domain of a translation must have been defined in a direct inclusion and not indirectly via another header []
 - Rename all globals to be named like g\_\* [x]
 - [`vk`] Refactor: `vk_drawOneFrame` to be on its own source file at `src/gl/vk/vk_draw.c` [x]
 - [`vk`] Refactor: move swapchain framebuffers from `vk_pipeline.c/h` to `vk_swapchain.c/h` [x]
