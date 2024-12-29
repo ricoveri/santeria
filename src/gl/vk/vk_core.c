@@ -553,11 +553,12 @@ apError ap_vk_init(apVkInitParams* params) {
     // Get handles to the physical and logical devices
     // as well as the graphics and presentation queue family indices
     // as they will be needed by other submodules along the road
-    VkPhysicalDevice pdev = ap_vk_dev_getPhysicalDevice();  // physical device
-    VkDevice ldev = ap_vk_dev_getLogicalDevice();           // logical device
-    apUInt32 qfam_gfx_idx =
+    VkPhysicalDevice physicalDevice =
+        ap_vk_dev_getPhysicalDevice();               // physical device
+    VkDevice device = ap_vk_dev_getLogicalDevice();  // logical device
+    apUInt32 graphicsQueueFamilyIndex =
         ap_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
-    apUInt32 qfam_pres_idx =
+    apUInt32 presentationQueueFamilyIndex =
         ap_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
                                                       // family index
 
@@ -565,11 +566,11 @@ apError ap_vk_init(apVkInitParams* params) {
     // --------------------------
     err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
         .ctx = params->gfx_ctx,
-        .physicalDevice = pdev,
-        .logicalDevice = ldev,
+        .physicalDevice = physicalDevice,
+        .logicalDevice = device,
         .surface = surface,
-        .graphicsQueueFamilyIndex = qfam_gfx_idx,
-        .presentQueueFamilyIndex = qfam_pres_idx,
+        .graphicsQueueFamilyIndex = graphicsQueueFamilyIndex,
+        .presentQueueFamilyIndex = presentationQueueFamilyIndex,
     });
     if (err != AP_OK) {
         return err;
@@ -577,7 +578,7 @@ apError ap_vk_init(apVkInitParams* params) {
 
     // Step #7: Create the image views
     // --------------------------
-    err = ap_vk_swap_createImageViews(ldev);
+    err = ap_vk_swap_createImageViews(device);
     if (err != AP_OK) {
         return err;
     }
@@ -597,7 +598,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // Get the image views of the swapchain after they have been created
     VkImageView* swapChainImageViews = ap_vk_swap_getImageViews();
 
-    err = ap_vk_pipeline_createGraphicsPipeline(ldev, swapChainExtent,
+    err = ap_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
                                                 swapChainImageFormat);
     if (err != AP_OK) {
         return err;
@@ -607,7 +608,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // --------------------------
     err = ap_vk_pipeline_createFramebuffers(
         &(apVkPipelineCreateFramebuffersParams){
-            .logicalDevice = ldev,
+            .logicalDevice = device,
             .swapChainImageViews = swapChainImageViews,
             .swapChainImageCount = swapChainImageCount,
             .swapChainExtent = swapChainExtent,
@@ -619,21 +620,22 @@ apError ap_vk_init(apVkInitParams* params) {
 
     // Step #10: Create a command pool for the graphics queue family
     // --------------------------
-    err = ap_vk_command_createCommandPool(ldev, qfam_gfx_idx);
+    err = ap_vk_command_createCommandPool(device, graphicsQueueFamilyIndex);
     if (err != AP_OK) {
         return err;
     }
 
     // Step 11: Create the command buffers
     // --------------------------
-    err = ap_vk_draw_createCommandBuffers(ldev, ap_vk_command_getCommandPool());
+    err =
+        ap_vk_draw_createCommandBuffers(device, ap_vk_command_getCommandPool());
     if (err != AP_OK) {
         return err;
     }
 
     // Step 12: Create the semaphores and fences for drawing at this point
     // --------------------------
-    err = ap_vk_draw_createSyncPrimitives(ldev);
+    err = ap_vk_draw_createSyncPrimitives(device);
     if (err != AP_OK) {
         return err;
     }
