@@ -142,18 +142,37 @@ static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
     AP_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
 }
 
+/**
+ * @brief Parameters for submitting a command buffer to a Vulkan queue.
+ */
 typedef struct apVkSubmitCommandBufferParams {
-    VkQueue graphicsQueue;          // The graphics queue
-    VkCommandBuffer commandBuffer;  // The command buffer to submit
-    VkSemaphore waitSemaphore;      // Semaphore to wait on before execution
-    VkSemaphore signalSemaphore;    // Semaphore to signal when rendering
-                                    // is finished
-    VkFence inFlightFence;  // Fence to make sure only one frame is rendering at
-                            // a time
+    VkQueue graphicsQueue;         /**< The graphics queue. */
+    VkCommandBuffer commandBuffer; /**< The command buffer to submit. */
+    VkSemaphore waitSemaphore; /**< Semaphore to wait on before queue submission
+                                  batch execution. */
+    VkSemaphore signalSemaphore; /**< Semaphore to signal per each queue
+                                    submission batch after execution. */
+    VkFence signalFence; /**< Fence to signal when all submitted command buffers
+                            have completed execution. */
 } apVkSubmitCommandBufferParams;
 
-// FIXME: doc me
-apError ap_vk_draw_submitCommandBuffer(apVkSubmitCommandBufferParams* params) {
+/**
+ * @brief Submits a command buffer to the graphics queue for execution.
+ *
+ * This function prepares and submits a Vulkan command buffer to the specified
+ * graphics queue. It sets up the necessary synchronization primitives, such as
+ * semaphores and fences, to ensure proper execution order and resource
+ * availability.
+ *
+ * @param params A pointer to a structure containing the parameters required for
+ *               submitting the command buffer. This includes the command buffer
+ *               itself, semaphores for synchronization, and the graphics queue.
+ *
+ * @return Returns AP_OK on successful submission, or an error code if the
+ *         submission fails.
+ */
+static apError ap_vk_draw_submitCommandBuffer(
+    apVkSubmitCommandBufferParams* params) {
     VkSubmitInfo submitInfo = {0};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
@@ -186,7 +205,7 @@ apError ap_vk_draw_submitCommandBuffer(apVkSubmitCommandBufferParams* params) {
     // The graphics queue is the one that is capable of executing the command
     // buffer
     if (vkQueueSubmit(params->graphicsQueue, 1, &submitInfo,
-                      g_vk_draw_inFlightFence) != VK_SUCCESS) {
+                      params->signalFence) != VK_SUCCESS) {
         AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
                       "vk: failed to submit draw command buffer");
     }
@@ -194,51 +213,121 @@ apError ap_vk_draw_submitCommandBuffer(apVkSubmitCommandBufferParams* params) {
     return AP_OK;
 }
 
+/**
+ * @brief Parameters for presenting an image using Vulkan.
+ *
+ * This structure contains the necessary parameters to present an image
+ * using Vulkan's presentation mechanism.
+ */
+typedef struct apVkPresentImageParams {
+    VkQueue presentQueue;      /**< The present queue */
+    VkSwapchainKHR swapchain;  /**< The swapchain */
+    uint32_t imageIndex;       /**< The index of the image to present */
+    VkSemaphore waitSemaphore; /**< Semaphore to wait on before presentation can
+                                  happen */
+} apVkPresentImageParams;
+
+/**
+ * @brief Presents a swapchain image to the display.
+ *
+ * This function handles the presentation of a rendered image to the swapchain.
+ * It waits for the rendering to complete by waiting on the specified semaphore,
+ * and then presents the image to the swapchain.
+ *
+ * @param params A pointer to an apVkPresentImageParams structure containing
+ *               the parameters needed for presenting the image.
+ *               - waitSemaphore: The semaphore to wait on before presentation.
+ *               - swapchain: The swapchain to present the image to.
+ *               - imageIndex: The index of the image to present.
+ *               - presentQueue: The queue used for presentation.
+ *
+ * @return Returns AP_OK on success, or an appropriate error code on failure.
+ */
+static apError ap_vk_draw_presentSwapchainImage(
+    apVkPresentImageParams* params) {
+    // This semaphore is signaled when rendering is finished
+    VkSemaphore waitSemaphores[] = {params->waitSemaphore};
+
+    VkPresentInfoKHR presentInfo = {0};
+    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+
+    // The first parameter specifies which semaphores to wait on before
+    // presentation can happen
+    presentInfo.waitSemaphoreCount = 1;
+    presentInfo.pWaitSemaphores = waitSemaphores;
+
+    // The next parameters specify the swap chains to present images to
+    // and the index of the image to present
+    VkSwapchainKHR swapChains[] = {params->swapchain};
+    presentInfo.swapchainCount = 1;
+    presentInfo.pSwapchains = swapChains;
+    presentInfo.pImageIndices = &params->imageIndex;
+
+    // The last parameter is an array of VkResult values to check for every
+    // swap chain if presentation was successful
+    // It's not necessary to check for success every time, but it's good
+    // practice to do so if needed be
+    presentInfo.pResults = NULL;  // Optional
+
+    // Present the swap chain image ()
+    // The presentation queue is the one that is capable of presenting the image
+    // !!!!!! FUCKING FINALLY !!!!!! :D
+    if (vkQueuePresentKHR(params->presentQueue, &presentInfo) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
+    }
+    return AP_OK;
+}
+
+/**
+ * @brief Waits for the previous frame to finish and resets the fence.
+ *
+ * This function waits for the previous frame to complete by waiting on the
+ * specified fence. It uses a timeout value of UINT64_MAX, which means the
+ * function will wait indefinitely until the fence is signaled. After the
+ * wait is complete, the fence is reset to be used for the next frame.
+ *
+ * @param device The Vulkan device associated with the fence.
+ * @param pWaitFence Pointer to the fence to wait on and reset.
+ */
+static void ap_vk_draw_waitForPreviousFrame(VkDevice device,
+                                            VkFence* pWaitFence) {
+    // Wait for the previous frame to finish
+    // note: a timeout setting of UINT64_MAX means that the function will wait
+    // indefinitely
+    vkWaitForFences(device, 1, pWaitFence, VK_TRUE, UINT64_MAX);
+
+    // Reset the fence after waiting
+    vkResetFences(device, 1, pWaitFence);
+}
+
 // ---------------------------------------------------------
 void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
+    // sanity checks
     AP_ASSERT(g_vk_draw_init);
     AP_ASSERT(g_vk_draw_imageAvailableSemaphore != VK_NULL_HANDLE);
     AP_ASSERT(g_vk_draw_renderFinishedSemaphore != VK_NULL_HANDLE);
     AP_ASSERT(g_vk_draw_inFlightFence != VK_NULL_HANDLE);
     AP_ASSERT(g_vk_draw_commandBuffer != VK_NULL_HANDLE);
     AP_ASSERT(params);
-
-    // Unpack parameters
-    VkDevice device = params->device;
-    VkQueue graphicsQueue = params->graphicsQueue;
-    VkQueue presentQueue = params->presentQueue;
-    VkPipeline graphicsPipeline = params->graphicsPipeline;
-    VkRenderPass renderPass = params->renderPass;
-    VkExtent2D swapChainExtent = params->swapchainExtent;
-    VkFramebuffer* swapChainFramebuffers = params->swapchainFramebuffers;
-    VkSwapchainKHR swapChain = params->swapchain;
-
-    // sanity checks
-    AP_ASSERT(device != VK_NULL_HANDLE);
-    AP_ASSERT(swapChain != VK_NULL_HANDLE);
-    AP_ASSERT(graphicsQueue != VK_NULL_HANDLE);
-    AP_ASSERT(presentQueue != VK_NULL_HANDLE);
-    AP_ASSERT(graphicsPipeline != VK_NULL_HANDLE);
-    AP_ASSERT(renderPass != VK_NULL_HANDLE);
-    AP_ASSERT(swapChainExtent.width > 0);
-    AP_ASSERT(swapChainExtent.height > 0);
-    AP_ASSERT(swapChainFramebuffers != NULL);
-    AP_ASSERT(swapChain != VK_NULL_HANDLE);
+    AP_ASSERT(params->device != VK_NULL_HANDLE);
+    AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    AP_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
+    AP_ASSERT(params->presentQueue != VK_NULL_HANDLE);
+    AP_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
+    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    AP_ASSERT(params->swapchainExtent.width > 0);
+    AP_ASSERT(params->swapchainExtent.height > 0);
+    AP_ASSERT(params->swapchainFramebuffers != NULL);
+    AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
 
     // 1. Wait for the previous frame to finish
     // --------------------------
-    // note: a timeout setting of UINT64_MAX means that the function will wait
-    // indefinitely
-    vkWaitForFences(device, 1, &g_vk_draw_inFlightFence, VK_TRUE, UINT64_MAX);
-
-    // 2. reset the fence after waiting
-    // --------------------------
-    vkResetFences(device, 1, &g_vk_draw_inFlightFence);
+    ap_vk_draw_waitForPreviousFrame(params->device, &g_vk_draw_inFlightFence);
 
     // 3. Acquire an image from the swap chain
     // --------------------------
     uint32_t imageIndex;
-    vkAcquireNextImageKHR(device, swapChain, UINT64_MAX,
+    vkAcquireNextImageKHR(params->device, params->swapchain, UINT64_MAX,
                           g_vk_draw_imageAvailableSemaphore, VK_NULL_HANDLE,
                           &imageIndex);
 
@@ -252,10 +341,10 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     apError err =
         ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
             .imageIndex = imageIndex,
-            .renderPass = renderPass,
-            .swapChainExtent = swapChainExtent,
-            .swapChainFramebuffers = swapChainFramebuffers,
-            .graphicsPipeline = graphicsPipeline,
+            .renderPass = params->renderPass,
+            .swapChainExtent = params->swapchainExtent,
+            .swapChainFramebuffers = params->swapchainFramebuffers,
+            .graphicsPipeline = params->graphicsPipeline,
             .commandBuffer = g_vk_draw_commandBuffer,
         });
     if (err != AP_OK) {
@@ -265,53 +354,12 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 3. Submit the recorded command buffer
     // --------------------------
-    // VkSubmitInfo submitInfo = {0};
-    // submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-
-    // // The first two parameters specify which semaphores to wait on before
-    // // execution begins
-    // FIXME: remove me
-    // VkSemaphore waitSemaphores[] = {g_vk_draw_imageAvailableSemaphore};
-    // submitInfo.pWaitSemaphores = waitSemaphores;
-    // submitInfo.waitSemaphoreCount = 1;
-
-    // // We want to wait with writing colors to the image until it's available,
-    // so
-    // // we're specifying the stage of the graphics pipeline that writes to the
-    // // color attachment. That means that theoretically the implementation can
-    // // already start executing our vertex shader and such while the image is
-    // not
-    // // yet available.
-    // VkPipelineStageFlags waitStages[] = {
-    //     VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
-    // submitInfo.pWaitDstStageMask = waitStages;
-
-    // // The next two parameters specify which command buffers to actually
-    // submit submitInfo.commandBufferCount = 1; submitInfo.pCommandBuffers =
-    // &g_vk_draw_commandBuffer;
-
-    // // The last two parameters specify which semaphores to signal once the
-    // // command buffer has finished execution
-    // FIXME: remove me
-    VkSemaphore signalSemaphores[] = {g_vk_draw_renderFinishedSemaphore};
-    // submitInfo.signalSemaphoreCount = 1;
-    // submitInfo.pSignalSemaphores = signalSemaphores;
-
-    // // Submit the command buffer to the graphics queue
-    // // The graphics queue is the one that is capable of executing the command
-    // // buffer
-    // if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, g_vk_draw_inFlightFence)
-    // !=
-    //     VK_SUCCESS) {
-    //     AP_LOG_ERROR("vk: failed to submit draw command buffer");
-    //     return;
-    // }
     if (ap_vk_draw_submitCommandBuffer(&(apVkSubmitCommandBufferParams){
-            .graphicsQueue = graphicsQueue,
+            .graphicsQueue = params->graphicsQueue,
             .commandBuffer = g_vk_draw_commandBuffer,
             .waitSemaphore = g_vk_draw_imageAvailableSemaphore,
             .signalSemaphore = g_vk_draw_renderFinishedSemaphore,
-            .inFlightFence = g_vk_draw_inFlightFence,
+            .signalFence = g_vk_draw_inFlightFence,
         }) != AP_OK) {
         AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
@@ -319,31 +367,15 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 3. Present the swap chain image
     // --------------------------
-    VkPresentInfoKHR presentInfo = {0};
-    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-
-    // The first parameter specifies which semaphores to wait on before
-    // presentation can happen
-    presentInfo.waitSemaphoreCount = 1;
-    presentInfo.pWaitSemaphores = signalSemaphores;
-
-    // The next parameters specify the swap chains to present images to
-    // and the index of the image to present
-    VkSwapchainKHR swapChains[] = {swapChain};
-    presentInfo.swapchainCount = 1;
-    presentInfo.pSwapchains = swapChains;
-    presentInfo.pImageIndices = &imageIndex;
-
-    // The last parameter is an array of VkResult values to check for every
-    // swap chain if presentation was successful
-    // It's not necessary to check for success every time, but it's good
-    // practice to do so if needed be
-    presentInfo.pResults = NULL;  // Optional
-
-    // Present the swap chain image (i.e. display the rendered image)
-    // The presentation queue is the one that is capable of presenting the image
-    // !!!!!! FUCKING FINALLY !!!!!! :D
-    vkQueuePresentKHR(presentQueue, &presentInfo);
+    if (ap_vk_draw_presentSwapchainImage(&(apVkPresentImageParams){
+            .presentQueue = params->presentQueue,
+            .swapchain = params->swapchain,
+            .imageIndex = imageIndex,
+            .waitSemaphore = g_vk_draw_renderFinishedSemaphore,
+        }) != AP_OK) {
+        AP_LOG_ERROR("%s", ap_err_getLastError());
+        return;
+    }
 }
 
 // ---------------------------------------------------------
