@@ -97,8 +97,6 @@ apError ap_gl_init(apGLInitParams* params) {
     }
 
     // Initialize Vulkan
-    // FIXME: maybe I should pass the window surface here from PAL
-    // instead of Vulkan looking for it directly from PAL
     // FIXME: at the moment we're just passing the same allocator
     // for every submodule, but we might need to change this later
     // especially since we can isolate memory leaks to a specific

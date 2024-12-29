@@ -48,7 +48,6 @@ static apUInt32 g_vk_pipeline_framebuffer_count = 0;  // number of framebuffers
  * This structure contains the Vulkan shader modules and file buffers
  * for the vertex and fragment shaders used in the Vulkan pipeline.
  */
-// FIXME: rename me to g_vk_pipeline_shader_modules
 static struct {
     VkShaderModule vert_module;  // vertex shader module
     VkShaderModule frag_module;  // fragment shader module
