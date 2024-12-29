@@ -177,14 +177,16 @@ Status: `done`
     - Investigate how to best organize headers in C
       - Reorganize them so that source files have as little indirection as possible
 - Rename all globals to be named like g\_\* []
-- [`vk`] Refactor `vk_drawOneFrame` to be on its own source file at `src/gl/vk/vk_draw.c` []
+- [`vk`] Refactor: `vk_drawOneFrame` to be on its own source file at `src/gl/vk/vk_draw.c` [x]
+- [`vk`] Refactor: move swapchain framebuffers from `vk_pipeline.c/h` to `vk_swapchain.c/h`
 
 ## Renderer
 
 - Improvements []
   - Compile pipeline shaders from strings rather than files upon startup []
-- Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) []
-- Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) []
+- New features []
+  - Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) []
+  - Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) []
 
 ## Input
 
