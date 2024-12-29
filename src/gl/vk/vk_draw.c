@@ -1,0 +1,412 @@
+/*
+ * Aperture - A simple game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * vk_draw.c
+ * ---------------
+ * Vulkan: Drawing functions
+ */
+
+// clang-format off
+#include "gl/vk/vk.h"
+#include "gl/vk/vk_draw.h"
+// clang-format on
+
+// Drawing submodule initialization flag
+static apBool g_vk_draw_init = false;
+
+// Drawing synchronization primitives
+// -------------------------------
+// We'll need one semaphore to signal that an image has been acquired from
+// the swapchain and is ready for rendering, another one to signal that
+// rendering has finished and presentation can happen, and a fence to make
+// sure only one frame is rendering at a time.
+
+// this semaphore is signaled when an image has been acquired from the swapchain
+static VkSemaphore g_vk_draw_imageAvailableSemaphore = VK_NULL_HANDLE;
+
+// this semaphore is signaled when rendering has finished and presentation can
+// happen
+static VkSemaphore g_vk_draw_renderFinishedSemaphore = VK_NULL_HANDLE;
+
+// this fence is used to make sure only one frame is rendering at a time
+static VkFence g_vk_draw_inFlightFence = VK_NULL_HANDLE;
+
+// Command buffer used for drawing
+// NOTE: I'm not entirely sure if this is going to be the
+// way rendering is going to be in this engine, we'll see about it
+static VkCommandBuffer g_vk_draw_commandBuffer = VK_NULL_HANDLE;
+
+/**
+ * @brief Creates synchronization primitives for Vulkan drawing operations.
+ *
+ * This function creates semaphores and a fence to synchronize rendering and
+ * presentation in a Vulkan application. It ensures that only one frame is
+ * rendered at a time and that rendering and presentation operations are
+ * properly synchronized.
+ *
+ * @return apError Returns AP_OK on success, or an appropriate error code on
+ * failure.
+ *
+ * @note This function asserts that the Vulkan instance and logical device are
+ * valid. It also initializes the semaphores and fence in the signaled state to
+ * prevent the first frame from getting stuck.
+ *
+ * @see
+ * https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
+ * @see ap_vk_drawOneFrame
+ */
+apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
+    AP_ASSERT(g_vk_draw_init);
+    AP_ASSERT(device != VK_NULL_HANDLE);
+
+    // Create semaphores for drawing synchronization
+    // see:
+    // https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
+    // see: ap_vk_draw_renderOneFrame
+
+    // Create semaphores for drawing synchronization
+    // These are used to synchronize rendering and presentation
+    VkSemaphoreCreateInfo semaphoreInfo = {0};
+    semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+    if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
+                          &g_vk_draw_imageAvailableSemaphore) != VK_SUCCESS ||
+        vkCreateSemaphore(device, &semaphoreInfo, NULL,
+                          &g_vk_draw_renderFinishedSemaphore) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                      "vk: error creating semaphores");
+    }
+
+    // Create fence to make sure only one frame is rendering at a time
+    VkFenceCreateInfo fenceInfo = {0};
+    fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+
+    // This will create the fence in the signaled state so that our first
+    // frame won't get stuck waiting for the fence.
+    // see: ap_vk_drawOneFrame
+    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+    if (vkCreateFence(device, &fenceInfo, NULL, &g_vk_draw_inFlightFence) !=
+        VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                      "vk: error creating fence");
+    }
+
+    AP_LOG_DEBUG("vk: draw synchronization primitives created successfully");
+    return AP_OK;
+}
+
+/**
+ * @brief Destroys Vulkan draw synchronization primitives.
+ *
+ * This function destroys the semaphores and fence used for synchronizing
+ * image availability and rendering completion in Vulkan. It ensures that
+ * the Vulkan instance and logical device are valid before proceeding with
+ * the destruction of these synchronization primitives.
+ */
+static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
+    if (device) {
+        // Destroy semaphores
+        if (g_vk_draw_imageAvailableSemaphore != VK_NULL_HANDLE) {
+            vkDestroySemaphore(device, g_vk_draw_imageAvailableSemaphore, NULL);
+        }
+        if (g_vk_draw_renderFinishedSemaphore != VK_NULL_HANDLE) {
+            vkDestroySemaphore(device, g_vk_draw_renderFinishedSemaphore, NULL);
+        }
+
+        // Destroy fence
+        if (g_vk_draw_inFlightFence != VK_NULL_HANDLE) {
+            vkDestroyFence(device, g_vk_draw_inFlightFence, NULL);
+        }
+    }
+
+    AP_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
+}
+
+// ---------------------------------------------------------
+void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
+    AP_ASSERT(g_vk_draw_init);
+    AP_ASSERT(g_vk_draw_imageAvailableSemaphore != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_renderFinishedSemaphore != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_inFlightFence != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_commandBuffer != VK_NULL_HANDLE);
+    AP_ASSERT(params);
+
+    // Unpack parameters
+    VkDevice device = params->device;
+    VkQueue graphicsQueue = params->graphicsQueue;
+    VkQueue presentQueue = params->presentQueue;
+    VkPipeline graphicsPipeline = params->graphicsPipeline;
+    VkRenderPass renderPass = params->renderPass;
+    VkExtent2D swapChainExtent = params->swapchainExtent;
+    VkFramebuffer* swapChainFramebuffers = params->swapchainFramebuffers;
+    VkSwapchainKHR swapChain = params->swapchain;
+
+    // sanity checks
+    AP_ASSERT(device != VK_NULL_HANDLE);
+    AP_ASSERT(swapChain != VK_NULL_HANDLE);
+    AP_ASSERT(graphicsQueue != VK_NULL_HANDLE);
+    AP_ASSERT(presentQueue != VK_NULL_HANDLE);
+    AP_ASSERT(graphicsPipeline != VK_NULL_HANDLE);
+    AP_ASSERT(renderPass != VK_NULL_HANDLE);
+    AP_ASSERT(swapChainExtent.width > 0);
+    AP_ASSERT(swapChainExtent.height > 0);
+    AP_ASSERT(swapChainFramebuffers != NULL);
+    AP_ASSERT(swapChain != VK_NULL_HANDLE);
+
+    // 1. Wait for the previous frame to finish
+    // --------------------------
+    // note: a timeout setting of UINT64_MAX means that the function will wait
+    // indefinitely
+    vkWaitForFences(device, 1, &g_vk_draw_inFlightFence, VK_TRUE, UINT64_MAX);
+
+    // 2. reset the fence after waiting
+    // --------------------------
+    vkResetFences(device, 1, &g_vk_draw_inFlightFence);
+
+    // 3. Acquire an image from the swap chain
+    // --------------------------
+    uint32_t imageIndex;
+    vkAcquireNextImageKHR(device, swapChain, UINT64_MAX,
+                          g_vk_draw_imageAvailableSemaphore, VK_NULL_HANDLE,
+                          &imageIndex);
+
+    // 4. Record a command buffer which draws the scene onto that image
+    // --------------------------
+
+    // reset the command buffer
+    vkResetCommandBuffer(g_vk_draw_commandBuffer, 0);
+
+    // Record the command buffer
+    apError err =
+        ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
+            .imageIndex = imageIndex,
+            .renderPass = renderPass,
+            .swapChainExtent = swapChainExtent,
+            .swapChainFramebuffers = swapChainFramebuffers,
+            .graphicsPipeline = graphicsPipeline,
+            .commandBuffer = g_vk_draw_commandBuffer,
+        });
+    if (err != AP_OK) {
+        AP_LOG_ERROR("vk: failed to record command buffer");
+        return;
+    }
+
+    // 3. Submit the recorded command buffer
+    // --------------------------
+    VkSubmitInfo submitInfo = {0};
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+
+    // The first two parameters specify which semaphores to wait on before
+    // execution begins
+    VkSemaphore waitSemaphores[] = {g_vk_draw_imageAvailableSemaphore};
+    submitInfo.pWaitSemaphores = waitSemaphores;
+    submitInfo.waitSemaphoreCount = 1;
+
+    // We want to wait with writing colors to the image until it's available, so
+    // we're specifying the stage of the graphics pipeline that writes to the
+    // color attachment. That means that theoretically the implementation can
+    // already start executing our vertex shader and such while the image is not
+    // yet available.
+    VkPipelineStageFlags waitStages[] = {
+        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+    submitInfo.pWaitDstStageMask = waitStages;
+
+    // The next two parameters specify which command buffers to actually submit
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &g_vk_draw_commandBuffer;
+
+    // The last two parameters specify which semaphores to signal once the
+    // command buffer has finished execution
+    VkSemaphore signalSemaphores[] = {g_vk_draw_renderFinishedSemaphore};
+    submitInfo.signalSemaphoreCount = 1;
+    submitInfo.pSignalSemaphores = signalSemaphores;
+
+    // Submit the command buffer to the graphics queue
+    // The graphics queue is the one that is capable of executing the command
+    // buffer
+    if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, g_vk_draw_inFlightFence) !=
+        VK_SUCCESS) {
+        AP_LOG_ERROR("vk: failed to submit draw command buffer");
+        return;
+    }
+
+    // 3. Present the swap chain image
+    // --------------------------
+    VkPresentInfoKHR presentInfo = {0};
+    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+
+    // The first parameter specifies which semaphores to wait on before
+    // presentation can happen
+    presentInfo.waitSemaphoreCount = 1;
+    presentInfo.pWaitSemaphores = signalSemaphores;
+
+    // The next parameters specify the swap chains to present images to
+    // and the index of the image to present
+    VkSwapchainKHR swapChains[] = {swapChain};
+    presentInfo.swapchainCount = 1;
+    presentInfo.pSwapchains = swapChains;
+    presentInfo.pImageIndices = &imageIndex;
+
+    // The last parameter is an array of VkResult values to check for every
+    // swap chain if presentation was successful
+    // It's not necessary to check for success every time, but it's good
+    // practice to do so if needed be
+    presentInfo.pResults = NULL;  // Optional
+
+    // Present the swap chain image (i.e. display the rendered image)
+    // The presentation queue is the one that is capable of presenting the image
+    // !!!!!! FUCKING FINALLY !!!!!! :D
+    vkQueuePresentKHR(presentQueue, &presentInfo);
+}
+
+// ---------------------------------------------------------
+apError ap_vk_draw_createCommandBuffers(VkDevice device,
+                                        VkCommandPool commandPool) {
+    AP_ASSERT(g_vk_draw_init);
+    AP_ASSERT(commandPool != VK_NULL_HANDLE);
+    AP_ASSERT(device != VK_NULL_HANDLE);
+
+    // This structure is used to allocate command buffers
+    // from the command pool set in g_vk_command_pool
+    VkCommandBufferAllocateInfo allocInfo = {0};
+    allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    allocInfo.commandPool = commandPool;
+    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    allocInfo.commandBufferCount = 1;
+
+    // Allocate the command buffer
+    // The command buffer is allocated from the command pool
+    // NOTE: at the moment only one command buffer is allocated
+    if (vkAllocateCommandBuffers(device, &allocInfo,
+                                 &g_vk_draw_commandBuffer) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
+                      "vk: failed to allocate command buffer");
+    }
+
+    AP_LOG_DEBUG("vk: command buffer allocated successfully");
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_vk_draw_init(void) {
+    g_vk_draw_init = true;
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+void ap_vk_draw_shutDown(VkDevice device) {
+    if (g_vk_draw_init && device != VK_NULL_HANDLE) {
+        ap_vk_draw_destroySyncPrimitives(device);
+    }
+    g_vk_draw_init = false;
+    AP_LOG_DEBUG("vk: drawing submodule shut down");
+}
+
+// ---------------------------------------------------------
+apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
+    // sanity checks
+    AP_ASSERT(g_vk_draw_init);
+    AP_ASSERT(params);
+    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    AP_ASSERT(params->swapChainExtent.width > 0);
+    AP_ASSERT(params->swapChainExtent.height > 0);
+    AP_ASSERT(params->swapChainFramebuffers != NULL);
+    AP_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
+    AP_ASSERT(params->commandBuffer != VK_NULL_HANDLE);
+
+    // In short:
+    // This is a command buffer
+    // Its job is to record commands that will be executed
+    // by the GPU when the command buffer is submitted to a queue
+
+    // NOTE: very likely this code will be short-lived
+    // as command buffers and their use will greatly depend
+    // on how the engine will be structured and especially
+    // on how the rendering API will be implemented
+    // but for now, this will do
+
+    // -- Begin recording the command buffer
+    VkCommandBufferBeginInfo beginInfo = {0};
+    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+
+    if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
+                      "vk: failed to begin recording command buffer");
+    }
+
+    // Begin the render pass
+    // Drawing starts by beginning the render pass with vkCmdBeginRenderPass
+    VkRenderPassBeginInfo renderPassInfo = {0};
+    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    renderPassInfo.renderPass = params->renderPass;
+    renderPassInfo.framebuffer =
+        params->swapChainFramebuffers[params->imageIndex];
+
+    // The next two parameters define the size of the render area.
+    renderPassInfo.renderArea.offset.x = 0;
+    renderPassInfo.renderArea.offset.y = 0;
+    renderPassInfo.renderArea.extent = params->swapChainExtent;
+
+    VkClearValue clearColor = {{{0.0F, 0.0F, 0.0F, 1.0F}}};
+    renderPassInfo.clearValueCount = 1;
+    renderPassInfo.pClearValues = &clearColor;
+
+    vkCmdBeginRenderPass(params->commandBuffer, &renderPassInfo,
+                         VK_SUBPASS_CONTENTS_INLINE);
+
+    // Bind the graphics pipeline
+    vkCmdBindPipeline(params->commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                      params->graphicsPipeline);
+
+    // Set the viewport
+    VkViewport viewport = {0};
+    viewport.x = 0.0F;
+    viewport.y = 0.0F;
+    viewport.width = (float)(params->swapChainExtent.width);
+    viewport.height = (float)(params->swapChainExtent.height);
+    viewport.minDepth = 0.0F;
+    viewport.maxDepth = 1.0F;
+    vkCmdSetViewport(params->commandBuffer, 0, 1, &viewport);
+
+    // Set the scissor
+    VkRect2D scissor = {0};
+    scissor.offset.x = 0;
+    scissor.offset.y = 0;
+    scissor.extent = params->swapChainExtent;
+    vkCmdSetScissor(params->commandBuffer, 0, 1, &scissor);
+
+    // Actually, draw!
+    vkCmdDraw(params->commandBuffer, 3, 1, 0, 0);
+
+    // End the render pass
+    vkCmdEndRenderPass(params->commandBuffer);
+
+    // -- End recording the command buffer
+    if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
+        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
+                      "vk: failed to record command buffer");
+    }
+
+    return AP_OK;
+}

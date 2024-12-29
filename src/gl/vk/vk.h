@@ -70,4 +70,7 @@
 // Command buffer management
 #include "gl/vk/vk_command.h"
 
+// Drawing functions
+#include "gl/vk/vk_draw.h"
+
 #endif  // AP_VK_H

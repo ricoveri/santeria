@@ -27,8 +27,6 @@
  * Ownership
  * - The Vulkan instance
  * - The debug messenger
- * - Draw synchronization primitives (FIXME: subject to change)
- * - Draw command buffer (FIXME: subject to change)
  * ---------------
  */
 
@@ -78,17 +76,6 @@ typedef struct apVkInitParams {
  * initialization.
  */
 apError ap_vk_init(apVkInitParams* params);
-
-// FIXME: move me to a dedicated submodule
-// e.g. vk_draw.c/vk_draw.h
-/**
- * @brief Renders a single frame using Vulkan.
- *
- * This function is responsible for rendering one frame in the Vulkan rendering
- * pipeline. It should be called once per frame to update the display with the
- * latest rendered content.
- */
-void ap_vk_drawOneFrame(void);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.
