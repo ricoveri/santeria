@@ -79,6 +79,8 @@ typedef struct apVkInitParams {
  */
 apError ap_vk_init(apVkInitParams* params);
 
+// FIXME: move me to a dedicated submodule
+// e.g. vk_draw.c/vk_draw.h
 /**
  * @brief Renders a single frame using Vulkan.
  *
