@@ -55,8 +55,8 @@ static apError ap_gl_initGraphicsContext(void) {
 
     // FIXME: this must be done in a more flexible way
     apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
-                                                  .width = 640,
-                                                  .height = 480,
+                                                  .width = 800,
+                                                  .height = 600,
                                                   .title = "Example Window",
                                               });
     if (err != AP_OK) {
