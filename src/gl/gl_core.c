@@ -55,8 +55,8 @@ static apError ap_gl_initGraphicsContext(void) {
 
     // FIXME: this must be done in a more flexible way
     apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
-                                                  .width = 640,
-                                                  .height = 480,
+                                                  .width = 800,
+                                                  .height = 600,
                                                   .title = "Example Window",
                                               });
     if (err != AP_OK) {
@@ -97,8 +97,6 @@ apError ap_gl_init(apGLInitParams* params) {
     }
 
     // Initialize Vulkan
-    // FIXME: maybe I should pass the window surface here from PAL
-    // instead of Vulkan looking for it directly from PAL
     // FIXME: at the moment we're just passing the same allocator
     // for every submodule, but we might need to change this later
     // especially since we can isolate memory leaks to a specific
@@ -151,4 +149,16 @@ void ap_gl_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-void ap_gl_renderOneFrame(void) { ap_vk_drawOneFrame(); }
+void ap_gl_renderOneFrame(void) {
+    ap_vk_draw_renderOneFrame(&(apVkDrawFrameParams){
+        .device = ap_vk_dev_getLogicalDevice(),
+        .graphicsQueue = ap_vk_dev_getGraphicsQueue(),
+        .presentQueue = ap_vk_dev_getPresentationQueue(),
+        .graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline(),
+        .renderPass = ap_vk_pipeline_getRenderPass(),
+        .swapchainExtent = ap_vk_swap_getExtent(),
+        // FIXME: move framebuffers to vk_swap
+        .swapchainFramebuffers = ap_vk_pipeline_getFramebuffers(),
+        .swapchain = ap_vk_swap_getSwapChain(),
+    });
+}

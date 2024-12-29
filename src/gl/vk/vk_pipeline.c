@@ -33,11 +33,26 @@
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
-    VK_NULL_HANDLE;                                         // pipeline layout
-static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;           // graphics pipeline
-static VkRenderPass g_vk_pipeline_render = VK_NULL_HANDLE;  // render pass
-static VkFramebuffer* g_vk_pipeline_framebuffers;           // the framebuffers
+    VK_NULL_HANDLE;                                // pipeline layout
+static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;  // graphics pipeline
+static VkRenderPass g_vk_pipeline_renderPass = VK_NULL_HANDLE;  // render pass
+
+// FIXME: move framebuffers to a separate submodule
+static VkFramebuffer* g_vk_pipeline_framebuffers;     // the framebuffers
 static apUInt32 g_vk_pipeline_framebuffer_count = 0;  // number of framebuffers
+
+/**
+ * @brief Structure to hold Vulkan pipeline shader information.
+ *
+ * This structure contains the Vulkan shader modules and file buffers
+ * for the vertex and fragment shaders used in the Vulkan pipeline.
+ */
+static struct {
+    VkShaderModule vert_module;  // vertex shader module
+    VkShaderModule frag_module;  // fragment shader module
+    apFileBuffer vert_buffer;    // vertex shader code buffer
+    apFileBuffer frag_buffer;    // fragment shader code buffer
+} g_vk_pipeline_shader_info = {0};
 
 /**
  * @brief Parameters for creating a Vulkan shader module.
@@ -56,19 +71,6 @@ typedef struct apVkPipelineCreateShaderModuleParams {
     VkShaderModule* shaderModule;  // shader module
     VkDevice device;               // Vulkan device
 } apVkPipelineCreateShaderModuleParams;
-
-/**
- * @brief Structure to hold Vulkan pipeline shader information.
- *
- * This structure contains the Vulkan shader modules and file buffers
- * for the vertex and fragment shaders used in the Vulkan pipeline.
- */
-static struct {
-    VkShaderModule vert_module;  // vertex shader module
-    VkShaderModule frag_module;  // fragment shader module
-    apFileBuffer vert_buffer;    // vertex shader code buffer
-    apFileBuffer frag_buffer;    // fragment shader code buffer
-} g_vk_pipeline_shader_info = {0};
 
 // ---------------------------------------------------------
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
@@ -258,6 +260,10 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkFormat swapChainImageFormat) {
     AP_ASSERT(g_vk_pipeline_init);
     AP_ASSERT(g_vk_pipeline_allocator);
+    AP_ASSERT(device != VK_NULL_HANDLE);
+    AP_ASSERT(swapChainExtent.width > 0);
+    AP_ASSERT(swapChainExtent.height > 0);
+    AP_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
 
     AP_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
@@ -527,7 +533,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // VkRenderPassCreateInfo structure.
     // A render pass is a collection of attachments, subpasses, and dependencies
     // that describe how the rendering will be performed.
-    err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_render,
+    err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_renderPass,
                                           swapChainImageFormat);
     if (err != AP_OK) {
         return err;
@@ -591,7 +597,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     // Render pass
     // --------------------------
-    pipelineInfo.renderPass = g_vk_pipeline_render;
+    pipelineInfo.renderPass = g_vk_pipeline_renderPass;
     pipelineInfo.subpass = 0;  // index of the subpass in the render pass
 
     // Base pipeline handle
@@ -641,7 +647,7 @@ apError ap_vk_pipeline_createFramebuffers(
 
         VkFramebufferCreateInfo framebufferInfo = {0};
         framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-        framebufferInfo.renderPass = g_vk_pipeline_render;
+        framebufferInfo.renderPass = g_vk_pipeline_renderPass;
         framebufferInfo.attachmentCount = 1;
         framebufferInfo.pAttachments = attachments;
         framebufferInfo.width = (params->swapChainExtent).width;
@@ -684,8 +690,8 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
     }
 
     // Destroy the render pass
-    if (g_vk_pipeline_render != VK_NULL_HANDLE) {
-        vkDestroyRenderPass(device, g_vk_pipeline_render, NULL);
+    if (g_vk_pipeline_renderPass != VK_NULL_HANDLE) {
+        vkDestroyRenderPass(device, g_vk_pipeline_renderPass, NULL);
     }
 
     // Destroy the shader modules
@@ -722,8 +728,8 @@ VkPipeline ap_vk_pipeline_getGraphicsPipeline(void) {
 // ---------------------------------------------------------
 VkRenderPass ap_vk_pipeline_getRenderPass(void) {
     AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline_render != VK_NULL_HANDLE);
-    return g_vk_pipeline_render;
+    AP_ASSERT(g_vk_pipeline_renderPass != VK_NULL_HANDLE);
+    return g_vk_pipeline_renderPass;
 }
 
 // ---------------------------------------------------------

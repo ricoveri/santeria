@@ -23,6 +23,13 @@
  * vk_swapchain.h
  * ---------------
  * Vulkan: Swap chain management
+ * ---------------
+ * Ownership:
+ * - A Vulkan swap chain
+ * - A collection of Vulkan swap chain images
+ * - A collection of Vulkan swap chain image views
+ * - A Vulkan swap chain image format
+ * - A Vulkan swap chain extent
  */
 
 #ifndef AP_VK_SWAP_H

@@ -23,6 +23,9 @@
  * vk_layers.h
  * ---------------
  * Vulkan: Layer configuration and management
+ * ---------------
+ * Ownership:
+ * - A list of all enabled Vulkan layers
  */
 
 #ifndef AP_VK_LAYER_H

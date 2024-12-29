@@ -23,6 +23,11 @@
  * vk_core.h
  * ---------------
  * Vulkan: Core functions
+ * ---------------
+ * Ownership
+ * - The Vulkan instance
+ * - The debug messenger
+ * ---------------
  */
 
 #ifndef AP_VK_CORE_H
@@ -71,15 +76,6 @@ typedef struct apVkInitParams {
  * initialization.
  */
 apError ap_vk_init(apVkInitParams* params);
-
-/**
- * @brief Renders a single frame using Vulkan.
- *
- * This function is responsible for rendering one frame in the Vulkan rendering
- * pipeline. It should be called once per frame to update the display with the
- * latest rendered content.
- */
-void ap_vk_drawOneFrame(void);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.

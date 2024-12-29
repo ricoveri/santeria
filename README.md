@@ -162,7 +162,47 @@ Status: `done`
             - Shutdown PAL -> `ap_pal_shutDown()` [x]
             - Shutdown config subsys [x]
 
-# Milestone #4: ???
+# Milestone #4: Input system foundation
+
+# Log
+
+- Implement log drivers []
+  - One for stdout/stderr []
+  - One for a file []
+
+## Refactors
+
+- Tidy up renderer source files []
+  - Tidy up all header includes []
+    - Investigate how to best organize headers in C
+      - Reorganize them so that source files have as little indirection as possible
+- Rename all globals to be named like g\_\* []
+- [`vk`] Refactor: `vk_drawOneFrame` to be on its own source file at `src/gl/vk/vk_draw.c` [x]
+- [`vk`] Refactor: move swapchain framebuffers from `vk_pipeline.c/h` to `vk_swapchain.c/h`
+
+## Renderer
+
+- Improvements []
+  - Compile pipeline shaders from strings rather than files upon startup []
+- New features []
+  - Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) []
+  - Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) []
+
+## Input
+
+- Input subsystem foundation []
+  - Support for input _actions_ []
+    - keyboard events []
+
+## Development environment
+
+- Make sure we can measure aperture is thread-safe and leak-free
+  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds []
+  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds []
+  - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) []
+  - cmake:only 64-bit binaries can be done ... enforce that []
+
+# Milestone #5: go open source!
 
 # Linux
 
@@ -200,19 +240,6 @@ Status: `done`
         apt install vulkan-sdk
         ```
 
-# Log
-
-- Implement log drivers []
-  - One for stdout/stderr []
-  - One for a file []
-
-## Refactors
-
-- Tidy up all header includes []
-  - Investigate how to best organize headers in C
-    - Reorganize them so that source files have as little indirection as possible
-- Rename all globals to be named like g\_\* []
-
 ## Renderer
 
 - Renderer API foundation []
@@ -220,24 +247,6 @@ Status: `done`
     - Investigate the main paradigm by which the API is to be used in the engine []
       - Investigate how it's done in DOOM3/quake3
       - Use the blue book
-- Improvements []
-  - Compile pipeline shaders from strings rather than files upon startup []
-
-## Input
-
-- Input subsystem foundation []
-  - Support for input _actions_ []
-    - keyboard events []
-
-## Development environment
-
-- Make sure we can measure aperture is thread-safe and leak-free
-  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds []
-  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds []
-  - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) []
-  - cmake:only 64-bit binaries can be done ... enforce that []
-
-# Milestone #5: go open source!
 
 ## Documentation
 

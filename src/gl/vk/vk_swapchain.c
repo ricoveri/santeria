@@ -325,7 +325,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     createInfo.imageExtent = extent;  // the resolution of the swap chain images
     createInfo.imageArrayLayers = 1;
 
-    // FIXME: consider changing me to VK_IMAGE_USAGE_TRANSFER_DST_BIT when
+    // NOTE: consider changing me to VK_IMAGE_USAGE_TRANSFER_DST_BIT when
     // the time comes.
     // According to Vulkan tutorial:
     // -----------------------------

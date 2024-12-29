@@ -23,6 +23,9 @@
  * vk_shader.h
  * ---------------
  * Vulkan: Graphics pipeline implementation
+ * ---------------
+ * Ownership:
+ * - None
  */
 
 #ifndef AP_VK_SHADER_H
