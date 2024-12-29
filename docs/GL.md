@@ -13,3 +13,4 @@
 ## Vulkan diagram
 
 ![Vulkan Diagram](images/vulkan-diagram.webp)
+Source: https://www.reddit.com/r/vulkan/comments/he1oo0/simple_vulkan_mental_model/
