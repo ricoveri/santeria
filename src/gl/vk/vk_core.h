@@ -26,7 +26,6 @@
  * ---------------
  * Ownership
  * - The Vulkan instance
- * - The debug messenger
  * ---------------
  */
 
