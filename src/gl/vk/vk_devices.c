@@ -31,8 +31,8 @@
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "gl/vk/vk_devices.h"
-#include "gl/vk/vk_swapchain.h"
 #include "gl/vk/vk_layers.h"
+#include "gl/vk/vk_swapchain.h"
 // clang-format on
 
 /**

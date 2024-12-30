@@ -31,16 +31,16 @@
 // clang-format off
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
-#include "gl/vk/vk_core.h"
-#include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_command.h"
-#include "gl/vk/vk_shader.h"
-#include "gl/vk/vk_pipeline.h"
-#include "gl/vk/vk_swapchain.h"
-#include "gl/vk/vk_layers.h"
-#include "gl/vk/vk_extensions.h"
-#include "gl/vk/vk_window_surface.h"
+#include "gl/vk/vk_core.h"
 #include "gl/vk/vk_devices.h"
+#include "gl/vk/vk_draw.h"
+#include "gl/vk/vk_extensions.h"
+#include "gl/vk/vk_layers.h"
+#include "gl/vk/vk_pipeline.h"
+#include "gl/vk/vk_shader.h"
+#include "gl/vk/vk_swapchain.h"
+#include "gl/vk/vk_window_surface.h"
 // clang-format on
 
 // The instance is the connection between your application and
