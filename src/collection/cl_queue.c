@@ -26,8 +26,8 @@
  */
 
 // clang-format off
-#include "aperture/collection/cl_queue.h"
 #include "aperture/memory/memory.h"
+#include "aperture/collection/cl_queue.h"
 // clang-format on
 
 // ---------------------------------------------------------

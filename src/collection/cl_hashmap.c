@@ -31,10 +31,9 @@
 #include <xxhash.h>
 
 // clang-format off
-#include "aperture/collection/cl_hashmap.h"
-#include "aperture/error.h"
-#include "aperture/math/math_numbers.h"
 #include "aperture/memory/memory.h"
+#include "aperture/math/math_numbers.h"
+#include "aperture/collection/cl_hashmap.h"
 // clang-format on
 
 /**

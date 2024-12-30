@@ -30,7 +30,6 @@
 
 // clang-format off
 #include "aperture/log.h"
-#include "aperture/error.h"
 #include "aperture/cvar/cvar_core.h"
 // clang-format on
 
