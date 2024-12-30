@@ -34,8 +34,6 @@
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
-#include "aperture/prereqs.h"
-#include "aperture/types.h"
 #include "aperture/limits.h"
 #include "pal_internal.h"
 // clang-format on

@@ -29,6 +29,7 @@
 
 // clang-format off
 #include "aperture/pal/pal_job.h"
+#include "aperture/collection/cl_queue.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"

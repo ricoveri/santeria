@@ -33,9 +33,7 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/collection/collection.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal.h"
+#include "aperture/error.h"
 #include "pal_internal.h"
 // clang-format on
 
@@ -47,11 +45,6 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 APERTURE_CLANG_SUPPRESS_WARNING_POP
-
-// forward declarations
-// in order to keep the header file clean and internal
-// FIXME: maybe we should have all forward declarations in prereqs.h
-typedef struct apGfxCtx apGfxCtx;
 
 /**
  * @brief Retrieves the Vulkan instance extensions required by the PAL graphics

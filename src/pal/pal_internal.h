@@ -30,8 +30,7 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/collection/collection.h"
-#include "aperture/memory/memory.h"
+// clang-format on
 
 //////////////////////////
 // Core subsystem
@@ -45,12 +44,10 @@ APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
 #include <SDL3/SDL.h>
 APERTURE_CLANG_SUPPRESS_WARNING_POP
 
-
 // apGfxCtx structure implementation
 typedef struct apGfxCtx {
     SDL_Window *window;  // SDL window
 } apGfxCtx;
-
 
 /**
  * @brief Sets the memory allocator for the graphics low level subsystem.

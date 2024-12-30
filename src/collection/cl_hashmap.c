@@ -32,7 +32,6 @@
 
 // clang-format off
 #include "aperture/collection/cl_hashmap.h"
-#include "aperture/math/math.h"
 #include "aperture/error.h"
 #include "aperture/math/math_numbers.h"
 #include "aperture/memory/memory.h"

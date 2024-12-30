@@ -26,6 +26,7 @@
  */
 
 // clang-format off
+#include "aperture/pal/pal_core.h"
 #include "pal_vulkan.h"
 // clang-format on
 
