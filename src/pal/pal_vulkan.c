@@ -25,7 +25,12 @@
  * PAL: Vulkan platform abstraction layer
  */
 
+#include <SDL3/SDL_vulkan.h>
+#include <vulkan/vulkan.h>
+
 // clang-format off
+#include "aperture/pal/pal_core.h"
+#include "pal_internal.h"
 #include "pal_vulkan.h"
 // clang-format on
 

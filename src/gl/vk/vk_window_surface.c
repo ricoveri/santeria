@@ -26,8 +26,10 @@
  * Vulkan: Window surface management
  */
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/log.h"
 #include "gl/vk/vk_window_surface.h"
 #include "pal/pal_vulkan.h"
 // clang-format on

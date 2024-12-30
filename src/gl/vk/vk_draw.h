@@ -32,11 +32,11 @@
 #ifndef AP_VK_DRAW_H
 #define AP_VK_DRAW_H
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/types.h"
 #include "aperture/error.h"
-#include "gl/vk/vk.h"
 // clang-format on
 
 /**

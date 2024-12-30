@@ -25,8 +25,10 @@
  * Vulkan: Command buffer management
  */
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/log.h"
 #include "gl/vk/vk_command.h"
 // clang-format on
 

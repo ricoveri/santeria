@@ -28,7 +28,6 @@
 #include <stddef.h>
 
 // clang-format off
-#include "aperture/types.h"
 #include "aperture/math/math_numbers.h"
 // clang-format on
 

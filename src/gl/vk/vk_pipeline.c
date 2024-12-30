@@ -25,9 +25,14 @@
  * Vulkan: Graphics pipeline implementation
  */
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/file.h"
+#include "aperture/log.h"
+#include "aperture/memory/memory.h"
 #include "gl/vk/vk_pipeline.h"
+#include "gl/vk/vk_shader.h"
 // clang-format on
 
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator

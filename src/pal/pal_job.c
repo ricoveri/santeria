@@ -25,15 +25,16 @@
  * PAL: Job subsystem
  */
 
+#include <SDL3/SDL.h>
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/pal/pal_job.h"
 #include "aperture/log.h"
+#include "aperture/collection/cl_queue.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
-#include "pal_internal.h"
 // clang-format on
 
 static apQueue *g_job_queue = NULL;  // job queue

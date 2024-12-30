@@ -26,9 +26,11 @@
  * PAL: CPU subsystem
  */
 
+#include <SDL3/SDL.h>
+
 // clang-format off
 #include "aperture/pal/pal_cpu.h"
-#include "pal_internal.h"
+#include "aperture/pal/pal_core.h"
 // clang-format on
 
 // ---------------------------------------------------------

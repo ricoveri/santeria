@@ -7,11 +7,10 @@
 #include <stdio.h>
 
 #include "aperture/error.h"
-#include "aperture/gl/gl.h"
+#include "aperture/gl/gl_core.h"
 #include "aperture/memory/memory.h"
-#include "aperture/pal/pal.h"
 #include "aperture/pal/pal_core.h"
-#include "aperture/types.h"
+#include "aperture/pal/pal_gfx.h"
 
 #define GCTX_WIDTH 800  // window width
 #define GCTX_HEIGHT 600

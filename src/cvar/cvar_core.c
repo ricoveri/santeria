@@ -28,10 +28,12 @@
 #include <string.h>
 
 // clang-format off
-#include "aperture/cvar/cvar_core.h"
+#include "aperture/log.h"
+#include "aperture/collection/cl_hashmap.h"
 #include "aperture/cvar/cvar_args.h"
 #include "aperture/cvar/cvar_configfile.h"
-#include "aperture/error.h"
+#include "aperture/cvar/cvar_core.h"
+#include "aperture/memory/memory.h"
 // clang-format on
 
 /**

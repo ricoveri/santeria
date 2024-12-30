@@ -29,7 +29,6 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/types.h"
 // clang-format on
 
 #ifdef AP_CONFIG_DEBUG

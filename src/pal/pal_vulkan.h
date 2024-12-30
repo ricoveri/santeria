@@ -31,27 +31,12 @@
 #ifndef AP_PALVULKAN_H
 #define AP_PALVULKAN_H
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/collection/collection.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal.h"
-#include "pal_internal.h"
+#include "aperture/error.h"
 // clang-format on
-
-// SDL3
-// -----
-// see: https://wiki.libsdl.org/SDL3/README
-// see: https://wiki.libsdl.org/SDL3/README/migration
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_vulkan.h>
-APERTURE_CLANG_SUPPRESS_WARNING_POP
-
-// forward declarations
-// in order to keep the header file clean and internal
-// FIXME: maybe we should have all forward declarations in prereqs.h
-typedef struct apGfxCtx apGfxCtx;
 
 /**
  * @brief Retrieves the Vulkan instance extensions required by the PAL graphics

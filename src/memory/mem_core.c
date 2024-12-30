@@ -29,8 +29,6 @@
 
 // clang-format off
 #include "aperture/memory/memory.h"
-#include "aperture/prereqs.h"
-#include "aperture/types.h"
 #include "mem_internal.h"
 // clang-format on
 

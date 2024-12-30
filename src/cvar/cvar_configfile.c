@@ -29,9 +29,7 @@
 #include <string.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
 #include "aperture/log.h"
-#include "aperture/error.h"
 #include "aperture/cvar/cvar_core.h"
 // clang-format on
 

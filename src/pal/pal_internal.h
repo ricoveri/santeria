@@ -28,29 +28,21 @@
 #ifndef AP_PALINTERNAL_H
 #define AP_PALINTERNAL_H
 
+// SDL3
+#include <SDL3/SDL.h>
+
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/collection/collection.h"
-#include "aperture/memory/memory.h"
+// clang-format on
 
 //////////////////////////
 // Core subsystem
 //////////////////////////
 
-// SDL3
-// -----
-// see: https://wiki.libsdl.org/SDL3/README
-// see: https://wiki.libsdl.org/SDL3/README/migration
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Weverything")
-#include <SDL3/SDL.h>
-APERTURE_CLANG_SUPPRESS_WARNING_POP
-
-
 // apGfxCtx structure implementation
 typedef struct apGfxCtx {
     SDL_Window *window;  // SDL window
 } apGfxCtx;
-
 
 /**
  * @brief Sets the memory allocator for the graphics low level subsystem.

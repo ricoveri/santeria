@@ -29,11 +29,8 @@
 #define AP_GL_CORE_H
 
 // clang-format off
-#include "aperture/pal/pal_gfx.h"
 #include "aperture/prereqs.h"
-#include "aperture/types.h"
 #include "aperture/error.h"
-#include "aperture/pal/pal.h"
 // clang-format on
 
 /**

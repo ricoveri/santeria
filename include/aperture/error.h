@@ -30,7 +30,6 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/types.h"
 // clang-format on
 
 #define AP_RETURN_ERR(err_code, ...)  \

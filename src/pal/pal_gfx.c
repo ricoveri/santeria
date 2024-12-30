@@ -25,9 +25,13 @@
  * PAL: Graphics context management
  */
 
+#include <SDL3/SDL.h>
+
 // clang-format off
-#include "aperture/pal/pal_gfx.h"
 #include "aperture/log.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_gfx.h"
 #include "pal_internal.h"
 // clang-format on
 

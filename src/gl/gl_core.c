@@ -27,12 +27,16 @@
  */
 
 // clang-format off
-#include "aperture/gl/gl_core.h"
-#include "aperture/error.h"
+#include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_gfx.h"
-#include "gl/vk/vk.h"
+#include "aperture/gl/gl_core.h"
+#include "gl/vk/vk_core.h"
+#include "gl/vk/vk_devices.h"
+#include "gl/vk/vk_draw.h"
+#include "gl/vk/vk_pipeline.h"
+#include "gl/vk/vk_swapchain.h"
 // clang-format on
 
 static apGfxCtx* g_gl_ctx = NULL;                 // graphics context

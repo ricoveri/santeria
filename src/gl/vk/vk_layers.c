@@ -25,8 +25,11 @@
  * Vulkan: Layer configuration functions
  */
 
+#include <string.h>
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/log.h"
 #include "gl/vk/vk_layers.h"
 // clang-format on
 
