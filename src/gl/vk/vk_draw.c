@@ -25,8 +25,10 @@
  * Vulkan: Drawing functions
  */
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/log.h"
 #include "gl/vk/vk_draw.h"
 // clang-format on
 

@@ -25,10 +25,14 @@
  * Vulkan: Extension configuration and management
  */
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
-#include "gl/vk/vk_extensions.h"
+#include "aperture/log.h"
+#include "aperture/memory/memory.h"
 #include "pal/pal_vulkan.h"
+#include "gl/vk/vk_extensions.h"
+#include "gl/vk/vk_layers.h"
 // clang-format on
 
 static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator

@@ -25,10 +25,15 @@
  * Vulkan: Core functions
  */
 
+#include <vulkan/vk_enum_string_helper.h>
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/memory/memory.h"
+#include "aperture/log.h"
+#include "aperture/math/math_numbers.h"
+#include "aperture/pal/pal_gfx.h"
 #include "gl/vk/vk_swapchain.h"
-#include "aperture/math/math.h"
 // clang-format on
 
 // Swap chain preferred format and color space

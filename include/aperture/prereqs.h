@@ -102,4 +102,7 @@ typedef struct apMemoryAllocator apMemoryAllocator;
 // PAL
 typedef struct apGfxCtx apGfxCtx;
 
+// File
+typedef struct apFileBuffer apFileBuffer;
+
 #endif  // AP_PREREQS_H

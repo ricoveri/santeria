@@ -26,7 +26,8 @@
  */
 
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/log.h"
+#include "aperture/file.h"
 #include "gl/vk/vk_shader.h"
 // clang-format on
 

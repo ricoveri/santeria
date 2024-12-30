@@ -25,9 +25,14 @@
  * Vulkan: Device configuration and management
  */
 
+#include <vulkan/vk_enum_string_helper.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
+#include "aperture/log.h"
+#include "aperture/memory/memory.h"
 #include "gl/vk/vk_devices.h"
+#include "gl/vk/vk_swapchain.h"
+#include "gl/vk/vk_layers.h"
 // clang-format on
 
 /**

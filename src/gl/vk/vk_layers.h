@@ -33,9 +33,7 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/types.h"
 #include "aperture/error.h"
-#include "aperture/memory/memory.h"
 // clang-format on
 
 // Enable validation layers only in debug mode

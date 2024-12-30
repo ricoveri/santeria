@@ -35,11 +35,11 @@
 #ifndef AP_VK_PIPELINE_H
 #define AP_VK_PIPELINE_H
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/memory/memory.h"
 #include "aperture/error.h"
-#include "gl/vk/vk.h"
 // clang-format on
 
 /**

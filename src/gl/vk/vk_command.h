@@ -31,12 +31,11 @@
 #ifndef AP_VK_COMMAND_H
 #define AP_VK_COMMAND_H
 
+#include <vulkan/vulkan.h>
+
 // clang-format off
-#include "gl/vk/vk.h"
 #include "aperture/prereqs.h"
-#include "aperture/types.h"
 #include "aperture/error.h"
-#include "aperture/memory/memory.h"
 // clang-format on
 
 /**
