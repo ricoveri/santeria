@@ -106,8 +106,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      * @see VkApplicationInfo
      */
 
-    VkApplicationInfo appInfo;
-    AP_MEM_ZERO(&appInfo, sizeof(VkApplicationInfo));
+    VkApplicationInfo appInfo = {0};
 
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 
@@ -119,7 +118,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     appInfo.engineVersion =
         VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the engine
 
-    appInfo.apiVersion = VK_API_VERSION_1_3;
+    appInfo.apiVersion = VK_API_VERSION_1_0;
 
     appInfo.pNext = NULL;
 
@@ -172,8 +171,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      *
      */
 
-    VkInstanceCreateInfo createInfo;
-    AP_MEM_ZERO(&createInfo, sizeof(VkInstanceCreateInfo));
+    VkInstanceCreateInfo createInfo = {0};
 
     // set the structure type
     createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
