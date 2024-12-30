@@ -31,9 +31,9 @@
 // clang-format off
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
-#include "gl/vk/vk_debug.h"
 #include "gl/vk/vk_command.h"
 #include "gl/vk/vk_core.h"
+#include "gl/vk/vk_debug.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_extensions.h"
@@ -106,8 +106,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      * @see VkApplicationInfo
      */
 
-    VkApplicationInfo appInfo;
-    AP_MEM_ZERO(&appInfo, sizeof(VkApplicationInfo));
+    VkApplicationInfo appInfo = {0};
 
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 
@@ -119,7 +118,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     appInfo.engineVersion =
         VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the engine
 
-    appInfo.apiVersion = VK_API_VERSION_1_3;
+    appInfo.apiVersion = VK_API_VERSION_1_0;
 
     appInfo.pNext = NULL;
 
@@ -172,8 +171,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
      *
      */
 
-    VkInstanceCreateInfo createInfo;
-    AP_MEM_ZERO(&createInfo, sizeof(VkInstanceCreateInfo));
+    VkInstanceCreateInfo createInfo = {0};
 
     // set the structure type
     createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -236,9 +234,118 @@ static apError ap_vk_createInstance(VkInstance* instance) {
  *
  * @param instance The Vulkan instance to be destroyed.
  */
-static void ap_vk_destroyInstance(VkInstance instance) {
+static void ap_vk_destroyInstance(VkInstance* instance) {
     AP_LOG_DEBUG("vk: destroying Vulkan instance");
-    vkDestroyInstance(instance, NULL);
+    vkDestroyInstance(*instance, NULL);
+    *instance = VK_NULL_HANDLE;
+}
+
+/**
+ * @brief Cleans up Vulkan subsystem resources.
+ *
+ * This function is responsible for cleaning up resources associated with the
+ * Vulkan subsystem. It should be called when the Vulkan device is no longer
+ * needed to ensure proper resource deallocation and cleanup.
+ *
+ * @param device The Vulkan device to clean up.
+ */
+static void ap_vk_subsys_cleanup(VkDevice device) {
+    // Shutdown drawing submodule
+    ap_vk_draw_shutDown(device);
+
+    // Shutdown Vulkan command
+    ap_vk_command_shutDown(device);
+
+    // Shutdown Vulkan shader submodule
+    ap_vk_shader_shutDown();
+
+    // Shutdown Vulkan pipeline submodule
+    ap_vk_pipeline_shutDown(device);
+
+    // Shutdown Vulkan swapchain submodule
+    ap_vk_swap_shutDown(device);
+
+    // Foundation
+    // --------------------------
+
+    // Shutdown Vulkan device submodule
+    ap_vk_dev_shutDown();
+
+    // Shutdown Vulkan extension submodule
+    ap_vk_ext_shutDown();
+
+    // Shutdown Vulkan layer submodule
+    ap_vk_layer_shutDown();
+
+    // Shutdown window surface submodule
+    ap_vk_wsurf_shutDown(g_vk_instance);
+}
+
+/**
+ * @brief Initializes all vk submodules with the provided parameters.
+ *
+ * This function sets up the necessary components and configurations to
+ * bootstrap the Vulkan subsystem.
+ *
+ * @param params A pointer to an apVkInitParams structure containing the
+ *               initialization parameters for the Vulkan subsystem.
+ *
+ * @return An apError code indicating the success or failure of the
+ *         initialization process.
+ */
+static apError ap_vk_subsys_bootstrap(apVkInitParams* params) {
+    // Initialize Vulkan window surface submodule
+    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
+
+    // Initialize Vulkan layer submodule
+    apError err = ap_vk_layer_init(params->layer_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan extension submodule
+    err = ap_vk_ext_init(params->ext_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan device submodule
+    err = ap_vk_dev_init(params->dev_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan swapchain
+    err = ap_vk_swap_init(params->swap_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan pipeline submodule
+    err = ap_vk_pipeline_init(params->pipeline_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan shader submodule
+    err = ap_vk_shader_init(params->shader_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan command submodule
+    err = ap_vk_command_init(params->command_allocator);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Initialize Vulkan draw submodule
+    err = ap_vk_draw_init();
+    if (err != AP_OK) {
+        return err;
+    }
+
+    return AP_OK;
 }
 
 // ---------------------------------------------------------
@@ -263,64 +370,20 @@ apError ap_vk_init(apVkInitParams* params) {
     g_vk_allocator = params->core_allocator;
 
     // --------------------------
-    // set up submodules
+    // Initialize Vulkan submodules:
+    // --------------------------
     // Vulkan submodules need to be set up with what they need to work
     // This is done in order to avoid having to either pass a lot of
     // parameters to each function or having to share global variables
     // --------------------------
-    // between submodules.
-    // Initialize Vulkan window surface submodule
-    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
-
-    err = ap_vk_layer_init(
-        params->layer_allocator);  // Initialize Vulkan layer submodule
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err = ap_vk_ext_init(
-        params->ext_allocator);  // Initialize Vulkan extension submodule
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err =
-        ap_vk_swap_init(params->swap_allocator);  // Initialize Vulkan swapchain
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err = ap_vk_dev_init(
-        params->dev_allocator);  // Initialize Vulkan device submodule
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err = ap_vk_pipeline_init(
-        params->pipeline_allocator);  // Initialize Vulkan pipeline submodule
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err = ap_vk_shader_init(
-        params->shader_allocator);  // Initialize Vulkan shader submodule
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err = ap_vk_command_init(
-        params->command_allocator);  // Initialize Vulkan command submodule
-    if (err != AP_OK) {
-        return err;
-    }
-
-    err = ap_vk_draw_init();  // Initialize Vulkan draw submodule
+    err = ap_vk_subsys_bootstrap(params);
     if (err != AP_OK) {
         return err;
     }
 
     // --------------------------
     // Initialize Vulkan:
+    // --------------------------
     // This is the bulk of the initialization process
     // It involves creating the Vulkan instance, setting up the debug messenger,
     // creating the window surface, picking a suitable physical device, and
@@ -473,15 +536,7 @@ void ap_vk_shutDown(void) {
 
     // Shutdown Vulkan submodules
     // --------------------------
-    ap_vk_draw_shutDown(device);          // Shutdown drawing submodule
-    ap_vk_command_shutDown(device);       // Shutdown Vulkan command submodule
-    ap_vk_shader_shutDown();              // Shutdown Vulkan shader submodule
-    ap_vk_pipeline_shutDown(device);      // Shutdown Vulkan pipeline submodule
-    ap_vk_swap_shutDown(device);          // Shutdown Vulkan swapchain submodule
-    ap_vk_dev_shutDown();                 // Shutdown Vulkan device submodule
-    ap_vk_ext_shutDown();                 // Shutdown Vulkan extension submodule
-    ap_vk_layer_shutDown();               // Shutdown Vulkan layer submodule
-    ap_vk_wsurf_shutDown(g_vk_instance);  // Shutdown window surface submodule
+    ap_vk_subsys_cleanup(device);
 
     // Destroy the debug messenger
     // --------------------------
@@ -493,8 +548,7 @@ void ap_vk_shutDown(void) {
     // --------------------------
 
     // Destroy the Vulkan instance
-    ap_vk_destroyInstance(g_vk_instance);
-    g_vk_instance = VK_NULL_HANDLE;
+    ap_vk_destroyInstance(&g_vk_instance);
 
     // Reset memory allocator
     g_vk_allocator = NULL;
