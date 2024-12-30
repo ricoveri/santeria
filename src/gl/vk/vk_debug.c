@@ -215,7 +215,7 @@ apError ap_vk_debug_createMessenger(VkInstance* instance) {
 // ---------------------------------------------------------
 void ap_vk_debug_destroyMessenger(VkInstance instance) {
     // Destroy the debug messenger
-    if (g_vk_debug_messenger == VK_NULL_HANDLE && instance == VK_NULL_HANDLE) {
+    if (g_vk_debug_messenger != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
         ap_vk_debug_destroyDebugUtilsMessengerEXT(instance,
                                                   g_vk_debug_messenger, NULL);
         // reset the global variable
