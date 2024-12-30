@@ -25,10 +25,11 @@
  * PAL: time-related functions
  */
 
+#include <SDL3/SDL.h>
+
 // clang-format off
 #include "aperture/pal/pal_time.h"
 #include "aperture/pal/pal_core.h"
-#include "pal_internal.h"
 // clang-format on
 
 // ---------------------------------------------------------

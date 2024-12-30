@@ -25,17 +25,17 @@
  * PAL: Thread pool subsystem
  */
 
+#include <SDL3/SDL.h>
 #include <stdio.h>
 
 // clang-format off
 #include "aperture/error.h"
+#include "aperture/limits.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_job.h"
 #include "aperture/pal/pal_thread.h"
-#include "aperture/limits.h"
-#include "pal_internal.h"
 // clang-format on
 
 /**
