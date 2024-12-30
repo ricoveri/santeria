@@ -6,8 +6,9 @@
 
 #include <stdio.h>
 
-#include "aperture/collection/collection.h"
+#include "aperture/collection/cl_queue.h"
 #include "aperture/memory/memory.h"
+
 
 static apQueue* queue = NULL;                // queue
 static apMemoryAllocator* allocator = NULL;  // allocator

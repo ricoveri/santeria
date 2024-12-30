@@ -4,10 +4,11 @@
  * Standard queue test file
  */
 
-#include "aperture/collection/collection.h"
+#include "aperture/collection/cl_queue.h"
 #include "aperture/error.h"
 #include "aperture/memory/memory.h"
 #include "test.h"
+
 
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
