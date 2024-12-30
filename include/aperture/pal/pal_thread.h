@@ -38,7 +38,6 @@
 // clang-format off
 #include "aperture/error.h"
 #include "aperture/prereqs.h"
-#include "aperture/collection/collection.h"
 // clang-format on
 
 // FIXME: implement me when the time comes

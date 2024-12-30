@@ -30,12 +30,7 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/collection/collection.h"
 #include "aperture/error.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/types.h"
 #include "aperture/limits.h"
 // clang-format on
 

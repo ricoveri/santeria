@@ -31,6 +31,9 @@
 #include "aperture/frontend.h"
 #include "aperture/error.h"
 #include "aperture/log.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal.h"
+#include "aperture/cvar/cvar_core.h"
 // clang-format on
 
 #define AP_FE_HELP_MSG                                      \

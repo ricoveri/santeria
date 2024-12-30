@@ -28,6 +28,7 @@
 
 // clang-format off
 #include "aperture/pal/pal_cpu.h"
+#include "aperture/pal/pal_core.h"
 #include "pal_internal.h"
 // clang-format on
 

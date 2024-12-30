@@ -4,9 +4,12 @@
  * Basic tests for the job and thread subsystems
  */
 
-#include "aperture/pal/pal.h"
+// clang-format off
 #include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_job.h"
+#include "aperture/memory/memory.h"
 #include "test.h"
+// clang-format on
 
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework

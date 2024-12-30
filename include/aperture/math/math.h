@@ -30,7 +30,9 @@
 
 // clang-format off
 #include "aperture/prereqs.h"
-#include "aperture/math/math_numbers.h"
 // clang-format on
+
+// Include math functions
+#include "aperture/math/math_numbers.h"
 
 #endif  // AP_MATH_H

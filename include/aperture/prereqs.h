@@ -85,15 +85,12 @@
 // Include all basic types
 #include "aperture/types.h"
 
-// FIXME: remove me once you've tidy up all headers
-
 // Predeclarations
 // ---------------------------------------------------------
 
 // Collections
 typedef struct apHashMap apHashMap;
 typedef struct apHashMapIterator apHashMapIterator;
-
 typedef struct apQueue apQueue;
 
 // CVar
@@ -101,5 +98,8 @@ typedef struct apCVar apCVar;
 
 // Memory
 typedef struct apMemoryAllocator apMemoryAllocator;
+
+// PAL
+typedef struct apGfxCtx apGfxCtx;
 
 #endif  // AP_PREREQS_H
