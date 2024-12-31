@@ -166,9 +166,10 @@ Status: `done`
 
 # Log
 
-- Implement log drivers []
-  - One for stdout/stderr []
-  - One for a file []
+- Implement log drivers [CANCELLED]
+  - REASON: using a list-based approach introduced weirdness when used from threads, I'll have to think of something different
+  - One for stdout/stderr [CANCELLED]
+  - One for a file [CANCELLED]
 
 ## Refactors
 
