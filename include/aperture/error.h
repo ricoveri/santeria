@@ -72,6 +72,10 @@ typedef enum {
     AP_ERR_CL_HMAP_INSERT,    // Error inserting an item into a hash map
     AP_ERR_CL_HMAP_REMOVE,    // Error removing an item from a hash map
     AP_ERR_CL_HMAP_GET,       // Error getting an item from a hash map
+    AP_ERR_CL_LIST_NEW,       // Error creating a new list
+    AP_ERR_CL_LIST_INSERT,    // Error inserting an item into a list
+    AP_ERR_CL_LIST_REMOVE,    // Error removing an item from a list
+    AP_ERR_CL_LIST_GET,       // Error getting an item from a list
 
     // Configuration variable errors (see: cvar.h)
     // ---------------------------------------------------------
