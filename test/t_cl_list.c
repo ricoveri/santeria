@@ -1,0 +1,121 @@
+/*
+ * t_cl_list.c
+ * ---------------
+ * Test file for list collection
+ */
+
+#include "aperture/collection/cl_list.h"
+#include "aperture/memory/memory.h"
+#include "test.h"
+
+// setUp and tearDown are called before and after each test
+// NOTE: these are mandatory functions for the test framework
+
+apMemoryAllocator* g_malloc = NULL;
+
+// ---------------------------------------------------------
+void setUp(void) {
+    // This is run before EACH test
+    apError err = ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        TEST_FAIL_MESSAGE("Failed to create memory allocator");
+    }
+}
+
+// ---------------------------------------------------------
+void tearDown(void) {
+    // This is run after EACH test
+    ap_mem_allocDestroy(g_malloc);
+}
+
+// ---------------------------------------------------------
+void test_cl_list(void) {
+    apList* list = NULL;
+    apError err = ap_cl_listNew(&list, g_malloc);
+    TEST_ASSERT_EQUAL(AP_OK, err);
+    TEST_ASSERT_NOT_NULL(list);
+    TEST_ASSERT_EQUAL(0, ap_cl_listGetSize(list));
+    TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
+    ap_cl_listDestroy(list);
+}
+
+// ---------------------------------------------------------
+void test_cl_crud_operations(void) {
+    // create a new list
+    apList* list = NULL;
+    apError err = ap_cl_listNew(&list, g_malloc);
+
+    // insert an item
+    int item = 42;
+    err = ap_cl_listInsert(list, &item);
+    TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
+
+    // test get item
+    int* result = NULL;
+    ap_cl_listGet(list, 0, (void**)&result);
+    TEST_ASSERT_EQUAL(item, *result);
+
+    // test get item at index beyond the list size
+    err = ap_cl_listGet(list, 1, (void**)&result);
+    TEST_ASSERT_NULL(result);
+    TEST_ASSERT_EQUAL(AP_ERR_CL_LIST_GET, err);
+
+    // test setting 2 items and getting the last one
+    int item2 = 43;
+    err = ap_cl_listInsert(list, &item2);
+    ap_cl_listGet(list, 1, (void**)&result);
+    TEST_ASSERT_EQUAL(item2, *result);
+
+    // remove an item
+    err = ap_cl_listRemove(list, &item);
+    TEST_ASSERT_EQUAL(AP_OK, err);
+    TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
+
+    // removing an item that does not exist
+    err = ap_cl_listRemove(list, &item);
+    TEST_ASSERT_EQUAL(AP_ERR_CL_LIST_REMOVE, err);
+
+    // removing item2 and test list is empty
+    err = ap_cl_listRemove(list, &item2);
+    TEST_ASSERT_EQUAL(AP_OK, err);
+
+    // test list is empty
+    TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
+}
+
+// ---------------------------------------------------------
+void test_cl_list_iterations(void) {
+    // create a new list
+    apList* list = NULL;
+    apError err = ap_cl_listNew(&list, g_malloc);
+
+    // insert some items
+    int items[3] = {10, 11, 12};
+    err = ap_cl_listInsert(list, &items[0]);
+    err = ap_cl_listInsert(list, &items[1]);
+    err = ap_cl_listInsert(list, &items[2]);
+
+    // NOLINTNEXTLINE(readability-identifier-length)
+    int i = 0;
+    for (apListIterator* iter = ap_cl_listIterBegin(list);
+         !ap_cl_listIterEnd(iter); ap_cl_listIterNext(iter)) {
+        int* result = ap_cl_listIterGet(iter);
+        TEST_ASSERT_EQUAL(items[i], *result);
+        i++;
+    }
+
+    // test the number of iterations
+    TEST_ASSERT_EQUAL(3, i);
+
+    // destroy the list
+    ap_cl_listDestroy(list);
+}
+
+// ---------------------------------------------------------
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_cl_list);
+    RUN_TEST(test_cl_crud_operations);
+    RUN_TEST(test_cl_list_iterations);
+    return UNITY_END();
+}

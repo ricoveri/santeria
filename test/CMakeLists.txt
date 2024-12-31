@@ -10,6 +10,7 @@ set(testCases
     # Collections
     cl_queue # Test case for the queue collection
     cl_hashmap # Test case for the hashmap collection
+    cl_list # Test case for the list collection
 
     # CVars
     cvar_core # Test case for the core cvar system
