@@ -2,8 +2,9 @@
 # ~~~
 # aperture: root build file
 
+# -------------------------------------------------------
 # Essentials
-# ###########################
+# -------------------------------------------------------
 cmake_minimum_required(VERSION 3.20)
 set(APERTURE_PROJ_NAME aperture)
 set(APERTURE_LIB_NAME "lib${APERTURE_PROJ_NAME}")
@@ -38,9 +39,26 @@ else()
     message(FATAL_ERROR "unsupported platform")
 endif()
 
+# -------------------------------------------------------
+# Options
+# -------------------------------------------------------
+
+# Sanitizers
+# ###########################
+option(APERTURE_SANITIZE_ADDRESS "Enable AddressSanitizer" OFF)
+
+# Disable sanitizers on Windows
+# see: https://clang.llvm.org/docs/AddressSanitizer.html
+# see: https://github.com/google/sanitizers/wiki/AddressSanitizerWindowsPort
+if(APERTURE_PLATFORM_WINDOWS)
+    message(WARNING "Sanitizers are not supported on Windows, thus, they will be disabled")
+    set(APERTURE_SANITIZE_ADDRESS OFF)
+endif()
+
+# -------------------------------------------------------
 # Dependencies
 # See: vcpkg.json
-# ###########################
+# -------------------------------------------------------
 find_package(SDL3 CONFIG REQUIRED) # SDL3
 find_package(xxHash CONFIG REQUIRED) # xxHash: hashing library
 find_package(Vulkan REQUIRED) # Vulkan: graphics API
@@ -60,6 +78,7 @@ execute_process(
 # Generate the configuration header
 configure_file(include/aperture/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/aperture/config.h)
 
+# -------------------------------------------------------
 # Utility functions
 # -------------------------------------------------------
 
@@ -70,23 +89,61 @@ configure_file(include/aperture/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/
 # Parameters:
 # target - The name of the target for which to set the compiler flags.
 function(Aperture_SetCompilerFlags target)
-    if(APERTURE_COMPILER_CLANG)
-        # using Clang
-        # see: https://clang.llvm.org/docs/UsersManual.html
-        target_compile_options(${target} PRIVATE
+    # using Clang
+    # see: https://clang.llvm.org/docs/UsersManual.html
+    # -Weverythin gives all warnings, but it's been problematic
+    # see: https://clang.llvm.org/docs/UsersManual.html#enabling-all-diagnostics
+    SET(APERTURE_CC_FLAGS
+        -Wall # Enable all warnings
+        -Wextra # Enable extra warnings
+        -Werror # Treat warning as errors (strict mode from now on)
+    )
 
-            # at the moment, we are using -Wall -Wextra -Werror for diagnostics
-            # -Weverythin gives all warnings, but it's been problematic
-            # see: https://clang.llvm.org/docs/UsersManual.html#enabling-all-diagnostics
-            -Wall # Enable all warnings
-            -Wextra # Enable extra warnings
-            -Werror # Treat warning as errors (strict mode from now on)
+    # Sanitizers
+    # ------------------------------
+    if(APERTURE_SANITIZE_ADDRESS STREQUAL "ON")
+        SET(APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+
+            -fsanitize=address # AddressSanitizer
+
+            # To get nicer stack traces in error messages add -fno-omit-frame-pointer
+            -fno-omit-frame-pointer
         )
     endif()
+
+    # Apply the compiler flags
+    target_compile_options(${target} PRIVATE ${APERTURE_CC_FLAGS})
+endfunction()
+
+# Function: Aperture_SetLinkerFlags
+# Sets linker flags for the specified target based on the build type.
+#
+# Parameters:
+# target - The target to which the linker flags will be applied.
+#
+# Details:
+# - If the build type is "Debug", the AddressSanitizer flag (-fsanitize=address) is added.
+# - The linker flags are applied as PUBLIC, meaning they will also be applied to any targets that link against the specified target.
+#
+# References:
+# - Clang Users Manual: https://clang.llvm.org/docs/UsersManual.html
+function(Aperture_SetLinkerFlags target)
+    SET(APERTURE_LD_FLAGS)
+
+    # Sanitizers
+    # ------------------------------
+    if(APERTURE_SANITIZE_ADDRESS STREQUAL "ON")
+        SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
+            -fsanitize=address # AddressSanitizer
+        )
+    endif()
+
+    # Apply the linker flags
+    # These are set to PUBLIC so that they are also applied to any targets that link against
+    target_link_options(${target} PUBLIC ${APERTURE_LD_FLAGS})
 endfunction()
 
 # -------------------------------------------------------
-
 # Main library configuration
 # -------------------------------------------------------
 
@@ -99,8 +156,9 @@ add_library(${APERTURE_LIB_NAME} STATIC
     ${APERTURE_SRC_BASE}
 )
 
-# Compiler flags
+# Compiler and linker flags
 Aperture_SetCompilerFlags(${APERTURE_LIB_NAME})
+Aperture_SetLinkerFlags(${APERTURE_LIB_NAME})
 
 # Include directories
 target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
@@ -116,7 +174,6 @@ target_link_libraries(
     ${APERTURE_LIB_NAME} PRIVATE SDL3::SDL3 xxHash::xxhash Vulkan::Vulkan)
 
 # -------------------------------------------------------
-
 # Executable configuration
 # -------------------------------------------------------
 
@@ -129,8 +186,9 @@ else()
     add_executable(${APERTURE_EXE_NAME} src/sys/unix/main.c)
 endif()
 
-# Compiler flags
+# Compiler and linker flags
 Aperture_SetCompilerFlags(${APERTURE_EXE_NAME})
+Aperture_SetLinkerFlags(${APERTURE_EXE_NAME})
 
 # Include directories
 target_include_directories(${APERTURE_EXE_NAME} PRIVATE src include)
@@ -139,16 +197,17 @@ target_include_directories(${APERTURE_EXE_NAME} PRIVATE src include)
 target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})
 
 # -------------------------------------------------------
-
 # Unit tests
-# ##############################
+# -------------------------------------------------------
 enable_testing() # we need to enable them at this point
 add_subdirectory(test)
 
-# # Benchmarks
-# # ##############################
+# -------------------------------------------------------
+# Benchmarks
+# -------------------------------------------------------
 add_subdirectory(bench)
 
-# # Examples
-# # ##############################
+# -------------------------------------------------------
+# Examples
+# -------------------------------------------------------
 add_subdirectory(examples)
