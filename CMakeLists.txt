@@ -6,18 +6,21 @@
 # Essentials
 # -------------------------------------------------------
 cmake_minimum_required(VERSION 3.20)
-set(APERTURE_PROJ_NAME aperture)
-set(APERTURE_LIB_NAME "lib${APERTURE_PROJ_NAME}")
-set(APERTURE_EXE_NAME "${APERTURE_PROJ_NAME}")
+set(APERTURE_PROJ aperture)
+set(APERTURE_LIB_NAME "lib${APERTURE_PROJ}")
+set(APERTURE_EXE_NAME "${APERTURE_PROJ}")
 
 # Project name
-project(${APERTURE_PROJ_NAME} VERSION 0.0.0)
+project(${APERTURE_PROJ} VERSION 0.0.0)
 
-# Include the compiler configuration
-include(cmake/compiler.cmake)
+# Include CMake options
+include(cmake/options.cmake)
 
 # Include platform-specific configurations
 include(cmake/platform.cmake)
+
+# Include the compiler configuration
+include(cmake/compiler.cmake)
 
 # General configuration
 include(cmake/config.cmake)
