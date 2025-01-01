@@ -173,7 +173,7 @@ Status: `done`
 
 ## Refactors
 
-- Tidy up renderer source files []
+- Tidy up renderer source files [x]
   - Tidy up all header includes [x]
     - Investigate how to best organize headers in C [x]
       - Reorganize them so that source files have as little indirection as possible [x]
@@ -200,11 +200,11 @@ Status: `done`
 
 ## Development environment
 
-- Make sure we can measure aperture is thread-safe and leak-free
-  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds []
-  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds []
-  - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) []
-  - cmake:only 64-bit binaries can be done ... enforce that []
+- Make sure we can measure aperture is thread-safe and leak-free [x]
+  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) builds [x]
+  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) builds [x]
+  - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) [x]
+  - cmake:only 64-bit binaries can be done ... enforce that [x]
 
 # Milestone #5: go open source!
 

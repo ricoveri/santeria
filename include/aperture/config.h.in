@@ -29,7 +29,13 @@
 #ifndef AP_CONFIG_H
 #define AP_CONFIG_H
 
+// Compiler
+// --------------------
+#cmakedefine APERTURE_COMPILER_CLANG
+#cmakedefine APERTURE_ARCH_X64
+
 // Enable debug mode
+// --------------------
 #ifndef NDEBUG
 #define AP_CONFIG_DEBUG
 #else
@@ -37,15 +43,17 @@
 #endif
 
 // Logging level
-#ifdef AP_CONFIG_DEBUG
-#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
-#elif defined AP_TEST
+// --------------------
+#ifdef AP_TEST
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
+#elif defined AP_CONFIG_DEBUG
+#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
 #else
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
 #endif
 
 // Version information
+// --------------------
 // clang-format off
 #define AP_VER_MAJOR @aperture_VERSION_MAJOR@
 #define AP_VER_MINOR @aperture_VERSION_MINOR@
@@ -53,6 +61,19 @@
 // clang-format on
 
 // Git information
+// --------------------
 #define AP_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"
+
+// C standard checks
+// --------------------
+#if defined(__STDC_NO_ATOMICS__)
+#error "C11 _Atomic is not supported by the compiler."
+#else
+#define AP_HAS_C11_ATOMIC
+#endif
+
+// Standard C library checks
+// --------------------
+#cmakedefine AP_HAS_strncpy_s
 
 #endif  // AP_CONFIG_H
