@@ -57,7 +57,7 @@ target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
 # ###########################
 # Ensure shaders are compiled before building the executable
 add_subdirectory(src/gl/vk/shaders)
-add_dependencies(${APERTURE_LIB_NAME} compile_shaders)
+add_dependencies(${APERTURE_LIB_NAME} generate_shader_headers)
 
 # Libraries and dependencies
 target_link_libraries(
