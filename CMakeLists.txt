@@ -104,7 +104,7 @@ function(Aperture_SetCompilerFlags target)
     if(APERTURE_SANITIZE_ADDRESS STREQUAL "ON")
         SET(APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
 
-            -fsanitize=address # AddressSanitizer
+            -fsanitize=address,thread # sanitizers
 
             # To get nicer stack traces in error messages add -fno-omit-frame-pointer
             -fno-omit-frame-pointer
@@ -134,7 +134,7 @@ function(Aperture_SetLinkerFlags target)
     # ------------------------------
     if(APERTURE_SANITIZE_ADDRESS STREQUAL "ON")
         SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
-            -fsanitize=address # AddressSanitizer
+            -fsanitize=address,thread # AddressSanitizer
         )
     endif()
 
