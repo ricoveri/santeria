@@ -201,8 +201,8 @@ Status: `done`
 ## Development environment
 
 - Make sure we can measure aperture is thread-safe and leak-free
-  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) on debug builds []
-  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) on debug builds []
+  - Implement ThreadSanitizer (`-fsanitize=thread` from `clang`) builds [x]
+  - Implement AddressSanitizer (`-fsanitize=address` from `clang`) builds [x]
   - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) []
   - cmake:only 64-bit binaries can be done ... enforce that []
 

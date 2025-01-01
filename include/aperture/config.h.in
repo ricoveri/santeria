@@ -29,6 +29,10 @@
 #ifndef AP_CONFIG_H
 #define AP_CONFIG_H
 
+// Compiler
+#cmakedefine APERTURE_COMPILER_CLANG
+#cmakedefine APERTURE_ARCH_X64
+
 // Enable debug mode
 #ifndef NDEBUG
 #define AP_CONFIG_DEBUG
