@@ -61,11 +61,41 @@ void ap_vk_shader_shutDown(void);
  * This function reads the contents of a file specified by the given path
  * and loads it into the provided apFileBuffer structure.
  *
- * @param path The path to the shader file to be loaded.
+ * @param path The path to the SPIR-V shader file to be loaded.
  * @param buffer A pointer to an apFileBuffer structure where the file contents
  * will be stored.
  * @return An apError code indicating the success or failure of the operation.
  */
 apError ap_vk_shader_loadFromFile(const char* path, apFileBuffer* buffer);
+
+// FIXME: doc me
+typedef enum {
+    AP_VK_SHADER_VERTEX,
+    AP_VK_SHADER_FRAGMENT,
+} apVkShaderType;
+
+typedef struct {
+    const char* source;          // GLSL source code
+    const char* source_name;     // shader name
+    size_t source_size;          // size of the source code (in bytes)
+    apVkShaderType source_type;  // shader type
+    char* dest_buffer;           // SPIR-V output buffer
+    size_t dest_size;            // size of the SPIR-V output buffer
+} apVkGLSLCompileParams;
+
+/**
+ * @brief Compile a GLSL shader from a string.
+ *
+ * This function takes parameters encapsulated in an `apVkLoadFromStringParams`
+ * structure and compiles a GLSL shader to SPIR-V from the provided string. The
+ * resulting SPIR-V code is stored in the `buffer` field of the
+ *`apVkLoadFromStringParams`
+ *
+ * @param params A pointer to an `apVkLoadFromStringParams` structure containing
+ * the parameters required to load the shader.
+ * @return An `apError` code indicating the success or failure of the shader
+ *loading operation.
+ */
+apError ap_vk_shader_compile(apVkGLSLCompileParams* params);
 
 #endif  // !AP_VK_SHADER_H

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# gen_header.py <input_file> <output_file>
+# Generates a C header file from a given GLSL shader file.
 
 import sys
 import os

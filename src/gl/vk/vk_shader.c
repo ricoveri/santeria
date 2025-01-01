@@ -25,10 +25,13 @@
  * Vulkan: Shaders management
  */
 
+#include <shaderc/shaderc.h>
+
 // clang-format off
 #include "aperture/log.h"
 #include "aperture/file.h"
 #include "gl/vk/vk_shader.h"
+#include "aperture/memory/memory.h"
 // clang-format on
 
 static apMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
@@ -72,4 +75,78 @@ apError ap_vk_shader_loadFromFile(const char* path, apFileBuffer* file_buffer) {
     // FIXME: this is a hack, we need to replace this with libshaderc
 
     return ap_file_read(path, file_buffer, g_vk_shader_allocator);
+}
+
+// ---------------------------------------------------------
+apError ap_vk_shader_compile(apVkGLSLCompileParams* params) {
+    // sanity checks
+    AP_ASSERT(g_vk_shader_init);
+    AP_ASSERT(g_vk_shader_allocator);
+    AP_ASSERT(params);
+    AP_ASSERT(params->source);
+    AP_ASSERT(params->dest_buffer);
+    AP_ASSERT(params->source_name);
+
+    // Create a shaderc compiler
+    shaderc_compiler_t compiler = shaderc_compiler_initialize();
+
+    // Create a shaderc compile options
+    shaderc_compile_options_t options = shaderc_compile_options_initialize();
+
+    // Get shader type
+    shaderc_shader_kind shader_kind;
+    switch (params->source_type) {
+        case AP_VK_SHADER_VERTEX:
+            shader_kind = shaderc_glsl_vertex_shader;
+            break;
+        case AP_VK_SHADER_FRAGMENT:
+            shader_kind = shaderc_glsl_fragment_shader;
+            break;
+        default:
+            AP_RETURN_ERR(AP_ERR_INOP, "invalid shader type");
+    }
+
+    AP_LOG_DEBUG(
+        "vk: compiling shader: source_size=%zu, source_type=%s",
+        params->source_size,
+        params->source_type == AP_VK_SHADER_VERTEX ? "vertex" : "fragment");
+
+    // Compile the shader
+    shaderc_compilation_result_t result = shaderc_compile_into_spv(
+        compiler, params->source, params->source_size, shader_kind,
+        params->source_name, "main", options);
+
+    apError err = AP_OK;
+
+    // Check if the compilation was successful
+    if (shaderc_result_get_compilation_status(result) !=
+        shaderc_compilation_status_success) {
+        // Compilation failed
+        err = AP_ERR_VK_SHADER_COMPILE;
+    }
+
+    // Get the size of the compiled shader
+    params->dest_size = shaderc_result_get_length(result);
+
+    // Allocate memory for the compiled shader
+    err = ap_mem_malloc(g_vk_shader_allocator, (void**)&params->dest_buffer,
+                        params->dest_size);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    // Copy the compiled shader to the buffer
+    AP_MEM_COPY(params->dest_buffer, shaderc_result_get_bytes(result),
+                params->dest_size);
+
+    // clean up
+    shaderc_compile_options_release(options);
+    shaderc_compiler_release(compiler);
+
+    if (err != AP_OK) {
+        AP_RETURN_ERR(err, "failed to compile shader");
+    }
+
+    AP_LOG_DEBUG("vk: shader compiled successfully");
+    return AP_OK;
 }
