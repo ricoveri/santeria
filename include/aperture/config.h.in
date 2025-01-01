@@ -63,6 +63,15 @@
 // Git information
 // --------------------
 #define AP_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"
+
+// C standard checks
+// --------------------
+#if defined(__STDC_NO_ATOMICS__)
+#error "C11 _Atomic is not supported by the compiler."
+#else
+#define AP_HAS_C11_ATOMIC
+#endif
+
 // Standard C library checks
 // --------------------
 #cmakedefine AP_HAS_strncpy_s
