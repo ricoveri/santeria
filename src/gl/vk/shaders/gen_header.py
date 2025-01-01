@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import sys
+import os
 
 def get_define_symbol(file_in):
     """
@@ -15,6 +16,8 @@ def get_define_symbol(file_in):
     Returns:
         str: The generated macro definition name.
     """
+
+    file_in = os.path.basename(file_in)
     return f'AP_VK_{file_in.replace(".", "_").replace("/", "_").upper()}'
 
 def main(file_in, file_out):
@@ -43,15 +46,26 @@ def main(file_in, file_out):
     # Open the input and output files
     with open(file_in, 'r') as shader_file:
         with open(file_out, 'w') as header_file:
+
+            # Write the header guard and macro definition to the output file
             print(f'#ifndef {header_guard}', file=header_file)
             print(f'#define {header_guard}', file=header_file)
             print(f'#define {define_symbol} \\', file=header_file)
+
+            # Process the shader file content
             lines = [line for line in shader_file if len(line.strip()) and not line.strip().startswith('//')]
             for i, line in enumerate(lines):
+                # #version directive is treated as a special case
+                if line.strip().startswith('#version'):
+                    line = line.strip() + '\\n'
+
+                # last line
                 if i == len(lines) - 1:
                     print(f'"{line.strip()}"', file=header_file)
                 else:
                     print(f'"{line.strip()}" \\', file=header_file)
+
+            # Close the header guard
             print(f"#endif // {header_guard}", file=header_file)
 
 
