@@ -100,3 +100,27 @@ function(Aperture_SetLinkerFlags target)
     # These are set to PUBLIC so that they are also applied to any targets that link against
     target_link_options(${target} PUBLIC ${APERTURE_LD_FLAGS})
 endfunction() #
+
+# -------------------------------------------------------
+# Standard C library checks
+# -------------------------------------------------------
+
+# Check for whether strncpy_s is available
+# Function to check for the availability of a function in the standard C library.
+#
+# This function attempts to compile a small test program to determine if the specified function is available.
+#
+# Parameters:
+# func_name - The name of the function to check for availability.
+function(Aperture_CheckCAvailability func_name)
+    try_compile(
+        AP_HAS_${func_name}
+        ${CMAKE_BINARY_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/cmake/checks/has_${func_name}.c
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        OUTPUT_VARIABLE AP_HAS_${func_name}
+    )
+endfunction()
+
+Aperture_CheckCAvailability(strncpy_s) # Check for strncpy_s
