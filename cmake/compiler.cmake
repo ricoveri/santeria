@@ -4,6 +4,7 @@
 
 # C17 as the standard
 set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 
 # clang minimum version
 set(APERTURE_COMPILER_CLANG_MIN_VERSION "18.1")
