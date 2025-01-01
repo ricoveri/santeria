@@ -124,3 +124,4 @@ function(Aperture_CheckCAvailability func_name)
 endfunction()
 
 Aperture_CheckCAvailability(strncpy_s) # Check for strncpy_s
+Aperture_CheckCAvailability(fopen_s) # Check for fopen_s

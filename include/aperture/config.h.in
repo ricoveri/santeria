@@ -75,5 +75,6 @@
 // Standard C library checks
 // --------------------
 #cmakedefine AP_HAS_strncpy_s
+#cmakedefine AP_HAS_fopen_s
 
 #endif  // AP_CONFIG_H
