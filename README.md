@@ -32,7 +32,9 @@ cmake -B build/ -S . -GNinja -DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/v
 Anyways, I've added that variable on `.vscode/settings.json`, meaning that when I configure/build
 this project, it should work "out of the box" ... not sure at this point to be honest
 
-NOTE TO SELF: try this project in a Linux VM
+##### Options available in CMake
+
+- `clang` sanitizers `AddressSanitizer` and `ThreadSanitizer` via `APERTURE_SANITIZER_ADDRESS` and `APERTURE_SANITIZER_THREAD` respectively.
 
 ## About Vulkan
 
