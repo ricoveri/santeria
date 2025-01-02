@@ -158,6 +158,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
                 output->buffer_size);
 
     // clean up
+    shaderc_result_release(result);
     shaderc_compile_options_release(options);
     shaderc_compiler_release(compiler);
 
