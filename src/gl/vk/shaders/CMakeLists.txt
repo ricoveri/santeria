@@ -2,7 +2,7 @@
 # ~~~
 # aperture: shaders build file
 
-set(GENHEADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/gen_header.py)
+set(GENHEADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/glsl_header.py)
 
 # Create a header file from a shader
 # #####################################################################

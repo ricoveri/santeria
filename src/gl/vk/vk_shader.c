@@ -30,8 +30,9 @@
 // clang-format off
 #include "aperture/log.h"
 #include "aperture/file.h"
-#include "gl/vk/vk_shader.h"
 #include "aperture/memory/memory.h"
+#include "aperture/pal/pal_time.h"
+#include "gl/vk/vk_shader.h"
 // clang-format on
 
 static apMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
@@ -64,7 +65,8 @@ void ap_vk_shader_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_shader_loadFromFile(const char* path, apFileBuffer* file_buffer) {
+apError ap_vk_shader_loadSpvFromFile(const char* path,
+                                     apFileBuffer* file_buffer) {
     // sanity checks
     AP_ASSERT(g_vk_shader_init);
     AP_ASSERT(g_vk_shader_allocator);
@@ -72,20 +74,20 @@ apError ap_vk_shader_loadFromFile(const char* path, apFileBuffer* file_buffer) {
     AP_ASSERT(file_buffer);
 
     // Load a SPIR-V shader from a file
-    // FIXME: this is a hack, we need to replace this with libshaderc
-
     return ap_file_read(path, file_buffer, g_vk_shader_allocator);
 }
 
 // ---------------------------------------------------------
-apError ap_vk_shader_compile(apVkGLSLCompileParams* params) {
+apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
+                             apVkGLSLCompileOutput* output) {
     // sanity checks
     AP_ASSERT(g_vk_shader_init);
     AP_ASSERT(g_vk_shader_allocator);
-    AP_ASSERT(params);
-    AP_ASSERT(params->source);
-    AP_ASSERT(params->dest_buffer);
-    AP_ASSERT(params->source_name);
+    AP_ASSERT(input);
+    AP_ASSERT(input->source);
+    AP_ASSERT(input->source_name);
+    AP_ASSERT(input->source_size > 0);
+    AP_ASSERT(output);
 
     // Create a shaderc compiler
     shaderc_compiler_t compiler = shaderc_compiler_initialize();
@@ -95,11 +97,11 @@ apError ap_vk_shader_compile(apVkGLSLCompileParams* params) {
 
     // Get shader type
     shaderc_shader_kind shader_kind;
-    switch (params->source_type) {
-        case AP_VK_SHADER_VERTEX:
+    switch (input->source_type) {
+        case AP_VK_SHADER_TYPE_VERTEX:
             shader_kind = shaderc_glsl_vertex_shader;
             break;
-        case AP_VK_SHADER_FRAGMENT:
+        case AP_VK_SHADER_TYPE_FRAGMENT:
             shader_kind = shaderc_glsl_fragment_shader;
             break;
         default:
@@ -107,46 +109,60 @@ apError ap_vk_shader_compile(apVkGLSLCompileParams* params) {
     }
 
     AP_LOG_DEBUG(
-        "vk: compiling shader: source_size=%zu, source_type=%s",
-        params->source_size,
-        params->source_type == AP_VK_SHADER_VERTEX ? "vertex" : "fragment");
+        "vk: compiling shader: source_name=%s, source_size=%zu, source_type=%s",
+        input->source_name, input->source_size,
+        input->source_type == AP_VK_SHADER_TYPE_VERTEX ? "vertex" : "fragment");
+
+    // start measuring time
+    // get shader compilation time in nanoseconds
+    // this is only relevant in debug builds
+    // in release builds, this will become unused since
+    // AP_LOG_DEBUG will translate to nothing
+    // and the compiler will complain about unused variables
+#ifdef AP_CONFIG_DEBUG
+    apUInt64 comptime_start = ap_time_getTicksNS();
+#endif
 
     // Compile the shader
     shaderc_compilation_result_t result = shaderc_compile_into_spv(
-        compiler, params->source, params->source_size, shader_kind,
-        params->source_name, "main", options);
+        compiler, input->source, input->source_size, shader_kind,
+        input->source_name, "main", options);
 
-    apError err = AP_OK;
+    // get shader compilation time in milliseconds
+#ifdef AP_CONFIG_DEBUG
+    apFloat32 comptime_delta_ms =
+        (ap_time_getTicksNS() - comptime_start) / 1000000.0f;
+#endif
 
     // Check if the compilation was successful
     if (shaderc_result_get_compilation_status(result) !=
         shaderc_compilation_status_success) {
         // Compilation failed
-        err = AP_ERR_VK_SHADER_COMPILE;
+        AP_RETURN_ERR(AP_ERR_VK_SHADER_COMPILE, "failed to compile shader: %s",
+                      shaderc_result_get_error_message(result));
     }
 
     // Get the size of the compiled shader
-    params->dest_size = shaderc_result_get_length(result);
+    output->buffer_size = shaderc_result_get_length(result);
 
     // Allocate memory for the compiled shader
-    err = ap_mem_malloc(g_vk_shader_allocator, (void**)&params->dest_buffer,
-                        params->dest_size);
+    apError err = ap_mem_malloc(g_vk_shader_allocator, (void**)&output->buffer,
+                                output->buffer_size);
     if (err != AP_OK) {
         return err;
     }
 
     // Copy the compiled shader to the buffer
-    AP_MEM_COPY(params->dest_buffer, shaderc_result_get_bytes(result),
-                params->dest_size);
+    AP_MEM_ZERO(output->buffer, output->buffer_size);
+    AP_MEM_COPY(output->buffer, shaderc_result_get_bytes(result),
+                output->buffer_size);
 
     // clean up
     shaderc_compile_options_release(options);
     shaderc_compiler_release(compiler);
 
-    if (err != AP_OK) {
-        AP_RETURN_ERR(err, "failed to compile shader");
-    }
+    AP_LOG_DEBUG("vk: %s: shader compiled successfully (%.2f ms)",
+                 input->source_name, (double)comptime_delta_ms);
 
-    AP_LOG_DEBUG("vk: shader compiled successfully");
     return AP_OK;
 }

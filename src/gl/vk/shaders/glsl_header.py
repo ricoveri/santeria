@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# gen_header.py <input_file> <output_file>
-# Generates a C header file from a given GLSL shader file.
+"""
+This script generates a C header file from a given GLSL shader file.
+The script reads a shader file, processes its content, and writes it to a new header file.
+Functions:
+    get_define_symbol(file_in):
+    main(file_in, file_out):
+Usage:
+    gen_glsl_header.py <input_file> <output_file>
+"""
 
 import sys
 import os
@@ -23,6 +30,7 @@ def get_define_symbol(file_in):
     file_in = os.path.basename(file_in)
     return f'AP_VK_{file_in.replace(".", "_").replace("/", "_").upper()}'
 
+
 def main(file_in, file_out):
     """
     Generates a C header file from a given shader file.
@@ -43,30 +51,42 @@ def main(file_in, file_out):
     """
 
     # Define the header guard and macro definition names
-    define_symbol = get_define_symbol(file_in)
-    header_guard = f'{define_symbol}_H'
+    shader_define_symbol = get_define_symbol(file_in)
+    header_guard = f'{shader_define_symbol}_H'
 
     # Open the input and output files
     with open(file_in, 'r') as shader_file:
+        # Get the number of characters in the input file
         with open(file_out, 'w') as header_file:
 
-            # Write the header guard and macro definition to the output file
-            print(f'#ifndef {header_guard}', file=header_file)
-            print(f'#define {header_guard}', file=header_file)
-            print(f'#define {define_symbol} \\', file=header_file)
+            # This contains the processed shader content
+            # one line at a time
+            shader_lines = []
 
             # Process the shader file content
             lines = [line for line in shader_file if len(line.strip()) and not line.strip().startswith('//')]
             for i, line in enumerate(lines):
+                # Remove leading and trailing whitespace
+                line = line.strip()
+
                 # #version directive is treated as a special case
                 if line.strip().startswith('#version'):
-                    line = line.strip() + '\\n'
+                    line = line + '\\n' # Add a newline character to the end of the line
 
                 # last line
                 if i == len(lines) - 1:
-                    print(f'"{line.strip()}"', file=header_file)
+                    shader_lines.append(f'"{line}"')
                 else:
-                    print(f'"{line.strip()}" \\', file=header_file)
+                    shader_lines.append(f'"{line}" \\')
+
+            # Write the header guard and macro definition to the output file
+            print(f'#ifndef {header_guard}', file=header_file)
+            print(f'#define {header_guard}', file=header_file)
+            print(f'#define {shader_define_symbol} \\', file=header_file)
+
+            # Write the shader content to the output file
+            for line in shader_lines:
+                print(line, file=header_file)
 
             # Close the header guard
             print(f"#endif // {header_guard}", file=header_file)

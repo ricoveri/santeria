@@ -35,6 +35,11 @@
 #include "gl/vk/vk_shader.h"
 // clang-format on
 
+// Shader header files
+// see: gen_header.py
+#include "shaders/vk_shader_frag.h"
+#include "shaders/vk_shader_vert.h"
+
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
@@ -49,10 +54,10 @@ static VkRenderPass g_vk_pipeline_renderPass = VK_NULL_HANDLE;  // render pass
  * for the vertex and fragment shaders used in the Vulkan pipeline.
  */
 static struct {
-    VkShaderModule vert_module;  // vertex shader module
-    VkShaderModule frag_module;  // fragment shader module
-    apFileBuffer vert_buffer;    // vertex shader code buffer
-    apFileBuffer frag_buffer;    // fragment shader code buffer
+    VkShaderModule vert_module;         // vertex shader module
+    VkShaderModule frag_module;         // fragment shader module
+    apVkGLSLCompileOutput vert_output;  // vertex shader code buffer
+    apVkGLSLCompileOutput frag_output;  // fragment shader code buffer
 } g_vk_pipeline_shader_info = {0};
 
 /**
@@ -87,18 +92,52 @@ apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
     return AP_OK;
 }
 
-static apError ap_vk_pipeline_loadVertexShader(apFileBuffer* buffer) {
-    // Load the vertex shader
-    // FIXME: this is a hack, we need to replace this with libshaderc
-    // FIXME ASAP: remove this and replace with libshaderc
-    return ap_vk_shader_loadFromFile("build/shaders/shader.vert.spv", buffer);
+/**
+ * @brief Loads a vertex shader into the Vulkan pipeline.
+ *
+ * This function takes the compiled output of a GLSL shader and loads it as a
+ * vertex shader into the Vulkan pipeline.
+ *
+ * @param output A pointer to the apVkGLSLCompileOutput structure containing the
+ * compiled shader output.
+ * @return Returns an apError code indicating the success or failure of the
+ * operation.
+ */
+static apError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
+    // Generate input
+    apVkGLSLCompileInput input = {
+        .source = AP_VK_SHADER_VERT,
+        .source_name = "VK_PIPELINE_shader.vert",
+        .source_size = strlen(AP_VK_SHADER_VERT),
+        .source_type = AP_VK_SHADER_TYPE_VERTEX,
+    };
+
+    // Compile the vertex shader
+    return ap_vk_shader_compile(&input, output);
 }
 
-static apError ap_vk_pipeline_loadFragmentShader(apFileBuffer* buffer) {
-    // Load the fragment shader
-    // FIXME: this is a hack, we need to replace this with libshaderc
-    // FIXME ASAP: remove this and replace with libshaderc
-    return ap_vk_shader_loadFromFile("build/shaders/shader.frag.spv", buffer);
+/**
+ * @brief Loads the fragment shader for the Vulkan pipeline.
+ *
+ * This function is responsible for loading the fragment shader
+ * into the Vulkan pipeline. It ensures that the shader is properly
+ * compiled and linked for use in rendering operations.
+ *
+ * @return apError Returns an error code indicating the success or failure of
+ * the operation.
+ */
+static apError ap_vk_pipeline_loadFragmentShader(
+    apVkGLSLCompileOutput* output) {
+    // Generate input
+    apVkGLSLCompileInput input = {
+        .source = AP_VK_SHADER_FRAG,
+        .source_name = "VK_PIPELINE_shader.frag",
+        .source_size = strlen(AP_VK_SHADER_FRAG),
+        .source_type = AP_VK_SHADER_TYPE_FRAGMENT,
+    };
+
+    // Compile the vertex shader
+    return ap_vk_shader_compile(&input, output);
 }
 
 /**
@@ -270,19 +309,18 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     // 1. Load the shader code
     // --------------------------------
-    // Load SPIR-V shader code from file and create shader modules.
-    // FIXME: this is a hack, we need to replace this with libshaderc
+    // Load SPIR-V shader code from built-in shaders and create shader modules.
 
     // load the vertex shader
     apError err =
-        ap_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_buffer);
+        ap_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_output);
     if (err != AP_OK) {
         return err;
     }
 
     // load the fragment shader
     err = ap_vk_pipeline_loadFragmentShader(
-        &g_vk_pipeline_shader_info.frag_buffer);
+        &g_vk_pipeline_shader_info.frag_output);
     if (err != AP_OK) {
         return err;
     }
@@ -295,8 +333,8 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // create the vertex shader module
     err = ap_vk_pipeline_createShaderModule(
         &(apVkPipelineCreateShaderModuleParams){
-            .code = g_vk_pipeline_shader_info.vert_buffer.data,
-            .code_size = g_vk_pipeline_shader_info.vert_buffer.size,
+            .code = g_vk_pipeline_shader_info.vert_output.buffer,
+            .code_size = g_vk_pipeline_shader_info.vert_output.buffer_size,
             .shaderModule = &g_vk_pipeline_shader_info.vert_module,
             .device = device,
         });
@@ -309,8 +347,8 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // create the fragment shader module
     err = ap_vk_pipeline_createShaderModule(
         &(apVkPipelineCreateShaderModuleParams){
-            .code = g_vk_pipeline_shader_info.frag_buffer.data,
-            .code_size = g_vk_pipeline_shader_info.frag_buffer.size,
+            .code = g_vk_pipeline_shader_info.frag_output.buffer,
+            .code_size = g_vk_pipeline_shader_info.frag_output.buffer_size,
             .shaderModule = &g_vk_pipeline_shader_info.frag_module,
             .device = device,
         });
@@ -653,9 +691,9 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
 
     // Free the shader buffers
     AP_MEM_FREE(g_vk_pipeline_allocator,
-                g_vk_pipeline_shader_info.vert_buffer.data);
+                g_vk_pipeline_shader_info.vert_output.buffer);
     AP_MEM_FREE(g_vk_pipeline_allocator,
-                g_vk_pipeline_shader_info.frag_buffer.data);
+                g_vk_pipeline_shader_info.frag_output.buffer);
 
     // Reset memory allocator
     g_vk_pipeline_allocator = NULL;

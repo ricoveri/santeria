@@ -66,36 +66,87 @@ void ap_vk_shader_shutDown(void);
  * will be stored.
  * @return An apError code indicating the success or failure of the operation.
  */
-apError ap_vk_shader_loadFromFile(const char* path, apFileBuffer* buffer);
+apError ap_vk_shader_loadSpvFromFile(const char* path, apFileBuffer* buffer);
 
-// FIXME: doc me
+/**
+ * @enum apVkShaderType
+ * @brief Enumerates the types of Vulkan shaders.
+ *
+ * This enumeration defines the different types of shaders that can be used
+ * in a Vulkan graphics pipeline.
+ *
+ * @var AP_VK_SHADER_TYPE_VERTEX
+ * Represents a vertex shader.
+ *
+ * @var AP_VK_SHADER_TYPE_FRAGMENT
+ * Represents a fragment shader.
+ */
 typedef enum {
-    AP_VK_SHADER_VERTEX,
-    AP_VK_SHADER_FRAGMENT,
+    AP_VK_SHADER_TYPE_VERTEX,
+    AP_VK_SHADER_TYPE_FRAGMENT,
 } apVkShaderType;
 
+/**
+ * @struct apVkGLSLCompileInput
+ * @brief Structure to hold input data for compiling a GLSL shader.
+ *
+ * This structure contains the necessary information to compile a GLSL shader,
+ * including the source code, the name of the shader, the size of the source
+ * code, and the type of the shader.
+ *
+ * @var apVkGLSLCompileInput::source
+ * GLSL source code.
+ *
+ * @var apVkGLSLCompileInput::source_name
+ * Name of the shader.
+ *
+ * @var apVkGLSLCompileInput::source_size
+ * Size of the source code in bytes.
+ *
+ * @var apVkGLSLCompileInput::source_type
+ * Type of the shader (e.g., vertex, fragment).
+ */
 typedef struct {
     const char* source;          // GLSL source code
     const char* source_name;     // shader name
     size_t source_size;          // size of the source code (in bytes)
     apVkShaderType source_type;  // shader type
-    char* dest_buffer;           // SPIR-V output buffer
-    size_t dest_size;            // size of the SPIR-V output buffer
-} apVkGLSLCompileParams;
+} apVkGLSLCompileInput;
 
 /**
- * @brief Compile a GLSL shader from a string.
+ * @struct apVkGLSLCompileOutput
+ * @brief Structure to hold the output of a GLSL to SPIR-V compilation.
  *
- * This function takes parameters encapsulated in an `apVkLoadFromStringParams`
- * structure and compiles a GLSL shader to SPIR-V from the provided string. The
- * resulting SPIR-V code is stored in the `buffer` field of the
- *`apVkLoadFromStringParams`
+ * This structure contains the buffer that holds the compiled SPIR-V code
+ * and the size of this buffer.
  *
- * @param params A pointer to an `apVkLoadFromStringParams` structure containing
- * the parameters required to load the shader.
- * @return An `apError` code indicating the success or failure of the shader
- *loading operation.
+ * @var apVkGLSLCompileOutput::buffer
+ * SPIR-V output buffer.
+ *
+ * @var apVkGLSLCompileOutput::buffer_size
+ * Size of the SPIR-V output buffer.
  */
-apError ap_vk_shader_compile(apVkGLSLCompileParams* params);
+typedef struct {
+    char* buffer;        // SPIR-V output buffer
+    size_t buffer_size;  // size of the SPIR-V output buffer
+} apVkGLSLCompileOutput;
+
+/**
+ * @brief Compiles a Vulkan GLSL shader.
+ *
+ * This function takes in GLSL shader source code and compiles it into a format
+ * suitable for use with Vulkan. The input and output parameters are used to
+ * pass the source code and receive the compiled shader, respectively.
+ *
+ * @param input A pointer to an apVkGLSLCompileInput structure containing the
+ *              GLSL source code and other compilation parameters.
+ * @param output A pointer to an apVkGLSLCompileOutput structure that will be
+ *               filled with the compiled shader and any compilation results.
+ * The buffer contained within this structure must be deallocated by the caller.
+ * @return An apError code indicating the success or failure of the compilation
+ *         process.
+ */
+apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
+                             apVkGLSLCompileOutput* output);
 
 #endif  // !AP_VK_SHADER_H
