@@ -7,8 +7,8 @@
 # -------------------------------------------------------
 cmake_minimum_required(VERSION 3.20)
 set(APERTURE_PROJ aperture)
-set(APERTURE_LIB_NAME "lib${APERTURE_PROJ}")
-set(APERTURE_EXE_NAME "${APERTURE_PROJ}")
+set(APERTURE_LIB "lib${APERTURE_PROJ}")
+set(APERTURE_EXE "${APERTURE_PROJ}")
 
 # Project name
 project(${APERTURE_PROJ} VERSION 0.0.0)
@@ -42,26 +42,27 @@ file(GLOB_RECURSE APERTURE_SRC_BASE src/*.c)
 list(REMOVE_ITEM APERTURE_SRC_BASE ${CMAKE_CURRENT_SOURCE_DIR}/src/main.c) # remove main.c since it's not part of the library but part of the executable
 
 # Define the library target
-add_library(${APERTURE_LIB_NAME} STATIC
+add_library(${APERTURE_LIB} STATIC
     ${APERTURE_SRC_BASE}
 )
 
 # Compiler and linker flags
-Aperture_SetCompilerFlags(${APERTURE_LIB_NAME})
-Aperture_SetLinkerFlags(${APERTURE_LIB_NAME})
+Aperture_SetCompilerFlags(${APERTURE_LIB})
+Aperture_SetLinkerFlags(${APERTURE_LIB})
 
 # Include directories
-target_include_directories(${APERTURE_LIB_NAME} PRIVATE src include)
+target_include_directories(${APERTURE_LIB} PRIVATE src include)
 
 # GLSL shaders: Vulkan
 # ###########################
 # Ensure shaders are compiled before building the executable
 add_subdirectory(src/gl/vk/shaders)
-add_dependencies(${APERTURE_LIB_NAME} generate_shader_headers)
+add_dependencies(${APERTURE_LIB} generate_shader_headers)
 
 # Libraries and dependencies
+# CONTINUEHERE: Add libshaderc
 target_link_libraries(
-    ${APERTURE_LIB_NAME} PRIVATE SDL3::SDL3 xxHash::xxhash Vulkan::Vulkan)
+    ${APERTURE_LIB} PRIVATE SDL3::SDL3 xxHash::xxhash Vulkan::Vulkan)
 
 # -------------------------------------------------------
 # Executable configuration
@@ -71,20 +72,20 @@ target_link_libraries(
 if(APERTURE_PLATFORM_WINDOWS)
     # In a normal world, everything would use the same main.c file
     # but Windows is a bit special
-    add_executable(${APERTURE_EXE_NAME} WIN32 src/sys/win32/main.c)
+    add_executable(${APERTURE_EXE} WIN32 src/sys/win32/main.c)
 else()
-    add_executable(${APERTURE_EXE_NAME} src/sys/unix/main.c)
+    add_executable(${APERTURE_EXE} src/sys/unix/main.c)
 endif()
 
 # Compiler and linker flags
-Aperture_SetCompilerFlags(${APERTURE_EXE_NAME})
-Aperture_SetLinkerFlags(${APERTURE_EXE_NAME})
+Aperture_SetCompilerFlags(${APERTURE_EXE})
+Aperture_SetLinkerFlags(${APERTURE_EXE})
 
 # Include directories
-target_include_directories(${APERTURE_EXE_NAME} PRIVATE src include)
+target_include_directories(${APERTURE_EXE} PRIVATE src include)
 
 # Link the executable with the library
-target_link_libraries(${APERTURE_EXE_NAME} PRIVATE ${APERTURE_LIB_NAME})
+target_link_libraries(${APERTURE_EXE} PRIVATE ${APERTURE_LIB})
 
 # -------------------------------------------------------
 # Unit tests

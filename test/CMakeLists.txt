@@ -45,7 +45,7 @@ function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     add_compile_definitions(AP_TEST)
 
     # 2. Links the executable target with the APERTURE_LIB_NAME library.
-    target_link_libraries(${testCaseExeName} ${APERTURE_LIB_NAME})
+    target_link_libraries(${testCaseExeName} ${APERTURE_LIB})
 
     # 3. Sets the include directories for the executable target to include the 'unity' directory.
     target_include_directories(${testCaseExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
