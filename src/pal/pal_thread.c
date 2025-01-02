@@ -210,7 +210,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
     // set the worker id
     worker->id = worker_id;
 
-    AP_LOG_DEBUG("%s: SDL_ThreadID(%llu): worker thread created", worker->name,
+    AP_LOG_DEBUG("%s: SDL_ThreadID(%lu): worker thread created", worker->name,
                  worker->thread_id);
     return AP_OK;  // success
 }
