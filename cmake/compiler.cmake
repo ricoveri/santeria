@@ -57,16 +57,40 @@ function(Aperture_SetCompilerFlags target)
         -Werror # Treat warning as errors (strict mode from now on)
     )
 
-    # Sanitizers
-    # ------------------------------
-    if(APERTURE_SANITIZE_ADDRESS STREQUAL "ON")
-        SET(APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+    if(NOT APERTURE_PLATFORM_WINDOWS)
+        # Sanitizers
+        # ------------------------------
 
-            -fsanitize=address,thread # sanitizers
+        # address sanitizer
+        if(APERTURE_SANITIZER_ADDRESS STREQUAL "ON")
+            set(APERTURE_SANITIZERS_ENABLED 1)
+            list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+                -fsanitize=address # AddressSanitizer
+            )
+        endif()
 
-            # To get nicer stack traces in error messages add -fno-omit-frame-pointer
-            -fno-omit-frame-pointer
-        )
+        # thread sanitizer
+        if(APERTURE_SANITIZER_THREAD STREQUAL "ON")
+            set(APERTURE_SANITIZERS_ENABLED 1)
+            list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+                -fsanitize=thread # ThreadSanitizer
+            )
+        endif()
+
+        if(APERTURE_SANITIZERS_ENABLED)
+            LIST(APPEND APERTURE_CC_FLAGS
+
+                # To get nicer stack traces in error messages add -fno-omit-frame-pointer
+                -fno-omit-frame-pointer
+            )
+        endif()
+    else()
+        # Disable sanitizers on Windows
+        # see: https://clang.llvm.org/docs/AddressSanitizer.html
+        # see: https://github.com/google/sanitizers/wiki/AddressSanitizerWindowsPort
+        message(WARNING "Sanitizers are not supported on Windows, thus, they will be disabled")
+        set(APERTURE_SANITIZER_ADDRESS OFF)
+        set(APERTURE_SANITIZER_THREAD OFF)
     endif()
 
     # Apply the compiler flags
@@ -90,9 +114,15 @@ function(Aperture_SetLinkerFlags target)
 
     # Sanitizers
     # ------------------------------
-    if(APERTURE_SANITIZE_ADDRESS STREQUAL "ON")
+    if(APERTURE_SANITIZER_ADDRESS STREQUAL "ON")
         SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
-            -fsanitize=address,thread # AddressSanitizer
+            -fsanitize=address # AddressSanitizer
+        )
+    endif()
+
+    if(APERTURE_SANITIZER_THREAD STREQUAL "ON")
+        SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
+            -fsanitize=thread # ThreadSanitizer
         )
     endif()
 
@@ -124,3 +154,4 @@ function(Aperture_CheckCAvailability func_name)
 endfunction()
 
 Aperture_CheckCAvailability(strncpy_s) # Check for strncpy_s
+Aperture_CheckCAvailability(fopen_s) # Check for fopen_s

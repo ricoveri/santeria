@@ -28,6 +28,8 @@
 #ifndef AP_CL_HMAP_H
 #define AP_CL_HMAP_H
 
+#include <stddef.h>
+
 // clang-format off
 #include "aperture/prereqs.h"
 #include "aperture/error.h"

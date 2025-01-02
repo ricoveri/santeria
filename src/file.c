@@ -44,9 +44,16 @@ apError ap_file_read(const char* path, apFileBuffer* buffer,
 
     // open the file
     FILE* file;
+#ifdef AP_HAS_fopen_s
     if (fopen_s(&file, path, "rb") != 0) {
         AP_RETURN_ERR(AP_ERR_FILE_OPEN, "failed to open file: %s", path);
     }
+#else
+    file = fopen(path, "rb");
+    if (!file) {
+        AP_RETURN_ERR(AP_ERR_FILE_OPEN, "failed to open file: %s", path);
+    }
+#endif
 
     // get the file size
     if (fseek(file, 0, SEEK_END) != 0) {

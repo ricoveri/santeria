@@ -210,8 +210,12 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
     // set the worker id
     worker->id = worker_id;
 
-    AP_LOG_DEBUG("%s: SDL_ThreadID(%llu): worker thread created", worker->name,
-                 worker->thread_id);
+#ifdef APERTURE_PLATFORM_WINDOWS
+#define AP_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%llu): worker thread created"
+#else
+#define AP_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%lu): worker thread created"
+#endif
+    AP_LOG_DEBUG(AP_SDL_THREAD_LOG_FMT, worker->name, worker->thread_id);
     return AP_OK;  // success
 }
 

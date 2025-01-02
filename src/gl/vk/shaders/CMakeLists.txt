@@ -4,12 +4,19 @@
 
 set(GENHEADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/glsl_header.py)
 
+# Python executable
+if(APERTURE_PLATFORM_WINDOWS)
+    set(APERTURE_PYTHON "python")
+else()
+    set(APERTURE_PYTHON "python3")
+endif()
+
 # Create a header file from a shader
 # #####################################################################
 function(generate_shader_header_file SHADER_SOURCE SHADER_HEADER)
     add_custom_command(
         OUTPUT ${SHADER_HEADER}
-        COMMAND python ${GENHEADER_SCRIPT} ${SHADER_SOURCE} ${SHADER_HEADER}
+        COMMAND ${APERTURE_PYTHON} ${GENHEADER_SCRIPT} ${SHADER_SOURCE} ${SHADER_HEADER}
         COMMENT "Generating GLSL shader header: ${SHADER_SOURCE} => ${SHADER_HEADER}")
 endfunction()
 

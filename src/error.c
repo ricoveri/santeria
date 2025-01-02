@@ -49,10 +49,18 @@ void ap_err_setLastError(const char *fmt, ...) {
     ret = vsnprintf(g_last_error, AP_ERR_MAX_LEN, fmt, args);
     if (ret < 0) {
         // Handle encoding error
+#ifdef AP_HAS_strncpy_s
         strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
+#else
+        strncpy(g_last_error, "Encoding error", AP_ERR_MAX_LEN);
+#endif
     } else if (ret >= AP_ERR_MAX_LEN) {
         // Handle truncation
+#ifdef AP_HAS_strncpy_s
         strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
+#else
+        strncpy(g_last_error, "Message truncated", AP_ERR_MAX_LEN);
+#endif
     }
     va_end(args);  // cleanup
 }

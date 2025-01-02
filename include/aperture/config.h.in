@@ -64,6 +64,11 @@
 // --------------------
 #define AP_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"
 
+// Platform information
+// --------------------
+#cmakedefine APERTURE_PLATFORM_WINDOWS
+#cmakedefine APERTURE_PLATFORM_LINUX
+
 // C standard checks
 // --------------------
 #if defined(__STDC_NO_ATOMICS__)
@@ -75,5 +80,6 @@
 // Standard C library checks
 // --------------------
 #cmakedefine AP_HAS_strncpy_s
+#cmakedefine AP_HAS_fopen_s
 
 #endif  // AP_CONFIG_H
