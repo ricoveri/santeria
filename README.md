@@ -212,11 +212,11 @@ Status: `done`
 
 - Make a linux binary happen []
 
-  - Does it compile? []
-    - Correct compile errors []
-      - Set up VSCode on the Linux VM []
+  - Does it compile? [x]
+    - Correct compile errors [x]
+      - Set up VSCode on the Linux VM [x]
   - Do all the tests pass? []
-  - Do all the examples run? []
+  - Do all the examples run? [x]
   - Polishing the CMake environment and reduce all the pain points []
 
     - Automating requirements []
