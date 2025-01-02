@@ -44,7 +44,7 @@
 #define AP_JOB_NAME_MAX_LEN 32  // job name size
 
 // error handling limits
-#define AP_ERR_MAX_LEN 256
+#define AP_ERR_MAX_LEN 512
 
 // thread pool limits
 #define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name

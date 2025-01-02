@@ -36,3 +36,4 @@ config.h
 
 # GLSL shaders
 *.spv
+src/gl/vk/shaders/vk*

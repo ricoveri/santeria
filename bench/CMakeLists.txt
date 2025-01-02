@@ -21,7 +21,7 @@ function(Aperture_CreateBenchmark benchmarkCaseName benchmarkCaseExeName benchma
     add_executable(${benchmarkCaseExeName} ${benchmarkCaseSourceFile} benchmark.c)
 
     # 2. Links the executable target with the APERTURE_LIB_NAME library.
-    target_link_libraries(${benchmarkCaseExeName} ${APERTURE_LIB_NAME})
+    target_link_libraries(${benchmarkCaseExeName} ${APERTURE_LIB})
 
     # 3. Sets the include directories for the executable target to include the 'unity' directory.
     target_include_directories(${benchmarkCaseExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)

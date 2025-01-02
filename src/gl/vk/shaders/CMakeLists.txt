@@ -2,33 +2,36 @@
 # ~~~
 # aperture: shaders build file
 
-# Compile a shader using glslc
-# #####################################################################
-function(compile_shader SHADER_SOURCE SHADER_BINARY)
-    add_custom_command(
-        OUTPUT ${SHADER_BINARY}
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/shaders
+set(GENHEADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/glsl_header.py)
 
-        # Compile the shader
-        COMMAND glslc ${SHADER_SOURCE} -o ${SHADER_BINARY}
-        DEPENDS ${SHADER_SOURCE}
-        COMMENT "[glslc] compiling shader: ${SHADER_SOURCE}"
-        VERBATIM
-    )
+# Create a header file from a shader
+# #####################################################################
+function(generate_shader_header_file SHADER_SOURCE SHADER_HEADER)
+    add_custom_command(
+        OUTPUT ${SHADER_HEADER}
+        COMMAND python ${GENHEADER_SCRIPT} ${SHADER_SOURCE} ${SHADER_HEADER}
+        COMMENT "Generating GLSL shader header: ${SHADER_SOURCE} => ${SHADER_HEADER}")
 endfunction()
 
 # Find all shader sources
 file(GLOB SHADER_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/shader*)
 
-# Compile each shader
-# - The compiled shaders are stored in the build directory
-foreach(SHADER_SOURCE ${SHADER_SOURCES})
-    cmake_path(GET SHADER_SOURCE FILENAME SHADER_NAME)
-    set(SHADER_BINARY ${CMAKE_BINARY_DIR}/shaders/${SHADER_NAME}.spv)
+# Remove all generated shader headers
+file(GLOB GENERATED_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/vk_shader*.h)
 
-    compile_shader(${SHADER_SOURCE} ${SHADER_BINARY})
-    list(APPEND SHADER_BINARIES ${SHADER_BINARY})
+foreach(GENERATED_HEADER ${GENERATED_HEADERS})
+    file(REMOVE ${GENERATED_HEADER})
+endforeach()
+
+foreach(SHADER_SOURCE ${SHADER_SOURCES})
+    get_filename_component(SHADER_SOURCE_NAME ${SHADER_SOURCE} NAME)
+
+    string(REPLACE "." "_" SHADER_NAME ${SHADER_SOURCE_NAME})
+    set(SHADER_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/vk_${SHADER_NAME}.h)
+
+    generate_shader_header_file(${SHADER_SOURCE} ${SHADER_HEADER})
+    list(APPEND SHADER_HEADERS ${SHADER_HEADER})
 endforeach()
 
 # Add a custom target to compile all shaders
-add_custom_target(compile_shaders ALL DEPENDS ${SHADER_BINARIES})
+add_custom_target(generate_shader_headers ALL DEPENDS ${SHADER_HEADERS})
