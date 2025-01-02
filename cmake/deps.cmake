@@ -22,3 +22,10 @@ list(APPEND APERTURE_DEPS xxHash::xxhash)
 find_package(Vulkan REQUIRED COMPONENTS shaderc_combined)
 list(APPEND APERTURE_DEPS Vulkan::Vulkan)
 list(APPEND APERTURE_DEPS Vulkan::shaderc_combined)
+
+# FIXME: remove me
+# FIXME: this makes it possible to link against libraries built in C++
+# FIXME: or at least it makes it possible to link against libshaderc_combined
+# stdc++: C++ standard library
+# -------------------------------------------------------
+list(APPEND APERTURE_DEPS stdc++)
