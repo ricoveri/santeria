@@ -28,7 +28,6 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/file.h"
 #include "aperture/log.h"
 #include "aperture/memory/memory.h"
 #include "gl/vk/vk_pipeline.h"
@@ -36,9 +35,9 @@
 // clang-format on
 
 // Shader header files
-// see: gen_header.py
-#include "shaders/vk_shader_frag.h"
-#include "shaders/vk_shader_vert.h"
+// see: glsl_header.py
+#include "gl/vk/shaders/vk_shader_frag.h"
+#include "gl/vk/shaders/vk_shader_vert.h"
 
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static apBool g_vk_pipeline_init = false;  // submodule initialized flag
