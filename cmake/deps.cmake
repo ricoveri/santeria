@@ -23,9 +23,9 @@ find_package(Vulkan REQUIRED COMPONENTS shaderc_combined)
 list(APPEND APERTURE_DEPS Vulkan::Vulkan)
 list(APPEND APERTURE_DEPS Vulkan::shaderc_combined)
 
-# FIXME: remove me
-# FIXME: this makes it possible to link against libraries built in C++
-# FIXME: or at least it makes it possible to link against libshaderc_combined
-# stdc++: C++ standard library
+# stdc++: C++ standard library (required for some platforms)
+# stdc++: this is required at least for libshaderc_combined.a in Linux
 # -------------------------------------------------------
-list(APPEND APERTURE_DEPS stdc++)
+if(NOT APERTURE_PLATFORM_WINDOWS)
+    list(APPEND APERTURE_DEPS stdc++)
+endif()
