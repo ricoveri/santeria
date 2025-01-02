@@ -25,16 +25,11 @@ include(cmake/compiler.cmake)
 # General configuration
 include(cmake/config.cmake)
 
-# -------------------------------------------------------
 # Dependencies
-# See: vcpkg.json
-# -------------------------------------------------------
-find_package(SDL3 CONFIG REQUIRED) # SDL3
-find_package(xxHash CONFIG REQUIRED) # xxHash: hashing library
-find_package(Vulkan REQUIRED) # Vulkan: graphics API
+include(cmake/deps.cmake)
 
 # -------------------------------------------------------
-# Main library configuration
+# Core library configuration
 # -------------------------------------------------------
 
 # Source files
@@ -60,9 +55,8 @@ add_subdirectory(src/gl/vk/shaders)
 add_dependencies(${APERTURE_LIB} generate_shader_headers)
 
 # Libraries and dependencies
-# CONTINUEHERE: Add libshaderc
 target_link_libraries(
-    ${APERTURE_LIB} PRIVATE SDL3::SDL3 xxHash::xxhash Vulkan::Vulkan)
+    ${APERTURE_LIB} PRIVATE ${APERTURE_DEPS})
 
 # -------------------------------------------------------
 # Executable configuration
