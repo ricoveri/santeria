@@ -19,5 +19,6 @@ list(APPEND APERTURE_DEPS xxHash::xxhash)
 
 # Vulkan: graphics API
 # -------------------------------------------------------
-find_package(Vulkan REQUIRED)
+find_package(Vulkan REQUIRED COMPONENTS shaderc_combined)
 list(APPEND APERTURE_DEPS Vulkan::Vulkan)
+list(APPEND APERTURE_DEPS Vulkan::shaderc_combined)
