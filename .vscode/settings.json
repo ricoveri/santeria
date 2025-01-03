@@ -4,9 +4,6 @@
         "*.h": "c",
     },
     "C_Cpp.intelliSenseEngine": "disabled",
-    "cmake.configureArgs": [
-        "-DCMAKE_TOOLCHAIN_FILE=${workspaceFolder}/vcpkg/scripts/buildsystems/vcpkg.cmake"
-    ],
     "cmake.debugConfig": {
         "cwd": "${workspaceFolder}"
     },
