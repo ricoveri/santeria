@@ -22,11 +22,18 @@ that's it: `vcpkg` is ready to go!
 #### About `CMake`
 
 `CMake` needs `CMAKE_TOOLCHAIN_FILE` variable for it to be able to work alongside `vcpkg`
+(that's correct and it's being provided in presets via CMakePresets.json)
 
 example:
 
+linux
 ```
-cmake -B build/ -S . -GNinja -DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake
+cmake -S . --preset linux
+```
+
+windows
+```
+cmake -S . --preset windows
 ```
 
 Anyways, I've added that variable on `.vscode/settings.json`, meaning that when I configure/build
