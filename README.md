@@ -21,27 +21,28 @@ that's it: `vcpkg` is ready to go!
 
 #### About `CMake`
 
-`CMake` needs `CMAKE_TOOLCHAIN_FILE` variable for it to be able to work alongside `vcpkg`
-(that's correct and it's being provided in presets via CMakePresets.json)
+building is easy now:
 
-example:
-
-linux
 ```
-cmake -S . --preset linux
+cd aperture
+cmake -S . --preset <preset>
 ```
 
-windows
-```
-cmake -S . --preset windows
-```
+currently there are four built-in cmake presets:
 
-Anyways, I've added that variable on `.vscode/settings.json`, meaning that when I configure/build
-this project, it should work "out of the box" ... not sure at this point to be honest
+- `linux-debug`
+- `linux-release`
+- `windows-vscode-debug`
+- `windows-vscode-release`
+
+Unfortunately, there's no easy way to simply run cmake on Windows,
+since that would require a portable preset that can pick up build tools
+et al.. This magic is currently provided by VScode, hence why these presets work.
 
 ##### Options available in CMake
 
-- `clang` sanitizers `AddressSanitizer` and `ThreadSanitizer` via `APERTURE_SANITIZER_ADDRESS` and `APERTURE_SANITIZER_THREAD` respectively.
+- Only available on `linux`
+  - `clang` sanitizers `AddressSanitizer` and `ThreadSanitizer` via `APERTURE_SANITIZER_ADDRESS` and `APERTURE_SANITIZER_THREAD` respectively.
 
 ## About Vulkan
 
