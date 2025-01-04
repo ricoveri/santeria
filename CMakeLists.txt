@@ -13,11 +13,11 @@ set(APERTURE_EXE "${APERTURE_PROJ}")
 # Project name
 project(${APERTURE_PROJ} VERSION 0.0.0 LANGUAGES C)
 
-# Include CMake options
-include(cmake/options.cmake)
-
 # Include platform-specific configurations
 include(cmake/platform.cmake)
+
+# Include CMake options
+include(cmake/options.cmake)
 
 # Include the compiler configuration
 include(cmake/compiler.cmake)

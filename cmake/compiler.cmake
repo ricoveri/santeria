@@ -28,14 +28,6 @@ else()
     message(FATAL_ERROR "clang is the only compiler supported (compiler id: ${CMAKE_CXX_COMPILER_ID})")
 endif()
 
-# Disable sanitizers on Windows
-# see: https://clang.llvm.org/docs/AddressSanitizer.html
-# see: https://github.com/google/sanitizers/wiki/AddressSanitizerWindowsPort
-if(APERTURE_PLATFORM_WINDOWS)
-    message(WARNING "Sanitizers are not supported on Windows, thus, they will be disabled")
-    set(APERTURE_SANITIZE_ADDRESS OFF)
-endif()
-
 # -------------------------------------------------------
 # Utility functions
 # -------------------------------------------------------
@@ -57,40 +49,31 @@ function(Aperture_SetCompilerFlags target)
         -Werror # Treat warning as errors (strict mode from now on)
     )
 
-    if(NOT APERTURE_PLATFORM_WINDOWS)
-        # Sanitizers
-        # ------------------------------
+    # Sanitizers
+    # ------------------------------
 
-        # address sanitizer
-        if(APERTURE_SANITIZER_ADDRESS STREQUAL "ON")
-            set(APERTURE_SANITIZERS_ENABLED 1)
-            list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
-                -fsanitize=address # AddressSanitizer
-            )
-        endif()
+    # address sanitizer
+    if(APERTURE_SANITIZER_ADDRESS STREQUAL "ON")
+        set(APERTURE_SANITIZERS_ENABLED 1)
+        list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+            -fsanitize=address # AddressSanitizer
+        )
+    endif()
 
-        # thread sanitizer
-        if(APERTURE_SANITIZER_THREAD STREQUAL "ON")
-            set(APERTURE_SANITIZERS_ENABLED 1)
-            list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
-                -fsanitize=thread # ThreadSanitizer
-            )
-        endif()
+    # thread sanitizer
+    if(APERTURE_SANITIZER_THREAD STREQUAL "ON")
+        set(APERTURE_SANITIZERS_ENABLED 1)
+        list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+            -fsanitize=thread # ThreadSanitizer
+        )
+    endif()
 
-        if(APERTURE_SANITIZERS_ENABLED)
-            LIST(APPEND APERTURE_CC_FLAGS
+    if(APERTURE_SANITIZERS_ENABLED)
+        LIST(APPEND APERTURE_CC_FLAGS
 
-                # To get nicer stack traces in error messages add -fno-omit-frame-pointer
-                -fno-omit-frame-pointer
-            )
-        endif()
-    else()
-        # Disable sanitizers on Windows
-        # see: https://clang.llvm.org/docs/AddressSanitizer.html
-        # see: https://github.com/google/sanitizers/wiki/AddressSanitizerWindowsPort
-        message(WARNING "Sanitizers are not supported on Windows, thus, they will be disabled")
-        set(APERTURE_SANITIZER_ADDRESS OFF)
-        set(APERTURE_SANITIZER_THREAD OFF)
+            # To get nicer stack traces in error messages add -fno-omit-frame-pointer
+            -fno-omit-frame-pointer
+        )
     endif()
 
     # Apply the compiler flags
