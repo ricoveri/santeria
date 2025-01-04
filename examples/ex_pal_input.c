@@ -1,0 +1,91 @@
+/*
+ * ex_input.c
+ * ---------------
+ * Example of handling input using the PAL.
+ */
+
+#include <stdio.h>
+
+#include "aperture/error.h"
+#include "aperture/memory/memory.h"
+#include "aperture/pal/pal_core.h"
+#include "aperture/pal/pal_input.h"
+
+static apMemoryAllocator *allocator = NULL;
+
+// ---------------------------------------------------------
+static void shutDown(void) {
+    // Print the last error message.
+    printf("err: %s\n", ap_err_getLastError());
+
+    // Shutdown the platform abstraction layer.
+    ap_pal_shutDown();
+
+    // Destroy the memory allocator.
+    if (allocator != NULL) {
+        ap_mem_allocDestroy(allocator);
+    }
+}
+
+// ---------------------------------------------------------
+int main(void) {
+    apError err;  // err
+    apPALEvent event;
+
+    // Initialize the memory allocator.
+    err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
+    // Initialize the platform abstraction layer.
+    err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
+                                         .gfx_allocator = allocator});
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
+#define EX_IN_ACTION_QUIT (AP_IN_ACTION_ID_MIN + 1)
+
+    // Register the input actions.
+    // FIXME: implement this later down the road
+    // Either the 'ESC' key or the 'X' key will trigger the quit action.
+    // err = ap_input_registerAction(EX_IN_ACTION_QUIT, AP_IN_KEY_ESCAPE,
+    //                               AP_IN_KEY_X);
+    err = ap_input_registerAction(&(apInputRegisterActionParams){
+        .id = EX_IN_ACTION_QUIT,
+        .type = AP_IN_ACTION_TYPE_BUTTON,
+        .sources =
+            (apInputActionSource[]){
+                {.button = AP_IN_KEY_ESCAPE},
+                {.button = AP_IN_KEY_X},
+            },
+    });
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
+    // Poll events (this is mostly for input).
+    apBool quit = false;
+    while (!quit) {
+        ap_pal_pollEvents(&event);
+        if (event == AP_PAL_EVT_QUIT) {
+            break;
+        }
+
+        // check for key press
+        apInputActionStatus status = {0};
+        ap_input_getActionStatus(EX_IN_ACTION_QUIT, &status);
+        quit = status.button_pressed;
+        // fIXME: consider ap_input_isActionPressed() instead
+    }
+
+    // Shutdown the platform abstraction layer.
+    shutDown();
+
+    // Return success.
+    return 0;
+}

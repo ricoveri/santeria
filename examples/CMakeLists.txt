@@ -7,8 +7,9 @@ set(examples
     # Logging
     log
 
-    # Entry point + Basic window
-    window
+    # PAL
+    pal_window
+    pal_input
 
     # collections
     cl_queue
