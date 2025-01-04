@@ -3,6 +3,7 @@
 // clang-format off
 #include "aperture/memory/memory.h"
 #include "aperture/log.h"
+#include "aperture/pal/pal_core.h"
 #include "aperture/pal/pal_input.h"
 // clang-format on
 
@@ -22,12 +23,15 @@ static apInputActionMapRecord *g_input_action_map[AP_IN_ACTION_ID_MAX + 1] = {
 // ---------------------------------------------------------
 apError ap_input_init(apMemoryAllocator *allocator) {
     AP_ASSERT(allocator != NULL);
+    AP_ASSERT(ap_pal_wasInit());
 
     // Initialize the memory allocator.
     g_input_allocator = allocator;
 
     // Set the initialization flag.
     g_input_init = true;
+
+    // FIXME: set the input callback on PAL_core
 
     // log it
     AP_LOG_INFO("PAL: input: initialized");
@@ -72,17 +76,19 @@ apError ap_input_registerAction(apInputRegisterActionParams *params) {
     // Check if the action ID is within the valid range.
     if (params->id <= AP_IN_ACTION_ID_MIN ||
         params->id >= AP_IN_ACTION_ID_MAX) {
-        AP_RETURN_ERR(AP_ERR_IN_REGISTER_ACTION,
-                      "invalid action ID: %d: action IDs must be specified "
-                      "between %d and %d",
-                      params->id, AP_IN_ACTION_ID_MIN, AP_IN_ACTION_ID_MAX);
+        AP_RETURN_ERR(
+            AP_ERR_IN_REGISTER_ACTION,
+            "PAL: input: invalid action ID: %d: action IDs must be specified "
+            "between %d and %d",
+            params->id, AP_IN_ACTION_ID_MIN, AP_IN_ACTION_ID_MAX);
     }
     return AP_OK;
 
     // Check whether the action ID has already been registered.
     if (g_input_action_map[params->id] != NULL) {
         AP_RETURN_ERR(AP_ERR_IN_REGISTER_ACTION,
-                      "action ID %d has already been registered", params->id);
+                      "PAL: input: action ID %d has already been registered",
+                      params->id);
     }
 
     // Allocate a new action map record.
@@ -120,7 +126,7 @@ apError ap_input_getActionStatus(apInputActionId action,
     // is action even registered?
     if (g_input_action_map[action] == NULL) {
         AP_RETURN_ERR(AP_ERR_IN_GET_ACTION_STATUS,
-                      "action ID %d is not registered", action);
+                      "PAL: input: action ID %d is not registered", action);
     }
 
     // copy the status

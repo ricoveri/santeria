@@ -66,7 +66,6 @@ typedef union {
     apVector2u axis_position;
     apVector2f axis_value;
 } apInputActionStatus;
-
 apError ap_input_init(apMemoryAllocator* allocator);
 apBool ap_input_wasInit(void);
 void ap_input_shutDown(void);
@@ -74,5 +73,4 @@ apError ap_input_registerAction(apInputRegisterActionParams* params);
 apError ap_input_getActionStatus(apInputActionId action,
                                  apInputActionStatus* status);
 // apBool ap_input_isActionPressed(apInputActionId action);
-
 #endif  // APERTURE_PAL_INPUT_H

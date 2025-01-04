@@ -18,6 +18,9 @@ static void shutDown(void) {
     // Print the last error message.
     printf("err: %s\n", ap_err_getLastError());
 
+    // Shutdown the input system.
+    ap_input_shutDown();
+
     // Shutdown the platform abstraction layer.
     ap_pal_shutDown();
 
@@ -42,6 +45,13 @@ int main(void) {
     // Initialize the platform abstraction layer.
     err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
                                          .gfx_allocator = allocator});
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+
+    // Initialize the input system.
+    err = ap_input_init(allocator);
     if (err != AP_OK) {
         shutDown();
         return -1;
