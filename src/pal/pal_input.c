@@ -348,9 +348,14 @@ static apInt32 ap_input_translateActionTriggerToSDLInputEvent(
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_MINUS,
                                          SDL_SCANCODE_KP_MINUS);
 
-            // -- Backspace
+            // -- Right side modifier keys
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_BACKSPACE,
                                          SDL_SCANCODE_BACKSPACE);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_ENTER, SDL_SCANCODE_RETURN);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RSHIFT, SDL_SCANCODE_RSHIFT);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RCTRL, SDL_SCANCODE_RCTRL);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RMETA, SDL_SCANCODE_RGUI);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RALT, SDL_SCANCODE_RALT);
 
             // -- Function keys
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_F1, SDL_SCANCODE_F1);
@@ -365,6 +370,15 @@ static apInt32 ap_input_translateActionTriggerToSDLInputEvent(
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_F10, SDL_SCANCODE_F10);
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_F11, SDL_SCANCODE_F11);
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_F12, SDL_SCANCODE_F12);
+
+            // -- Left side modifier keys
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_TAB, SDL_SCANCODE_TAB);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_CAPSLOCK,
+                                         SDL_SCANCODE_CAPSLOCK);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_LSHIFT, SDL_SCANCODE_LSHIFT);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_LCTRL, SDL_SCANCODE_LCTRL);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_LMETA, SDL_SCANCODE_LGUI);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_LALT, SDL_SCANCODE_LALT);
 
             // -- Letter keys
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_A, SDL_SCANCODE_A);

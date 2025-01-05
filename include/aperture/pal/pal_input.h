@@ -94,8 +94,13 @@ typedef enum {
     AP_IN_KEY_PLUS,
     AP_IN_KEY_MINUS,
 
-    // -- Backspace
+    // -- right side modifier keys
     AP_IN_KEY_BACKSPACE,
+    AP_IN_KEY_ENTER,
+    AP_IN_KEY_RSHIFT,
+    AP_IN_KEY_RCTRL,
+    AP_IN_KEY_RMETA,  // windows key normally
+    AP_IN_KEY_RALT,
 
     // -- Function keys
     AP_IN_KEY_F1,
@@ -110,6 +115,14 @@ typedef enum {
     AP_IN_KEY_F10,
     AP_IN_KEY_F11,
     AP_IN_KEY_F12,
+
+    // -- Left side modifier keys
+    AP_IN_KEY_TAB,
+    AP_IN_KEY_CAPSLOCK,
+    AP_IN_KEY_LSHIFT,
+    AP_IN_KEY_LCTRL,
+    AP_IN_KEY_LMETA,  // windows key normally
+    AP_IN_KEY_LALT,
 
     // -- Alphabet keys
     AP_IN_KEY_A,
