@@ -77,6 +77,7 @@ int main(void) {
                 {.button = AP_IN_KEY_ESCAPE},
                 {.button = AP_IN_KEY_X},
             },
+        .num_triggers = 2,
         .context = context,
     });
     if (err != AP_OK) {

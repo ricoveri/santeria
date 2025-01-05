@@ -10,6 +10,8 @@
 // clang-format on
 
 // FIXME: doc me
+// FIXME: move me to limits.h
+#define AP_IN_ACTION_ID_NOOP 0U   //
 #define AP_IN_ACTION_ID_MIN 15U   //
 #define AP_IN_ACTION_ID_MAX 255U  //
 
@@ -58,6 +60,7 @@ typedef struct {
     apInputActionId id;
     apInputActionType type;
     apInputActionTrigger* triggers;
+    apUInt32 num_triggers;
     apInputContext* context;
 } apInputBindActionParams;
 
@@ -68,14 +71,13 @@ typedef union {
     // FIXME: at the time of writing, mouse support is not implemented
     apVector2u axis_position;
     apVector2f axis_value;
-} apInputActionStatus;
+} apInputActionState;
 apError ap_input_init(apMemoryAllocator* allocator);
 apBool ap_input_wasInit(void);
 void ap_input_shutDown(void);
 apError ap_input_bindAction(apInputBindActionParams* params);
-apError ap_input_getActionStatus(apInputContext* context,
-                                 apInputActionId action,
-                                 apInputActionStatus* status);
+apError ap_input_getActionState(apInputContext* context, apInputActionId action,
+                                apInputActionState* status);
 apError ap_input_contextNew(apInputContext** context);
 void ap_input_contextDestroy(apInputContext* context);
 void ap_input_setActiveContext(apInputContext* context);

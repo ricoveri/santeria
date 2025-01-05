@@ -12,7 +12,7 @@
 
 typedef struct {
     apInputActionType type;
-    apInputActionStatus status;
+    apInputActionState state;
 } apInputActionMapRecord;
 
 // // FIXME: move me to a more general game state structure
@@ -25,15 +25,17 @@ typedef struct {
 // * an input context (or at least how to create them or something)
 typedef struct {
     apInputActionId id;
-    apUInt32 SDL_event_type;
+    apUInt32 SDL_input_event_source_type;
     union {
         SDL_Scancode key_scancode;
-    } SDL_event_source;
+    } SDL_input_event_source;
 } apInputBinding;
 
+// FIXME: move me to limits.h
+#define AP_ACTION_INPUT_BINDING_MAX 512U
+
 typedef struct apInputContext {
-    apInputBinding *bindings;
-    apUInt32 num_bindings;
+    apInputBinding bindings[AP_ACTION_INPUT_BINDING_MAX];
     apInputActionMapRecord *action_map[AP_IN_ACTION_ID_MAX + 1];
 } apInputContext;
 
@@ -130,6 +132,96 @@ void ap_input_contextDestroy(apInputContext *context) {
     AP_MEM_FREE(g_input_allocator, context);
 }
 
+// FIXME: doc me
+static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
+                                           apInputActionType type) {
+    AP_ASSERT(g_input_init);
+    AP_ASSERT(g_input_allocator != NULL);
+    AP_ASSERT(record != NULL);
+
+    // Allocate a new action map record.
+    apError err = ap_mem_malloc(g_input_allocator, (void **)record,
+                                sizeof(apInputActionMapRecord));
+    if (err != AP_OK) {
+        return err;
+    }
+    AP_MEM_ZERO(*record, sizeof(apInputActionMapRecord));
+
+    // Set the action type.
+    (*record)->type = type;
+
+    // all good
+    return AP_OK;
+}
+
+#define AP_IN_RETURN_SDL_INPUT_EVENT(t, sdl_t) \
+    case t:                                    \
+        return sdl_t
+
+static apInt32 ap_input_actionTriggerToSDLInputEvent(
+    apInputActionType type, apInputActionTrigger *trigger) {
+    AP_ASSERT(trigger != NULL);
+
+    if (type == AP_IN_ACTION_TYPE_BUTTON) {
+        switch (trigger->button) {
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_ESCAPE, SDL_SCANCODE_ESCAPE);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_X, SDL_SCANCODE_X);
+            default:
+                break;
+        }
+    }
+
+    // FIXME: no support for axis triggers yet
+    if (type == AP_IN_ACTION_TYPE_AXIS) {
+        switch (trigger->axis) {
+            default:
+                break;
+        }
+    }
+
+    return -1;
+}
+
+typedef struct {
+    apInputContext *context;
+    apInputActionId action_id;
+    apInputActionType action_type;
+    apInputActionTrigger *action_trigger;
+} apInputContextBindInsertParams;
+
+static apError ap_input_contextBindingInsert(
+    apInputContextBindInsertParams *params) {
+    apInt32 binding_index = 0;
+
+    // get the binding index
+    // this will translate the action trigger to an SDL input event
+    binding_index = ap_input_actionTriggerToSDLInputEvent(
+        params->action_type, params->action_trigger);
+    if (binding_index < 0) {
+        AP_RETURN_ERR(
+            AP_ERR_IN_BIND_ACTION,
+            "PAL: input: failed to bind action ID %d: unknown trigger",
+            params->action_id);
+    }
+
+    // check if an action is already bound to this input event
+    if (params->context->bindings[binding_index].id != AP_IN_ACTION_ID_NOOP) {
+        AP_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
+                      "PAL: input: failed to bind action ID %d: input event "
+                      "already bound",
+                      params->action_id);
+    }
+
+    // proceed with the binding
+    params->context->bindings[binding_index].id = params->action_id;
+    if (params->action_type == AP_IN_ACTION_TYPE_BUTTON) {
+        params->context->bindings[binding_index]
+            .SDL_input_event_source.key_scancode = binding_index;
+    }
+
+    return AP_OK;
+}
+
 // ---------------------------------------------------------
 apError ap_input_bindAction(apInputBindActionParams *params) {
     AP_ASSERT(g_input_init);
@@ -156,20 +248,25 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
     }
 
     // Allocate a new action map record.
-    apError err = ap_mem_malloc(g_input_allocator,
-                                (void **)&context->action_map[params->id],
-                                sizeof(apInputActionMapRecord));
+    apError err = ap_input_actionMapRecordNew(&context->action_map[params->id],
+                                              params->type);
     if (err != AP_OK) {
         return err;
     }
-    AP_MEM_ZERO(context->action_map[params->id],
-                sizeof(apInputActionMapRecord));
 
-    // Set the action type.
-    // at this point, status is zeroed out
-    context->action_map[params->id]->type = params->type;
-
-    // FIXME: implement me: insert the new action on the specified input context
+    // insert binding(s) into the context for the action
+    for (apUInt32 i = 0; i < params->num_triggers; i++) {
+        apInputActionTrigger *trigger = &params->triggers[i];
+        err = ap_input_contextBindingInsert(&(apInputContextBindInsertParams){
+            .context = context,
+            .action_id = params->id,
+            .action_type = params->type,
+            .action_trigger = trigger,
+        });
+        if (err != AP_OK) {
+            return err;
+        }
+    }
 
     AP_LOG_DEBUG("PAL: input: bound action, id: %d: type: %s", params->id,
                  ap_input_actionTypeToString(params->type));
@@ -179,12 +276,11 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
 }
 
 // ---------------------------------------------------------
-apError ap_input_getActionStatus(apInputContext *context,
-                                 apInputActionId action,
-                                 apInputActionStatus *status) {
+apError ap_input_getActionState(apInputContext *context, apInputActionId action,
+                                apInputActionState *state) {
     AP_ASSERT(g_input_init);
     AP_ASSERT(g_input_allocator != NULL);
-    AP_ASSERT(status != NULL);
+    AP_ASSERT(state != NULL);
 
     // is action even registered?
     if (context->action_map[action] == NULL) {
@@ -194,7 +290,7 @@ apError ap_input_getActionStatus(apInputContext *context,
     }
 
     // copy the status
-    *status = context->action_map[action]->status;
+    *state = context->action_map[action]->state;
 
     return AP_OK;
 }
