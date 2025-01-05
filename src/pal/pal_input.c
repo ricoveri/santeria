@@ -343,10 +343,23 @@ static apInt32 ap_input_translateActionTriggerToSDLInputEvent(
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_8, SDL_SCANCODE_8);
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_9, SDL_SCANCODE_9);
 
-            // -- Plus/minus keys
+            // -- Right side symbol keys
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_PLUS, SDL_SCANCODE_KP_PLUS);
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_MINUS,
                                          SDL_SCANCODE_KP_MINUS);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_LEFTBRACKET,
+                                         SDL_SCANCODE_LEFTBRACKET);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RIGHTBRACKET,
+                                         SDL_SCANCODE_RIGHTBRACKET);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_BACKSLASH,
+                                         SDL_SCANCODE_BACKSLASH);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_SEMICOLON,
+                                         SDL_SCANCODE_SEMICOLON);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_APOSTROPHE,
+                                         SDL_SCANCODE_APOSTROPHE);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_COMMA, SDL_SCANCODE_COMMA);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_PERIOD, SDL_SCANCODE_PERIOD);
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_SLASH, SDL_SCANCODE_SLASH);
 
             // -- Right side modifier keys
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_BACKSPACE,
@@ -356,6 +369,9 @@ static apInt32 ap_input_translateActionTriggerToSDLInputEvent(
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RCTRL, SDL_SCANCODE_RCTRL);
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RMETA, SDL_SCANCODE_RGUI);
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_RALT, SDL_SCANCODE_RALT);
+
+            // -- The space key
+            AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_SPACE, SDL_SCANCODE_SPACE);
 
             // -- Function keys
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_F1, SDL_SCANCODE_F1);

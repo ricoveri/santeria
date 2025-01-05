@@ -59,6 +59,7 @@ typedef enum {
     AP_IN_ACTION_TYPE_AXIS
 } apInputActionType;
 
+// NOLINTBEGIN(misc-confusable-identifiers)
 /**
  * @enum apInputSourceButton
  * @brief Enumeration for input source buttons.
@@ -90,9 +91,17 @@ typedef enum {
     AP_IN_KEY_8,
     AP_IN_KEY_9,
 
-    // -- Plus/minus keys
+    // -- Right side symbol keys
     AP_IN_KEY_PLUS,
     AP_IN_KEY_MINUS,
+    AP_IN_KEY_LEFTBRACKET,
+    AP_IN_KEY_RIGHTBRACKET,
+    AP_IN_KEY_BACKSLASH,
+    AP_IN_KEY_SEMICOLON,
+    AP_IN_KEY_APOSTROPHE,
+    AP_IN_KEY_COMMA,
+    AP_IN_KEY_PERIOD,
+    AP_IN_KEY_SLASH,
 
     // -- right side modifier keys
     AP_IN_KEY_BACKSPACE,
@@ -101,6 +110,9 @@ typedef enum {
     AP_IN_KEY_RCTRL,
     AP_IN_KEY_RMETA,  // windows key normally
     AP_IN_KEY_RALT,
+
+    // -- the space key
+    AP_IN_KEY_SPACE,
 
     // -- Function keys
     AP_IN_KEY_F1,
@@ -160,6 +172,7 @@ typedef enum {
     AP_IN_MOUSE_BUTTON_M1,
     AP_IN_MOUSE_BUTTON_M2,
 } apInputSourceButton;
+// NOLINTEND(misc-confusable-identifiers)
 
 /**
  * @enum apInputSourceAxis
