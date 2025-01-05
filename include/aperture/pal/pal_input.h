@@ -70,12 +70,61 @@ typedef enum {
     AP_IN_KEY_UNKNOWN = 0,
 
     // Keyboard keys
+    // ----------------
+
+    // Escape key
     AP_IN_KEY_ESCAPE,
+
+    // -- Number keys
+    AP_IN_KEY_0,
+    AP_IN_KEY_1,
+    AP_IN_KEY_2,
+    AP_IN_KEY_3,
+    AP_IN_KEY_4,
+    AP_IN_KEY_5,
+    AP_IN_KEY_6,
+    AP_IN_KEY_7,
+    AP_IN_KEY_8,
+    AP_IN_KEY_9,
+
+    // -- Plus/minus keys
+    AP_IN_KEY_PLUS,
+    AP_IN_KEY_MINUS,
+
+    // -- Backspace
+    AP_IN_KEY_BACKSPACE,
+
+    // -- Alphabet keys
+    AP_IN_KEY_A,
+    AP_IN_KEY_B,
+    AP_IN_KEY_C,
+    AP_IN_KEY_D,
+    AP_IN_KEY_E,
     AP_IN_KEY_F,
+    AP_IN_KEY_G,
+    AP_IN_KEY_H,
+    AP_IN_KEY_I,
+    AP_IN_KEY_J,
+    AP_IN_KEY_K,
+    AP_IN_KEY_L,
+    AP_IN_KEY_M,
+    AP_IN_KEY_N,
+    AP_IN_KEY_O,
+    AP_IN_KEY_P,
+    AP_IN_KEY_Q,
+    AP_IN_KEY_R,
+    AP_IN_KEY_S,
+    AP_IN_KEY_T,
+    AP_IN_KEY_U,
+    AP_IN_KEY_V,
+    AP_IN_KEY_W,
     AP_IN_KEY_X,
+    AP_IN_KEY_Y,
+    AP_IN_KEY_Z,
 
     // Mouse buttons
-    AP_IN_MOUSE_BUTTON_LEFT = 0,
+    // ----------------
+    AP_IN_MOUSE_BUTTON_LEFT,
     AP_IN_MOUSE_BUTTON_MIDDLE,
     AP_IN_MOUSE_BUTTON_RIGHT,
     AP_IN_MOUSE_BUTTON_M1,

@@ -56,6 +56,15 @@ typedef struct apGfxCtx {
  */
 void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
 
-// FIXME: doc me
+/**
+ * @brief Sets the callback function to handle input events.
+ *
+ * This function registers a callback that will be invoked whenever an input
+ * event occurs.
+ *
+ * @param callback A pointer to a function that takes a constant SDL_Event
+ * pointer as an argument. This function will be called with the event data
+ * whenever an input event is detected.
+ */
 void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
 #endif  // AP_PALINTERNAL_H
