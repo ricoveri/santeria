@@ -25,6 +25,9 @@
  * PAL: Input system
  */
 
+// FIXME: implement gamepad support
+// FIXME: implement mouse support
+
 #ifndef APERTURE_PAL_INPUT_H
 #define APERTURE_PAL_INPUT_H
 
