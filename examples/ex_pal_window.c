@@ -1,5 +1,5 @@
 /*
- * ex_window.c
+ * ex_pal_window.c
  * ---------------
  * Example of creating a graphics context using the PAL.
  */

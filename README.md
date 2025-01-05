@@ -196,17 +196,17 @@ Status: `done`
 
 ## Renderer
 
-- Improvements []
-  - Compile pipeline shaders from strings rather than files upon startup []
+- Improvements [x]
+  - Compile pipeline shaders from strings rather than files upon startup [x]
 - New features []
   - Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) []
   - Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) []
 
 ## Input
 
-- Input subsystem foundation []
-  - Support for input _actions_ []
-    - keyboard events []
+- Input subsystem foundation [x]
+  - Support for input _actions_ [x]
+    - keyboard events [x]
 
 ## Development environment
 
@@ -219,6 +219,11 @@ Status: `done`
 # Milestone #5: go open source!
 
 # Linux
+
+- Input system:
+
+  - mouse support []
+  - gamepad support []
 
 - Make a linux binary happen []
 

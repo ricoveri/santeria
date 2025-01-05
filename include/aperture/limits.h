@@ -50,4 +50,11 @@
 #define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
 #define AP_THREAD_MAX_WORKERS 32          // maximum number of worker threads
 
+// input system limits
+#define AP_ACTION_INPUT_BINDING_MAX \
+    512U                         // maximum number of input bindings per context
+#define AP_IN_ACTION_ID_NOOP 0U  // no-op action ID
+#define AP_IN_ACTION_ID_MIN 15U  // minimum action ID
+#define AP_IN_ACTION_ID_MAX 255U  // maximum action ID
+
 #endif  // APERTURE_LIMITS_H
