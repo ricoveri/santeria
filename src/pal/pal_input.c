@@ -146,7 +146,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
             AP_LOG_DEBUG(
-                "PAL: input: keyboard event received: %s: scancode: 0x%02x",
+                "PAL: input: keyboard event received: %s: scancode: %03d",
                 evt->type == SDL_EVENT_KEY_DOWN ? "SDL_EVENT_KEY_DOWN"
                                                 : "SDL_EVENT_KEY_UP",
                 evt->key.scancode);
@@ -260,11 +260,6 @@ apError ap_input_contextNew(apInputContext **context) {
 
 // ---------------------------------------------------------
 void ap_input_contextDestroy(apInputContext *context) {
-    // Clear all action map records.
-    for (apInputActionId i = 0; i != AP_IN_ACTION_ID_MAX; i++) {
-        AP_MEM_FREE(g_input_allocator, context->action_map[i]);
-    }
-
     // Clear the action map.
     for (apInputActionId i = 0; i != AP_IN_ACTION_ID_MAX; i++) {
         AP_MEM_FREE(g_input_allocator, context->action_map[i]);

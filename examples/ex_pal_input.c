@@ -79,14 +79,12 @@ int main(void) {
         return -1;
     }
 
+    AP_LOG_INFO("Hello, press 'ESC' or 'X' to quit, or 'F' to pay respects");
+
 #define EX_IN_ACTION_QUIT (AP_IN_ACTION_ID_MIN + 1)
 #define EX_IN_ACTION_LOG (AP_IN_ACTION_ID_MIN + 2)
 
     // Register the input actions.
-    // FIXME: implement this later down the road
-    // Either the 'ESC' key or the 'X' key will trigger the quit action.
-    // err = ap_input_registerAction(EX_IN_ACTION_QUIT, AP_IN_KEY_ESCAPE,
-    //                               AP_IN_KEY_X);
     apInputContext *context = NULL;
     err = ap_input_contextNew(&context);
     if (err != AP_OK) {
@@ -127,7 +125,9 @@ int main(void) {
         return -1;
     }
 
-    // FIXME: doc me
+    // set the active context
+    // this will allow the input system to process input events
+    // and update the action states accordingly
     ap_input_setActiveContext(context);
 
     // Poll events (this is mostly for input).
@@ -140,6 +140,7 @@ int main(void) {
         }
 
         // check for key press events
+        // --------------------------
 
         // check if the quit action is pressed
         apInputActionState state_quit = {0};
@@ -154,8 +155,6 @@ int main(void) {
                 "PAL: input: log action pressed: congrats, you have paid "
                 "respects!");
         }
-
-        // fIXME: consider ap_input_isActionPressed() instead
     }
 
     // destroy the input context
