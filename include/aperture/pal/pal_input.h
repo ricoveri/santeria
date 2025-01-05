@@ -75,6 +75,9 @@ typedef enum {
     // Escape key
     AP_IN_KEY_ESCAPE,
 
+    // -- Backtick key
+    AP_IN_KEY_GRAVE,
+
     // -- Number keys
     AP_IN_KEY_0,
     AP_IN_KEY_1,
@@ -93,6 +96,20 @@ typedef enum {
 
     // -- Backspace
     AP_IN_KEY_BACKSPACE,
+
+    // -- Function keys
+    AP_IN_KEY_F1,
+    AP_IN_KEY_F2,
+    AP_IN_KEY_F3,
+    AP_IN_KEY_F4,
+    AP_IN_KEY_F5,
+    AP_IN_KEY_F6,
+    AP_IN_KEY_F7,
+    AP_IN_KEY_F8,
+    AP_IN_KEY_F9,
+    AP_IN_KEY_F10,
+    AP_IN_KEY_F11,
+    AP_IN_KEY_F12,
 
     // -- Alphabet keys
     AP_IN_KEY_A,
