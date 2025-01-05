@@ -98,8 +98,8 @@ int main(void) {
         }
 
         // check for key press
-        apInputActionStatus status = {0};
-        ap_input_getActionStatus(context, EX_IN_ACTION_QUIT, &status);
+        apInputActionState status = {0};
+        ap_input_getActionState(context, EX_IN_ACTION_QUIT, &status);
         quit = status.button_pressed;
         // fIXME: consider ap_input_isActionPressed() instead
     }
