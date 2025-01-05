@@ -33,7 +33,6 @@ static void shutDown(void) {
 // ---------------------------------------------------------
 int main(void) {
     apError err;  // err
-    apPALEvent event;
 
     // Initialize the memory allocator.
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
@@ -64,21 +63,32 @@ int main(void) {
     // Either the 'ESC' key or the 'X' key will trigger the quit action.
     // err = ap_input_registerAction(EX_IN_ACTION_QUIT, AP_IN_KEY_ESCAPE,
     //                               AP_IN_KEY_X);
-    err = ap_input_registerAction(&(apInputRegisterActionParams){
+    apInputContext *context = NULL;
+    err = ap_input_contextNew(&context);
+    if (err != AP_OK) {
+        shutDown();
+        return -1;
+    }
+    err = ap_input_bindAction(&(apInputBindActionParams){
         .id = EX_IN_ACTION_QUIT,
         .type = AP_IN_ACTION_TYPE_BUTTON,
-        .sources =
-            (apInputActionSource[]){
+        .triggers =
+            (apInputActionTrigger[]){
                 {.button = AP_IN_KEY_ESCAPE},
                 {.button = AP_IN_KEY_X},
             },
+        .context = context,
     });
     if (err != AP_OK) {
         shutDown();
         return -1;
     }
 
+    // FIXME: doc me
+    ap_input_setActiveContext(context);
+
     // Poll events (this is mostly for input).
+    apPALEvent event;
     apBool quit = false;
     while (!quit) {
         ap_pal_pollEvents(&event);
@@ -88,10 +98,13 @@ int main(void) {
 
         // check for key press
         apInputActionStatus status = {0};
-        ap_input_getActionStatus(EX_IN_ACTION_QUIT, &status);
+        ap_input_getActionStatus(context, EX_IN_ACTION_QUIT, &status);
         quit = status.button_pressed;
         // fIXME: consider ap_input_isActionPressed() instead
     }
+
+    // destroy the input context
+    ap_input_contextDestroy(context);
 
     // Shutdown the platform abstraction layer.
     shutDown();

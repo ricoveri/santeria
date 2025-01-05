@@ -36,6 +36,14 @@
 static apBool g_pal_init = false;               // PAL initialization flag
 static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 
+// FIXME: doc me
+static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
+
+// ---------------------------------------------------------
+void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
+    g_pal_input_callback = callback;
+}
+
 // ---------------------------------------------------------
 apError ap_pal_init(apPALInitParams *params) {
     // Sanity checks
@@ -77,8 +85,9 @@ void ap_pal_shutDown(void) {
     }
 
     // reset global variables
-    g_pal_init = false;   // reset PAL initialization flag
-    g_pal_malloc = NULL;  // reset PAL memory allocator
+    g_pal_input_callback = NULL;  // reset input callback
+    g_pal_malloc = NULL;          // reset PAL memory allocator
+    g_pal_init = false;           // reset PAL initialization flag
 }
 
 // ---------------------------------------------------------
@@ -95,6 +104,15 @@ void ap_pal_pollEvents(apPALEvent *event) {
             case SDL_EVENT_QUIT:
                 *event = AP_PAL_EVT_QUIT;
                 return;
+            // FIXME: doc me
+            case SDL_EVENT_KEY_DOWN:
+            case SDL_EVENT_KEY_UP:
+                if (g_pal_input_callback != NULL) {
+                    g_pal_input_callback(&sdl_evt);
+                }
+                *event = AP_PAL_EVT_INPUT;
+                return;
+
             default:
                 break;
         }

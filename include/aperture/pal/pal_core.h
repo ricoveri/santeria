@@ -105,6 +105,7 @@ void ap_pal_shutDown(void);
 typedef enum {
     AP_PAL_EVT_NONE = 0,  // no event
     AP_PAL_EVT_QUIT,
+    AP_PAL_EVT_INPUT,
 } apPALEvent;
 
 /**

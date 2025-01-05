@@ -55,4 +55,7 @@ typedef struct apGfxCtx {
  * @param allocator A pointer to the memory allocator to be used.
  */
 void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
+
+// FIXME: doc me
+void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
 #endif  // AP_PALINTERNAL_H

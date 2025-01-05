@@ -50,13 +50,16 @@ typedef enum {
 typedef union {
     apInputSourceButton button;
     apInputSourceAxis axis;
-} apInputActionSource;
+} apInputActionTrigger;
+
+typedef struct apInputContext apInputContext;
 
 typedef struct {
     apInputActionId id;
     apInputActionType type;
-    apInputActionSource* sources;
-} apInputRegisterActionParams;
+    apInputActionTrigger* triggers;
+    apInputContext* context;
+} apInputBindActionParams;
 
 typedef union {
     apBool button_pressed;
@@ -69,8 +72,12 @@ typedef union {
 apError ap_input_init(apMemoryAllocator* allocator);
 apBool ap_input_wasInit(void);
 void ap_input_shutDown(void);
-apError ap_input_registerAction(apInputRegisterActionParams* params);
-apError ap_input_getActionStatus(apInputActionId action,
+apError ap_input_bindAction(apInputBindActionParams* params);
+apError ap_input_getActionStatus(apInputContext* context,
+                                 apInputActionId action,
                                  apInputActionStatus* status);
+apError ap_input_contextNew(apInputContext** context);
+void ap_input_contextDestroy(apInputContext* context);
+void ap_input_setActiveContext(apInputContext* context);
 // apBool ap_input_isActionPressed(apInputActionId action);
 #endif  // APERTURE_PAL_INPUT_H
