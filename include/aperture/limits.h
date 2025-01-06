@@ -57,4 +57,7 @@
 #define AP_IN_ACTION_ID_MIN 15U  // minimum action ID
 #define AP_IN_ACTION_ID_MAX 255U  // maximum action ID
 
+// renderer limits
+#define AP_GL_MAX_FRAMES_IN_FLIGHT 2  // maximum number of frames in flight
+
 #endif  // APERTURE_LIMITS_H

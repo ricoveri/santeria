@@ -29,6 +29,7 @@
 
 // clang-format off
 #include "aperture/log.h"
+#include "aperture/limits.h"
 #include "gl/vk/vk_draw.h"
 // clang-format on
 
@@ -42,21 +43,27 @@ static apBool g_vk_draw_init = false;
 // rendering has finished and presentation can happen, and a fence to make
 // sure only one frame is rendering at a time.
 
-// this semaphore is signaled when an image has been acquired from the swapchain
-static VkSemaphore g_vk_draw_imageAvailableSemaphore = VK_NULL_HANDLE;
+// these semaphores is signaled when an image has been acquired from the
+// swapchain
+static VkSemaphore
+    g_vk_draw_imageAvailableSemaphores[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+        VK_NULL_HANDLE, VK_NULL_HANDLE};
 
-// this semaphore is signaled when rendering has finished and presentation can
+// these semaphores is signaled when rendering has finished and presentation can
 // happen
-static VkSemaphore g_vk_draw_renderFinishedSemaphore = VK_NULL_HANDLE;
+static VkSemaphore
+    g_vk_draw_renderFinishedSemaphores[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+        VK_NULL_HANDLE, VK_NULL_HANDLE};
 
-// this fence is used to make sure only one frame is rendering at a time
-static VkFence g_vk_draw_inFlightFence = VK_NULL_HANDLE;
+// these fences is used to make sure only one frame is rendering at a time
+static VkFence g_vk_draw_inFlightFences[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+    VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // Command buffer used for drawing
 // NOTE: I'm not entirely sure if this is going to be the
 // way rendering is going to be in this engine, we'll see about it
-static VkCommandBuffer g_vk_draw_commandBuffer = VK_NULL_HANDLE;
-
+static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+    VK_NULL_HANDLE, VK_NULL_HANDLE};
 /**
  * @brief Creates synchronization primitives for Vulkan drawing operations.
  *
@@ -90,27 +97,33 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     VkSemaphoreCreateInfo semaphoreInfo = {0};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-    if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
-                          &g_vk_draw_imageAvailableSemaphore) != VK_SUCCESS ||
-        vkCreateSemaphore(device, &semaphoreInfo, NULL,
-                          &g_vk_draw_renderFinishedSemaphore) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
-                      "vk: error creating semaphores");
+    for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
+        if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
+                              &g_vk_draw_imageAvailableSemaphores[i]) !=
+                VK_SUCCESS ||
+            vkCreateSemaphore(device, &semaphoreInfo, NULL,
+                              &g_vk_draw_renderFinishedSemaphores[i]) !=
+                VK_SUCCESS) {
+            AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                          "vk: error creating semaphores");
+        }
     }
 
     // Create fence to make sure only one frame is rendering at a time
     VkFenceCreateInfo fenceInfo = {0};
     fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
 
-    // This will create the fence in the signaled state so that our first
+    // This will create fences in the signaled state so that our first
     // frame won't get stuck waiting for the fence.
     // see: ap_vk_drawOneFrame
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-    if (vkCreateFence(device, &fenceInfo, NULL, &g_vk_draw_inFlightFence) !=
-        VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
-                      "vk: error creating fence");
+    for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+        if (vkCreateFence(device, &fenceInfo, NULL,
+                          &g_vk_draw_inFlightFences[i]) != VK_SUCCESS) {
+            AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                          "vk: error creating fences");
+        }
     }
 
     AP_LOG_DEBUG("vk: draw synchronization primitives created successfully");
@@ -127,17 +140,21 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
  */
 static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
     if (device) {
-        // Destroy semaphores
-        if (g_vk_draw_imageAvailableSemaphore != VK_NULL_HANDLE) {
-            vkDestroySemaphore(device, g_vk_draw_imageAvailableSemaphore, NULL);
-        }
-        if (g_vk_draw_renderFinishedSemaphore != VK_NULL_HANDLE) {
-            vkDestroySemaphore(device, g_vk_draw_renderFinishedSemaphore, NULL);
-        }
+        for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+            // Destroy semaphores
+            if (g_vk_draw_imageAvailableSemaphores[i] != VK_NULL_HANDLE) {
+                vkDestroySemaphore(device,
+                                   g_vk_draw_imageAvailableSemaphores[i], NULL);
+            }
+            if (g_vk_draw_renderFinishedSemaphores[i] != VK_NULL_HANDLE) {
+                vkDestroySemaphore(device,
+                                   g_vk_draw_renderFinishedSemaphores[i], NULL);
+            }
 
-        // Destroy fence
-        if (g_vk_draw_inFlightFence != VK_NULL_HANDLE) {
-            vkDestroyFence(device, g_vk_draw_inFlightFence, NULL);
+            // Destroy fences
+            if (g_vk_draw_inFlightFences[i] != VK_NULL_HANDLE) {
+                vkDestroyFence(device, g_vk_draw_inFlightFences[i], NULL);
+            }
         }
     }
 
@@ -306,10 +323,10 @@ static void ap_vk_draw_waitForPreviousFrame(VkDevice device,
 void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     // sanity checks
     AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(g_vk_draw_imageAvailableSemaphore != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_renderFinishedSemaphore != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_inFlightFence != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_commandBuffer != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_renderFinishedSemaphores != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_inFlightFences != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
     AP_ASSERT(params);
     AP_ASSERT(params->device != VK_NULL_HANDLE);
     AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
@@ -322,22 +339,26 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(params->swapchainFramebuffers != NULL);
     AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
 
+    // current frame
+    static apUInt32 currentFrame = 0;
+
     // 1. Wait for the previous frame to finish
     // --------------------------
-    ap_vk_draw_waitForPreviousFrame(params->device, &g_vk_draw_inFlightFence);
+    ap_vk_draw_waitForPreviousFrame(params->device,
+                                    &g_vk_draw_inFlightFences[currentFrame]);
 
     // 3. Acquire an image from the swap chain
     // --------------------------
     uint32_t imageIndex;
     vkAcquireNextImageKHR(params->device, params->swapchain, UINT64_MAX,
-                          g_vk_draw_imageAvailableSemaphore, VK_NULL_HANDLE,
-                          &imageIndex);
+                          g_vk_draw_imageAvailableSemaphores[currentFrame],
+                          VK_NULL_HANDLE, &imageIndex);
 
     // 4. Record a command buffer which draws the scene onto that image
     // --------------------------
 
     // reset the command buffer
-    vkResetCommandBuffer(g_vk_draw_commandBuffer, 0);
+    vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
 
     // Record the command buffer
     apError err =
@@ -347,7 +368,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .swapChainExtent = params->swapchainExtent,
             .swapChainFramebuffers = params->swapchainFramebuffers,
             .graphicsPipeline = params->graphicsPipeline,
-            .commandBuffer = g_vk_draw_commandBuffer,
+            .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
         });
     if (err != AP_OK) {
         AP_LOG_ERROR("vk: failed to record command buffer");
@@ -358,10 +379,10 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     // --------------------------
     if (ap_vk_draw_submitCommandBuffer(&(apVkSubmitCommandBufferParams){
             .graphicsQueue = params->graphicsQueue,
-            .commandBuffer = g_vk_draw_commandBuffer,
-            .waitSemaphore = g_vk_draw_imageAvailableSemaphore,
-            .signalSemaphore = g_vk_draw_renderFinishedSemaphore,
-            .signalFence = g_vk_draw_inFlightFence,
+            .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
+            .waitSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
+            .signalSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
+            .signalFence = g_vk_draw_inFlightFences[currentFrame],
         }) != AP_OK) {
         AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
@@ -373,11 +394,14 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .presentQueue = params->presentQueue,
             .swapchain = params->swapchain,
             .imageIndex = imageIndex,
-            .waitSemaphore = g_vk_draw_renderFinishedSemaphore,
+            .waitSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
         }) != AP_OK) {
         AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
     }
+
+    // Move to the next frame
+    currentFrame = (currentFrame + 1) % AP_GL_MAX_FRAMES_IN_FLIGHT;
 }
 
 // ---------------------------------------------------------
@@ -393,13 +417,11 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     allocInfo.commandPool = commandPool;
     allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocInfo.commandBufferCount = 1;
+    allocInfo.commandBufferCount = AP_GL_MAX_FRAMES_IN_FLIGHT;
 
-    // Allocate the command buffer
-    // The command buffer is allocated from the command pool
-    // NOTE: at the moment only one command buffer is allocated
+    // The command buffers is allocated from the command pool
     if (vkAllocateCommandBuffers(device, &allocInfo,
-                                 &g_vk_draw_commandBuffer) != VK_SUCCESS) {
+                                 g_vk_draw_commandBuffers) != VK_SUCCESS) {
         AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
                       "vk: failed to allocate command buffer");
     }
