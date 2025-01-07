@@ -339,6 +339,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
     err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
         .ctx = params->ctx,
         .physicalDevice = params->physicalDevice,
+        .logicalDevice = params->device,
         .surface = params->surface,
         .graphicsQueueFamilyIndex = params->graphicsQueueFamilyIndex,
         .presentQueueFamilyIndex = params->presentQueueFamilyIndex,
