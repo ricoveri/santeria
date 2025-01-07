@@ -37,6 +37,7 @@
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_swapchain.h"
+#include "gl/vk/vk_window_surface.h"
 // clang-format on
 
 static apGfxCtx* g_gl_ctx = NULL;                 // graphics context
@@ -156,12 +157,17 @@ void ap_gl_shutDown(void) {
 void ap_gl_renderOneFrame(void) {
     ap_vk_draw_renderOneFrame(&(apVkDrawFrameParams){
         .device = ap_vk_dev_getLogicalDevice(),
+        .physicalDevice = ap_vk_dev_getPhysicalDevice(),
         .graphicsQueue = ap_vk_dev_getGraphicsQueue(),
         .presentQueue = ap_vk_dev_getPresentationQueue(),
+        .graphicsQueueFamilyIndex = ap_vk_dev_getGraphicsQueueFamilyIndex(),
+        .presentQueueFamilyIndex = ap_vk_dev_getPresentationQueueFamilyIndex(),
         .graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline(),
         .renderPass = ap_vk_pipeline_getRenderPass(),
         .swapchainExtent = ap_vk_swap_getExtent(),
         .swapchainFramebuffers = ap_vk_swap_getFramebuffers(),
         .swapchain = ap_vk_swap_getSwapChain(),
+        .surface = ap_vk_wsurf_getSurface(),
+        .ctx = g_gl_ctx,
     });
 }

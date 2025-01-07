@@ -31,6 +31,7 @@
 #include "aperture/log.h"
 #include "aperture/limits.h"
 #include "gl/vk/vk_draw.h"
+#include "gl/vk/vk_swapchain.h"
 // clang-format on
 
 // Drawing submodule initialization flag
@@ -319,6 +320,35 @@ static void ap_vk_draw_waitForPreviousFrame(VkDevice device,
     vkResetFences(device, 1, pWaitFence);
 }
 
+// FIXME: docc me and arrange accordingly
+typedef struct apVkAcquireNextImageParams {
+    VkDevice device;
+    VkSwapchainKHR swapchain;
+    VkSemaphore signalSemaphore;
+    apVkSwapChainRecreateParams* swapchainRecreateParams;
+} apVkAcquireNextImageParams;
+
+// FIXME: docc me and arrange accordingly
+static apError ap_vk_draw_acquireNextImageFromSwapChain(
+    apVkAcquireNextImageParams* params, apUInt32* imageIndex) {
+    VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
+                                            UINT64_MAX, params->signalSemaphore,
+                                            VK_NULL_HANDLE, imageIndex);
+    if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+        // The swap chain has become incompatible with the surface and can no
+        // longer be used for rendering. Usually happens after a window resize.
+        return ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
+    }
+
+    if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
+        // Something went wrong
+        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+                      "vk: failed to acquire next image from swap chain");
+    }
+
+    return AP_OK;
+}
+
 // ---------------------------------------------------------
 void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     // sanity checks
@@ -329,6 +359,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
     AP_ASSERT(params);
     AP_ASSERT(params->device != VK_NULL_HANDLE);
+    AP_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
     AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
     AP_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
     AP_ASSERT(params->presentQueue != VK_NULL_HANDLE);
@@ -338,9 +369,14 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(params->swapchainExtent.height > 0);
     AP_ASSERT(params->swapchainFramebuffers != NULL);
     AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    AP_ASSERT(params->surface != VK_NULL_HANDLE);
+    AP_ASSERT(params->ctx != NULL);
 
     // current frame
     static apUInt32 currentFrame = 0;
+
+    // latest error
+    apError err = AP_OK;
 
     // 1. Wait for the previous frame to finish
     // --------------------------
@@ -349,10 +385,34 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 3. Acquire an image from the swap chain
     // --------------------------
-    uint32_t imageIndex;
-    vkAcquireNextImageKHR(params->device, params->swapchain, UINT64_MAX,
-                          g_vk_draw_imageAvailableSemaphores[currentFrame],
-                          VK_NULL_HANDLE, &imageIndex);
+    apUInt32 imageIndex;
+    ap_vk_draw_acquireNextImageFromSwapChain(
+        &(apVkAcquireNextImageParams){
+            .device = params->device,
+            .swapchain = params->swapchain,
+            .signalSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
+            .swapchainRecreateParams =
+                &(apVkSwapChainRecreateParams){
+                    .device = params->device,
+                    .physicalDevice = params->physicalDevice,
+                    .ctx = params->ctx,
+                    .surface = params->surface,
+                    .graphicsQueueFamilyIndex =
+                        params->graphicsQueueFamilyIndex,
+                    .presentQueueFamilyIndex = params->presentQueueFamilyIndex,
+                    .renderPass = params->renderPass,
+                }},
+        &imageIndex);
+    if (err != AP_OK) {
+        AP_LOG_ERROR("%s", ap_err_getLastError());
+        return;
+    }
+
+    // FIXME: get rid of me
+    // vkAcquireNextImageKHR(params->device, params->swapchain,
+    // UINT64_MAX,
+    //                       g_vk_draw_imageAvailableSemaphores[currentFrame],
+    //                       VK_NULL_HANDLE, &imageIndex);
 
     // 4. Record a command buffer which draws the scene onto that image
     // --------------------------
@@ -361,15 +421,14 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
 
     // Record the command buffer
-    apError err =
-        ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
-            .imageIndex = imageIndex,
-            .renderPass = params->renderPass,
-            .swapChainExtent = params->swapchainExtent,
-            .swapChainFramebuffers = params->swapchainFramebuffers,
-            .graphicsPipeline = params->graphicsPipeline,
-            .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
-        });
+    err = ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
+        .imageIndex = imageIndex,
+        .renderPass = params->renderPass,
+        .swapChainExtent = params->swapchainExtent,
+        .swapChainFramebuffers = params->swapchainFramebuffers,
+        .graphicsPipeline = params->graphicsPipeline,
+        .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
+    });
     if (err != AP_OK) {
         AP_LOG_ERROR("vk: failed to record command buffer");
         return;

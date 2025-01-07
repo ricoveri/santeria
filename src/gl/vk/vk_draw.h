@@ -49,13 +49,18 @@
  */
 typedef struct apVkDrawFrameParams {
     VkDevice device;                       // Vulkan logical device
+    VkPhysicalDevice physicalDevice;       // Vulkan physical device
     VkQueue graphicsQueue;                 // Vulkan graphics queue
     VkQueue presentQueue;                  // Vulkan presentation queue
+    apUInt32 graphicsQueueFamilyIndex;     // Graphics queue family index
+    apUInt32 presentQueueFamilyIndex;      // Presentation queue family index
     VkPipeline graphicsPipeline;           // Vulkan graphics pipeline
     VkRenderPass renderPass;               // Vulkan render pass
     VkExtent2D swapchainExtent;            // Vulkan swapchain extent
     VkFramebuffer* swapchainFramebuffers;  // Vulkan swapchain framebuffers
     VkSwapchainKHR swapchain;              // Vulkan swapchain
+    VkSurfaceKHR surface;                  // Vulkan surface
+    apGfxCtx* ctx;                         // Graphics context
 } apVkDrawFrameParams;
 
 /**
