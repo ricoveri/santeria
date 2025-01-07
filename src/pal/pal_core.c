@@ -36,7 +36,7 @@
 static apBool g_pal_init = false;               // PAL initialization flag
 static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 
-// FIXME: doc me
+// input callback
 static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
 
 // ---------------------------------------------------------
@@ -104,9 +104,10 @@ void ap_pal_pollEvents(apPALEvent *event) {
             case SDL_EVENT_QUIT:
                 *event = AP_PAL_EVT_QUIT;
                 return;
-            // FIXME: doc me
             case SDL_EVENT_KEY_DOWN:
             case SDL_EVENT_KEY_UP:
+                // input events
+                // ------------
                 if (g_pal_input_callback != NULL) {
                     g_pal_input_callback(&sdl_evt);
                 }
