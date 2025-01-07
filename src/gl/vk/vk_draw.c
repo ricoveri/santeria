@@ -364,6 +364,7 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
     if (result == VK_ERROR_OUT_OF_DATE_KHR) {
         // The swap chain has become incompatible with the surface and can no
         // longer be used for rendering. Usually happens after a window resize.
+        AP_LOG_WARN("vk: swap chain out of date, recreating...");
         return ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
     }
 
@@ -413,23 +414,27 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     // 3. Acquire an image from the swap chain
     // --------------------------
     apUInt32 imageIndex;
-    ap_vk_draw_acquireNextImageFromSwapChain(
-        &(apVkAcquireNextImageParams){
-            .device = params->device,
-            .swapchain = params->swapchain,
-            .signalSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
-            .swapchainRecreateParams =
-                &(apVkSwapChainRecreateParams){
-                    .device = params->device,
-                    .physicalDevice = params->physicalDevice,
-                    .ctx = params->ctx,
-                    .surface = params->surface,
-                    .graphicsQueueFamilyIndex =
-                        params->graphicsQueueFamilyIndex,
-                    .presentQueueFamilyIndex = params->presentQueueFamilyIndex,
-                    .renderPass = params->renderPass,
-                }},
-        &imageIndex);
+
+    apVkSwapChainRecreateParams swapchainRecreateParams = {0};
+    swapchainRecreateParams.device = params->device;
+    swapchainRecreateParams.physicalDevice = params->physicalDevice;
+    swapchainRecreateParams.ctx = params->ctx;
+    swapchainRecreateParams.surface = params->surface;
+    swapchainRecreateParams.graphicsQueueFamilyIndex =
+        params->graphicsQueueFamilyIndex;
+    swapchainRecreateParams.presentQueueFamilyIndex =
+        params->presentQueueFamilyIndex;
+    swapchainRecreateParams.renderPass = params->renderPass;
+
+    apVkAcquireNextImageParams acquireNextImageParams = {0};
+    acquireNextImageParams.device = params->device;
+    acquireNextImageParams.swapchain = params->swapchain;
+    acquireNextImageParams.signalSemaphore =
+        g_vk_draw_imageAvailableSemaphores[currentFrame];
+    acquireNextImageParams.swapchainRecreateParams = &swapchainRecreateParams;
+
+    ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
+                                             &imageIndex);
     if (err != AP_OK) {
         AP_LOG_ERROR("vk: draw: %s", ap_err_getLastError());
         return;
