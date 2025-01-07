@@ -266,7 +266,6 @@ static apError ap_vk_swap_chooseSwapExtent(
     return AP_OK;
 }
 
-// FIXME: doc me
 static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
     AP_LOG_DEBUG("vk: cleaning up swap chain");
     // Free framebuffers
@@ -325,7 +324,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
 
     AP_LOG_DEBUG("vk: recreating swap chain");
 
-    // FIXME: doc me
+    // wait for the device to finish
     vkDeviceWaitIdle(params->device);
 
     apError err = AP_OK;
@@ -618,38 +617,8 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
 void ap_vk_swap_shutDown(VkDevice logicalDevice) {
     AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
-    // FIXME: doc me
+    // Cleanup swap chain
     ap_vk_swap_cleanupSwapChain(logicalDevice);
-
-    // FIXME: remove me
-    // // Free framebuffers
-    // if (g_vk_swapChainInfo.framebuffers) {
-    //     for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
-    //         vkDestroyFramebuffer(logicalDevice,
-    //                              g_vk_swapChainInfo.framebuffers[i], NULL);
-    //     }
-    //     AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
-    // }
-
-    // // Cleanup Vulkan swap chain
-    // if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
-    //     vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
-    //                           NULL);
-    //     g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
-    // }
-
-    // // Free image views
-    // for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
-    //     vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
-    //                        NULL);
-    // }
-    // AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
-
-    // // Free swap chain images
-    // AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
-
-    // // Reset swap chain info
-    // AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
 
     // Reset memory allocator
     g_vk_swap_allocator = NULL;

@@ -320,7 +320,21 @@ static void ap_vk_draw_waitForPreviousFrame(VkDevice device,
     vkResetFences(device, 1, pWaitFence);
 }
 
-// FIXME: docc me and arrange accordingly
+/**
+ * @brief Parameters for acquiring the next image in a Vulkan swapchain.
+ *
+ * This structure contains the necessary parameters to acquire the next image
+ * from a Vulkan swapchain. It includes the Vulkan device, the swapchain, a
+ * semaphore to signal when the image is available, and optional parameters
+ * for recreating the swapchain if needed.
+ *
+ * @param device The Vulkan device associated with the swapchain.
+ * @param swapchain The Vulkan swapchain from which to acquire the next image.
+ * @param signalSemaphore A semaphore that will be signaled when the image is
+ * available.
+ * @param swapchainRecreateParams Optional parameters for recreating the
+ * swapchain.
+ */
 typedef struct apVkAcquireNextImageParams {
     VkDevice device;
     VkSwapchainKHR swapchain;
@@ -328,7 +342,20 @@ typedef struct apVkAcquireNextImageParams {
     apVkSwapChainRecreateParams* swapchainRecreateParams;
 } apVkAcquireNextImageParams;
 
-// FIXME: docc me and arrange accordingly
+/**
+ * @brief Acquires the next image from the Vulkan swap chain.
+ *
+ * This function wraps the Vulkan function `vkAcquireNextImageKHR` to acquire
+ * the next available image from the swap chain. If the swap chain is out of
+ * date (e.g., due to a window resize), it attempts to recreate the swap chain.
+ *
+ * @param params A pointer to a structure containing parameters required for
+ *               acquiring the next image, including the Vulkan device, swap
+ *               chain, semaphore, and swap chain recreation parameters.
+ * @param imageIndex A pointer to a variable where the index of the acquired
+ *                   image will be stored.
+ * @return Returns `AP_OK` on success, or an appropriate error code on failure.
+ */
 static apError ap_vk_draw_acquireNextImageFromSwapChain(
     apVkAcquireNextImageParams* params, apUInt32* imageIndex) {
     VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
@@ -407,12 +434,6 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         AP_LOG_ERROR("vk: draw: %s", ap_err_getLastError());
         return;
     }
-
-    // FIXME: get rid of me
-    // vkAcquireNextImageKHR(params->device, params->swapchain,
-    // UINT64_MAX,
-    //                       g_vk_draw_imageAvailableSemaphores[currentFrame],
-    //                       VK_NULL_HANDLE, &imageIndex);
 
     // 4. Record a command buffer which draws the scene onto that image
     // --------------------------
