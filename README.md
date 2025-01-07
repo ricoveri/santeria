@@ -199,7 +199,7 @@ Status: `done`
 - Improvements [x]
   - Compile pipeline shaders from strings rather than files upon startup [x]
 - New features []
-  - Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) []
+  - Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) [x]
   - Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) []
 
 ## Input
