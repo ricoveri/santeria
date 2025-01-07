@@ -155,19 +155,24 @@ void ap_gl_shutDown(void) {
 
 // ---------------------------------------------------------
 void ap_gl_renderOneFrame(void) {
-    ap_vk_draw_renderOneFrame(&(apVkDrawFrameParams){
-        .device = ap_vk_dev_getLogicalDevice(),
-        .physicalDevice = ap_vk_dev_getPhysicalDevice(),
-        .graphicsQueue = ap_vk_dev_getGraphicsQueue(),
-        .presentQueue = ap_vk_dev_getPresentationQueue(),
-        .graphicsQueueFamilyIndex = ap_vk_dev_getGraphicsQueueFamilyIndex(),
-        .presentQueueFamilyIndex = ap_vk_dev_getPresentationQueueFamilyIndex(),
-        .graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline(),
-        .renderPass = ap_vk_pipeline_getRenderPass(),
-        .swapchainExtent = ap_vk_swap_getExtent(),
-        .swapchainFramebuffers = ap_vk_swap_getFramebuffers(),
-        .swapchain = ap_vk_swap_getSwapChain(),
-        .surface = ap_vk_wsurf_getSurface(),
-        .ctx = g_gl_ctx,
-    });
+    // Compile all parameters for drawing a frame
+    apVkDrawFrameParams drawParams = {0};
+    drawParams.device = ap_vk_dev_getLogicalDevice();
+    drawParams.physicalDevice = ap_vk_dev_getPhysicalDevice();
+    drawParams.graphicsQueue = ap_vk_dev_getGraphicsQueue();
+    drawParams.presentQueue = ap_vk_dev_getPresentationQueue();
+    drawParams.graphicsQueueFamilyIndex =
+        ap_vk_dev_getGraphicsQueueFamilyIndex();
+    drawParams.presentQueueFamilyIndex =
+        ap_vk_dev_getPresentationQueueFamilyIndex();
+    drawParams.graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline();
+    drawParams.renderPass = ap_vk_pipeline_getRenderPass();
+    drawParams.swapchainExtent = ap_vk_swap_getExtent();
+    drawParams.swapchainFramebuffers = ap_vk_swap_getFramebuffers();
+    drawParams.swapchain = ap_vk_swap_getSwapChain();
+    drawParams.surface = ap_vk_wsurf_getSurface();
+    drawParams.ctx = g_gl_ctx;
+
+    // actually draw the frame
+    ap_vk_draw_renderOneFrame(&drawParams);
 }
