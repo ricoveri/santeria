@@ -266,6 +266,109 @@ static apError ap_vk_swap_chooseSwapExtent(
     return AP_OK;
 }
 
+// FIXME: doc me
+static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
+    // Free framebuffers
+    // -----------------
+    if (g_vk_swapChainInfo.framebuffers) {
+        for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+            vkDestroyFramebuffer(logicalDevice,
+                                 g_vk_swapChainInfo.framebuffers[i], NULL);
+        }
+        AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
+    }
+    AP_LOG_DEBUG("vk: framebuffers destroyed successfully");
+
+    // Cleanup Vulkan swap chain
+    // -------------------------
+    if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
+        vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
+                              NULL);
+        g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
+    }
+    AP_LOG_DEBUG("vk: swap chain destroyed successfully");
+
+    // Free image views
+    // ----------------
+    for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+        vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
+                           NULL);
+    }
+    AP_LOG_DEBUG("vk: image views destroyed successfully");
+
+    // Free swap chain image views
+    // ---------------------------
+    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
+
+    // Free swap chain images
+    // ----------------------
+    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
+
+    // Reset swap chain info
+    // ---------------------------
+    AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
+
+    return AP_OK;
+}
+
+// ---------------------------------------------------------
+apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
+    AP_ASSERT(g_vk_swap_init);
+    AP_ASSERT(g_vk_swap_allocator);
+    AP_ASSERT(params->device != VK_NULL_HANDLE);
+    AP_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
+    AP_ASSERT(params->ctx);
+    AP_ASSERT(params->surface != VK_NULL_HANDLE);
+    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
+
+    AP_LOG_DEBUG("vk: recreating swap chain");
+
+    // FIXME: doc me
+    vkDeviceWaitIdle(params->device);
+
+    apError err = AP_OK;
+
+    // recreate swap chain
+    // -------------------
+    err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
+        .ctx = params->ctx,
+        .physicalDevice = params->physicalDevice,
+        .surface = params->surface,
+        .graphicsQueueFamilyIndex = params->graphicsQueueFamilyIndex,
+        .presentQueueFamilyIndex = params->presentQueueFamilyIndex,
+    });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("vk: swap chain recreated successfully");
+
+    // recreate image views
+    // --------------------
+    err = ap_vk_swap_createImageViews(params->device);
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("vk: image views recreated successfully");
+
+    // recreate framebuffers
+    // ---------------------
+    err =
+        ap_vk_swap_createFramebuffers(&(apVkSwapChainCreateFramebuffersParams){
+            .device = params->device,
+            .renderPass = params->renderPass,
+        });
+    if (err != AP_OK) {
+        return err;
+    }
+
+    AP_LOG_DEBUG("vk: framebuffers recreated successfully");
+
+    return AP_OK;
+}
+
 // ---------------------------------------------------------
 apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // sanity checks
@@ -509,34 +612,38 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
 void ap_vk_swap_shutDown(VkDevice logicalDevice) {
     AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
-    // Free framebuffers
-    if (g_vk_swapChainInfo.framebuffers) {
-        for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
-            vkDestroyFramebuffer(logicalDevice,
-                                 g_vk_swapChainInfo.framebuffers[i], NULL);
-        }
-        AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
-    }
+    // FIXME: doc me
+    ap_vk_swap_cleanupSwapChain(logicalDevice);
 
-    // Cleanup Vulkan swap chain
-    if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
-        vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
-                              NULL);
-        g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
-    }
+    // FIXME: remove me
+    // // Free framebuffers
+    // if (g_vk_swapChainInfo.framebuffers) {
+    //     for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+    //         vkDestroyFramebuffer(logicalDevice,
+    //                              g_vk_swapChainInfo.framebuffers[i], NULL);
+    //     }
+    //     AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
+    // }
 
-    // Free image views
-    for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
-        vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
-                           NULL);
-    }
-    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
+    // // Cleanup Vulkan swap chain
+    // if (g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE) {
+    //     vkDestroySwapchainKHR(logicalDevice, g_vk_swapChainInfo.swapChain,
+    //                           NULL);
+    //     g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
+    // }
 
-    // Free swap chain images
-    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
+    // // Free image views
+    // for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+    //     vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
+    //                        NULL);
+    // }
+    // AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
 
-    // Reset swap chain info
-    AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
+    // // Free swap chain images
+    // AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
+
+    // // Reset swap chain info
+    // AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
 
     // Reset memory allocator
     g_vk_swap_allocator = NULL;

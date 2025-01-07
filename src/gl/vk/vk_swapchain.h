@@ -242,4 +242,18 @@ VkFramebuffer* ap_vk_swap_getFramebuffers(void);
 apError ap_vk_swap_createFramebuffers(
     apVkSwapChainCreateFramebuffersParams* params);
 
+// FIXME: move me and doc me
+typedef struct apVkSwapChainRecreateParams {
+    VkDevice device;                    // Vulkan logical device
+    VkPhysicalDevice physicalDevice;    // Vulkan physical device
+    apGfxCtx* ctx;                      // graphics context
+    VkSurfaceKHR surface;               // Vulkan surface
+    apUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
+    apUInt32 presentQueueFamilyIndex;   // presentation queue family index
+    VkRenderPass renderPass;
+} apVkSwapChainRecreateParams;
+
+// FIXME: doc me
+apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
+
 #endif  // !AP_VK_SWAP_H
