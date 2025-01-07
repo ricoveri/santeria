@@ -268,6 +268,7 @@ static apError ap_vk_swap_chooseSwapExtent(
 
 // FIXME: doc me
 static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
+    AP_LOG_DEBUG("vk: cleaning up swap chain");
     // Free framebuffers
     // -----------------
     if (g_vk_swapChainInfo.framebuffers) {
@@ -328,6 +329,10 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
     vkDeviceWaitIdle(params->device);
 
     apError err = AP_OK;
+
+    // cleanup the swap chain
+    // ----------------------
+    ap_vk_swap_cleanupSwapChain(params->device);
 
     // recreate swap chain
     // -------------------
