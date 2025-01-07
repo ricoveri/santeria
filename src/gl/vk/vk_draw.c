@@ -404,7 +404,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
                 }},
         &imageIndex);
     if (err != AP_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+        AP_LOG_ERROR("vk: draw: %s", ap_err_getLastError());
         return;
     }
 
