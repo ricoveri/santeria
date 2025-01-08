@@ -82,4 +82,11 @@
 #cmakedefine AP_HAS_strncpy_s
 #cmakedefine AP_HAS_fopen_s
 
+// Optional features
+// --------------------
+
+// Sanitizers
+#cmakedefine APERTURE_CLANG_ENABLE_SANITIZER_ADDRESS
+#cmakedefine APERTURE_CLANG_ENABLE_SANITIZER_THREAD
+
 #endif  // AP_CONFIG_H
