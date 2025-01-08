@@ -40,8 +40,10 @@ static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
 
 // window resize callback
-static void (*g_pal_window_resize_callback)(apUInt32 width,
-                                            apUInt32 height) = NULL;
+static void (*g_pal_window_resize_callback)(void) = NULL;
+
+// window minimize callback
+static void (*g_pal_window_minimize_callback)(apBool minimized) = NULL;
 
 // ---------------------------------------------------------
 void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
@@ -49,9 +51,13 @@ void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_setWindowResizeEventCallback(void (*callback)(apUInt32 width,
-                                                          apUInt32 height)) {
+void ap_pal_setWindowResizeEventCallback(void (*callback)(void)) {
     g_pal_window_resize_callback = callback;
+}
+
+// ---------------------------------------------------------
+void ap_pal_setWindowMinimizeEventCallback(void (*callback)(apBool)) {
+    g_pal_window_minimize_callback = callback;
 }
 
 // ---------------------------------------------------------
@@ -95,9 +101,11 @@ void ap_pal_shutDown(void) {
     }
 
     // reset global variables
-    g_pal_input_callback = NULL;  // reset input callback
-    g_pal_malloc = NULL;          // reset PAL memory allocator
-    g_pal_init = false;           // reset PAL initialization flag
+    g_pal_input_callback = NULL;            // reset input callback
+    g_pal_window_resize_callback = NULL;    // reset window resize callback
+    g_pal_window_minimize_callback = NULL;  // reset window minimize callback
+    g_pal_malloc = NULL;                    // reset PAL memory allocator
+    g_pal_init = false;                     // reset PAL initialization flag
 }
 
 // ---------------------------------------------------------
@@ -123,14 +131,31 @@ void ap_pal_pollEvents(apPALEvent *event) {
                 }
                 *event = AP_PAL_EVT_INPUT;
                 return;
+            case SDL_EVENT_WINDOW_MAXIMIZED:
             case SDL_EVENT_WINDOW_RESIZED:
                 // window resize event
                 // -------------------
                 if (g_pal_window_resize_callback != NULL) {
-                    g_pal_window_resize_callback(sdl_evt.window.data1,
-                                                 sdl_evt.window.data2);
+                    g_pal_window_resize_callback();
                 }
                 *event = AP_PAL_EVT_GFX_CTX_RESIZE;
+                return;
+            case SDL_EVENT_WINDOW_MINIMIZED:
+                // window minimized event
+                // ----------------------
+                if (g_pal_window_minimize_callback != NULL) {
+                    g_pal_window_minimize_callback(true);
+                }
+                *event = AP_PAL_EVT_GFX_CTX_MINIMIZE;
+                return;
+
+            case SDL_EVENT_WINDOW_RESTORED:
+                // window maximized event
+                // ----------------------
+                if (g_pal_window_minimize_callback != NULL) {
+                    g_pal_window_minimize_callback(false);
+                }
+                *event = AP_PAL_EVT_GFX_CTX_MAXIMIZE;
                 return;
 
             default:

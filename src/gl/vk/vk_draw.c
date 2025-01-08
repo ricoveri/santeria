@@ -47,6 +47,15 @@ static apBool g_vk_draw_init = false;
 // see: ap_vk_init
 static apBool g_vk_draw_framebufferResized = false;
 
+/**
+ * @brief A global boolean variable indicating whether the Vulkan draw window is
+ * minimized.
+ *
+ * This variable is used to track the minimized state of the Vulkan draw window.
+ * It is initialized to false, meaning the window is not minimized by default.
+ */
+static apBool g_vk_draw_windowMinimized = false;
+
 // Drawing synchronization primitives
 // -------------------------------
 // We'll need one semaphore to signal that an image has been acquired from
@@ -395,6 +404,11 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(params->surface != VK_NULL_HANDLE);
     AP_ASSERT(params->ctx != NULL);
 
+    // don't bother rendering if the window is minimized
+    if (g_vk_draw_windowMinimized) {
+        return;
+    }
+
     // current frame
     static apUInt32 currentFrame = 0;
 
@@ -528,9 +542,27 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
  * @param width The new width of the window.
  * @param height The new height of the window.
  */
-static void ap_vk_draw_windowResizeCallback(apUInt32 width, apUInt32 height) {
-    AP_LOG_DEBUG("vk: draw: window resized: %dx%d", width, height);
+static void ap_vk_draw_windowResizeEventCallback(void) {
+    AP_LOG_DEBUG("vk: draw: window resized");
     g_vk_draw_framebufferResized = true;
+}
+
+/**
+ * @brief Callback function to handle window minimize events.
+ *
+ * This function is called when the window minimize event occurs.
+ *
+ * @param minimized A boolean value indicating whether the window is minimized.
+ *                   - `true` if the window is minimized.
+ *                   - `false` if the window is restored.
+ */
+static void ap_vk_draw_windowMinimizeEventCallback(apBool minimized) {
+    if (minimized) {
+        AP_LOG_DEBUG("vk: draw: window minimized");
+    } else {
+        AP_LOG_DEBUG("vk: draw: window restored");
+    }
+    g_vk_draw_windowMinimized = minimized;
 }
 
 // ---------------------------------------------------------
@@ -538,7 +570,11 @@ apError ap_vk_draw_init(void) {
     g_vk_draw_init = true;
 
     // Set up the window resize callback
-    ap_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeCallback);
+    ap_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeEventCallback);
+
+    // Set up the window minimize/restore callback
+    ap_pal_setWindowMinimizeEventCallback(
+        ap_vk_draw_windowMinimizeEventCallback);
 
     return AP_OK;
 }

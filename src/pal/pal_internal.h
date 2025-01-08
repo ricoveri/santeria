@@ -79,6 +79,14 @@ void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
  *                 resize events. The callback function should have the
  * following signature: void callback(apUInt32 width, apUInt32 height);
  */
-void ap_pal_setWindowResizeEventCallback(void (*callback)(apUInt32 width,
-                                                          apUInt32 height));
+void ap_pal_setWindowResizeEventCallback(void (*callback)(void));
+
+/**
+ * @brief Sets the callback function to be called when the window minimize event
+ * occurs.
+ *
+ * @param callback A pointer to a function that takes a single parameter of type
+ * apBool indicating whether the window is minimized (true) or not (false).
+ */
+void ap_pal_setWindowMinimizeEventCallback(void (*callback)(apBool minimized));
 #endif  // AP_PALINTERNAL_H
