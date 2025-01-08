@@ -362,20 +362,37 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
         g_vk_draw_framebufferResized) {
         // The swap chain has become incompatible with the surface and can no
         // longer be used for rendering. Usually happens after a window resize.
-        AP_LOG_WARN("vk: swap chain out of date (%s), recreating...",
-                    string_VkResult(result));
+
+        if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+            AP_LOG_WARN("vk: swap chain out of date (%s), recreating...",
+                        string_VkResult(result));
+        } else if (result == VK_SUBOPTIMAL_KHR) {
+            AP_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
+                        string_VkResult(result));
+        } else {
+            AP_LOG_WARN("vk: window resized, recreating swap chain...");
+        }
 
         // Reset the flag
         g_vk_draw_framebufferResized = false;
 
         // Recreate the swap chain
-        return ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
+        apError err =
+            ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
+        if (err != AP_OK) {
+            AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+                          "vk: draw: failed to recreate swap chain");
+        }
+
+        // inform that the swap chain has been recreated
+        AP_RETURN_ERR(AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
+                      "vk: draw: swap chain recreated");
     }
 
-    if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
+    if (result != VK_SUCCESS) {
         // Something went wrong
         AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
-                      "vk: failed to acquire next image from swap chain");
+                      "vk: draw: failed to acquire next image from swap chain");
     }
 
     return AP_OK;
@@ -446,10 +463,10 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         g_vk_draw_imageAvailableSemaphores[currentFrame];
     acquireNextImageParams.swapchainRecreateParams = &swapchainRecreateParams;
 
-    ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
-                                             &imageIndex);
+    err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
+                                                   &imageIndex);
     if (err != AP_OK) {
-        AP_LOG_ERROR("vk: draw: %s", ap_err_getLastError());
+        AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
     }
 
