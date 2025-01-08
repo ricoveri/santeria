@@ -299,28 +299,6 @@ static apError ap_vk_draw_presentSwapchainImage(
 }
 
 /**
- * @brief Waits for the previous frame to finish and resets the fence.
- *
- * This function waits for the previous frame to complete by waiting on the
- * specified fence. It uses a timeout value of UINT64_MAX, which means the
- * function will wait indefinitely until the fence is signaled. After the
- * wait is complete, the fence is reset to be used for the next frame.
- *
- * @param device The Vulkan device associated with the fence.
- * @param pWaitFence Pointer to the fence to wait on and reset.
- */
-static void ap_vk_draw_waitForPreviousFrame(VkDevice device,
-                                            VkFence* pWaitFence) {
-    // Wait for the previous frame to finish
-    // note: a timeout setting of UINT64_MAX means that the function will wait
-    // indefinitely
-    vkWaitForFences(device, 1, pWaitFence, VK_TRUE, UINT64_MAX);
-
-    // Reset the fence after waiting
-    vkResetFences(device, 1, pWaitFence);
-}
-
-/**
  * @brief Parameters for acquiring the next image in a Vulkan swapchain.
  *
  * This structure contains the necessary parameters to acquire the next image
@@ -408,8 +386,12 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 1. Wait for the previous frame to finish
     // --------------------------
-    ap_vk_draw_waitForPreviousFrame(params->device,
-                                    &g_vk_draw_inFlightFences[currentFrame]);
+
+    // Wait for the previous frame to finish
+    // note: a timeout setting of UINT64_MAX means that the function will wait
+    // indefinitely
+    vkWaitForFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame],
+                    VK_TRUE, UINT64_MAX);
 
     // 3. Acquire an image from the swap chain
     // --------------------------
@@ -439,6 +421,10 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         AP_LOG_ERROR("vk: draw: %s", ap_err_getLastError());
         return;
     }
+
+    // Reset the fence after waiting
+    // Only reset the fence if we are submitting work
+    vkResetFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame]);
 
     // 4. Record a command buffer which draws the scene onto that image
     // --------------------------
