@@ -35,11 +35,10 @@
 #include "pal_internal.h"
 // clang-format on
 
-// FIXME: reinstate me when done with testing window resizing
-// #define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
-// FIXME: remove me
-#define AP_SDL_WINDOW_FLAGS \
-    (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE)
+#define AP_SDL_WINDOW_FLAGS SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN
+#if defined(APERTURE_PAL_ENABLE_WINDOW_RESIZE)
+#define AP_SDL_WINDOW_FLAGS AP_SDL_WINDOW_FLAGS | SDL_WINDOW_RESIZABLE
+#endif
 
 /**
  * @var g_gfx_malloc
