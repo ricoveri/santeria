@@ -67,4 +67,18 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
  * whenever an input event is detected.
  */
 void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
+
+/**
+ * @brief Sets the callback function to be called when the window is resized.
+ *
+ * This function registers a callback that will be invoked whenever the window
+ * is resized. The callback function should accept two parameters: the new width
+ * and height of the window.
+ *
+ * @param callback A pointer to the callback function that will handle window
+ *                 resize events. The callback function should have the
+ * following signature: void callback(apUInt32 width, apUInt32 height);
+ */
+void ap_pal_setWindowResizeEventCallback(void (*callback)(apUInt32 width,
+                                                          apUInt32 height));
 #endif  // AP_PALINTERNAL_H

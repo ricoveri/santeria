@@ -39,9 +39,19 @@ static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 // input callback
 static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
 
+// window resize callback
+static void (*g_pal_window_resize_callback)(apUInt32 width,
+                                            apUInt32 height) = NULL;
+
 // ---------------------------------------------------------
 void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
     g_pal_input_callback = callback;
+}
+
+// ---------------------------------------------------------
+void ap_pal_setWindowResizeEventCallback(void (*callback)(apUInt32 width,
+                                                          apUInt32 height)) {
+    g_pal_window_resize_callback = callback;
 }
 
 // ---------------------------------------------------------
@@ -112,6 +122,15 @@ void ap_pal_pollEvents(apPALEvent *event) {
                     g_pal_input_callback(&sdl_evt);
                 }
                 *event = AP_PAL_EVT_INPUT;
+                return;
+            case SDL_EVENT_WINDOW_RESIZED:
+                // window resize event
+                // -------------------
+                if (g_pal_window_resize_callback != NULL) {
+                    g_pal_window_resize_callback(sdl_evt.window.data1,
+                                                 sdl_evt.window.data2);
+                }
+                *event = AP_PAL_EVT_GFX_CTX_RESIZE;
                 return;
 
             default:

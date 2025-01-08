@@ -96,16 +96,12 @@ void ap_pal_shutDown(void);
  *
  * This enumeration defines the possible events that can be handled by the PAL.
  *
- * @var AP_PAL_EVT_NONE
- * No event.
- *
- * @var AP_PAL_EVT_QUIT
- * Event to quit or terminate the operation.
  */
 typedef enum {
-    AP_PAL_EVT_NONE = 0,  // no event
-    AP_PAL_EVT_QUIT,
-    AP_PAL_EVT_INPUT,
+    AP_PAL_EVT_NONE = 0,       // no event
+    AP_PAL_EVT_QUIT,           // quit event
+    AP_PAL_EVT_INPUT,          // input event
+    AP_PAL_EVT_GFX_CTX_RESIZE  // graphics context resize event
 } apPALEvent;
 
 /**

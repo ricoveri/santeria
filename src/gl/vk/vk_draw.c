@@ -25,17 +25,27 @@
  * Vulkan: Drawing functions
  */
 
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.h>
 
 // clang-format off
 #include "aperture/log.h"
 #include "aperture/limits.h"
+#include "pal/pal_internal.h"
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_swapchain.h"
 // clang-format on
 
 // Drawing submodule initialization flag
 static apBool g_vk_draw_init = false;
+
+// Flag to indicate that the framebuffer has been resized
+// This is used to recreate the swap chain when the window is resized
+// see: ap_vk_draw_windowResizeCallback
+// see: ap_vk_draw_acquireNextImageFromSwapChain
+// see: ap_vk_draw_renderOneFrame
+// see: ap_vk_init
+static apBool g_vk_draw_framebufferResized = false;
 
 // Drawing synchronization primitives
 // -------------------------------
@@ -339,10 +349,17 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
     VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
                                             UINT64_MAX, params->signalSemaphore,
                                             VK_NULL_HANDLE, imageIndex);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR ||
+        g_vk_draw_framebufferResized) {
         // The swap chain has become incompatible with the surface and can no
         // longer be used for rendering. Usually happens after a window resize.
-        AP_LOG_WARN("vk: swap chain out of date, recreating...");
+        AP_LOG_WARN("vk: swap chain out of date (%s), recreating...",
+                    string_VkResult(result));
+
+        // Reset the flag
+        g_vk_draw_framebufferResized = false;
+
+        // Recreate the swap chain
         return ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
     }
 
@@ -502,9 +519,27 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     return AP_OK;
 }
 
+/**
+ * @brief Callback function to handle window resize events.
+ *
+ * This function is called whenever the window is resized. It updates
+ * the necessary components to accommodate the new window dimensions.
+ *
+ * @param width The new width of the window.
+ * @param height The new height of the window.
+ */
+static void ap_vk_draw_windowResizeCallback(apUInt32 width, apUInt32 height) {
+    AP_LOG_DEBUG("vk: draw: window resized: %dx%d", width, height);
+    g_vk_draw_framebufferResized = true;
+}
+
 // ---------------------------------------------------------
 apError ap_vk_draw_init(void) {
     g_vk_draw_init = true;
+
+    // Set up the window resize callback
+    ap_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeCallback);
+
     return AP_OK;
 }
 
