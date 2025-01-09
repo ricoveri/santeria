@@ -174,6 +174,8 @@ Status: `done`
 
 # Milestone #4: Input system foundation
 
+Status: `done`
+
 # Log
 
 - Implement log drivers [CANCELLED]
@@ -198,9 +200,9 @@ Status: `done`
 
 - Improvements [x]
   - Compile pipeline shaders from strings rather than files upon startup [x]
-- New features []
+- New features [x]
   - Support for [frames in flight](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Frames_in_flight) [x]
-  - Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) []
+  - Support for [swapchain recreation](https://vulkan-tutorial.com/Drawing_a_triangle/Swap_chain_recreation) [x]
 
 ## Input
 
