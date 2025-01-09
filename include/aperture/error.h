@@ -131,6 +131,7 @@ typedef enum {
     AP_ERR_VK_SYNC_PRIMITIVES_CREATE,    // Failed to create a synchronization
                                          // primitive
     AP_ERR_VK_DRAW_FRAME,                // Failed to draw a frame
+    AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,  // Swap chain was recreated
 } apError;
 
 /**

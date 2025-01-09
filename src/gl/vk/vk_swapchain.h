@@ -85,6 +85,19 @@ typedef struct apVkCreateSwapChainParams {
 } apVkCreateSwapChainParams;            // create swap chain parameters
 
 /**
+ * @brief Parameters required to recreate a Vulkan swap chain.
+ */
+typedef struct apVkSwapChainRecreateParams {
+    VkDevice device;                   /**< Vulkan logical device */
+    VkPhysicalDevice physicalDevice;   /**< Vulkan physical device */
+    apGfxCtx* ctx;                     /**< Graphics context */
+    VkSurfaceKHR surface;              /**< Vulkan surface */
+    apUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
+    apUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */
+    VkRenderPass renderPass;           /**< Vulkan render pass */
+} apVkSwapChainRecreateParams;
+
+/**
  * @brief Initializes the Vulkan swapchain submodule.
  *
  * This function sets up the Vulkan swapchain submodule using the provided
@@ -241,5 +254,20 @@ VkFramebuffer* ap_vk_swap_getFramebuffers(void);
  */
 apError ap_vk_swap_createFramebuffers(
     apVkSwapChainCreateFramebuffersParams* params);
+
+/**
+ * @brief Recreates the Vulkan swap chain with the specified parameters.
+ *
+ * This function is responsible for recreating the Vulkan swap chain using the
+ * provided parameters. It is typically called when the swap chain needs to be
+ * resized or reconfigured due to changes in the window size or other
+ * conditions.
+ *
+ * @param params A pointer to a structure containing the parameters required
+ *               to recreate the swap chain.
+ * @return Returns an error code of type apError indicating the success or
+ *         failure of the swap chain recreation.
+ */
+apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
 
 #endif  // !AP_VK_SWAP_H

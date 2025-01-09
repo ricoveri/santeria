@@ -53,7 +53,7 @@ function(Aperture_SetCompilerFlags target)
     # ------------------------------
 
     # address sanitizer
-    if(APERTURE_SANITIZER_ADDRESS STREQUAL "ON")
+    if(APERTURE_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
         set(APERTURE_SANITIZERS_ENABLED 1)
         list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
             -fsanitize=address # AddressSanitizer
@@ -61,7 +61,7 @@ function(Aperture_SetCompilerFlags target)
     endif()
 
     # thread sanitizer
-    if(APERTURE_SANITIZER_THREAD STREQUAL "ON")
+    if(APERTURE_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
         set(APERTURE_SANITIZERS_ENABLED 1)
         list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
             -fsanitize=thread # ThreadSanitizer
@@ -97,13 +97,13 @@ function(Aperture_SetLinkerFlags target)
 
     # Sanitizers
     # ------------------------------
-    if(APERTURE_SANITIZER_ADDRESS STREQUAL "ON")
+    if(APERTURE_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
         SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
             -fsanitize=address # AddressSanitizer
         )
     endif()
 
-    if(APERTURE_SANITIZER_THREAD STREQUAL "ON")
+    if(APERTURE_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
         SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
             -fsanitize=thread # ThreadSanitizer
         )

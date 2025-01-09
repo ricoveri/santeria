@@ -25,16 +25,36 @@
  * Vulkan: Drawing functions
  */
 
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.h>
 
 // clang-format off
 #include "aperture/log.h"
 #include "aperture/limits.h"
+#include "pal/pal_internal.h"
 #include "gl/vk/vk_draw.h"
+#include "gl/vk/vk_swapchain.h"
 // clang-format on
 
 // Drawing submodule initialization flag
 static apBool g_vk_draw_init = false;
+
+// Flag to indicate that the framebuffer has been resized
+// This is used to recreate the swap chain when the window is resized
+// see: ap_vk_draw_windowResizeCallback
+// see: ap_vk_draw_acquireNextImageFromSwapChain
+// see: ap_vk_draw_renderOneFrame
+// see: ap_vk_init
+static apBool g_vk_draw_framebufferResized = false;
+
+/**
+ * @brief A global boolean variable indicating whether the Vulkan draw window is
+ * minimized.
+ *
+ * This variable is used to track the minimized state of the Vulkan draw window.
+ * It is initialized to false, meaning the window is not minimized by default.
+ */
+static apBool g_vk_draw_windowMinimized = false;
 
 // Drawing synchronization primitives
 // -------------------------------
@@ -298,25 +318,84 @@ static apError ap_vk_draw_presentSwapchainImage(
 }
 
 /**
- * @brief Waits for the previous frame to finish and resets the fence.
+ * @brief Parameters for acquiring the next image in a Vulkan swapchain.
  *
- * This function waits for the previous frame to complete by waiting on the
- * specified fence. It uses a timeout value of UINT64_MAX, which means the
- * function will wait indefinitely until the fence is signaled. After the
- * wait is complete, the fence is reset to be used for the next frame.
+ * This structure contains the necessary parameters to acquire the next image
+ * from a Vulkan swapchain. It includes the Vulkan device, the swapchain, a
+ * semaphore to signal when the image is available, and optional parameters
+ * for recreating the swapchain if needed.
  *
- * @param device The Vulkan device associated with the fence.
- * @param pWaitFence Pointer to the fence to wait on and reset.
+ * @param device The Vulkan device associated with the swapchain.
+ * @param swapchain The Vulkan swapchain from which to acquire the next image.
+ * @param signalSemaphore A semaphore that will be signaled when the image is
+ * available.
+ * @param swapchainRecreateParams Optional parameters for recreating the
+ * swapchain.
  */
-static void ap_vk_draw_waitForPreviousFrame(VkDevice device,
-                                            VkFence* pWaitFence) {
-    // Wait for the previous frame to finish
-    // note: a timeout setting of UINT64_MAX means that the function will wait
-    // indefinitely
-    vkWaitForFences(device, 1, pWaitFence, VK_TRUE, UINT64_MAX);
+typedef struct apVkAcquireNextImageParams {
+    VkDevice device;
+    VkSwapchainKHR swapchain;
+    VkSemaphore signalSemaphore;
+    apVkSwapChainRecreateParams* swapchainRecreateParams;
+} apVkAcquireNextImageParams;
 
-    // Reset the fence after waiting
-    vkResetFences(device, 1, pWaitFence);
+/**
+ * @brief Acquires the next image from the Vulkan swap chain.
+ *
+ * This function wraps the Vulkan function `vkAcquireNextImageKHR` to acquire
+ * the next available image from the swap chain. If the swap chain is out of
+ * date (e.g., due to a window resize), it attempts to recreate the swap chain.
+ *
+ * @param params A pointer to a structure containing parameters required for
+ *               acquiring the next image, including the Vulkan device, swap
+ *               chain, semaphore, and swap chain recreation parameters.
+ * @param imageIndex A pointer to a variable where the index of the acquired
+ *                   image will be stored.
+ * @return Returns `AP_OK` on success, or an appropriate error code on failure.
+ */
+static apError ap_vk_draw_acquireNextImageFromSwapChain(
+    apVkAcquireNextImageParams* params, apUInt32* imageIndex) {
+    VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
+                                            UINT64_MAX, params->signalSemaphore,
+                                            VK_NULL_HANDLE, imageIndex);
+    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR ||
+        g_vk_draw_framebufferResized) {
+        // The swap chain has become incompatible with the surface and can no
+        // longer be used for rendering. Usually happens after a window resize.
+
+        if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+            AP_LOG_WARN("vk: swap chain out of date (%s), recreating...",
+                        string_VkResult(result));
+        } else if (result == VK_SUBOPTIMAL_KHR) {
+            AP_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
+                        string_VkResult(result));
+        } else {
+            AP_LOG_WARN("vk: window resized, recreating swap chain...");
+        }
+
+        // Reset the flag
+        g_vk_draw_framebufferResized = false;
+
+        // Recreate the swap chain
+        apError err =
+            ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
+        if (err != AP_OK) {
+            AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+                          "vk: draw: failed to recreate swap chain");
+        }
+
+        // inform that the swap chain has been recreated
+        AP_RETURN_ERR(AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
+                      "vk: draw: swap chain recreated");
+    }
+
+    if (result != VK_SUCCESS) {
+        // Something went wrong
+        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+                      "vk: draw: failed to acquire next image from swap chain");
+    }
+
+    return AP_OK;
 }
 
 // ---------------------------------------------------------
@@ -329,6 +408,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
     AP_ASSERT(params);
     AP_ASSERT(params->device != VK_NULL_HANDLE);
+    AP_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
     AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
     AP_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
     AP_ASSERT(params->presentQueue != VK_NULL_HANDLE);
@@ -338,21 +418,61 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     AP_ASSERT(params->swapchainExtent.height > 0);
     AP_ASSERT(params->swapchainFramebuffers != NULL);
     AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    AP_ASSERT(params->surface != VK_NULL_HANDLE);
+    AP_ASSERT(params->ctx != NULL);
+
+    // don't bother rendering if the window is minimized
+    if (g_vk_draw_windowMinimized) {
+        return;
+    }
 
     // current frame
     static apUInt32 currentFrame = 0;
 
+    // latest error
+    apError err = AP_OK;
+
     // 1. Wait for the previous frame to finish
     // --------------------------
-    ap_vk_draw_waitForPreviousFrame(params->device,
-                                    &g_vk_draw_inFlightFences[currentFrame]);
+
+    // Wait for the previous frame to finish
+    // note: a timeout setting of UINT64_MAX means that the function will wait
+    // indefinitely
+    vkWaitForFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame],
+                    VK_TRUE, UINT64_MAX);
 
     // 3. Acquire an image from the swap chain
     // --------------------------
-    uint32_t imageIndex;
-    vkAcquireNextImageKHR(params->device, params->swapchain, UINT64_MAX,
-                          g_vk_draw_imageAvailableSemaphores[currentFrame],
-                          VK_NULL_HANDLE, &imageIndex);
+    apUInt32 imageIndex;
+
+    apVkSwapChainRecreateParams swapchainRecreateParams = {0};
+    swapchainRecreateParams.device = params->device;
+    swapchainRecreateParams.physicalDevice = params->physicalDevice;
+    swapchainRecreateParams.ctx = params->ctx;
+    swapchainRecreateParams.surface = params->surface;
+    swapchainRecreateParams.graphicsQueueFamilyIndex =
+        params->graphicsQueueFamilyIndex;
+    swapchainRecreateParams.presentQueueFamilyIndex =
+        params->presentQueueFamilyIndex;
+    swapchainRecreateParams.renderPass = params->renderPass;
+
+    apVkAcquireNextImageParams acquireNextImageParams = {0};
+    acquireNextImageParams.device = params->device;
+    acquireNextImageParams.swapchain = params->swapchain;
+    acquireNextImageParams.signalSemaphore =
+        g_vk_draw_imageAvailableSemaphores[currentFrame];
+    acquireNextImageParams.swapchainRecreateParams = &swapchainRecreateParams;
+
+    err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
+                                                   &imageIndex);
+    if (err != AP_OK) {
+        AP_LOG_ERROR("%s", ap_err_getLastError());
+        return;
+    }
+
+    // Reset the fence after waiting
+    // Only reset the fence if we are submitting work
+    vkResetFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame]);
 
     // 4. Record a command buffer which draws the scene onto that image
     // --------------------------
@@ -361,15 +481,14 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
 
     // Record the command buffer
-    apError err =
-        ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
-            .imageIndex = imageIndex,
-            .renderPass = params->renderPass,
-            .swapChainExtent = params->swapchainExtent,
-            .swapChainFramebuffers = params->swapchainFramebuffers,
-            .graphicsPipeline = params->graphicsPipeline,
-            .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
-        });
+    err = ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
+        .imageIndex = imageIndex,
+        .renderPass = params->renderPass,
+        .swapChainExtent = params->swapchainExtent,
+        .swapChainFramebuffers = params->swapchainFramebuffers,
+        .graphicsPipeline = params->graphicsPipeline,
+        .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
+    });
     if (err != AP_OK) {
         AP_LOG_ERROR("vk: failed to record command buffer");
         return;
@@ -431,9 +550,49 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     return AP_OK;
 }
 
+/**
+ * @brief Callback function to handle window resize events.
+ *
+ * This function is called whenever the window is resized. It updates
+ * the necessary components to accommodate the new window dimensions.
+ *
+ * @param width The new width of the window.
+ * @param height The new height of the window.
+ */
+static void ap_vk_draw_windowResizeEventCallback(void) {
+    AP_LOG_DEBUG("vk: draw: window resized");
+    g_vk_draw_framebufferResized = true;
+}
+
+/**
+ * @brief Callback function to handle window minimize events.
+ *
+ * This function is called when the window minimize event occurs.
+ *
+ * @param minimized A boolean value indicating whether the window is minimized.
+ *                   - `true` if the window is minimized.
+ *                   - `false` if the window is restored.
+ */
+static void ap_vk_draw_windowMinimizeEventCallback(apBool minimized) {
+    if (minimized) {
+        AP_LOG_DEBUG("vk: draw: window minimized");
+    } else {
+        AP_LOG_DEBUG("vk: draw: window restored");
+    }
+    g_vk_draw_windowMinimized = minimized;
+}
+
 // ---------------------------------------------------------
 apError ap_vk_draw_init(void) {
     g_vk_draw_init = true;
+
+    // Set up the window resize callback
+    ap_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeEventCallback);
+
+    // Set up the window minimize/restore callback
+    ap_pal_setWindowMinimizeEventCallback(
+        ap_vk_draw_windowMinimizeEventCallback);
+
     return AP_OK;
 }
 

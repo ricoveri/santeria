@@ -35,7 +35,12 @@
 #include "pal_internal.h"
 // clang-format on
 
+#ifndef APERTURE_PAL_ENABLE_WINDOW_RESIZE
 #define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
+#else  // APERTURE_PAL_ENABLE_WINDOW_RESIZE
+#define AP_SDL_WINDOW_FLAGS \
+    (SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN)
+#endif
 
 /**
  * @var g_gfx_malloc
