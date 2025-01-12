@@ -58,7 +58,7 @@ typedef struct snGLInitParams {
  * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-snError ap_gl_init(snGLInitParams* params);
+snError sn_gl_init(snGLInitParams* params);
 
 /**
  * @brief Shuts down the the renderer and releases any associated
@@ -68,7 +68,7 @@ snError ap_gl_init(snGLInitParams* params);
  * the renderer is no longer needed. It ensures that all resources
  * allocated by the the renderer are properly released.
  */
-void ap_gl_shutDown(void);
+void sn_gl_shutDown(void);
 
 /**
  * @brief Renders a single frame.
@@ -76,6 +76,6 @@ void ap_gl_shutDown(void);
  * This function renders a single frame of the scene. It should be called
  * once per frame to update the display.
  */
-void ap_gl_renderOneFrame(void);
+void sn_gl_renderOneFrame(void);
 
 #endif  // SN_GL_CORE_H

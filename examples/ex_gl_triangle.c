@@ -22,7 +22,7 @@ static snMemoryAllocator *allocator = NULL;
 // ---------------------------------------------------------
 static void shutDown(snError err) {
     // Destroy the renderer
-    ap_gl_shutDown();
+    sn_gl_shutDown();
 
     // Destroy the graphics context.
     sn_gfx_contextDestroy(ctx);
@@ -61,7 +61,7 @@ int main(void) {
     }
 
     // Initialize the renderer
-    err = ap_gl_init(&(snGLInitParams){.allocator = allocator});
+    err = sn_gl_init(&(snGLInitParams){.allocator = allocator});
     if (err != SN_OK) {
         shutDown(err);
         return -1;
@@ -80,7 +80,7 @@ int main(void) {
         // There's much work left to do here, but this is a good
         // starting point.
         // In any case, we need to render a frame here.
-        ap_gl_renderOneFrame();
+        sn_gl_renderOneFrame();
     }
 
     // Shutdown the platform abstraction layer.

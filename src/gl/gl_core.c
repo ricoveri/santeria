@@ -85,7 +85,7 @@ static void ap_gl_destroyWindow(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_gl_init(snGLInitParams* params) {
+snError sn_gl_init(snGLInitParams* params) {
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->allocator != NULL);
     SN_ASSERT(sn_pal_wasInit());
@@ -142,7 +142,7 @@ snError ap_gl_init(snGLInitParams* params) {
 }
 
 // ---------------------------------------------------------
-void ap_gl_shutDown(void) {
+void sn_gl_shutDown(void) {
     // Destroy the graphics context
     ap_gl_destroyWindow();
 
@@ -154,7 +154,7 @@ void ap_gl_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-void ap_gl_renderOneFrame(void) {
+void sn_gl_renderOneFrame(void) {
     // Compile all parameters for drawing a frame
     apVkDrawFrameParams drawParams = {0};
     drawParams.device = ap_vk_dev_getLogicalDevice();
