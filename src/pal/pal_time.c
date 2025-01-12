@@ -35,7 +35,7 @@
 // ---------------------------------------------------------
 snUInt64 ap_time_getTicksNS(void) {
     // sanity checks
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     return SDL_GetTicksNS();
 }
@@ -43,7 +43,7 @@ snUInt64 ap_time_getTicksNS(void) {
 // ---------------------------------------------------------
 snUInt64 ap_time_getTicks(void) {
     // sanity checks
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     return SDL_GetTicks();
 }

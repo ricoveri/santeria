@@ -91,7 +91,7 @@ snError sn_pal_init(snPALInitParams *params) {
 }
 
 // ---------------------------------------------------------
-snBool ap_pal_wasInit(void) { return g_pal_init; }
+snBool sn_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
 void ap_pal_shutDown(void) {

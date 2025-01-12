@@ -191,7 +191,7 @@ static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
     SN_ASSERT(worker != NULL);
     SN_ASSERT(g_threadpool_num_workers > 0);
     SN_ASSERT(g_threadpool_malloc != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", worker_id);
@@ -227,7 +227,7 @@ snError ap_threadpool_init(apThreadInitParams *params) {
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->malloc != NULL);
     SN_ASSERT(params->num_workers > 0);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // check if the number of workers exceeds the maximum allowed
     if (params->num_workers > SN_THREAD_MAX_WORKERS) {
@@ -268,7 +268,7 @@ snError ap_threadpool_start(void) {
     // sanity checks
     SN_ASSERT(g_threadpool_num_workers > 0);
     SN_ASSERT(g_threadpool_malloc != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     SN_LOG_DEBUG("starting worker thread(s) ...");
 
@@ -337,7 +337,7 @@ void ap_threadpool_join(void) {
     // sanity checks
     SN_ASSERT(g_threadpool_num_workers > 0);
     SN_ASSERT(g_threadpool_malloc != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     SN_LOG_DEBUG("waiting for worker thread(s) to finish ...");
 

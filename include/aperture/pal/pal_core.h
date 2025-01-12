@@ -75,7 +75,7 @@ snError sn_pal_init(snPALInitParams *params);
  *
  * @return snBool - Returns true if the PAL was initialized, false otherwise.
  */
-snBool ap_pal_wasInit(void);
+snBool sn_pal_wasInit(void);
 
 /**
  * @brief Shuts down the PAL (Platform Abstraction Layer).

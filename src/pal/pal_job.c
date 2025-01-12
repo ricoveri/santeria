@@ -51,7 +51,7 @@ snError ap_job_init(apJobInitParams *params) {
     SN_ASSERT(params->job_malloc != NULL);
     SN_ASSERT(params->threadpool_malloc != NULL);
     SN_ASSERT(params->num_workers > 0);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // set the memory allocator
     g_job_malloc = params->job_malloc;
@@ -96,7 +96,7 @@ apJob *ap_job_dequeue(void) {
     SN_ASSERT(g_job_queue != NULL);
     SN_ASSERT(g_job_malloc != NULL);
     SN_ASSERT(g_jobqueue_mutex != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // mutex lock
     // ------------------
@@ -120,7 +120,7 @@ void ap_job_destroy(apJob *job) {
     SN_ASSERT(g_job_queue != NULL);
     SN_ASSERT(g_job_malloc != NULL);
     SN_ASSERT(g_jobqueue_mutex != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // free the job
     AP_MEM_FREE(g_job_malloc, job);
@@ -188,7 +188,7 @@ snError ap_job_schedule(apJobScheduleParams *params) {
     SN_ASSERT(g_job_queue != NULL);
     SN_ASSERT(g_job_malloc != NULL);
     SN_ASSERT(g_jobqueue_mutex != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
@@ -231,7 +231,7 @@ void ap_job_join(void) {
     SN_ASSERT(g_job_queue != NULL);
     SN_ASSERT(g_job_malloc != NULL);
     SN_ASSERT(g_jobqueue_mutex != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     SN_LOG_DEBUG("job: waiting for all jobs to finish ...");
 
@@ -245,7 +245,7 @@ void ap_job_halt(void) {
     SN_ASSERT(g_job_queue != NULL);
     SN_ASSERT(g_job_malloc != NULL);
     SN_ASSERT(g_jobqueue_mutex != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     ap_threadpool_halt();
 }
@@ -259,7 +259,7 @@ snError ap_job_start() {
     SN_ASSERT(g_job_queue != NULL);
     SN_ASSERT(g_job_malloc != NULL);
     SN_ASSERT(g_jobqueue_mutex != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     SN_LOG_DEBUG(
         "job: starting job subsystem: all previouly scheduled jobs "

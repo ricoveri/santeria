@@ -65,7 +65,7 @@ snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     // Sanity checks
     SN_ASSERT(ctx != NULL);
     SN_ASSERT(opts != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
     SN_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
@@ -121,7 +121,7 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
 void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     // sanity checks
     SN_ASSERT(ctx != NULL);
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     // show the window
     if (ctx->window) {
@@ -132,7 +132,7 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
 // ---------------------------------------------------------
 snError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height) {
     // sanity checks
-    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
     SN_ASSERT(ctx != NULL);
     SN_ASSERT(width != NULL);
     SN_ASSERT(height != NULL);
