@@ -60,7 +60,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
  * be aborted.
  */
 static VKAPI_ATTR VkBool32 VKAPI_CALL
-ap_vk_debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+sn_vk_debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
                      VkDebugUtilsMessageTypeFlagsEXT messageType,
                      const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
                      void* pUserData) {
@@ -93,7 +93,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
  * @return `VK_SUCCESS` on success, or `VK_ERROR_EXTENSION_NOT_PRESENT` if the
  * function `vkCreateDebugUtilsMessengerEXT` is not found.
  */
-static VkResult ap_vk_debug_createDebugUtilsMessengerEXT(
+static VkResult sn_vk_debug_createDebugUtilsMessengerEXT(
     VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo,
     const VkAllocationCallbacks* pAllocator,
     VkDebugUtilsMessengerEXT* pDebugMessenger) {
@@ -128,7 +128,7 @@ static VkResult ap_vk_debug_createDebugUtilsMessengerEXT(
  * @param debugMessenger The debug messenger to be destroyed.
  * @param pAllocator Optional allocator used for host memory allocation.
  */
-static void ap_vk_debug_destroyDebugUtilsMessengerEXT(
+static void sn_vk_debug_destroyDebugUtilsMessengerEXT(
     VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger,
     const VkAllocationCallbacks* pAllocator) {
     SN_LOG_DEBUG("vk: destroying debug messenger");
@@ -183,7 +183,7 @@ void sn_vk_debug_populateMessengerCreateInfo(
                               VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
 
     // set the callback function
-    createInfo->pfnUserCallback = ap_vk_debug_callback;
+    createInfo->pfnUserCallback = sn_vk_debug_callback;
 
     // set the user data
     createInfo->pUserData = NULL;  // Optional
@@ -201,7 +201,7 @@ snError sn_vk_debug_createMessenger(VkInstance* instance) {
 
     // create the debug messenger via its proxy function
     // --------------------------
-    if (ap_vk_debug_createDebugUtilsMessengerEXT(*instance, &createInfo, NULL,
+    if (sn_vk_debug_createDebugUtilsMessengerEXT(*instance, &createInfo, NULL,
                                                  &g_vk_debug_messenger) !=
         VK_SUCCESS) {
         SN_RETURN_ERR(SN_ERR_VK_DEBUG_MESSENGER,
@@ -216,7 +216,7 @@ snError sn_vk_debug_createMessenger(VkInstance* instance) {
 void sn_vk_debug_destroyMessenger(VkInstance instance) {
     // Destroy the debug messenger
     if (g_vk_debug_messenger != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
-        ap_vk_debug_destroyDebugUtilsMessengerEXT(instance,
+        sn_vk_debug_destroyDebugUtilsMessengerEXT(instance,
                                                   g_vk_debug_messenger, NULL);
         // reset the global variable
         g_vk_debug_messenger = VK_NULL_HANDLE;
