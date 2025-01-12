@@ -130,7 +130,7 @@ void sn_job_destroy(snJob *job) {
 snBool sn_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
-static void ap_job_purgeJobQueue(void) {
+static void sn_job_purgeJobQueue(void) {
     snJob *job = NULL;
 
     if (!g_job_queue || !g_job_malloc) {
@@ -166,7 +166,7 @@ void sn_job_shutDown(void) {
     sn_threadpool_shutDown();  // shut it down, don't mind the error
 
     // destroy the job queue
-    ap_job_purgeJobQueue();
+    sn_job_purgeJobQueue();
 
     // destroy the job queue mutex
     sn_thread_mutexFree(g_jobqueue_mutex);
