@@ -35,8 +35,8 @@ void f_job2(snJobContext *ctx) {
     // this will give the signal to the job system to stop
     // all worker threads from processing any more jobs
     // until this is called the job system will keep running
-    // ap_job_join() will wait for all worker threads to finish
-    ap_job_halt();
+    // sn_job_join() will wait for all worker threads to finish
+    sn_job_halt();
 }
 
 static apMemoryAllocator *pal_allocator = NULL;
@@ -126,7 +126,7 @@ int main(void) {
     }
 
     // wait for all worker threads to finish
-    ap_job_join();
+    sn_job_join();
 
     // shut down the whole thing
     shutDown();

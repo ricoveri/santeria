@@ -51,8 +51,8 @@ void f_job2(snJobContext *ctx) {
     // this will give the signal to the job system to stop
     // all worker threads from processing any more jobs
     // until this is called the job system will keep running
-    // ap_job_join() will wait for all worker threads to finish
-    ap_job_halt();
+    // sn_job_join() will wait for all worker threads to finish
+    sn_job_halt();
 }
 
 // ---------------------------------------------------------
@@ -69,7 +69,7 @@ void f_job2(snJobContext *ctx) {
 
 //     // wait for all jobs to finish and shut down the job system
 //     // this one will wait for all worker threads to finish
-//     ap_job_join();
+//     sn_job_join();
 
 //     // ...after which we can shut down the job system
 //     ap_job_shutDown();

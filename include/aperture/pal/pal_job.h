@@ -156,9 +156,9 @@ snJob *sn_job_dequeue(void);
  * @brief Waits for all jobs to complete.
  *
  * This function blocks the calling thread until all jobs have finished
- * executing and the job system has been halted (see: ap_job_halt).
+ * executing and the job system has been halted (see: sn_job_halt).
  */
-void ap_job_join(void);
+void sn_job_join(void);
 
 /**
  * @brief Halts the entire job system.
@@ -167,7 +167,7 @@ void ap_job_join(void);
  * executed by the worker threads. Consequently, all worker threads will be
  * stopped from processing any more jobs.
  */
-void ap_job_halt(void);
+void sn_job_halt(void);
 
 /**
  * @brief Shuts down the job system.
@@ -180,7 +180,7 @@ void ap_job_shutDown(void);
 
 /**
  * @brief This function kicks off the execution of all scheduled jobs,
- * and it will do so until ap_job_halt() is called.
+ * and it will do so until sn_job_halt() is called.
  *
  * @return snError Returns an error code indicating the success or failure of
  * the job start operation.

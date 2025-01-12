@@ -225,7 +225,7 @@ snError sn_job_schedule(snJobScheduleParams *params) {
 }
 
 // ---------------------------------------------------------
-void ap_job_join(void) {
+void sn_job_join(void) {
     // sanity checks
     SN_ASSERT(g_job_init == true);
     SN_ASSERT(g_job_queue != NULL);
@@ -239,7 +239,7 @@ void ap_job_join(void) {
 }
 
 // ---------------------------------------------------------
-void ap_job_halt(void) {
+void sn_job_halt(void) {
     // sanity checks
     SN_ASSERT(g_job_init == true);
     SN_ASSERT(g_job_queue != NULL);

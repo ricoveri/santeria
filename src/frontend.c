@@ -255,10 +255,10 @@ static snError ap_fe_run() {
     // in the meantime: we'll have to halt the job system here
     // otherwise, the main thread will be blocked by the job system
     // FIXME: remove me
-    ap_job_halt();  // halt the job system
+    sn_job_halt();  // halt the job system
 
     // wait for jobs to finish
-    ap_job_join();
+    sn_job_join();
 
     return err;
 }
