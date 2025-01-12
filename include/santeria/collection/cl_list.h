@@ -141,7 +141,7 @@ snListIterator* sn_cl_listIterBegin(snList* list);
  *
  * @param iter A pointer to the list iterator to be advanced.
  */
-void ap_cl_listIterNext(snListIterator* iter);
+void sn_cl_listIterNext(snListIterator* iter);
 
 /**
  * @brief Checks if the list iterator has reached the end of the list.
@@ -153,7 +153,7 @@ void ap_cl_listIterNext(snListIterator* iter);
  * @return snBool Returns a boolean value indicating whether the iterator is at
  * the end of the list.
  */
-snBool ap_cl_listIterEnd(snListIterator* iter);
+snBool sn_cl_listIterEnd(snListIterator* iter);
 
 /**
  * @brief Retrieves the current element from the list iterator.
@@ -165,6 +165,6 @@ snBool ap_cl_listIterEnd(snListIterator* iter);
  * @param iter A pointer to the list iterator.
  * @return A pointer to the current element in the list.
  */
-void* ap_cl_listIterGet(snListIterator* iter);
+void* sn_cl_listIterGet(snListIterator* iter);
 
 #endif  // SN_CL_LIST_H

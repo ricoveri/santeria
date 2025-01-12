@@ -298,7 +298,7 @@ snListIterator* sn_cl_listIterBegin(snList* list) {
 }
 
 // ---------------------------------------------------------
-void ap_cl_listIterNext(snListIterator* iter) {
+void sn_cl_listIterNext(snListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
@@ -307,7 +307,7 @@ void ap_cl_listIterNext(snListIterator* iter) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_listIterEnd(snListIterator* iter) {
+snBool sn_cl_listIterEnd(snListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
@@ -315,7 +315,7 @@ snBool ap_cl_listIterEnd(snListIterator* iter) {
 }
 
 // ---------------------------------------------------------
-void* ap_cl_listIterGet(snListIterator* iter) {
+void* sn_cl_listIterGet(snListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
