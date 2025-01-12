@@ -27,7 +27,7 @@ def get_define_symbol(file_in):
     Generates a C-style macro definition name based on the input file name.
 
     The macro definition name is based on the input file name, with dots replaced by underscores
-    and prefixed with 'AP_VK_'.
+    and prefixed with 'SN_VK_'.
 
     Args:
         file_in (str): The path to the input file.
@@ -37,7 +37,7 @@ def get_define_symbol(file_in):
     """
 
     file_in = os.path.basename(file_in)
-    return f'AP_VK_{file_in.replace(".", "_").replace("/", "_").upper()}'
+    return f'SN_VK_{file_in.replace(".", "_").replace("/", "_").upper()}'
 
 
 def main(file_in, file_out):
@@ -52,11 +52,11 @@ def main(file_in, file_out):
 
     The generated header file will have the same name as the input file, but with a ".h" extension.
     The macro definition will be named based on the input file name, with dots replaced by underscores
-    and prefixed with 'AP_VK_'.
+    and prefixed with 'SN_VK_'.
 
     Example:
         If the input file is 'shader.vert', the output file will be 'shader_vert.h' and the macro
-        definition will be 'AP_VK_SHADER_VERT'.
+        definition will be 'SN_VK_SHADER_VERT'.
     """
 
     # Define the header guard and macro definition names

@@ -105,9 +105,9 @@ snError sn_vk_pipeline_init(snMemoryAllocator* allocator) {
 static snError sn_vk_pipeline_loadVertexShader(snVkGLSLCompileOutput* output) {
     // Generate input
     snVkGLSLCompileInput input = {
-        .source = AP_VK_SHADER_VERT,
+        .source = SN_VK_SHADER_VERT,
         .source_name = "VK_PIPELINE_shader.vert",
-        .source_size = strlen(AP_VK_SHADER_VERT),
+        .source_size = strlen(SN_VK_SHADER_VERT),
         .source_type = SN_VK_SHADER_TYPE_VERTEX,
     };
 
@@ -129,9 +129,9 @@ static snError sn_vk_pipeline_loadFragmentShader(
     snVkGLSLCompileOutput* output) {
     // Generate input
     snVkGLSLCompileInput input = {
-        .source = AP_VK_SHADER_FRAG,
+        .source = SN_VK_SHADER_FRAG,
         .source_name = "VK_PIPELINE_shader.frag",
-        .source_size = strlen(AP_VK_SHADER_FRAG),
+        .source_size = strlen(SN_VK_SHADER_FRAG),
         .source_type = SN_VK_SHADER_TYPE_FRAGMENT,
     };
 
