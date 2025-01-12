@@ -85,7 +85,7 @@ snError sn_pal_init(snPALInitParams *params) {
 
     // set up memory allocators
     g_pal_malloc = params->core_allocator;
-    ap_pal_gfxSetMemoryAllocator(params->gfx_allocator);
+    sn_gfx_setMemoryAllocator(params->gfx_allocator);
 
     return SN_OK;
 }

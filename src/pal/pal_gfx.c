@@ -54,7 +54,7 @@
 static snMemoryAllocator *g_gfx_malloc = NULL;
 
 // ---------------------------------------------------------
-void ap_pal_gfxSetMemoryAllocator(snMemoryAllocator *allocator) {
+void sn_gfx_setMemoryAllocator(snMemoryAllocator *allocator) {
     g_gfx_malloc = allocator;
 }
 
