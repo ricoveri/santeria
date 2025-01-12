@@ -1,6 +1,6 @@
 # CMakeLists.txt
 # ~~~
-# libaperture: examples
+# examples
 
 set(examples
 
@@ -21,7 +21,7 @@ set(examples
     gl_triangle
 )
 
-# This function creates an example executable for the Aperture project.
+# This function creates an example executable for the Santeria project.
 #
 # Parameters:
 # exampleName        - The name of the example (not used in the function).
@@ -38,7 +38,7 @@ function(S_EX_CreateExample exampleName exampleExeName exampleSourceFile)
     # 3. Sets the compiler flags for the executable target.
     S_CC_SetFlags(${exampleExeName})
 
-    # 4. Links the target with the Aperture library.
+    # 4. Links the target with the Santeria library.
     target_link_libraries(${exampleExeName} ${S_LIB})
 endfunction()
 

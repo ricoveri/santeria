@@ -16,7 +16,7 @@ set(benchmarkCases
 # benchmarkCaseExeName     - The name of the executable to be created for the benchmark case.
 # benchmarkCaseSourceFile  - The source file for the benchmark case.
 #
-function(Aperture_CreateBenchmark benchmarkCaseName benchmarkCaseExeName benchmarkCaseSourceFile)
+function(Santeria_CreateBenchmark benchmarkCaseName benchmarkCaseExeName benchmarkCaseSourceFile)
     # 1. Adds an executable target with the specified executable name and source file.
     add_executable(${benchmarkCaseExeName} ${benchmarkCaseSourceFile} benchmark.c)
 
@@ -34,5 +34,5 @@ endfunction()
 foreach(benchmarkCaseName IN LISTS benchmarkCases)
     set(benchmarkCaseExeName "b_${benchmarkCaseName}")
     set(benchmarkCaseSourceFile "b_${benchmarkCaseName}.c")
-    Aperture_CreateBenchmark(${benchmarkCaseName} ${benchmarkCaseExeName} ${benchmarkCaseSourceFile})
+    Santeria_CreateBenchmark(${benchmarkCaseName} ${benchmarkCaseExeName} ${benchmarkCaseSourceFile})
 endforeach()
