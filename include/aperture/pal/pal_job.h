@@ -39,7 +39,7 @@ struct snJobContext;
 struct snJob;
 
 /**
- * @typedef apJobFunc
+ * @typedef snJobFunc
  * @brief A function pointer type for job functions.
  *
  * This type defines a function pointer for job functions that take a pointer
@@ -47,24 +47,24 @@ struct snJob;
  *
  * @param snJobContext* A pointer to the job context structure.
  */
-typedef void (*apJobFunc)(struct snJobContext *);
+typedef void (*snJobFunc)(struct snJobContext *);
 
 /**
- * @typedef apJobID
+ * @typedef snJobID
  * @brief A type definition for job identifiers.
  *
  * This type is used to represent job IDs within the aperture system.
  * It is defined as an unsigned 16-bit integer (snUInt16).
  */
-typedef snUInt16 apJobID;
+typedef snUInt16 snJobID;
 
 /**
  * @brief Structure representing a job
  */
 typedef struct snJob {
-    apJobID id;                      // job id
+    snJobID id;                      // job id
     char name[SN_JOB_NAME_MAX_LEN];  // job name
-    apJobFunc func;                  // job function
+    snJobFunc func;                  // job function
     void *data;                      // data to be passed to the job function
 } snJob;
 
@@ -74,9 +74,9 @@ typedef struct snJob {
  * that the job function will use.
  */
 typedef struct snJobContext {
-    apJobID job_id;  // job id
+    snJobID job_id;  // job id
     char *job_name;  // job name
-    void *data;      // data to be passed to the job function (see: apJobFunc)
+    void *data;      // data to be passed to the job function (see: snJobFunc)
 } snJobContext;
 
 /**
@@ -84,8 +84,8 @@ typedef struct snJobContext {
  * @brief Structure to hold parameters for job scheduling.
  */
 typedef struct apJobScheduleParams {
-    apJobFunc func;  // job function
-    apJobID id;      // job id
+    snJobFunc func;  // job function
+    snJobID id;      // job id
     char *name;      // job name
     void *data;      // data to be passed to the job function
 } apJobScheduleParams;
