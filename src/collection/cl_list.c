@@ -259,7 +259,7 @@ snError ap_cl_listGet(snList* list, snUInt16 index, void** item) {
 }
 
 // ---------------------------------------------------------
-snUInt16 ap_cl_listGetSize(snList* list) {
+snUInt16 sn_cl_listGetSize(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 

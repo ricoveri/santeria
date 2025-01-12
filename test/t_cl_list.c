@@ -34,7 +34,7 @@ void test_cl_list(void) {
     snError err = sn_cl_listNew(&list, g_malloc);
     TEST_ASSERT_EQUAL(SN_OK, err);
     TEST_ASSERT_NOT_NULL(list);
-    TEST_ASSERT_EQUAL(0, ap_cl_listGetSize(list));
+    TEST_ASSERT_EQUAL(0, sn_cl_listGetSize(list));
     TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
     sn_cl_listDestroy(list);
 }
@@ -48,7 +48,7 @@ void test_cl_crud_operations(void) {
     // insert an item
     int item = 42;
     err = sn_cl_listInsert(list, &item);
-    TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
+    TEST_ASSERT_EQUAL(1, sn_cl_listGetSize(list));
 
     // test get item
     int* result = NULL;
@@ -69,7 +69,7 @@ void test_cl_crud_operations(void) {
     // remove an item
     err = sn_cl_listRemove(list, &item);
     TEST_ASSERT_EQUAL(SN_OK, err);
-    TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
+    TEST_ASSERT_EQUAL(1, sn_cl_listGetSize(list));
 
     // removing an item that does not exist
     err = sn_cl_listRemove(list, &item);

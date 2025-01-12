@@ -101,7 +101,7 @@ snError sn_cl_listRemove(snList* list, void* item);
  * @param list A pointer to the list whose size is to be retrieved.
  * @return The number of elements in the list.
  */
-snUInt16 ap_cl_listGetSize(snList* list);
+snUInt16 sn_cl_listGetSize(snList* list);
 
 /**
  * @brief Checks if the given list is empty.
