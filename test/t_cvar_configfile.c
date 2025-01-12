@@ -33,11 +33,11 @@ void setUp(void) {
 
     // int cvar
     AP_CVAR_REG_INT("test_int", "Test configuration variable 1", 0,
-                    AP_CVAR_NONE);
+                    SN_CVAR_NONE);
 
     // boolean cvar
     AP_CVAR_REG_BOOL("test_bool", "Test configuration variable 2", false,
-                     AP_CVAR_NONE);
+                     SN_CVAR_NONE);
 }
 
 // ---------------------------------------------------------

@@ -54,11 +54,11 @@ void test_cvar_core(void) {
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK,
-                      AP_CVAR_REG_INT("test_int", "test_int", i, AP_CVAR_NONE));
+                      AP_CVAR_REG_INT("test_int", "test_int", i, SN_CVAR_NONE));
     TEST_ASSERT_EQUAL(
-        SN_OK, AP_CVAR_REG_FLT("test_float", "test_float", f, AP_CVAR_NONE));
+        SN_OK, AP_CVAR_REG_FLT("test_float", "test_float", f, SN_CVAR_NONE));
     TEST_ASSERT_EQUAL(
-        SN_OK, AP_CVAR_REG_BOOL("test_bool", "test_bool", b, AP_CVAR_NONE));
+        SN_OK, AP_CVAR_REG_BOOL("test_bool", "test_bool", b, SN_CVAR_NONE));
 
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setInt("test_int", i));
@@ -88,7 +88,7 @@ void test_cvar_string(void) {
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK, AP_CVAR_REG_STR("test_string", "test_string",
-                                             "ap_cvar_register", AP_CVAR_NONE));
+                                             "ap_cvar_register", SN_CVAR_NONE));
 
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setString("test_string", s));

@@ -25,8 +25,8 @@
  * Configuration variables (core functionality)
  */
 
-#ifndef AP_CVAR_CORE_H
-#define AP_CVAR_CORE_H
+#ifndef SN_CVAR_CORE_H
+#define SN_CVAR_CORE_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -35,7 +35,7 @@
 // clang-format on
 
 // cvar flags
-#define AP_CVAR_NONE 0x00      // no flags
+#define SN_CVAR_NONE 0x00      // no flags
 #define AP_CVAR_READONLY 0x01  // read-only cvar
 #define AP_CVAR_ARCHIVE 0x02   // archive cvar (save to config file)
 
@@ -310,4 +310,4 @@ void ap_cvar_setDefaults(void);
  */
 apConfigVariableType ap_cvar_getType(const char *name);
 
-#endif  // AP_CVAR_CORE_H
+#endif  // SN_CVAR_CORE_H
