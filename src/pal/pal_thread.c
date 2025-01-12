@@ -56,15 +56,15 @@ typedef struct snMutex {
  * @typedef apWorkerThread
  * @brief A structure representing a worker thread in the Aperture library.
  */
-typedef struct apWorkerThread {
+typedef struct {
     SDL_Thread *thread;                        // thread implementation
     SDL_ThreadID thread_id;                    // thread id
     snUInt64 id;                               // worker id
     char name[SN_THREAD_WORKER_NAME_MAX_LEN];  // thread name
-} apWorkerThread;
+} snWorkerThread;
 
 // worker pool
-static apWorkerThread *g_worker_pool[SN_THREAD_MAX_WORKERS] = {0};
+static snWorkerThread *g_worker_pool[SN_THREAD_MAX_WORKERS] = {0};
 
 static snUInt8 g_threadpool_num_workers = 0;           // number of workers
 static snMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
@@ -104,7 +104,9 @@ snError sn_thread_mutexNew(snMutex **mutex) {
 // ---------------------------------------------------------
 void sn_thread_mutexFree(snMutex *mutex) {
     // sanity checks
-    if (!mutex || !mutex->mutex || !g_threadpool_malloc) {
+    SN_ASSERT(g_threadpool_malloc != NULL);
+
+    if (!mutex || !mutex->mutex) {
         SN_LOG_DEBUG("thread: mutex is NULL, nothing to free");
         return;
     }
@@ -142,7 +144,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
  * execution. Typically, 0 indicates success, while non-zero values indicate
  * failure.
  */
-static int ap_threadpool_worker_fn(void *data) {
+static int sn_threadpool_worker_fn(void *data) {
     snJob *new_job = NULL;  // new job to be executed
     snJobContext job_ctx;   // context to be passed to the job function
 
@@ -151,8 +153,8 @@ static int ap_threadpool_worker_fn(void *data) {
 
     // get the worker thread itself
     SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
-    apWorkerThread *this_worker =
-        (apWorkerThread *)data;  // workers are self-aware
+    snWorkerThread *this_worker =
+        (snWorkerThread *)data;  // workers are self-aware
     SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
     // worker loop
@@ -185,7 +187,7 @@ static int ap_threadpool_worker_fn(void *data) {
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
+static inline snError sn_threadpool_createWorkerThread(snWorkerThread *worker,
                                                        snUInt8 worker_id) {
     // sanity checks
     SN_ASSERT(worker != NULL);
@@ -196,7 +198,7 @@ static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", worker_id);
     worker->thread =
-        SDL_CreateThread(ap_threadpool_worker_fn, worker->name, (void *)worker);
+        SDL_CreateThread(sn_threadpool_worker_fn, worker->name, (void *)worker);
 
     // check if the thread was created
     if (worker->thread == NULL) {
@@ -211,11 +213,11 @@ static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
     worker->id = worker_id;
 
 #ifdef SANTERIA_PLATFORM_WINDOWS
-#define AP_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%llu): worker thread created"
+#define SN_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%llu): worker thread created"
 #else
-#define AP_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%lu): worker thread created"
+#define SN_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%lu): worker thread created"
 #endif
-    SN_LOG_DEBUG(AP_SDL_THREAD_LOG_FMT, worker->name, worker->thread_id);
+    SN_LOG_DEBUG(SN_SDL_THREAD_LOG_FMT, worker->name, worker->thread_id);
     return SN_OK;  // success
 }
 
@@ -246,10 +248,10 @@ snError sn_threadpool_init(snThreadInitParams *params) {
     SN_LOG_DEBUG("initializing worker thread pool with %d workers",
                  g_threadpool_num_workers);
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
-        apWorkerThread *worker = NULL;
+        snWorkerThread *worker = NULL;
         err = sn_mem_malloc(g_threadpool_malloc, (void **)&worker,
-                            sizeof(apWorkerThread));
-        SN_MEM_ZERO(worker, sizeof(apWorkerThread));
+                            sizeof(snWorkerThread));
+        SN_MEM_ZERO(worker, sizeof(snWorkerThread));
         if (err != SN_OK) {
             return err;
         }
@@ -278,7 +280,7 @@ snError sn_threadpool_start(void) {
     // create the worker threads
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         // get the worker threads to run
-        err = ap_threadpool_createWorkerThread(g_worker_pool[i], i);
+        err = sn_threadpool_createWorkerThread(g_worker_pool[i], i);
         if (err != SN_OK) {
             // set the active flag to false
             g_threadpool_isActive = false;
