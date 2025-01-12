@@ -54,7 +54,7 @@
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_layer_init(snMemoryAllocator* allocator);
+snError sn_vk_layer_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan layer submodule.
@@ -62,7 +62,7 @@ snError ap_vk_layer_init(snMemoryAllocator* allocator);
  * This function logs a debug message indicating that the Vulkan layer submodule
  * is being shut down and resets the memory allocator.
  */
-void ap_vk_layer_shutDown(void);
+void sn_vk_layer_shutDown(void);
 
 /**
  * @brief Retrieves the enabled Vulkan layers.
@@ -78,7 +78,7 @@ void ap_vk_layer_shutDown(void);
  * @return SN_OK on success, or an error code if layers are not
  * available.
  */
-snError ap_vk_layer_getEnabledLayers(const char* const** layers,
+snError sn_vk_layer_getEnabledLayers(const char* const** layers,
                                      snUInt32* layerCount);
 
 #endif  // SN_VK_LAYER_H

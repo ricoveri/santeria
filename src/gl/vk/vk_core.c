@@ -129,7 +129,7 @@ static snError ap_vk_createInstance(VkInstance* instance) {
     const char* const* enabledLayers = NULL;  // layer list
     snUInt32 enabledLayerCount = 0;           // number of layers
     if (SN_VK_ENABLE_VALIDATION_LAYERS) {
-        err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
+        err = sn_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
         if (err != SN_OK) {
             return err;
         }
@@ -275,7 +275,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     sn_vk_ext_shutDown();
 
     // Shutdown Vulkan layer submodule
-    ap_vk_layer_shutDown();
+    sn_vk_layer_shutDown();
 
     // Shutdown window surface submodule
     ap_vk_wsurf_shutDown(g_vk_instance);
@@ -298,7 +298,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
 
     // Initialize Vulkan layer submodule
-    snError err = ap_vk_layer_init(params->layer_allocator);
+    snError err = sn_vk_layer_init(params->layer_allocator);
     if (err != SN_OK) {
         return err;
     }

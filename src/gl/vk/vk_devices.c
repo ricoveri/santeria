@@ -738,7 +738,7 @@ snError sn_vk_dev_createLogicalDevice(void) {
         // enable validation layers
         snUInt32 layerCount = 0;
         const char* const* layers = NULL;
-        ap_vk_layer_getEnabledLayers(&layers, &layerCount);
+        sn_vk_layer_getEnabledLayers(&layers, &layerCount);
         createInfo.enabledLayerCount = layerCount;
         createInfo.ppEnabledLayerNames = layers;
     } else {
