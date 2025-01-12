@@ -1,6 +1,6 @@
 
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied

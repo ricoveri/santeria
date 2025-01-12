@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -40,7 +40,7 @@
 
 #define AP_FE_HELP_MSG                                      \
     "--------------------------------------------------\n"  \
-    "Aperture - A simple game engine in C\n"                \
+    "Santeria - A game engine in C\n"                       \
     "Usage: aperture [options]\n"                           \
     "Options:\n"                                            \
     "  -h, --help  Display this help message\n"             \
