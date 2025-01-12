@@ -68,7 +68,7 @@ static snMemoryAllocator *g_malloc_threadpool =
  * @return snError Returns an error code indicating the success or failure of
  * the initialization.
  */
-static snError ap_fe_initMemory() {
+static snError sn_fe_initMemory() {
     snError err = SN_OK;
 
     // Initialize the root memory allocator
@@ -118,7 +118,7 @@ static snError ap_fe_initMemory() {
  * shutdown process to ensure that all memory is properly freed and
  * no memory leaks occur.
  */
-static void ap_fe_shutDownMemory(void) {
+static void sn_fe_shutDownMemory(void) {
     // Shutdown the thread pool memory allocator
     sn_mem_allocatorDestroy(g_malloc_threadpool);
 
@@ -150,7 +150,7 @@ static void ap_fe_shutDownMemory(void) {
  * @return An error code of type snError indicating the success or failure of
  * the initialization.
  */
-static snError ap_fe_init(int argc, char *argv[]) {
+static snError sn_fe_init(int argc, char *argv[]) {
     snError err = SN_OK;
 
     // FIXME: init renderer
@@ -165,7 +165,7 @@ static snError ap_fe_init(int argc, char *argv[]) {
 
     // Initialize memory allocators
     SN_LOG_DEBUG("Initializing memory allocators...");
-    err = ap_fe_initMemory();
+    err = sn_fe_initMemory();
     if (err != SN_OK) {
         return err;
     }
@@ -213,7 +213,7 @@ static snError ap_fe_init(int argc, char *argv[]) {
  * @return snError Returns an error code indicating the success or failure of
  * the job start operation.
  */
-static snError ap_fe_jobStart() {
+static snError sn_fe_jobStart() {
     snError err = SN_OK;
 
     // schedule jobs
@@ -236,11 +236,11 @@ static snError ap_fe_jobStart() {
  *
  * @return snError Returns SN_OK on success.
  */
-static snError ap_fe_run() {
+static snError sn_fe_run() {
     snError err = SN_OK;
 
     // start job system
-    err = ap_fe_jobStart();
+    err = sn_fe_jobStart();
     if (err != SN_OK) {
         return err;
     }
@@ -270,7 +270,7 @@ static snError ap_fe_run() {
  * for the frontend of the application. It should be called when the
  * frontend is no longer needed or before the application exits.
  */
-static void ap_fe_shutDown() {
+static void sn_fe_shutDown() {
     SN_LOG_WARN("Shutting down...");
 
     // shutdown job system
@@ -287,13 +287,13 @@ static void ap_fe_shutDown() {
 
     // shutdown memory allocators
     SN_LOG_INFO("Shutting down memory allocators...");
-    ap_fe_shutDownMemory();
+    sn_fe_shutDownMemory();
 }
 
 /**
  * @brief Displays the help message for the frontend.
  */
-static void ap_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
+static void sn_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
 
 // ---------------------------------------------------------
 snError sn_fe_main(int argc, char *argv[]) {
@@ -305,18 +305,18 @@ snError sn_fe_main(int argc, char *argv[]) {
         return SN_ERR_FE_INVALID_ARGV;
     }
 
-    err = ap_fe_init(argc, argv);  // initialize the engine
+    err = sn_fe_init(argc, argv);  // initialize the engine
 
     if (err == SN_OK) {
-        err = ap_fe_run();  // run
+        err = sn_fe_run();  // run
     }
 
-    ap_fe_shutDown();  // shutdown
+    sn_fe_shutDown();  // shutdown
 
     // log any errors
     if (err != SN_OK) {
         if (err == SN_ERR_CVAR_HELP_REQUESTED) {
-            ap_fe_help();  // display help
+            sn_fe_help();  // display help
         } else {
             SN_LOG_ERROR("ERROR: %s", sn_err_getLastError());
         }
