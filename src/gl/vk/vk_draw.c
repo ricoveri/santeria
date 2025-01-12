@@ -590,7 +590,7 @@ snError ap_vk_draw_init(void) {
     sn_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeEventCallback);
 
     // Set up the window minimize/restore callback
-    ap_pal_setWindowMinimizeEventCallback(
+    sn_pal_setWindowMinimizeEventCallback(
         ap_vk_draw_windowMinimizeEventCallback);
 
     return SN_OK;

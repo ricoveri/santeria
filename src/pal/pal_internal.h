@@ -88,5 +88,5 @@ void sn_pal_setWindowResizeEventCallback(void (*callback)(void));
  * @param callback A pointer to a function that takes a single parameter of type
  * snBool indicating whether the window is minimized (true) or not (false).
  */
-void ap_pal_setWindowMinimizeEventCallback(void (*callback)(snBool minimized));
+void sn_pal_setWindowMinimizeEventCallback(void (*callback)(snBool minimized));
 #endif  // AP_PALINTERNAL_H

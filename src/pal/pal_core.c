@@ -56,7 +56,7 @@ void sn_pal_setWindowResizeEventCallback(void (*callback)(void)) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_setWindowMinimizeEventCallback(void (*callback)(snBool)) {
+void sn_pal_setWindowMinimizeEventCallback(void (*callback)(snBool)) {
     g_pal_window_minimize_callback = callback;
 }
 
