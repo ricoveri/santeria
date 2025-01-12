@@ -130,7 +130,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
 
     // get shader compilation time in milliseconds
 #ifdef SN_CONFIG_DEBUG
-    apFloat32 comptime_delta_ms =
+    snFloat32 comptime_delta_ms =
         (ap_time_getTicksNS() - comptime_start) / 1000000.0F;
 #endif
 

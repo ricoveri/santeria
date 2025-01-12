@@ -37,12 +37,12 @@
  * @brief A structure representing a 2D vector with floating-point components.
  *
  * This structure is used to represent a 2-dimensional vector with
- * components of type apFloat32.
+ * components of type snFloat32.
  *
  */
 typedef struct {
-    apFloat32 x;
-    apFloat32 y;
+    snFloat32 x;
+    snFloat32 y;
 } apVector2f;
 
 /**

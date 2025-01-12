@@ -42,7 +42,7 @@ typedef uint32_t snUInt32;
 typedef uint64_t snUInt64;
 
 // Floating point types
-typedef float apFloat32;
+typedef float snFloat32;
 typedef double apFloat64;
 typedef long double apFloat128;
 
