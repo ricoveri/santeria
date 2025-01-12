@@ -123,7 +123,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     // query the swapchain support details
     // -----------------------------------
     snVkSwapChainSupportDetails* details = NULL;
-    snError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
+    snError err = sn_vk_swap_querySwapChainSupport(&details, device, surface);
     if (err != SN_OK) {
         SN_LOG_ERROR("vk: failed to query swapchain support details: %s",
                      sn_err_getLastError());

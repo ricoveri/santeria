@@ -144,7 +144,7 @@ void sn_vk_swap_destroySwapChainSupportDetails(
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
+snError sn_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface);
 
@@ -159,7 +159,7 @@ snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
  * @return Returns an error code of type snError indicating the success or
  * failure of the swap chain creation.
  */
-snError ap_vk_swap_createSwapChain(snVkCreateSwapChainParams* params);
+snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params);
 
 /**
  * @brief Creates image views for the Vulkan swapchain.

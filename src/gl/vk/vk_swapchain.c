@@ -81,7 +81,7 @@ void sn_vk_swap_destroySwapChainSupportDetails(
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
+snError sn_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface) {
     SN_ASSERT(g_vk_swap_init);
@@ -335,7 +335,7 @@ snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
 
     // recreate swap chain
     // -------------------
-    err = ap_vk_swap_createSwapChain(&(snVkCreateSwapChainParams){
+    err = sn_vk_swap_createSwapChain(&(snVkCreateSwapChainParams){
         .ctx = params->ctx,
         .physicalDevice = params->physicalDevice,
         .logicalDevice = params->device,
@@ -375,7 +375,7 @@ snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
+snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
@@ -385,7 +385,7 @@ snError ap_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
 
     // query the swapchain support details
     snVkSwapChainSupportDetails* details = NULL;
-    snError err = ap_vk_swap_querySwapChainSupport(
+    snError err = sn_vk_swap_querySwapChainSupport(
         &details, params->physicalDevice, params->surface);
     if (err != SN_OK) {
         return err;
