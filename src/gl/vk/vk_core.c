@@ -142,7 +142,7 @@ static snError ap_vk_createInstance(VkInstance* instance) {
     // system, which we will get from PAL.
     snUInt32 enabledExtensionCount = 0;
     const char* const* enabledExtensionNames = NULL;
-    err = ap_vk_ext_getEnabledExtensions(&enabledExtensionNames,
+    err = sn_vk_ext_getEnabledExtensions(&enabledExtensionNames,
                                          &enabledExtensionCount);
     if (err != SN_OK) {
         return err;
@@ -272,7 +272,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     sn_vk_dev_shutDown();
 
     // Shutdown Vulkan extension submodule
-    ap_vk_ext_shutDown();
+    sn_vk_ext_shutDown();
 
     // Shutdown Vulkan layer submodule
     ap_vk_layer_shutDown();
@@ -304,7 +304,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     }
 
     // Initialize Vulkan extension submodule
-    err = ap_vk_ext_init(params->ext_allocator);
+    err = sn_vk_ext_init(params->ext_allocator);
     if (err != SN_OK) {
         return err;
     }

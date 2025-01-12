@@ -28,8 +28,8 @@
  * - A list of all enabled Vulkan extensions
  */
 
-#ifndef AP_VK_EXT_H
-#define AP_VK_EXT_H
+#ifndef SN_VK_EXT_H
+#define SN_VK_EXT_H
 
 // clang-format off
 #include "santeria/prereqs.h"
@@ -47,7 +47,7 @@
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_ext_init(snMemoryAllocator* allocator);
+snError sn_vk_ext_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan extension submodule.
@@ -55,7 +55,7 @@ snError ap_vk_ext_init(snMemoryAllocator* allocator);
  * This function logs a debug message indicating that the Vulkan extension
  * submodule is being shut down and resets the memory allocator.
  */
-void ap_vk_ext_shutDown(void);
+void sn_vk_ext_shutDown(void);
 
 /**
  * @brief Retrieves the required Vulkan instance extensions.
@@ -74,7 +74,7 @@ void ap_vk_ext_shutDown(void);
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_ext_getEnabledExtensions(
+snError sn_vk_ext_getEnabledExtensions(
     const char* const** enabledExtensionNames, snUInt32* enabledExtensionCount);
 
-#endif  // AP_VK_EXT_H
+#endif  // SN_VK_EXT_H

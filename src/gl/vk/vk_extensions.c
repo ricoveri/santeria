@@ -40,7 +40,7 @@ static snBool g_vk_ext_init = false;  // Vulkan extension initialization flag
 static char** g_vk_ext_enabledExtensions = NULL;  // enabled extensions
 
 // ---------------------------------------------------------
-snError ap_vk_ext_init(snMemoryAllocator* allocator) {
+snError sn_vk_ext_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
     SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 
@@ -54,7 +54,7 @@ snError ap_vk_ext_init(snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_ext_shutDown(void) {
+void sn_vk_ext_shutDown(void) {
     // Shutdown Vulkan extension submodule
     SN_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
 
@@ -167,7 +167,7 @@ static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 }
 
 // ---------------------------------------------------------
-snError ap_vk_ext_getEnabledExtensions(
+snError sn_vk_ext_getEnabledExtensions(
     const char* const** enabledExtensionNames,
     snUInt32* enabledExtensionCount) {
     SN_ASSERT(g_vk_ext_init);
