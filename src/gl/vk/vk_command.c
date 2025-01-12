@@ -37,7 +37,7 @@ static snBool g_vk_command_init = false;  // submodule initialized flag
 static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 
 // ---------------------------------------------------------
-snError ap_vk_command_init(snMemoryAllocator* allocator) {
+snError sn_vk_command_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan command buffer submodule
     SN_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
 

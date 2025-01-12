@@ -28,8 +28,8 @@
  * - A Vulkan command pool
  */
 
-#ifndef AP_VK_COMMAND_H
-#define AP_VK_COMMAND_H
+#ifndef SN_VK_COMMAND_H
+#define SN_VK_COMMAND_H
 
 #include <vulkan/vulkan.h>
 
@@ -49,7 +49,7 @@
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_command_init(snMemoryAllocator* allocator);
+snError sn_vk_command_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan command buffer submodule.
@@ -85,4 +85,4 @@ snError ap_vk_command_createCommandPool(VkDevice device,
  */
 VkCommandPool ap_vk_command_getCommandPool(void);
 
-#endif  // !AP_VK_COMMAND_H
+#endif  // !SN_VK_COMMAND_H

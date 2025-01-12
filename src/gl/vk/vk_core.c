@@ -334,7 +334,7 @@ static snError ap_vk_subsys_bootstrap(apVkInitParams* params) {
     }
 
     // Initialize Vulkan command submodule
-    err = ap_vk_command_init(params->command_allocator);
+    err = sn_vk_command_init(params->command_allocator);
     if (err != SN_OK) {
         return err;
     }
