@@ -39,10 +39,10 @@ function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     # 1. Adds an executable target with the specified executable name and source file.
     add_executable(${testCaseExeName} ${testCaseSourceFile} unity/unity.c)
 
-    # For test executables, define the AP_TEST preprocessor macro.
+    # For test executables, define the SN_TEST preprocessor macro.
     # This is used to conditionally include test-specific code in the library.
     # et al. to be included in the library.
-    add_compile_definitions(AP_TEST)
+    add_compile_definitions(SN_TEST)
 
     # 2. Links the executable target with the APERTURE_LIB_NAME library.
     target_link_libraries(${testCaseExeName} ${APERTURE_LIB})

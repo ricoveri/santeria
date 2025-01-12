@@ -44,7 +44,7 @@
 
 // Logging level
 // --------------------
-#ifdef AP_TEST
+#ifdef SN_TEST
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
 #elif defined SN_CONFIG_DEBUG
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
