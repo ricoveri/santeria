@@ -122,7 +122,7 @@ snError sn_job_init(snJobInitParams *params);
  *
  * @return snBool True if the job system was initialized, false otherwise.
  */
-snBool ap_job_wasInit(void);
+snBool sn_job_wasInit(void);
 
 /**
  * @brief Schedules a job with the given parameters.
@@ -132,7 +132,7 @@ snBool ap_job_wasInit(void);
  *
  * @return An snError code indicating the success or failure of the operation.
  */
-snError ap_job_schedule(snJobScheduleParams *params);
+snError sn_job_schedule(snJobScheduleParams *params);
 
 /**
  * @brief Destroys the specified job.

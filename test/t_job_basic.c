@@ -64,8 +64,8 @@ void f_job2(snJobContext *ctx) {
 //     sn_job_init(2);
 
 //     // schedule two jobs
-//     ap_job_schedule(&f_job1, "should I fail?");
-//     ap_job_schedule(&f_job2, "I hope not!");
+//     sn_job_schedule(&f_job1, "should I fail?");
+//     sn_job_schedule(&f_job2, "I hope not!");
 
 //     // wait for all jobs to finish and shut down the job system
 //     // this one will wait for all worker threads to finish

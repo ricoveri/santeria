@@ -218,7 +218,7 @@ static snError ap_fe_jobStart() {
 
     // schedule jobs
     // FIXME: implement me
-    // err = ap_job_schedule(...);
+    // err = sn_job_schedule(...);
     // at the time of writing, there are no job
     // implementations to schedule
 

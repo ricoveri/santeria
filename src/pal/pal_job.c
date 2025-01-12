@@ -127,7 +127,7 @@ void ap_job_destroy(snJob *job) {
 }
 
 // ---------------------------------------------------------
-snBool ap_job_wasInit(void) { return g_job_init; }
+snBool sn_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
 static void ap_job_purgeJobQueue(void) {
@@ -179,7 +179,7 @@ void ap_job_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_job_schedule(snJobScheduleParams *params) {
+snError sn_job_schedule(snJobScheduleParams *params) {
     snError err;  // error code
     snJob *job;   // job
 
