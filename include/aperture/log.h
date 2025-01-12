@@ -24,8 +24,8 @@
  * Logging
  */
 
-#ifndef AP_LOG_H
-#define AP_LOG_H
+#ifndef SN_LOG_H
+#define SN_LOG_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -128,4 +128,4 @@ the first argument (fmt) is a format string and the second argument is the start
 of the variable arguments, similar to printf. Security: This helps catch format
 string issues at compile time, reducing the risk of format string
 vulnerabilities.*/
-#endif  // AP_LOG_H
+#endif  // SN_LOG_H
