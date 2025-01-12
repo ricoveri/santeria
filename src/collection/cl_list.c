@@ -275,7 +275,7 @@ snBool sn_cl_listIsEmpty(snList* list) {
 }
 
 // ---------------------------------------------------------
-snListIterator* ap_cl_listIterBegin(snList* list) {
+snListIterator* sn_cl_listIterBegin(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 

@@ -131,7 +131,7 @@ snError sn_cl_listGet(snList* list, snUInt16 index, void** item);
  * @param list A pointer to the list for which the iterator is to be created.
  * @return A pointer to an iterator positioned at the first element of the list.
  */
-snListIterator* ap_cl_listIterBegin(snList* list);
+snListIterator* sn_cl_listIterBegin(snList* list);
 
 /**
  * @brief Advances the list iterator to the next element in the list.

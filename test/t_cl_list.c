@@ -97,7 +97,7 @@ void test_cl_list_iterations(void) {
 
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;
-    for (snListIterator* iter = ap_cl_listIterBegin(list);
+    for (snListIterator* iter = sn_cl_listIterBegin(list);
          !ap_cl_listIterEnd(iter); ap_cl_listIterNext(iter)) {
         int* result = ap_cl_listIterGet(iter);
         TEST_ASSERT_EQUAL(items[i], *result);
