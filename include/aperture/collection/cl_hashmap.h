@@ -62,7 +62,7 @@ typedef struct snHashMapIterator snHashMapIterator;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_hmapNew(snHashMap** hmap, size_t size,
+snError sn_cl_hmapNew(snHashMap** hmap, size_t size,
                       snMemoryAllocator* allocator);
 
 /**
@@ -74,7 +74,7 @@ snError ap_cl_hmapNew(snHashMap** hmap, size_t size,
  *
  * @param hmap A pointer to the hash map to be destroyed.
  */
-void ap_cl_hmapDestroy(snHashMap* hmap);
+void sn_cl_hmapDestroy(snHashMap* hmap);
 
 /**
  * @brief Inserts/updates a key-value pair into the hash map.

@@ -19,19 +19,19 @@ snHashMap *g_hmap;
 void setUp(void) {
     // This is run before EACH test
     sn_mem_allocatorNew(&g_malloc, SN_MALLOC_TYPE_STDC);
-    ap_cl_hmapNew(&g_hmap, HMAP_SIZE, g_malloc);
+    sn_cl_hmapNew(&g_hmap, HMAP_SIZE, g_malloc);
 }
 
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_cl_hmapDestroy(g_hmap);
+    sn_cl_hmapDestroy(g_hmap);
     sn_mem_allocatorDestroy(g_malloc);
 }
 
 // ---------------------------------------------------------
 void test_cl_hashmap(void) {
-    // test ap_cl_hmapNew and ap_cl_hmapGetSize
+    // test sn_cl_hmapNew and ap_cl_hmapGetSize
     TEST_ASSERT_EQUAL(HMAP_SIZE, ap_cl_hmapGetSize(g_hmap));
 
     // test ap_cl_hmapInsert

@@ -112,7 +112,7 @@ static XXH64_hash_t ap_cl_hmapHash(const char* key) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_hmapNew(snHashMap** hmap, size_t size,
+snError sn_cl_hmapNew(snHashMap** hmap, size_t size,
                       snMemoryAllocator* allocator) {
     snHashMap* new_hmap;
     snError err;
@@ -157,7 +157,7 @@ snError ap_cl_hmapNew(snHashMap** hmap, size_t size,
 }
 
 // ---------------------------------------------------------
-void ap_cl_hmapDestroy(snHashMap* hmap) {
+void sn_cl_hmapDestroy(snHashMap* hmap) {
     SN_ASSERT(hmap != NULL);
 
     // free each node in the hash map

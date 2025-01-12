@@ -93,7 +93,7 @@ snError sn_cvar_init(snConfigInitParams *params) {
     }
 
     // create hashmap
-    err = ap_cl_hmapNew(&g_cvar_map, SN_CVAR_MAP_SIZE, params->mem_allocator);
+    err = sn_cl_hmapNew(&g_cvar_map, SN_CVAR_MAP_SIZE, params->mem_allocator);
     if (err != SN_OK) {
         return err;
     }
@@ -155,7 +155,7 @@ static inline void ap_cvar_purge(void) {
 void sn_cvar_shutDown(void) {
     if (g_cvar_map) {
         ap_cvar_purge();                // purge all cvars
-        ap_cl_hmapDestroy(g_cvar_map);  // destroy the hashmap
+        sn_cl_hmapDestroy(g_cvar_map);  // destroy the hashmap
     }
 
     // reset global variables
