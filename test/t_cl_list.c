@@ -47,7 +47,7 @@ void test_cl_crud_operations(void) {
 
     // insert an item
     int item = 42;
-    err = ap_cl_listInsert(list, &item);
+    err = sn_cl_listInsert(list, &item);
     TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
 
     // test get item
@@ -62,21 +62,21 @@ void test_cl_crud_operations(void) {
 
     // test setting 2 items and getting the last one
     int item2 = 43;
-    err = ap_cl_listInsert(list, &item2);
+    err = sn_cl_listInsert(list, &item2);
     ap_cl_listGet(list, 1, (void**)&result);
     TEST_ASSERT_EQUAL(item2, *result);
 
     // remove an item
-    err = ap_cl_listRemove(list, &item);
+    err = sn_cl_listRemove(list, &item);
     TEST_ASSERT_EQUAL(SN_OK, err);
     TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
 
     // removing an item that does not exist
-    err = ap_cl_listRemove(list, &item);
+    err = sn_cl_listRemove(list, &item);
     TEST_ASSERT_EQUAL(SN_ERR_CL_LIST_REMOVE, err);
 
     // removing item2 and test list is empty
-    err = ap_cl_listRemove(list, &item2);
+    err = sn_cl_listRemove(list, &item2);
     TEST_ASSERT_EQUAL(SN_OK, err);
 
     // test list is empty
@@ -91,9 +91,9 @@ void test_cl_list_iterations(void) {
 
     // insert some items
     int items[3] = {10, 11, 12};
-    err = ap_cl_listInsert(list, &items[0]);
-    err = ap_cl_listInsert(list, &items[1]);
-    err = ap_cl_listInsert(list, &items[2]);
+    err = sn_cl_listInsert(list, &items[0]);
+    err = sn_cl_listInsert(list, &items[1]);
+    err = sn_cl_listInsert(list, &items[2]);
 
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;

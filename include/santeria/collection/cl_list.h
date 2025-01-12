@@ -78,7 +78,7 @@ void sn_cl_listDestroy(snList* list);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_listInsert(snList* list, void* item);
+snError sn_cl_listInsert(snList* list, void* item);
 
 /**
  * @brief Removes an item from the list.
@@ -90,7 +90,7 @@ snError ap_cl_listInsert(snList* list, void* item);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_cl_listRemove(snList* list, void* item);
+snError sn_cl_listRemove(snList* list, void* item);
 
 /**
  * @brief Retrieves the size of the given list.
