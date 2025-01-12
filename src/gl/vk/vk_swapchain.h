@@ -32,8 +32,8 @@
  * - A Vulkan swap chain extent
  */
 
-#ifndef AP_VK_SWAP_H
-#define AP_VK_SWAP_H
+#ifndef SN_VK_SWAP_H
+#define SN_VK_SWAP_H
 
 #include <vulkan/vulkan.h>
 
@@ -49,10 +49,10 @@
  * for a Vulkan pipeline, including the logical device, swap chain image views,
  * the number of swap chain images, and the swap chain extent.
  */
-typedef struct apVkSwapChainCreateFramebuffersParams {
+typedef struct snVkSwapChainCreateFramebuffersParams {
     VkDevice device;          // Vulkan logical device
     VkRenderPass renderPass;  // Vulkan render pass
-} apVkSwapChainCreateFramebuffersParams;
+} snVkSwapChainCreateFramebuffersParams;
 
 /**
  * @struct apVkSwapChainSupportDetails
@@ -253,7 +253,7 @@ VkFramebuffer* ap_vk_swap_getFramebuffers(void);
  *         failure of the framebuffer creation process.
  */
 snError ap_vk_swap_createFramebuffers(
-    apVkSwapChainCreateFramebuffersParams* params);
+    snVkSwapChainCreateFramebuffersParams* params);
 
 /**
  * @brief Recreates the Vulkan swap chain with the specified parameters.
@@ -270,4 +270,4 @@ snError ap_vk_swap_createFramebuffers(
  */
 snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
 
-#endif  // !AP_VK_SWAP_H
+#endif  // !SN_VK_SWAP_H

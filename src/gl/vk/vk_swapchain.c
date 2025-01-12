@@ -361,7 +361,7 @@ snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
     // recreate framebuffers
     // ---------------------
     err =
-        ap_vk_swap_createFramebuffers(&(apVkSwapChainCreateFramebuffersParams){
+        ap_vk_swap_createFramebuffers(&(snVkSwapChainCreateFramebuffersParams){
             .device = params->device,
             .renderPass = params->renderPass,
         });
@@ -653,7 +653,7 @@ VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
 
 // ---------------------------------------------------------
 snError ap_vk_swap_createFramebuffers(
-    apVkSwapChainCreateFramebuffersParams* params) {
+    snVkSwapChainCreateFramebuffersParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
