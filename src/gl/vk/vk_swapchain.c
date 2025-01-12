@@ -73,7 +73,7 @@ static struct {
 } g_vk_swapChainInfo = {0};
 
 // ---------------------------------------------------------
-void ap_vk_swap_destroySwapChainSupportDetails(
+void sn_vk_swap_destroySwapChainSupportDetails(
     snVkSwapChainSupportDetails* details) {
     SN_MEM_FREE(g_vk_swap_allocator, details->formats);
     SN_MEM_FREE(g_vk_swap_allocator, details->presentModes);
@@ -112,7 +112,7 @@ snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
             sn_mem_malloc(g_vk_swap_allocator, (void**)&(*details)->formats,
                           (*details)->formatCount * sizeof(VkSurfaceFormatKHR));
         if (err != SN_OK) {
-            ap_vk_swap_destroySwapChainSupportDetails(*details);
+            sn_vk_swap_destroySwapChainSupportDetails(*details);
             return err;
         }
         vkGetPhysicalDeviceSurfaceFormatsKHR(
@@ -133,7 +133,7 @@ snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
             g_vk_swap_allocator, (void**)&(*details)->presentModes,
             (*details)->presentModeCount * sizeof(VkPresentModeKHR));
         if (err != SN_OK) {
-            ap_vk_swap_destroySwapChainSupportDetails(*details);
+            sn_vk_swap_destroySwapChainSupportDetails(*details);
             return err;
         }
         vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface,
@@ -495,13 +495,13 @@ snError ap_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
     if (vkCreateSwapchainKHR(params->logicalDevice, &createInfo, NULL,
                              &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
         SN_LOG_ERROR("vk: failed to create swap chain");
-        ap_vk_swap_destroySwapChainSupportDetails(details);
+        sn_vk_swap_destroySwapChainSupportDetails(details);
         SN_RETURN_ERR(SN_ERR_VK_SWAPCHAIN_CREATE,
                       "vk: failed to create swap chain");
     }
 
     // free the swapchain support details
-    ap_vk_swap_destroySwapChainSupportDetails(details);
+    sn_vk_swap_destroySwapChainSupportDetails(details);
 
     // Retrieving the swap chain images
     // --------------------------------

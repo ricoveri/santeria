@@ -129,7 +129,7 @@ void sn_vk_swap_shutDown(VkDevice logicalDevice);
  * @param details Pointer to the snVkSwapChainSupportDetails structure to be
  * destroyed.
  */
-void ap_vk_swap_destroySwapChainSupportDetails(
+void sn_vk_swap_destroySwapChainSupportDetails(
     snVkSwapChainSupportDetails* details);
 
 /**
@@ -138,7 +138,7 @@ void ap_vk_swap_destroySwapChainSupportDetails(
  *
  * @param[out] details Pointer to a pointer that will be set to the swap chain
  * support details. Must be freed using
- * ap_vk_swap_destroySwapChainSupportDetails.
+ * sn_vk_swap_destroySwapChainSupportDetails.
  * @param[in] device The Vulkan physical device to query.
  * @param[in] surface The Vulkan surface to query.
  * @return snError Error code indicating the success or failure of the

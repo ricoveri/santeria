@@ -135,7 +135,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
         details->formatCount != 0 && details->presentModeCount != 0;
 
     // free the swapchain support details
-    ap_vk_swap_destroySwapChainSupportDetails(details);
+    sn_vk_swap_destroySwapChainSupportDetails(details);
 
     return hasSwapChainSupport;
 }
