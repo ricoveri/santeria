@@ -7,7 +7,7 @@
 # -------------------------------------------------------
 
 # Sanitizers (clang)
-if(APERTURE_PLATFORM_LINUX)
+if(SANTERIA_PLATFORM_LINUX)
     option(APERTURE_CLANG_ENABLE_SANITIZER_ADDRESS "Enable AddressSanitizer" OFF)
     option(APERTURE_CLANG_ENABLE_SANITIZER_THREAD "Enable ThreadSanitizer" OFF)
 endif()

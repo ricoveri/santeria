@@ -5,7 +5,7 @@
 set(GENHEADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/glsl_header.py)
 
 # Python executable
-if(APERTURE_PLATFORM_WINDOWS)
+if(SANTERIA_PLATFORM_WINDOWS)
     set(APERTURE_PYTHON "python")
 else()
     set(APERTURE_PYTHON "python3")

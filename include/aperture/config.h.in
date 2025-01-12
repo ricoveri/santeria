@@ -66,8 +66,8 @@
 
 // Platform information
 // --------------------
-#cmakedefine APERTURE_PLATFORM_WINDOWS
-#cmakedefine APERTURE_PLATFORM_LINUX
+#cmakedefine SANTERIA_PLATFORM_WINDOWS
+#cmakedefine SANTERIA_PLATFORM_LINUX
 
 // C standard checks
 // --------------------

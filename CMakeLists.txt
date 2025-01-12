@@ -64,7 +64,7 @@ target_link_libraries(
 # -------------------------------------------------------
 
 # Define the executable target
-if(APERTURE_PLATFORM_WINDOWS)
+if(SANTERIA_PLATFORM_WINDOWS)
     # In a normal world, everything would use the same main.c file
     # but Windows is a bit special
     add_executable(${APERTURE_EXE} WIN32 src/sys/win32/main.c)

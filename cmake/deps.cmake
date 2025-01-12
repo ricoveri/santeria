@@ -26,6 +26,6 @@ list(APPEND APERTURE_DEPS Vulkan::shaderc_combined)
 # stdc++: C++ standard library (required for some platforms)
 # stdc++: this is required at least for libshaderc_combined.a in Linux
 # -------------------------------------------------------
-if(NOT APERTURE_PLATFORM_WINDOWS)
+if(NOT SANTERIA_PLATFORM_WINDOWS)
     list(APPEND APERTURE_DEPS stdc++)
 endif()
