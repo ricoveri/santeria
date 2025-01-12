@@ -66,13 +66,13 @@ void test_cvar_setFromConfigFile(void) {
     TEST_ASSERT_EQUAL_INT(true, test_bool);
 
     // test reading from inexistent file
-    TEST_ASSERT_EQUAL_INT(AP_ERR_CVAR_CONFIG_FILE,
+    TEST_ASSERT_EQUAL_INT(SN_ERR_CVAR_CONFIG_FILE,
                           ap_cvar_setFromConfigFile("files/inexistent.toml"));
 
     // test reading from files/config_invalid.toml
     // which doesn't have the [config] table
     TEST_ASSERT_EQUAL_INT(
-        AP_ERR_CVAR_CONFIG_FILE,
+        SN_ERR_CVAR_CONFIG_FILE,
         ap_cvar_setFromConfigFile("files/config_invalid_table.toml"));
 
     // test reading from a file with an non-registered cvar
@@ -86,9 +86,9 @@ void test_cvar_setFromConfigFile(void) {
         SN_OK, ap_cvar_setFromConfigFile("files/config_invalid_cvar.toml"));
 
     // test reading from an invalid TOML file
-    // it should err with AP_ERR_CVAR_CONFIG_FILE
+    // it should err with SN_ERR_CVAR_CONFIG_FILE
     TEST_ASSERT_EQUAL_INT(
-        AP_ERR_CVAR_CONFIG_FILE,
+        SN_ERR_CVAR_CONFIG_FILE,
         ap_cvar_setFromConfigFile("files/config_invalid_toml.toml"));
 }
 

@@ -496,7 +496,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
                              &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
         AP_LOG_ERROR("vk: failed to create swap chain");
         ap_vk_swap_destroySwapChainSupportDetails(details);
-        SN_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_SWAPCHAIN_CREATE,
                       "vk: failed to create swap chain");
     }
 
@@ -553,7 +553,7 @@ apError ap_vk_swap_createImageViews(VkDevice device) {
         g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.imageViews,
         g_vk_swapChainInfo.imageCount * sizeof(VkImageView));
     if (err != SN_OK) {
-        SN_RETURN_ERR(AP_ERR_VK_IMAGE_VIEW_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_IMAGE_VIEW_CREATE,
                       "vk: failed to allocate memory for image views");
     }
 
@@ -590,7 +590,7 @@ apError ap_vk_swap_createImageViews(VkDevice device) {
         if (vkCreateImageView(device, &createInfo, NULL,
                               &g_vk_swapChainInfo.imageViews[i]) !=
             VK_SUCCESS) {
-            SN_RETURN_ERR(AP_ERR_VK_IMAGE_VIEW_CREATE,
+            SN_RETURN_ERR(SN_ERR_VK_IMAGE_VIEW_CREATE,
                           "vk: failed to create image views");
         }
     }
@@ -688,7 +688,7 @@ apError ap_vk_swap_createFramebuffers(
         if (vkCreateFramebuffer(params->device, &framebufferInfo, NULL,
                                 &g_vk_swapChainInfo.framebuffers[i]) !=
             VK_SUCCESS) {
-            SN_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,
+            SN_RETURN_ERR(SN_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,
                           "vk: failed to create framebuffers");
         }
     }

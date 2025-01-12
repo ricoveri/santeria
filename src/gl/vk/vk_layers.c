@@ -134,7 +134,7 @@ apError ap_vk_layer_getEnabledLayers(const char* const** layers,
     SN_ASSERT(layerCount != NULL);
 
     if (!ap_vk_layer_checkLayerSupport()) {
-        SN_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
+        SN_RETURN_ERR(SN_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
                       "vk: layers requested, but not available!");
     }
 

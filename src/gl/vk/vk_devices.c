@@ -251,7 +251,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
         ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
                       queueFamilyCount * sizeof(VkQueueFamilyProperties));
     if (err != SN_OK) {
-        SN_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+        SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: failed to allocate memory for queue families");
     }
 
@@ -504,7 +504,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
 
     // If no physical devices are found, return an error
     if (!deviceCount) {
-        SN_RETURN_ERR(AP_ERR_VK_NO_PHYSICAL_DEVICES,
+        SN_RETURN_ERR(SN_ERR_VK_NO_PHYSICAL_DEVICES,
                       "no physical devices found with Vulkan support");
     }
 
@@ -537,7 +537,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
 
     // no suitable physical device found
     if (g_vk_dev_pdev == VK_NULL_HANDLE) {
-        SN_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,
+        SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,
                       "no suitable physical device found");
     }
 
@@ -593,7 +593,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
     if (!g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily ||
         !g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily) {
-        SN_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+        SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: no queue family indices found for physical device");
     }
 
@@ -752,7 +752,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
         VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_LOGICAL_DEVICE_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_LOGICAL_DEVICE_CREATE,
                       "vk: failed to create logical device");
     }
 

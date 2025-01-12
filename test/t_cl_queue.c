@@ -9,7 +9,6 @@
 #include "aperture/memory/memory.h"
 #include "test.h"
 
-
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
@@ -35,7 +34,7 @@ void test_cl_queueNew(void) {
     // test creating a queue with a NULL allocator
     ap_mem_allocNew(&nullAllocator, AP_MALLOC_NULL);
     apError err = ap_cl_queueNew(&queue, nullAllocator);
-    TEST_ASSERT_EQUAL(AP_ERR_CL_QUEUE_NEW, err);
+    TEST_ASSERT_EQUAL(SN_ERR_CL_QUEUE_NEW, err);
 }
 
 // ---------------------------------------------------------

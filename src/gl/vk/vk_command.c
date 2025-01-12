@@ -72,7 +72,7 @@ apError ap_vk_command_createCommandPool(VkDevice device,
     // Create the command pool
     if (vkCreateCommandPool(device, &poolInfo, NULL, &g_vk_command_pool) !=
         VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_COMMAND_POOL_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_POOL_CREATE,
                       "vk: failed to create command pool");
     }
 

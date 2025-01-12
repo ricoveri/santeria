@@ -302,7 +302,7 @@ apError ap_fe_main(int argc, char *argv[]) {
     // check for invalid arguments
     if (argc < 1 || !argv) {
         AP_LOG_ERROR("ERROR: No command-line arguments provided.");
-        return AP_ERR_FE_INVALID_ARGV;
+        return SN_ERR_FE_INVALID_ARGV;
     }
 
     err = ap_fe_init(argc, argv);  // initialize the engine
@@ -315,7 +315,7 @@ apError ap_fe_main(int argc, char *argv[]) {
 
     // log any errors
     if (err != SN_OK) {
-        if (err == AP_ERR_CVAR_HELP_REQUESTED) {
+        if (err == SN_ERR_CVAR_HELP_REQUESTED) {
             ap_fe_help();  // display help
         } else {
             AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());

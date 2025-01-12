@@ -111,7 +111,7 @@ apError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
     // check for allocation errors
     if (new_list == NULL) {
         *list = NULL;
-        SN_RETURN_ERR(AP_ERR_CL_LIST_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_LIST_NEW,
                       "CL: Failed to allocate memory for the list");
     }
 
@@ -163,7 +163,7 @@ apError ap_cl_listInsert(apList* list, void* item) {
 
     // check for allocation errors
     if (err != SN_OK) {
-        SN_RETURN_ERR(AP_ERR_CL_LIST_INSERT,
+        SN_RETURN_ERR(SN_ERR_CL_LIST_INSERT,
                       "CL: Failed to allocate memory for the new node");
     }
 
@@ -227,7 +227,7 @@ apError ap_cl_listRemove(apList* list, void* item) {
         current = current->next;
     }
 
-    return AP_ERR_CL_LIST_REMOVE;
+    return SN_ERR_CL_LIST_REMOVE;
 }
 
 // ---------------------------------------------------------
@@ -241,7 +241,7 @@ apError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
     // check if the index is out of bounds
     if (index >= list->size) {
         *item = NULL;
-        return AP_ERR_CL_LIST_GET;
+        return SN_ERR_CL_LIST_GET;
     }
 
     // find the node at the specified index

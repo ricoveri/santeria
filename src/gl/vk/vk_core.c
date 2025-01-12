@@ -216,7 +216,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // Create the Vulkan instance
     VkResult res = vkCreateInstance(&createInfo, NULL, instance);
     if (res != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_INSTANCE_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_INSTANCE_CREATE,
                       "vk: error creating Vulkan instance: %s",
                       string_VkResult(res));
     }

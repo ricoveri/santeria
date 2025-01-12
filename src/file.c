@@ -46,19 +46,19 @@ apError ap_file_read(const char* path, apFileBuffer* buffer,
     FILE* file;
 #ifdef SN_HAS_fopen_s
     if (fopen_s(&file, path, "rb") != 0) {
-        SN_RETURN_ERR(AP_ERR_FILE_OPEN, "failed to open file: %s", path);
+        SN_RETURN_ERR(SN_ERR_FILE_OPEN, "failed to open file: %s", path);
     }
 #else
     file = fopen(path, "rb");
     if (!file) {
-        SN_RETURN_ERR(AP_ERR_FILE_OPEN, "failed to open file: %s", path);
+        SN_RETURN_ERR(SN_ERR_FILE_OPEN, "failed to open file: %s", path);
     }
 #endif
 
     // get the file size
     if (fseek(file, 0, SEEK_END) != 0) {
         (void)fclose(file);
-        SN_RETURN_ERR(AP_ERR_FILE_SEEK,
+        SN_RETURN_ERR(SN_ERR_FILE_SEEK,
                       "failed to seek to the end of the file");
     }
 
@@ -67,7 +67,7 @@ apError ap_file_read(const char* path, apFileBuffer* buffer,
     // seek back to the beginning of the file
     if (fseek(file, 0, SEEK_SET)) {
         (void)fclose(file);
-        SN_RETURN_ERR(AP_ERR_FILE_SEEK,
+        SN_RETURN_ERR(SN_ERR_FILE_SEEK,
                       "failed to seek to the beginning of the file");
     }
 
@@ -75,7 +75,7 @@ apError ap_file_read(const char* path, apFileBuffer* buffer,
     apError err = ap_mem_malloc(allocator, (void**)&(buffer->data), file_size);
     if (err != SN_OK) {
         (void)fclose(file);
-        SN_RETURN_ERR((AP_ERR_FILE_READ), "failed to allocate memory for file");
+        SN_RETURN_ERR((SN_ERR_FILE_READ), "failed to allocate memory for file");
     }
     buffer->size = file_size;  // set the size of the buffer
 
@@ -84,7 +84,7 @@ apError ap_file_read(const char* path, apFileBuffer* buffer,
     if (bytes_read != (size_t)file_size) {
         (void)fclose(file);
         AP_MEM_FREE(allocator, buffer->data);
-        SN_RETURN_ERR(AP_ERR_FILE_READ, "failed to read file");
+        SN_RETURN_ERR(SN_ERR_FILE_READ, "failed to read file");
     }
 
     // close the file

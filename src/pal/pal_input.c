@@ -484,7 +484,7 @@ typedef struct {
  * inserted.
  *
  * @return apError SN_OK on success, or an error code on failure.
- *         - AP_ERR_IN_BIND_ACTION: If the action trigger is unknown or the
+ *         - SN_ERR_IN_BIND_ACTION: If the action trigger is unknown or the
  * input event is already bound to another action.
  */
 static apError ap_input_contextBindingInsert(
@@ -496,7 +496,7 @@ static apError ap_input_contextBindingInsert(
         params->action_type, params->action_trigger);
     if (binding_index < 0) {
         SN_RETURN_ERR(
-            AP_ERR_IN_BIND_ACTION,
+            SN_ERR_IN_BIND_ACTION,
             "PAL: input: failed to bind action ID %d: unknown trigger",
             params->action_id);
     }
@@ -504,7 +504,7 @@ static apError ap_input_contextBindingInsert(
     // check if an action is already bound to this input event
     if (params->context->bindings[binding_index].action_id !=
         AP_IN_ACTION_ID_NOOP) {
-        SN_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
+        SN_RETURN_ERR(SN_ERR_IN_BIND_ACTION,
                       "PAL: input: failed to bind action ID %d: input event "
                       "already bound",
                       params->action_id);
@@ -530,7 +530,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
     if (params->action_id <= AP_IN_ACTION_ID_MIN ||
         params->action_id == AP_IN_ACTION_ID_MAX) {
         SN_RETURN_ERR(
-            AP_ERR_IN_BIND_ACTION,
+            SN_ERR_IN_BIND_ACTION,
             "PAL: input: invalid action ID: %d: action IDs must be specified "
             "between %d and %d",
             params->action_id, AP_IN_ACTION_ID_MIN + 1,
@@ -541,7 +541,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
 
     // Check whether the action ID has already been registered.
     if (context->action_map[params->action_id] != NULL) {
-        SN_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
+        SN_RETURN_ERR(SN_ERR_IN_BIND_ACTION,
                       "PAL: input: action ID %d has already been bound",
                       params->action_id);
     }
@@ -586,7 +586,7 @@ apError ap_input_getActionState(apInputContext *context, apInputActionId action,
 
     // is action even bound?
     if (context->action_map[action] == NULL) {
-        SN_RETURN_ERR(AP_ERR_IN_GET_ACTION_STATUS,
+        SN_RETURN_ERR(SN_ERR_IN_GET_ACTION_STATUS,
                       "PAL: input: action ID %d hasn't been bound to anything",
                       action);
     }

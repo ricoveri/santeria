@@ -50,82 +50,82 @@ typedef enum {
     SN_ERR_PAL_GFX_GET_CTX_SIZE,       // Error getting the context size
     SN_ERR_PAL_THREAD_INIT,            // Error initializing the thread system
     SN_ERR_PAL_THREAD_MUTEX_INIT,      // Error initializing a mutex
-    AP_ERR_IN_BIND_ACTION,             // Error registering an input action
-    AP_ERR_IN_GET_ACTION_STATUS,       // Error getting the status of an input
+    SN_ERR_IN_BIND_ACTION,             // Error registering an input action
+    SN_ERR_IN_GET_ACTION_STATUS,       // Error getting the status of an input
                                        // action
 
     // Memory management errors (see: memory/memory.h)
     // ---------------------------------------------------------
-    AP_ERR_MEM_ALLOC_NEW,  // Error creating a new memory allocator
-    AP_ERR_MEM_NULL,       // Memory allocator could not allocate memory
+    SN_ERR_MEM_ALLOC_NEW,  // Error creating a new memory allocator
+    SN_ERR_MEM_NULL,       // Memory allocator could not allocate memory
 
     // Collection errors (see: collection/collection.h)
     // ---------------------------------------------------------
-    AP_ERR_CL_QUEUE_NEW,      // Error creating a new queue
-    AP_ERR_CL_QUEUE_DESTROY,  // Error destroying a queue
-    AP_ERR_CL_QUEUE_ENQUEUE,  // Error enqueuing an item
-    AP_ERR_CL_QUEUE_DEQUEUE,  // Error dequeuing an item
-    AP_ERR_CL_HMAP_NEW,       // Error creating a new hash map
-    AP_ERR_CL_HMAP_INSERT,    // Error inserting an item into a hash map
-    AP_ERR_CL_HMAP_REMOVE,    // Error removing an item from a hash map
-    AP_ERR_CL_HMAP_GET,       // Error getting an item from a hash map
-    AP_ERR_CL_LIST_NEW,       // Error creating a new list
-    AP_ERR_CL_LIST_INSERT,    // Error inserting an item into a list
-    AP_ERR_CL_LIST_REMOVE,    // Error removing an item from a list
-    AP_ERR_CL_LIST_GET,       // Error getting an item from a list
+    SN_ERR_CL_QUEUE_NEW,      // Error creating a new queue
+    SN_ERR_CL_QUEUE_DESTROY,  // Error destroying a queue
+    SN_ERR_CL_QUEUE_ENQUEUE,  // Error enqueuing an item
+    SN_ERR_CL_QUEUE_DEQUEUE,  // Error dequeuing an item
+    SN_ERR_CL_HMAP_NEW,       // Error creating a new hash map
+    SN_ERR_CL_HMAP_INSERT,    // Error inserting an item into a hash map
+    SN_ERR_CL_HMAP_REMOVE,    // Error removing an item from a hash map
+    SN_ERR_CL_HMAP_GET,       // Error getting an item from a hash map
+    SN_ERR_CL_LIST_NEW,       // Error creating a new list
+    SN_ERR_CL_LIST_INSERT,    // Error inserting an item into a list
+    SN_ERR_CL_LIST_REMOVE,    // Error removing an item from a list
+    SN_ERR_CL_LIST_GET,       // Error getting an item from a list
 
     // Configuration variable errors (see: cvar.h)
     // ---------------------------------------------------------
-    AP_ERR_CVAR_INIT,            // Error initializing configuration variables
-    AP_ERR_CVAR_HELP_REQUESTED,  // Help requested from command line arguments
-    AP_ERR_CVAR_NOT_FOUND,       // Configuration variable not found
-    AP_ERR_CVAR_SET,             // Error setting a configuration variable
-    AP_ERR_CVAR_INTEGRITY,    // Error checking the integrity of a configuration
+    SN_ERR_CVAR_INIT,            // Error initializing configuration variables
+    SN_ERR_CVAR_HELP_REQUESTED,  // Help requested from command line arguments
+    SN_ERR_CVAR_NOT_FOUND,       // Configuration variable not found
+    SN_ERR_CVAR_SET,             // Error setting a configuration variable
+    SN_ERR_CVAR_INTEGRITY,    // Error checking the integrity of a configuration
                               // variable
-    AP_ERR_CVAR_PARSE_ARGS,   // Error parsing configuration arguments
-    AP_ERR_CVAR_CONFIG_FILE,  // Error reading configuration file
-    AP_ERR_CVAR_CONFIG_TOML_VALUE,  // Error reading TOML value
+    SN_ERR_CVAR_PARSE_ARGS,   // Error parsing configuration arguments
+    SN_ERR_CVAR_CONFIG_FILE,  // Error reading configuration file
+    SN_ERR_CVAR_CONFIG_TOML_VALUE,  // Error reading TOML value
 
     // Frontend errors (see: frontend.h)
     // ---------------------------------------------------------
-    AP_ERR_FE_INVALID_ARGV,  // Invalid command-line arguments
+    SN_ERR_FE_INVALID_ARGV,  // Invalid command-line arguments
 
     // File system errors (see: file.h)
     // ---------------------------------------------------------
-    AP_ERR_FILE_OPEN,  // Error opening a file
-    AP_ERR_FILE_SEEK,  // Error seeking in a file
-    AP_ERR_FILE_READ,  // Error reading a file
+    SN_ERR_FILE_OPEN,  // Error opening a file
+    SN_ERR_FILE_SEEK,  // Error seeking in a file
+    SN_ERR_FILE_READ,  // Error reading a file
 
     // Renderer errors (see: gl/gl.h)
     // ---------------------------------------------------------
-    AP_ERR_VK_INSTANCE_CREATE,  // Failed to create a Vulkan instance
-    AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,  // Validation layers requested but
+    SN_ERR_VK_INSTANCE_CREATE,  // Failed to create a Vulkan instance
+    SN_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,  // Validation layers requested but
                                               // not available
-    AP_ERR_VK_DEBUG_MESSENGER,                // Failed to set up debug
+    SN_ERR_VK_DEBUG_MESSENGER,                // Failed to set up debug
                                               // messenger
-    AP_ERR_VK_NO_PHYSICAL_DEVICES,            // No physical devices found
-    AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,    // No suitable physical device
-    AP_ERR_VK_LOGICAL_DEVICE_CREATE,          // Failed to create a logical
+    SN_ERR_VK_NO_PHYSICAL_DEVICES,            // No physical devices found
+    SN_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,    // No suitable physical device
+    SN_ERR_VK_LOGICAL_DEVICE_CREATE,          // Failed to create a logical
                                               // device
-    AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,     // No suitable queue families
-    AP_ERR_VK_SWAPCHAIN_CREATE,               // Failed to create a swap chain
-    AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,  // Failed to create framebuffers
-    AP_ERR_VK_IMAGE_VIEW_CREATE,              // Failed to create image views
-    AP_ERR_VK_SHADER_MODULE_CREATE,        // Failed to create a shader module
-    AP_ERR_VK_SHADER_COMPILE,              // Failed to compile a shader
-    AP_ERR_VK_PIPELINE_LAYOUT_CREATE,      // Failed to create a pipeline layout
-    AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,  // Failed to create a render pass
-    AP_ERR_VK_PIPELINE_CREATE,           // Failed to create a graphics pipeline
-    AP_ERR_VK_COMMAND_POOL_CREATE,       // Failed to create a command pool
-    AP_ERR_VK_COMMAND_BUFFER_CREATE,     // Failed to create a command buffer
-    AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,  // Failed to begin recording a command
+    SN_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,     // No suitable queue families
+    SN_ERR_VK_SWAPCHAIN_CREATE,               // Failed to create a swap chain
+    SN_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,  // Failed to create framebuffers
+    SN_ERR_VK_IMAGE_VIEW_CREATE,              // Failed to create image views
+    SN_ERR_VK_SHADER_MODULE_CREATE,        // Failed to create a shader module
+    SN_ERR_VK_SHADER_COMPILE,              // Failed to compile a shader
+    SN_ERR_VK_PIPELINE_LAYOUT_CREATE,      // Failed to create a pipeline layout
+    SN_ERR_VK_PIPELINE_RENDERPASS_CREATE,  // Failed to create a render pass
+    SN_ERR_VK_PIPELINE_CREATE,           // Failed to create a graphics pipeline
+    SN_ERR_VK_COMMAND_POOL_CREATE,       // Failed to create a command pool
+    SN_ERR_VK_COMMAND_BUFFER_CREATE,     // Failed to create a command buffer
+    SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN,  // Failed to begin recording a command
                                          // buffer
-    AP_ERR_VK_COMMAND_BUFFER_REC_END,    // Failed to end recording a command
+    SN_ERR_VK_COMMAND_BUFFER_REC_END,    // Failed to end recording a command
                                          // buffer
-    AP_ERR_VK_SYNC_PRIMITIVES_CREATE,    // Failed to create a synchronization
+    SN_ERR_VK_SYNC_PRIMITIVES_CREATE,    // Failed to create a synchronization
                                          // primitive
-    AP_ERR_VK_DRAW_FRAME,                // Failed to draw a frame
-    AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,  // Swap chain was recreated
+    SN_ERR_VK_DRAW_FRAME,                // Failed to draw a frame
+    SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED,  // Swap chain was recreated
 } apError;
 
 /**

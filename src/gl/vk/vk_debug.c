@@ -204,7 +204,7 @@ apError ap_vk_debug_createMessenger(VkInstance* instance) {
     if (ap_vk_debug_createDebugUtilsMessengerEXT(*instance, &createInfo, NULL,
                                                  &g_vk_debug_messenger) !=
         VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_DEBUG_MESSENGER,
+        SN_RETURN_ERR(SN_ERR_VK_DEBUG_MESSENGER,
                       "vk: error setting up debug messenger");
     }
 

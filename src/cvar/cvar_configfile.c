@@ -48,7 +48,7 @@ static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
                                           const char* key) {
     // Check if a cvar with the same name exists in the first place
     if (!ap_cvar_exists(key)) {
-        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
+        SN_RETURN_ERR(SN_ERR_CVAR_CONFIG_FILE,
                       "cvar: config: %s: unknown configuration variable", key);
     }
 
@@ -63,25 +63,25 @@ static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
         case AP_CVAR_TYPE_INT: {
             toml_value = toml_int_in(config_table, key);
             return toml_value.ok ? ap_cvar_setInt(key, toml_value.u.i)
-                                 : AP_ERR_CVAR_CONFIG_TOML_VALUE;
+                                 : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
         case AP_CVAR_TYPE_FLOAT: {
             toml_value = toml_double_in(config_table, key);
             return toml_value.ok ? ap_cvar_setFloat(key, toml_value.u.d)
-                                 : AP_ERR_CVAR_CONFIG_TOML_VALUE;
+                                 : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
         case AP_CVAR_TYPE_STRING: {
             apError err;
             toml_value = toml_string_in(config_table, key);
             err = toml_value.ok ? ap_cvar_setString(key, toml_value.u.s)
-                                : AP_ERR_CVAR_CONFIG_TOML_VALUE;
+                                : SN_ERR_CVAR_CONFIG_TOML_VALUE;
             free(toml_value.u.s);  // only applicable to strings
             return err;
         }
         case AP_CVAR_TYPE_BOOL: {
             toml_value = toml_bool_in(config_table, key);
             return toml_value.ok ? ap_cvar_setBool(key, toml_value.u.b)
-                                 : AP_ERR_CVAR_CONFIG_TOML_VALUE;
+                                 : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
         default:
             break;
@@ -101,7 +101,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     // 1. Open the configuration file
     fp = fopen(config_file, "r");
     if (!fp) {
-        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
+        SN_RETURN_ERR(SN_ERR_CVAR_CONFIG_FILE,
                       "cvar: cannot open configuration file: %s", config_file);
     }
 
@@ -111,7 +111,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     (void)fclose(fp);
 
     if (!conf) {
-        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
+        SN_RETURN_ERR(SN_ERR_CVAR_CONFIG_FILE,
                       "cvar: cannot parse configuration file: %s",
                       toml_errbuff);
     }
@@ -119,7 +119,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     // 2. Traverse to the [config] table
     toml_table_t* config_table = toml_table_in(conf, "config");
     if (!config_table) {
-        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE, "%s: missing [config] table",
+        SN_RETURN_ERR(SN_ERR_CVAR_CONFIG_FILE, "%s: missing [config] table",
                       config_file);
     }
 

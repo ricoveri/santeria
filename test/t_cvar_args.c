@@ -42,7 +42,7 @@ void test_cvar_args(void) {
     // test invalid flag
     char *argv3[] = {"test_cvar_args", "-x"};
     int argc3 = 2;
-    TEST_ASSERT_EQUAL_INT(AP_ERR_CVAR_PARSE_ARGS,
+    TEST_ASSERT_EQUAL_INT(SN_ERR_CVAR_PARSE_ARGS,
                           ap_cvar_parseArgs(argc3, argv3, &options));
     TEST_ASSERT_EQUAL(false, options.help);
     TEST_ASSERT_EQUAL(NULL, options.config_file);

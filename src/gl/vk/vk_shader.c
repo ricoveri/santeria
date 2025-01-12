@@ -138,7 +138,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     if (shaderc_result_get_compilation_status(result) !=
         shaderc_compilation_status_success) {
         // Compilation failed
-        SN_RETURN_ERR(AP_ERR_VK_SHADER_COMPILE, "failed to compile shader: %s",
+        SN_RETURN_ERR(SN_ERR_VK_SHADER_COMPILE, "failed to compile shader: %s",
                       shaderc_result_get_error_message(result));
     }
 

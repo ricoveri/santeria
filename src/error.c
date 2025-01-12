@@ -35,7 +35,7 @@
 #include "aperture/limits.h"
 // clang-format on
 
-static char g_last_error[AP_ERR_MAX_LEN] = {0};  // last error message
+static char g_last_error[SN_ERR_MAX_LEN] = {0};  // last error message
 
 // ---------------------------------------------------------
 const char *ap_err_getLastError(void) { return g_last_error; }
@@ -46,20 +46,20 @@ void ap_err_setLastError(const char *fmt, ...) {
     va_list args;
 
     va_start(args, fmt);  // reset the va_list
-    ret = vsnprintf(g_last_error, AP_ERR_MAX_LEN, fmt, args);
+    ret = vsnprintf(g_last_error, SN_ERR_MAX_LEN, fmt, args);
     if (ret < 0) {
         // Handle encoding error
 #ifdef SN_HAS_strncpy_s
-        strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
+        strncpy_s(g_last_error, SN_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
 #else
-        strncpy(g_last_error, "Encoding error", AP_ERR_MAX_LEN);
+        strncpy(g_last_error, "Encoding error", SN_ERR_MAX_LEN);
 #endif
-    } else if (ret >= AP_ERR_MAX_LEN) {
+    } else if (ret >= SN_ERR_MAX_LEN) {
         // Handle truncation
 #ifdef SN_HAS_strncpy_s
-        strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
+        strncpy_s(g_last_error, SN_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
 #else
-        strncpy(g_last_error, "Message truncated", AP_ERR_MAX_LEN);
+        strncpy(g_last_error, "Message truncated", SN_ERR_MAX_LEN);
 #endif
     }
     va_end(args);  // cleanup

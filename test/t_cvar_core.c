@@ -48,9 +48,9 @@ void test_cvar_core(void) {
     snBool b2;
 
     // test setting variables without registering them
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_NOT_FOUND, ap_cvar_setInt("test_int", i));
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_NOT_FOUND, ap_cvar_setFloat("test_float", f));
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_NOT_FOUND, ap_cvar_setBool("test_bool", b));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setInt("test_int", i));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setFloat("test_float", f));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setBool("test_bool", b));
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK,
@@ -83,7 +83,7 @@ void test_cvar_string(void) {
     apConfigVariableString s2;
 
     // test setting variables without registering them
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_NOT_FOUND,
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND,
                       ap_cvar_setString("test_string", s));
 
     // register the variables
@@ -102,7 +102,7 @@ void test_cvar_string(void) {
     char s3[AP_CVAR_MAX_STR_SIZE + 1];
     memset(s3, 'a', AP_CVAR_MAX_STR_SIZE);
     s3[AP_CVAR_MAX_STR_SIZE] = '\0';
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_INTEGRITY,
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,
                       ap_cvar_setString("test_string", s3));
 
     // NOLINTEND(readability-identifier-length)
@@ -119,7 +119,7 @@ void test_cvar_readonly(void) {
                                              i, AP_CVAR_READONLY));
 
     // test setting a read-only variable
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_INTEGRITY,
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,
                       ap_cvar_setInt("test_readonly", i2));
 
     // NOLINTEND(readability-identifier-length)
@@ -136,7 +136,7 @@ void test_cvar_incompatible_type(void) {
         SN_OK, AP_CVAR_REG_INT("test_incompatible", "test_incompatible", i, 0));
 
     // test setting a variable with an incompatible type
-    TEST_ASSERT_EQUAL(AP_ERR_CVAR_INTEGRITY,
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,
                       ap_cvar_setFloat("test_incompatible", f));
 
     // NOLINTEND(readability-identifier-length)

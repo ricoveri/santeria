@@ -124,7 +124,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
             vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_renderFinishedSemaphores[i]) !=
                 VK_SUCCESS) {
-            SN_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+            SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating semaphores");
         }
     }
@@ -141,7 +141,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
         if (vkCreateFence(device, &fenceInfo, NULL,
                           &g_vk_draw_inFlightFences[i]) != VK_SUCCESS) {
-            SN_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+            SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating fences");
         }
     }
@@ -245,7 +245,7 @@ static apError ap_vk_draw_submitCommandBuffer(
     // buffer
     if (vkQueueSubmit(params->graphicsQueue, 1, &submitInfo,
                       params->signalFence) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                       "vk: failed to submit draw command buffer");
     }
 
@@ -312,7 +312,7 @@ static apError ap_vk_draw_presentSwapchainImage(
     // The presentation queue is the one that is capable of presenting the image
     // !!!!!! FUCKING FINALLY !!!!!! :D
     if (vkQueuePresentKHR(params->presentQueue, &presentInfo) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
     }
     return SN_OK;
 }
@@ -380,18 +380,18 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
         apError err =
             ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
         if (err != SN_OK) {
-            SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+            SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                           "vk: draw: failed to recreate swap chain");
         }
 
         // inform that the swap chain has been recreated
-        SN_RETURN_ERR(AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
                       "vk: draw: swap chain recreated");
     }
 
     if (result != VK_SUCCESS) {
         // Something went wrong
-        SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                       "vk: draw: failed to acquire next image from swap chain");
     }
 
@@ -541,7 +541,7 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     // The command buffers is allocated from the command pool
     if (vkAllocateCommandBuffers(device, &allocInfo,
                                  g_vk_draw_commandBuffers) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_CREATE,
                       "vk: failed to allocate command buffer");
     }
 
@@ -633,7 +633,7 @@ apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
     if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
                       "vk: failed to begin recording command buffer");
     }
 
@@ -686,7 +686,7 @@ apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
 
     // -- End recording the command buffer
     if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_END,
                       "vk: failed to record command buffer");
     }
 

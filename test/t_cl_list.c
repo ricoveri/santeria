@@ -58,7 +58,7 @@ void test_cl_crud_operations(void) {
     // test get item at index beyond the list size
     err = ap_cl_listGet(list, 1, (void**)&result);
     TEST_ASSERT_NULL(result);
-    TEST_ASSERT_EQUAL(AP_ERR_CL_LIST_GET, err);
+    TEST_ASSERT_EQUAL(SN_ERR_CL_LIST_GET, err);
 
     // test setting 2 items and getting the last one
     int item2 = 43;
@@ -73,7 +73,7 @@ void test_cl_crud_operations(void) {
 
     // removing an item that does not exist
     err = ap_cl_listRemove(list, &item);
-    TEST_ASSERT_EQUAL(AP_ERR_CL_LIST_REMOVE, err);
+    TEST_ASSERT_EQUAL(SN_ERR_CL_LIST_REMOVE, err);
 
     // removing item2 and test list is empty
     err = ap_cl_listRemove(list, &item2);

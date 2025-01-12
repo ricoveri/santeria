@@ -58,7 +58,7 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
 
     // Check if memory allocation was successful
     if (*mem_allocator == NULL) {
-        SN_RETURN_ERR(AP_ERR_MEM_ALLOC_NEW,
+        SN_RETURN_ERR(SN_ERR_MEM_ALLOC_NEW,
                       "Memory: Failed to create memory allocator");
     }
 
@@ -102,7 +102,7 @@ apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
 
     // Check if memory allocation was successful
     if (*ptr == NULL) {
-        SN_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Failed to allocate memory");
+        SN_RETURN_ERR(SN_ERR_MEM_NULL, "Memory: Failed to allocate memory");
     }
 
     // Zero out the memory
@@ -131,7 +131,7 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
 
     // Check if memory allocation was successful
     if (*ptr == NULL) {
-        SN_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Failed to allocate memory");
+        SN_RETURN_ERR(SN_ERR_MEM_NULL, "Memory: Failed to allocate memory");
     }
 
 #ifdef AP_MEM_DEBUG_MALLOC

@@ -57,7 +57,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     // check for allocation errors
     if (new_queue == NULL) {
         *queue = NULL;
-        SN_RETURN_ERR(AP_ERR_CL_QUEUE_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_QUEUE_NEW,
                       "CL: Failed to allocate memory for the queue");
     }
 

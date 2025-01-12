@@ -165,7 +165,7 @@ static apError ap_vk_pipeline_createShaderModule(
 
     if (vkCreateShaderModule(params->device, &createInfo, NULL,
                              params->shaderModule) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_SHADER_MODULE_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_SHADER_MODULE_CREATE,
                       "vk: failed to create shader module");
     }
 
@@ -286,7 +286,7 @@ static apError ap_vk_pipeline_createRenderPass(VkDevice device,
 
     if (vkCreateRenderPass(device, &renderPassInfo, NULL, renderPass) !=
         VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_PIPELINE_RENDERPASS_CREATE,
                       "vk: failed to create render pass");
     }
 
@@ -560,7 +560,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, NULL,
                                &g_vk_pipeline_layout) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_PIPELINE_LAYOUT_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_PIPELINE_LAYOUT_CREATE,
                       "vk: failed to create pipeline layout");
     }
     AP_LOG_DEBUG("vk: pipeline layout created");
@@ -648,7 +648,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
                                   NULL, &g_vk_pipeline) != VK_SUCCESS) {
-        SN_RETURN_ERR(AP_ERR_VK_PIPELINE_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_PIPELINE_CREATE,
                       "vk: failed to create graphics pipeline");
     }
 

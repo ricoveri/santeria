@@ -127,7 +127,7 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     // check for allocation errors
     if (new_hmap == NULL) {
         *hmap = NULL;
-        SN_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map");
     }
 
@@ -148,7 +148,7 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     if (err != SN_OK) {
         AP_MEM_FREE(allocator, new_hmap);
         *hmap = NULL;
-        SN_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map nodes");
     }
 
@@ -200,7 +200,7 @@ static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
     err =
         ap_mem_malloc(hmap->allocator, (void**)new_node, sizeof(apHashMapNode));
     if (err != SN_OK) {
-        SN_RETURN_ERR(AP_ERR_CL_HMAP_INSERT,
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_INSERT,
                       "CL: Failed to allocate memory for the hash map node");
     }
 
@@ -286,7 +286,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
     // remove the node from the hash map (if it exists)
     if (node == NULL) {
         // key not found
-        SN_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
     }
 
     // check if the first node is the one to remove
@@ -307,7 +307,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
             node = node->next;
         }
         // key not found
-        SN_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
     }
 
     return SN_OK;
@@ -335,7 +335,7 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
         node = node->next;
     }
 
-    SN_RETURN_ERR(AP_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
+    SN_RETURN_ERR(SN_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
 }
 
 // ---------------------------------------------------------
