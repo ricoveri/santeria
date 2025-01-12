@@ -43,7 +43,7 @@ function(Aperture_SetCompilerFlags target)
     # see: https://clang.llvm.org/docs/UsersManual.html
     # -Weverythin gives all warnings, but it's been problematic
     # see: https://clang.llvm.org/docs/UsersManual.html#enabling-all-diagnostics
-    SET(APERTURE_CC_FLAGS
+    SET(S_CC_FLAGS
         -Wall # Enable all warnings
         -Wextra # Enable extra warnings
         -Werror # Treat warning as errors (strict mode from now on)
@@ -54,22 +54,22 @@ function(Aperture_SetCompilerFlags target)
 
     # address sanitizer
     if(SANTERIA_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
-        set(APERTURE_SANITIZERS_ENABLED 1)
-        list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+        set(S_SANITIZERS_ENABLED 1)
+        list(APPEND S_CC_FLAGS ${S_CC_FLAGS}
             -fsanitize=address # AddressSanitizer
         )
     endif()
 
     # thread sanitizer
     if(SANTERIA_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
-        set(APERTURE_SANITIZERS_ENABLED 1)
-        list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+        set(S_SANITIZERS_ENABLED 1)
+        list(APPEND S_CC_FLAGS ${S_CC_FLAGS}
             -fsanitize=thread # ThreadSanitizer
         )
     endif()
 
-    if(APERTURE_SANITIZERS_ENABLED)
-        LIST(APPEND APERTURE_CC_FLAGS
+    if(S_SANITIZERS_ENABLED)
+        LIST(APPEND S_CC_FLAGS
 
             # To get nicer stack traces in error messages add -fno-omit-frame-pointer
             -fno-omit-frame-pointer
@@ -77,7 +77,7 @@ function(Aperture_SetCompilerFlags target)
     endif()
 
     # Apply the compiler flags
-    target_compile_options(${target} PRIVATE ${APERTURE_CC_FLAGS})
+    target_compile_options(${target} PRIVATE ${S_CC_FLAGS})
 endfunction()
 
 # Function: Aperture_SetLinkerFlags
@@ -93,25 +93,25 @@ endfunction()
 # References:
 # - Clang Users Manual: https://clang.llvm.org/docs/UsersManual.html
 function(Aperture_SetLinkerFlags target)
-    SET(APERTURE_LD_FLAGS)
+    SET(S_LD_FLAGS)
 
     # Sanitizers
     # ------------------------------
     if(SANTERIA_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
-        SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
+        SET(S_LD_FLAGS ${S_LD_FLAGS}
             -fsanitize=address # AddressSanitizer
         )
     endif()
 
     if(SANTERIA_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
-        SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
+        SET(S_LD_FLAGS ${S_LD_FLAGS}
             -fsanitize=thread # ThreadSanitizer
         )
     endif()
 
     # Apply the linker flags
     # These are set to PUBLIC so that they are also applied to any targets that link against
-    target_link_options(${target} PUBLIC ${APERTURE_LD_FLAGS})
+    target_link_options(${target} PUBLIC ${S_LD_FLAGS})
 endfunction() #
 
 # -------------------------------------------------------

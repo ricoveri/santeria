@@ -39,7 +39,7 @@ function(Aperture_CreateExample exampleName exampleExeName exampleSourceFile)
     Aperture_SetCompilerFlags(${exampleExeName})
 
     # 4. Links the target with the Aperture library.
-    target_link_libraries(${exampleExeName} ${APERTURE_LIB})
+    target_link_libraries(${exampleExeName} ${S_LIB})
 endfunction()
 
 # Iterate over each example name in the list of examples
