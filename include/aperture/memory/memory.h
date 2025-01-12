@@ -158,7 +158,7 @@ snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
  * @return An error code of type `snError` indicating the success or failure of
  * the allocation.
  */
-snError ap_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size);
 
 /**

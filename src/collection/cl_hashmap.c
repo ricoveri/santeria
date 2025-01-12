@@ -143,7 +143,7 @@ snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     new_hmap->allocator = allocator;  // set the allocator
 
     // allocate memory for the hash map nodes
-    err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
+    err = sn_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
                         sizeof(apHashMapNode*));
     if (err != SN_OK) {
         SN_MEM_FREE(allocator, new_hmap);

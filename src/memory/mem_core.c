@@ -86,7 +86,7 @@ snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
 }
 
 // ---------------------------------------------------------
-snError ap_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
