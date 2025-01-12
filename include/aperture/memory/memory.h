@@ -85,7 +85,7 @@
 typedef struct snMemoryAllocator snMemoryAllocator;
 
 /**
- * @enum apMemoryAllocatorType
+ * @enum snMemoryAllocatorType
  * @brief Defines the types of memory allocators available.
  *
  * This enumeration specifies the different types of memory allocators
@@ -101,7 +101,7 @@ typedef enum {
     AP_MALLOC_NULL,  // a memory allocator that does not allocate shit (and it's
                      // on purpose)
     AP_MALLOC_STDC,  // a memory allocator that uses libc malloc/free
-} apMemoryAllocatorType;
+} snMemoryAllocatorType;
 
 /**
  * @brief Allocates a new memory allocator.
@@ -116,7 +116,7 @@ typedef enum {
  * @return An error code indicating the success or failure of the allocation.
  */
 snError ap_mem_allocNew(snMemoryAllocator **mem_allocator,
-                        apMemoryAllocatorType type);
+                        snMemoryAllocatorType type);
 
 /**
  * @brief Destroys the specified memory allocator and releases any associated

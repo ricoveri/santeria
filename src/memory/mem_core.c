@@ -49,7 +49,7 @@ typedef struct snMemoryAllocator {
 
 // ---------------------------------------------------------
 snError ap_mem_allocNew(snMemoryAllocator **mem_allocator,
-                        apMemoryAllocatorType type) {
+                        snMemoryAllocatorType type) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
 
