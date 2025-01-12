@@ -172,7 +172,7 @@ static snError ap_fe_init(int argc, char *argv[]) {
 
     // Set up configuration
     SN_LOG_INFO("Setting up configuration...");
-    err = ap_cvar_init(&(apConfigInitParams){
+    err = ap_cvar_init(&(snConfigInitParams){
         .mem_allocator = g_malloc_cvar,
         .argc = argc,
         .argv = argv,

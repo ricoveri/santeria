@@ -108,13 +108,13 @@ typedef char snConfigVariableString[SN_CVAR_MAX_STR_SIZE];
  * @brief Structure representing a configuration variable in the Aperture
  * project.
  */
-typedef struct apConfigInitParams {
+typedef struct snConfigInitParams {
     snMemoryAllocator *mem_allocator;  // memory allocator
     char **argv;                       // command line arguments
     int argc;                          // number of command line arguments
     snBool parse_cmd_line;             // parse command line arguments
     snBool setup_defaults;             // setup default values
-} apConfigInitParams;
+} snConfigInitParams;
 
 /**
  * @brief Structure representing a configuration variable in the Aperture
@@ -151,12 +151,12 @@ typedef struct apConfigVariableRegisterParams {
  * This function sets up the cvars system using the provided initialization
  * parameters.
  *
- * @param params A pointer to an apConfigInitParams structure containing the
+ * @param params A pointer to an snConfigInitParams structure containing the
  * initialization parameters.
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_cvar_init(apConfigInitParams *params);
+snError ap_cvar_init(snConfigInitParams *params);
 
 /**
  * @brief Shuts down the cvar (configuration variable) system.

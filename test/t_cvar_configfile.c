@@ -21,7 +21,7 @@ void setUp(void) {
     sn_mem_allocatorNew(&g_malloc, SN_MALLOC_TYPE_STDC);
 
     // init cvar system
-    ap_cvar_init(&(apConfigInitParams){
+    ap_cvar_init(&(snConfigInitParams){
         .mem_allocator = g_malloc,
         .argv = NULL,
         .argc = 0,
