@@ -58,7 +58,7 @@ typedef union apConfigVariableValue {
 typedef struct apConfigVariable {
     char name[SN_CVAR_MAX_NAME_LEN];  // name of the cvar
     apConfigVariableValue value;      // value of the cvar
-    apConfigVariableType type;        // type of the cvar
+    snConfigVariableType type;        // type of the cvar
     snConfigVariableString info;      // information about the cvar
     snUInt32 flags;                   // flags
 } apConfigVariable;
@@ -205,13 +205,13 @@ snError ap_cvar_register(apConfigVariableRegisterParams *params) {
 
     // value
     switch (params->type) {
-        case AP_CVAR_TYPE_INT:
+        case SN_CVAR_TYPE_INT:
             new_cvar->value.i = params->value.i;
             break;
-        case AP_CVAR_TYPE_FLOAT:
+        case SN_CVAR_TYPE_FLOAT:
             new_cvar->value.f = params->value.f;
             break;
-        case AP_CVAR_TYPE_STRING:
+        case SN_CVAR_TYPE_STRING:
             // set the string value: dest_size is assumed to be
 #ifdef SN_HAS_strncpy_s
             strncpy_s(new_cvar->value.s, SN_CVAR_MAX_STR_SIZE, params->value.s,
@@ -220,10 +220,10 @@ snError ap_cvar_register(apConfigVariableRegisterParams *params) {
             strncpy(new_cvar->value.s, params->value.s, SN_CVAR_MAX_STR_SIZE);
 #endif
             break;
-        case AP_CVAR_TYPE_BOOL:
+        case SN_CVAR_TYPE_BOOL:
             new_cvar->value.b = params->value.b;
             break;
-        case AP_CVAR_TYPE_NONE:
+        case SN_CVAR_TYPE_NONE:
             break;
     }
 
@@ -267,7 +267,7 @@ snBool ap_cvar_exists(const char *name) {
  * @return An error code indicating the success or failure of the operation.
  */
 static inline snError ap_cvar_set(const char *name, void *value,
-                                  apConfigVariableType type) {
+                                  snConfigVariableType type) {
     // sanity checks
     SN_ASSERT(name != NULL);
     SN_ASSERT(g_cvar_init);
@@ -296,13 +296,13 @@ static inline snError ap_cvar_set(const char *name, void *value,
 
     // update the cvar
     switch (type) {
-        case AP_CVAR_TYPE_INT:
+        case SN_CVAR_TYPE_INT:
             cvar->value.i = *(snConfigVariableInt *)value;
             break;
-        case AP_CVAR_TYPE_FLOAT:
+        case SN_CVAR_TYPE_FLOAT:
             cvar->value.f = *(snConfigVariableFloat *)value;
             break;
-        case AP_CVAR_TYPE_STRING:
+        case SN_CVAR_TYPE_STRING:
             // check if the string is too long
             if (strlen((char *)value) >= SN_CVAR_MAX_STR_SIZE) {
                 SN_RETURN_ERR(SN_ERR_CVAR_INTEGRITY, "string too long");
@@ -316,10 +316,10 @@ static inline snError ap_cvar_set(const char *name, void *value,
             strncpy(cvar->value.s, (char *)value, SN_CVAR_MAX_STR_SIZE);
 #endif
             break;
-        case AP_CVAR_TYPE_BOOL:
+        case SN_CVAR_TYPE_BOOL:
             cvar->value.b = *(snBool *)value;
             break;
-        case AP_CVAR_TYPE_NONE:
+        case SN_CVAR_TYPE_NONE:
             break;
     }
 
@@ -345,7 +345,7 @@ static inline snError ap_cvar_set(const char *name, void *value,
  * @return An error code indicating the success or failure of the operation.
  */
 static inline snError ap_cvar_get(const char *name, void *value,
-                                  apConfigVariableType type) {
+                                  snConfigVariableType type) {
     // sanity checks
     SN_ASSERT(name != NULL);
     SN_ASSERT(g_cvar_init);
@@ -369,13 +369,13 @@ static inline snError ap_cvar_get(const char *name, void *value,
 
     // get the cvar value
     switch (type) {
-        case AP_CVAR_TYPE_INT:
+        case SN_CVAR_TYPE_INT:
             *(snConfigVariableInt *)value = cvar->value.i;
             break;
-        case AP_CVAR_TYPE_FLOAT:
+        case SN_CVAR_TYPE_FLOAT:
             *(snConfigVariableFloat *)value = cvar->value.f;
             break;
-        case AP_CVAR_TYPE_STRING:
+        case SN_CVAR_TYPE_STRING:
             // retrieve the string value: dest_size is assumed to be
             // SN_CVAR_MAX_STR_SIZE
 #ifdef SN_HAS_strncpy_s
@@ -385,10 +385,10 @@ static inline snError ap_cvar_get(const char *name, void *value,
             strncpy((char *)value, cvar->value.s, SN_CVAR_MAX_STR_SIZE);
 #endif
             break;
-        case AP_CVAR_TYPE_BOOL:
+        case SN_CVAR_TYPE_BOOL:
             *(snBool *)value = cvar->value.b;
             break;
-        case AP_CVAR_TYPE_NONE:
+        case SN_CVAR_TYPE_NONE:
             break;
     }
 
@@ -396,7 +396,7 @@ static inline snError ap_cvar_get(const char *name, void *value,
 }
 
 // ---------------------------------------------------------
-apConfigVariableType ap_cvar_getType(const char *name) {
+snConfigVariableType ap_cvar_getType(const char *name) {
     // sanity checks
     SN_ASSERT(name != NULL);
     SN_ASSERT(g_cvar_init);
@@ -406,7 +406,7 @@ apConfigVariableType ap_cvar_getType(const char *name) {
 
     // check if the cvar exists
     if (!ap_cvar_exists(name)) {
-        return AP_CVAR_TYPE_NONE;
+        return SN_CVAR_TYPE_NONE;
     }
 
     // get the cvar (we don't purposefully check the return value since
@@ -418,40 +418,40 @@ apConfigVariableType ap_cvar_getType(const char *name) {
 
 // ---------------------------------------------------------
 snError ap_cvar_setInt(const char *name, snConfigVariableInt value) {
-    return ap_cvar_set(name, &value, AP_CVAR_TYPE_INT);
+    return ap_cvar_set(name, &value, SN_CVAR_TYPE_INT);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_setFloat(const char *name, snConfigVariableFloat value) {
-    return ap_cvar_set(name, &value, AP_CVAR_TYPE_FLOAT);
+    return ap_cvar_set(name, &value, SN_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_setString(const char *name, const char *value) {
-    return ap_cvar_set(name, (void *)value, AP_CVAR_TYPE_STRING);
+    return ap_cvar_set(name, (void *)value, SN_CVAR_TYPE_STRING);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_setBool(const char *name, snBool value) {
-    return ap_cvar_set(name, &value, AP_CVAR_TYPE_BOOL);
+    return ap_cvar_set(name, &value, SN_CVAR_TYPE_BOOL);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_getInt(const char *name, snConfigVariableInt *value) {
-    return ap_cvar_get(name, value, AP_CVAR_TYPE_INT);
+    return ap_cvar_get(name, value, SN_CVAR_TYPE_INT);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_getFloat(const char *name, snConfigVariableFloat *value) {
-    return ap_cvar_get(name, value, AP_CVAR_TYPE_FLOAT);
+    return ap_cvar_get(name, value, SN_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_getString(const char *name, snConfigVariableString value) {
-    return ap_cvar_get(name, value, AP_CVAR_TYPE_STRING);
+    return ap_cvar_get(name, value, SN_CVAR_TYPE_STRING);
 }
 
 // ---------------------------------------------------------
 snError ap_cvar_getBool(const char *name, snBool *value) {
-    return ap_cvar_get(name, value, AP_CVAR_TYPE_BOOL);
+    return ap_cvar_get(name, value, SN_CVAR_TYPE_BOOL);
 }

@@ -48,7 +48,7 @@
     ap_cvar_register(&(apConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
-        .type = AP_CVAR_TYPE_INT,                                     \
+        .type = SN_CVAR_TYPE_INT,                                     \
         .value.i = (cvar_value),                                      \
         .flags = (cvar_flags),                                        \
     })
@@ -59,7 +59,7 @@
     ap_cvar_register(&(apConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
-        .type = AP_CVAR_TYPE_FLOAT,                                   \
+        .type = SN_CVAR_TYPE_FLOAT,                                   \
         .flags = (cvar_flags),                                        \
         .value.f = (cvar_value),                                      \
     })
@@ -70,7 +70,7 @@
     ap_cvar_register(&(apConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
-        .type = AP_CVAR_TYPE_STRING,                                  \
+        .type = SN_CVAR_TYPE_STRING,                                  \
         .flags = (cvar_flags),                                        \
         .value.s = (cvar_value),                                      \
     })
@@ -81,7 +81,7 @@
     ap_cvar_register(&(apConfigVariableRegisterParams){                \
         .name = (cvar_name),                                           \
         .info = (cvar_info),                                           \
-        .type = AP_CVAR_TYPE_BOOL,                                     \
+        .type = SN_CVAR_TYPE_BOOL,                                     \
         .flags = (cvar_flags),                                         \
         .value.b = (cvar_value),                                       \
     })
@@ -120,13 +120,13 @@ typedef struct snConfigInitParams {
  * @brief Structure representing a configuration variable in the Aperture
  * project.
  */
-typedef enum apConfigVariableType {
-    AP_CVAR_TYPE_NONE = 0,  // DO NOT USE THIS VALUE!!
-    AP_CVAR_TYPE_INT,
-    AP_CVAR_TYPE_FLOAT,
-    AP_CVAR_TYPE_STRING,
-    AP_CVAR_TYPE_BOOL
-} apConfigVariableType;
+typedef enum snConfigVariableType {
+    SN_CVAR_TYPE_NONE = 0,  // DO NOT USE THIS VALUE!!
+    SN_CVAR_TYPE_INT,
+    SN_CVAR_TYPE_FLOAT,
+    SN_CVAR_TYPE_STRING,
+    SN_CVAR_TYPE_BOOL
+} snConfigVariableType;
 
 /**
  * @brief Structure representing a configuration variable in the Aperture
@@ -135,7 +135,7 @@ typedef enum apConfigVariableType {
 typedef struct apConfigVariableRegisterParams {
     const char *name;           // name of the cvar
     const char *info;           // information about the cvar
-    apConfigVariableType type;  // type of the cvar
+    snConfigVariableType type;  // type of the cvar
     snUInt32 flags;             // flags
     union {
         snConfigVariableInt i;
@@ -306,8 +306,8 @@ void ap_cvar_setDefaults(void);
  * name.
  *
  * @param name The name of the configuration variable.
- * @return The type of the configuration variable as an apConfigVariableType.
+ * @return The type of the configuration variable as an snConfigVariableType.
  */
-apConfigVariableType ap_cvar_getType(const char *name);
+snConfigVariableType ap_cvar_getType(const char *name);
 
 #endif  // SN_CVAR_CORE_H

@@ -53,24 +53,24 @@ static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
     }
 
     // if so, get its type
-    apConfigVariableType cvar_type = ap_cvar_getType(key);
+    snConfigVariableType cvar_type = ap_cvar_getType(key);
 
     // values belonging to a key will be stored here
     toml_datum_t toml_value;
 
     // depending on its type, set its value and capture the error
     switch (cvar_type) {
-        case AP_CVAR_TYPE_INT: {
+        case SN_CVAR_TYPE_INT: {
             toml_value = toml_int_in(config_table, key);
             return toml_value.ok ? ap_cvar_setInt(key, toml_value.u.i)
                                  : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
-        case AP_CVAR_TYPE_FLOAT: {
+        case SN_CVAR_TYPE_FLOAT: {
             toml_value = toml_double_in(config_table, key);
             return toml_value.ok ? ap_cvar_setFloat(key, toml_value.u.d)
                                  : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
-        case AP_CVAR_TYPE_STRING: {
+        case SN_CVAR_TYPE_STRING: {
             snError err;
             toml_value = toml_string_in(config_table, key);
             err = toml_value.ok ? ap_cvar_setString(key, toml_value.u.s)
@@ -78,7 +78,7 @@ static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
             free(toml_value.u.s);  // only applicable to strings
             return err;
         }
-        case AP_CVAR_TYPE_BOOL: {
+        case SN_CVAR_TYPE_BOOL: {
             toml_value = toml_bool_in(config_table, key);
             return toml_value.ok ? ap_cvar_setBool(key, toml_value.u.b)
                                  : SN_ERR_CVAR_CONFIG_TOML_VALUE;
