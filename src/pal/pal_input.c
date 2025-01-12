@@ -29,15 +29,15 @@
 
 // clang-format off
 #include "santeria/memory/memory.h"
+#include "pal_internal.h"
 #include "santeria/limits.h"
 #include "santeria/log.h"
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_input.h"
-#include "pal_internal.h"
 // clang-format on
 
 /**
- * @struct apInputActionMapRecord
+ * @struct snInputActionMapRecord
  * @brief Represents a record in the input action map.
  *
  * This structure is used to map input actions to their corresponding types and
@@ -52,10 +52,10 @@
 typedef struct {
     snInputActionType type;
     snInputActionState state;
-} apInputActionMapRecord;
+} snInputActionMapRecord;
 
 /**
- * @struct apInputBinding
+ * @struct snInputBinding
  * @brief Represents an input binding in the application.
  *
  * This structure is used to map an input action to a specific SDL input event
@@ -75,7 +75,7 @@ typedef struct {
     union {
         SDL_Scancode key_scancode;
     } SDL_input_event_source;
-} apInputBinding;
+} snInputBinding;
 
 /**
  * @struct snInputContext
@@ -98,8 +98,8 @@ typedef struct {
  * SN_IN_ACTION_ID_MAX + 1.
  */
 typedef struct snInputContext {
-    apInputBinding bindings[SN_ACTION_INPUT_BINDING_MAX];
-    apInputActionMapRecord *action_map[SN_IN_ACTION_ID_MAX + 1];
+    snInputBinding bindings[SN_ACTION_INPUT_BINDING_MAX];
+    snInputActionMapRecord *action_map[SN_IN_ACTION_ID_MAX + 1];
 } snInputContext;
 
 // Currently active input context.
@@ -128,7 +128,7 @@ static snBool g_input_init = false;
  * @pre g_input_context_active must not be NULL.
  * @pre evt must not be NULL.
  */
-static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
+static void sn_input_SDLInputEventsCallback(const SDL_Event *evt) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_context_active);
     SN_ASSERT(evt != NULL);
@@ -161,7 +161,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
             }
 
             // get the action map record in current context
-            apInputActionMapRecord *record = context->action_map[action_id];
+            snInputActionMapRecord *record = context->action_map[action_id];
             if (record == NULL) {
                 break;
             }
@@ -196,7 +196,7 @@ snError sn_input_init(snMemoryAllocator *allocator) {
     g_input_init = true;
 
     // set the input callback on PAL_core
-    sn_pal_setInputEventsCallback(ap_input_SDLInputEventsCallback);
+    sn_pal_setInputEventsCallback(sn_input_SDLInputEventsCallback);
 
     // log it
     SN_LOG_INFO("PAL: input: initialized");
@@ -215,7 +215,7 @@ void sn_input_shutDown(void) {
     g_input_init = false;
 }
 
-#define AP_IN_ACTION_STR(t) \
+#define SN_IN_ACTION_STR(t) \
     case t:                 \
         return #t
 
@@ -232,11 +232,11 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-function")
  * @return A constant character pointer to the string representation of the
  * input action type.
  */
-static const char *ap_input_actionTypeToString(snInputActionType type) {
+static const char *sn_input_actionTypeToString(snInputActionType type) {
     switch (type) {
-        AP_IN_ACTION_STR(SN_IN_ACTION_TYPE_NONE);
-        AP_IN_ACTION_STR(SN_IN_ACTION_TYPE_BUTTON);
-        AP_IN_ACTION_STR(SN_IN_ACTION_TYPE_AXIS);
+        SN_IN_ACTION_STR(SN_IN_ACTION_TYPE_NONE);
+        SN_IN_ACTION_STR(SN_IN_ACTION_TYPE_BUTTON);
+        SN_IN_ACTION_STR(SN_IN_ACTION_TYPE_AXIS);
     }
     return "SN_IN_ACTION_TYPE_UNKNOWN";
 }
@@ -283,7 +283,7 @@ void sn_input_contextDestroy(snInputContext *context) {
  *
  * @return SN_OK on success, or an error code on failure.
  */
-static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
+static snError sn_input_actionMapRecordNew(snInputActionMapRecord **record,
                                            snInputActionType type) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
@@ -291,11 +291,11 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
 
     // Allocate a new action map record.
     snError err = sn_mem_malloc(g_input_allocator, (void **)record,
-                                sizeof(apInputActionMapRecord));
+                                sizeof(snInputActionMapRecord));
     if (err != SN_OK) {
         return err;
     }
-    SN_MEM_ZERO(*record, sizeof(apInputActionMapRecord));
+    SN_MEM_ZERO(*record, sizeof(snInputActionMapRecord));
 
     // Set the action type.
     (*record)->type = type;
@@ -304,7 +304,7 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
     return SN_OK;
 }
 
-#define AP_IN_RETURN_SDL_INPUT_EVENT(t, sdl_t) \
+#define SN_IN_RETURN_SDL_INPUT_EVENT(t, sdl_t) \
     case t:                                    \
         return sdl_t
 
@@ -321,110 +321,110 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
  * @return The SDL scancode corresponding to the input action trigger, or -1 if
  *         the trigger is not supported or invalid.
  */
-static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
+static snInt32 sn_input_translateActionTriggerToSDLInputEvent(
     snInputActionType type, snInputActionTrigger *trigger) {
     SN_ASSERT(trigger != NULL);
 
     if (type == SN_IN_ACTION_TYPE_BUTTON) {
         switch (trigger->button) {
             // -- Escape key
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_ESCAPE, SDL_SCANCODE_ESCAPE);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_ESCAPE, SDL_SCANCODE_ESCAPE);
 
             // -- Backtick key
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_GRAVE, SDL_SCANCODE_GRAVE);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_GRAVE, SDL_SCANCODE_GRAVE);
 
             // -- Number keys
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_0, SDL_SCANCODE_0);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_1, SDL_SCANCODE_1);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_2, SDL_SCANCODE_2);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_3, SDL_SCANCODE_3);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_4, SDL_SCANCODE_4);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_5, SDL_SCANCODE_5);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_6, SDL_SCANCODE_6);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_7, SDL_SCANCODE_7);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_8, SDL_SCANCODE_8);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_9, SDL_SCANCODE_9);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_0, SDL_SCANCODE_0);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_1, SDL_SCANCODE_1);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_2, SDL_SCANCODE_2);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_3, SDL_SCANCODE_3);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_4, SDL_SCANCODE_4);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_5, SDL_SCANCODE_5);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_6, SDL_SCANCODE_6);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_7, SDL_SCANCODE_7);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_8, SDL_SCANCODE_8);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_9, SDL_SCANCODE_9);
 
             // -- Right side symbol keys
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_PLUS, SDL_SCANCODE_KP_PLUS);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_MINUS,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_PLUS, SDL_SCANCODE_KP_PLUS);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_MINUS,
                                          SDL_SCANCODE_KP_MINUS);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LEFTBRACKET,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LEFTBRACKET,
                                          SDL_SCANCODE_LEFTBRACKET);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RIGHTBRACKET,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RIGHTBRACKET,
                                          SDL_SCANCODE_RIGHTBRACKET);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_BACKSLASH,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_BACKSLASH,
                                          SDL_SCANCODE_BACKSLASH);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_SEMICOLON,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_SEMICOLON,
                                          SDL_SCANCODE_SEMICOLON);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_APOSTROPHE,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_APOSTROPHE,
                                          SDL_SCANCODE_APOSTROPHE);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_COMMA, SDL_SCANCODE_COMMA);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_PERIOD, SDL_SCANCODE_PERIOD);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_SLASH, SDL_SCANCODE_SLASH);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_COMMA, SDL_SCANCODE_COMMA);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_PERIOD, SDL_SCANCODE_PERIOD);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_SLASH, SDL_SCANCODE_SLASH);
 
             // -- Right side modifier keys
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_BACKSPACE,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_BACKSPACE,
                                          SDL_SCANCODE_BACKSPACE);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_ENTER, SDL_SCANCODE_RETURN);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RSHIFT, SDL_SCANCODE_RSHIFT);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RCTRL, SDL_SCANCODE_RCTRL);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RMETA, SDL_SCANCODE_RGUI);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RALT, SDL_SCANCODE_RALT);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_ENTER, SDL_SCANCODE_RETURN);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RSHIFT, SDL_SCANCODE_RSHIFT);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RCTRL, SDL_SCANCODE_RCTRL);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RMETA, SDL_SCANCODE_RGUI);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_RALT, SDL_SCANCODE_RALT);
 
             // -- The space key
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_SPACE, SDL_SCANCODE_SPACE);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_SPACE, SDL_SCANCODE_SPACE);
 
             // -- Function keys
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F1, SDL_SCANCODE_F1);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F2, SDL_SCANCODE_F2);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F3, SDL_SCANCODE_F3);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F4, SDL_SCANCODE_F4);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F5, SDL_SCANCODE_F5);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F6, SDL_SCANCODE_F6);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F7, SDL_SCANCODE_F7);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F8, SDL_SCANCODE_F8);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F9, SDL_SCANCODE_F9);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F10, SDL_SCANCODE_F10);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F11, SDL_SCANCODE_F11);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F12, SDL_SCANCODE_F12);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F1, SDL_SCANCODE_F1);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F2, SDL_SCANCODE_F2);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F3, SDL_SCANCODE_F3);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F4, SDL_SCANCODE_F4);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F5, SDL_SCANCODE_F5);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F6, SDL_SCANCODE_F6);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F7, SDL_SCANCODE_F7);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F8, SDL_SCANCODE_F8);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F9, SDL_SCANCODE_F9);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F10, SDL_SCANCODE_F10);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F11, SDL_SCANCODE_F11);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F12, SDL_SCANCODE_F12);
 
             // -- Left side modifier keys
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_TAB, SDL_SCANCODE_TAB);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_CAPSLOCK,
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_TAB, SDL_SCANCODE_TAB);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_CAPSLOCK,
                                          SDL_SCANCODE_CAPSLOCK);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LSHIFT, SDL_SCANCODE_LSHIFT);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LCTRL, SDL_SCANCODE_LCTRL);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LMETA, SDL_SCANCODE_LGUI);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LALT, SDL_SCANCODE_LALT);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LSHIFT, SDL_SCANCODE_LSHIFT);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LCTRL, SDL_SCANCODE_LCTRL);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LMETA, SDL_SCANCODE_LGUI);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_LALT, SDL_SCANCODE_LALT);
 
             // -- Letter keys
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_A, SDL_SCANCODE_A);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_B, SDL_SCANCODE_B);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_C, SDL_SCANCODE_C);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_D, SDL_SCANCODE_D);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_E, SDL_SCANCODE_E);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F, SDL_SCANCODE_F);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_G, SDL_SCANCODE_G);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_H, SDL_SCANCODE_H);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_I, SDL_SCANCODE_I);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_J, SDL_SCANCODE_J);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_K, SDL_SCANCODE_K);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_L, SDL_SCANCODE_L);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_M, SDL_SCANCODE_M);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_N, SDL_SCANCODE_N);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_O, SDL_SCANCODE_O);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_P, SDL_SCANCODE_P);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_Q, SDL_SCANCODE_Q);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_R, SDL_SCANCODE_R);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_S, SDL_SCANCODE_S);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_T, SDL_SCANCODE_T);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_U, SDL_SCANCODE_U);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_V, SDL_SCANCODE_V);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_W, SDL_SCANCODE_W);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_X, SDL_SCANCODE_X);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_Y, SDL_SCANCODE_Y);
-            AP_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_Z, SDL_SCANCODE_Z);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_A, SDL_SCANCODE_A);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_B, SDL_SCANCODE_B);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_C, SDL_SCANCODE_C);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_D, SDL_SCANCODE_D);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_E, SDL_SCANCODE_E);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_F, SDL_SCANCODE_F);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_G, SDL_SCANCODE_G);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_H, SDL_SCANCODE_H);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_I, SDL_SCANCODE_I);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_J, SDL_SCANCODE_J);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_K, SDL_SCANCODE_K);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_L, SDL_SCANCODE_L);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_M, SDL_SCANCODE_M);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_N, SDL_SCANCODE_N);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_O, SDL_SCANCODE_O);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_P, SDL_SCANCODE_P);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_Q, SDL_SCANCODE_Q);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_R, SDL_SCANCODE_R);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_S, SDL_SCANCODE_S);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_T, SDL_SCANCODE_T);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_U, SDL_SCANCODE_U);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_V, SDL_SCANCODE_V);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_W, SDL_SCANCODE_W);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_X, SDL_SCANCODE_X);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_Y, SDL_SCANCODE_Y);
+            SN_IN_RETURN_SDL_INPUT_EVENT(SN_IN_KEY_Z, SDL_SCANCODE_Z);
             default:
                 break;
         }
@@ -487,12 +487,12 @@ typedef struct {
  *         - SN_ERR_IN_BIND_ACTION: If the action trigger is unknown or the
  * input event is already bound to another action.
  */
-static snError ap_input_contextBindingInsert(
+static snError sn_input_contextBindingInsert(
     snInputContextBindInsertParams *params) {
     // get the binding index
     // this will translate the action trigger to an SDL input event
     snInt32 binding_index = 0;
-    binding_index = ap_input_translateActionTriggerToSDLInputEvent(
+    binding_index = sn_input_translateActionTriggerToSDLInputEvent(
         params->action_type, params->action_trigger);
     if (binding_index < 0) {
         SN_RETURN_ERR(
@@ -551,7 +551,7 @@ snError sn_input_bindAction(snInputBindActionParams *params) {
     // insert binding(s) into the context for the action
     for (snUInt32 i = 0; i < params->num_action_triggers; i++) {
         snInputActionTrigger *action_trigger = &params->action_triggers[i];
-        err = ap_input_contextBindingInsert(&(snInputContextBindInsertParams){
+        err = sn_input_contextBindingInsert(&(snInputContextBindInsertParams){
             .context = context,
             .action_id = params->action_id,
             .action_type = params->action_type,
@@ -563,7 +563,7 @@ snError sn_input_bindAction(snInputBindActionParams *params) {
     }
 
     // Allocate a new action map record.
-    err = ap_input_actionMapRecordNew(&context->action_map[params->action_id],
+    err = sn_input_actionMapRecordNew(&context->action_map[params->action_id],
                                       params->action_type);
     if (err != SN_OK) {
         return err;
@@ -571,7 +571,7 @@ snError sn_input_bindAction(snInputBindActionParams *params) {
 
     SN_LOG_DEBUG("PAL: input: bound action, id: %d: type: %s",
                  params->action_id,
-                 ap_input_actionTypeToString(params->action_type));
+                 sn_input_actionTypeToString(params->action_type));
 
     // all good
     return SN_OK;
