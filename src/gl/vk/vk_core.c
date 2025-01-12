@@ -85,7 +85,7 @@ static snMemoryAllocator* g_vk_allocator = NULL;
  * @see VkInstanceCreateInfo
  * @see vkCreateInstance
  */
-static snError ap_vk_createInstance(VkInstance* instance) {
+static snError sn_vk_createInstance(VkInstance* instance) {
     snError err = SN_OK;
 
     SN_LOG_DEBUG("vk: creating Vulkan instance");
@@ -392,7 +392,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step #1: Create the Vulkan instance
     // --------------------------
-    err = ap_vk_createInstance(&g_vk_instance);
+    err = sn_vk_createInstance(&g_vk_instance);
     if (err != SN_OK) {
         return err;
     }
