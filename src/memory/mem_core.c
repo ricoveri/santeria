@@ -33,13 +33,13 @@
 // clang-format on
 
 #ifdef SN_CONFIG_DEBUG
-#define AP_MEM_DEBUG_MALLOC  // debug malloc
+#define SN_MEM_DEBUG_MALLOC  // debug malloc
 #endif
 
 // snMemoryAllocator structure implementation
 // ---------------------------------------------------------
 typedef struct snMemoryAllocator {
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     snInt64 malloc_count;  // number of malloc calls
 #endif
     void *buffer;                  // memory buffer
@@ -108,7 +108,7 @@ snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
     // Zero out the memory
     SN_MEM_ZERO(*ptr, total_size);
 
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     // Increment the malloc count
     mem_allocator->malloc_count++;
 #endif
@@ -134,7 +134,7 @@ snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
         SN_RETURN_ERR(SN_ERR_MEM_NULL, "Memory: Failed to allocate memory");
     }
 
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     // Increment the malloc count
     mem_allocator->malloc_count++;
 #endif
@@ -153,7 +153,7 @@ void sn_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
     // Free memory using the free function
     mem_allocator->free(ptr);
 
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     // Decrement the malloc count
     mem_allocator->malloc_count--;
 #endif
