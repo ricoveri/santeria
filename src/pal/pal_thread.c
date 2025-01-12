@@ -127,7 +127,7 @@ void ap_thread_mutexLock(apMutex *mutex) {
 // ---------------------------------------------------------
 void ap_thread_mutexUnlock(apMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
 
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
 /**
  * @brief Function executed by each thread in the thread pool.
@@ -150,7 +150,7 @@ static int ap_threadpool_worker_fn(void *data) {
     AP_ASSERT(data != NULL);
 
     // get the worker thread itself
-    APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
+    SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
     apWorkerThread *this_worker =
         (apWorkerThread *)data;  // workers are self-aware
     SANTERIA_CLANG_SUPPRESS_WARNING_POP

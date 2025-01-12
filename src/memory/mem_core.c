@@ -66,7 +66,7 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
     AP_MEM_ZERO(*mem_allocator, sizeof(apMemoryAllocator));
 
     // Initialize the memory allocator based on the type
-    APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
+    SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
     switch (type) {
         case AP_MALLOC_NULL:
             (*mem_allocator)->buffer = NULL;

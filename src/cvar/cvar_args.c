@@ -33,7 +33,7 @@
 
 // Portable command-line argument parser for C programs
 // https://github.com/eriknyquist/parse_args
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wsign-compare")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wsign-compare")
 #include "parse_args.h"
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 

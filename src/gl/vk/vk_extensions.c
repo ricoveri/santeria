@@ -79,7 +79,7 @@ void ap_vk_ext_shutDown(void) {
  * @param enableExtensionCount The number of enabled extensions in
  * the array.
  */
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
 static inline void ap_vk_ext_logEnabledExtensions(
     const char* const* enabledExtensionNames, apUInt32 enableExtensionCount) {

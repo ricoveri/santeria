@@ -219,7 +219,7 @@ void ap_input_shutDown(void) {
     case t:                 \
         return #t
 
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-function")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-function")
 /**
  * @brief Converts an apInputActionType enum value to its corresponding string
  * representation.

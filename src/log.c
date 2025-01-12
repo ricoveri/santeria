@@ -35,7 +35,7 @@ void ap_log_setLevel(apLogLevel level) {
 }
 
 // ---------------------------------------------------------
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
 // NOLINTBEGIN(cert-err33-c)
 void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
                 const char *fmt, ...) {

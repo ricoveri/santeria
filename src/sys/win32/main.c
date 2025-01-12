@@ -84,7 +84,7 @@ static void WinMain_free_argv(int argc, char** argv) {
 
 // NOLINTBEGIN(misc-unused-parameters, bugprone-easily-swappable-parameters
 // readability-inconsistent-declaration-parameter-name)
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 /**
  * @brief The entry point for Windows
  *

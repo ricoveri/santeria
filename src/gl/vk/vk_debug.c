@@ -37,7 +37,7 @@
 // Debug messenger
 static VkDebugUtilsMessengerEXT g_vk_debug_messenger = VK_NULL_HANDLE;
 
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters, bugprone-easily-swappable-parameters)
 //  ---------------------------------------------------------
 /**
