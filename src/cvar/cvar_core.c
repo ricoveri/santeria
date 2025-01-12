@@ -165,7 +165,7 @@ void ap_cvar_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_register(apConfigVariableRegisterParams *params) {
+snError ap_cvar_register(snConfigVariableRegisterParams *params) {
     // sanity checks
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->name != NULL);
