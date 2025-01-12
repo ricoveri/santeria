@@ -13,7 +13,7 @@
 
 #define HMAP_SIZE 10
 snMemoryAllocator *g_malloc;
-apHashMap *g_hmap;
+snHashMap *g_hmap;
 
 // ---------------------------------------------------------
 void setUp(void) {
@@ -61,7 +61,7 @@ void test_cl_hashmap_iterations(void) {
 
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;
-    for (apHashMapIterator *iter = ap_cl_hmapIterBegin(g_hmap);
+    for (snHashMapIterator *iter = ap_cl_hmapIterBegin(g_hmap);
          !ap_cl_hmapIterEnd(iter); ap_cl_hmapIterNext(iter)) {
         int *result = ap_cl_hmapIterGet(iter);
         TEST_ASSERT_EQUAL(42, *result);

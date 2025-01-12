@@ -64,7 +64,7 @@ typedef struct apConfigVariable {
 } apConfigVariable;
 
 static snMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator
-static apHashMap *g_cvar_map = NULL;  // hashmap for configuration variables
+static snHashMap *g_cvar_map = NULL;  // hashmap for configuration variables
 static snBool g_cvar_init = false;    // initialization flag
 
 // ---------------------------------------------------------
@@ -141,7 +141,7 @@ snError sn_cvar_init(snConfigInitParams *params) {
  */
 static inline void ap_cvar_purge(void) {
     // iterate through the hashmap and deallocate all the cvars
-    for (apHashMapIterator *itr = ap_cl_hmapIterBegin(g_cvar_map);
+    for (snHashMapIterator *itr = ap_cl_hmapIterBegin(g_cvar_map);
          !ap_cl_hmapIterEnd(itr); ap_cl_hmapIterNext(itr)) {
         // get the cvar
         apConfigVariable *cvar = (apConfigVariable *)ap_cl_hmapIterGet(itr);

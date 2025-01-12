@@ -25,8 +25,8 @@
  * Standard hashmap implementation
  */
 
-#ifndef AP_CL_HMAP_H
-#define AP_CL_HMAP_H
+#ifndef SN_CL_HMAP_H
+#define SN_CL_HMAP_H
 
 #include <stddef.h>
 
@@ -36,16 +36,16 @@
 // clang-format on
 
 /**
- * @typedef apHashMap
- * @brief A type definition for the apHashMap structure.
+ * @typedef snHashMap
+ * @brief A type definition for the snHashMap structure.
  */
-typedef struct apHashMap apHashMap;
+typedef struct snHashMap snHashMap;
 
 /**
- * @typedef apHashMapIterator
+ * @typedef snHashMapIterator
  * @brief A type definition for the iterator used in the hash map collection.
  */
-typedef struct apHashMapIterator apHashMapIterator;
+typedef struct snHashMapIterator snHashMapIterator;
 
 /**
  * @brief Creates a new hash map.
@@ -62,7 +62,7 @@ typedef struct apHashMapIterator apHashMapIterator;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
+snError ap_cl_hmapNew(snHashMap** hmap, size_t size,
                       snMemoryAllocator* allocator);
 
 /**
@@ -74,7 +74,7 @@ snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
  *
  * @param hmap A pointer to the hash map to be destroyed.
  */
-void ap_cl_hmapDestroy(apHashMap* hmap);
+void ap_cl_hmapDestroy(snHashMap* hmap);
 
 /**
  * @brief Inserts/updates a key-value pair into the hash map.
@@ -89,7 +89,7 @@ void ap_cl_hmapDestroy(apHashMap* hmap);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value);
+snError ap_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value);
 
 /**
  * @brief Removes an entry from the hash map.
@@ -102,7 +102,7 @@ snError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value);
  * @return Returns an error code indicating the success or failure of the
  * operation.
  */
-snError ap_cl_hmapRemove(apHashMap* hmap, const char* key);
+snError ap_cl_hmapRemove(snHashMap* hmap, const char* key);
 
 /**
  * @brief Retrieves the value associated with the specified key from the hash
@@ -119,7 +119,7 @@ snError ap_cl_hmapRemove(apHashMap* hmap, const char* key);
  *
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value);
+snError ap_cl_hmapGet(snHashMap* hmap, const char* key, void** value);
 
 /**
  * @brief Returns the size of the hash map.
@@ -130,7 +130,7 @@ snError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value);
  * @param hmap A pointer to the hash map for which the size should be retrieved.
  * @return The size of the hash map.
  */
-size_t ap_cl_hmapGetSize(apHashMap* hmap);
+size_t ap_cl_hmapGetSize(snHashMap* hmap);
 
 /**
  * @brief Initializes and returns an iterator to the beginning of the hashmap.
@@ -141,7 +141,7 @@ size_t ap_cl_hmapGetSize(apHashMap* hmap);
  * @param hmap A pointer to the hashmap to iterate over.
  * @return A pointer to an iterator positioned at the beginning of the hashmap.
  */
-apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap);
+snHashMapIterator* ap_cl_hmapIterBegin(snHashMap* hmap);
 
 /**
  * @brief Advances the iterator to the next element in the hash map.
@@ -152,7 +152,7 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap);
  *
  * @param iter A pointer to the hash map iterator to be advanced.
  */
-void ap_cl_hmapIterNext(apHashMapIterator* iter);
+void ap_cl_hmapIterNext(snHashMapIterator* iter);
 
 /**
  * @brief Checks if the iterator has reached the end of the hashmap.
@@ -165,7 +165,7 @@ void ap_cl_hmapIterNext(apHashMapIterator* iter);
  * @return snBool Returns true if the iterator is at the end of the hashmap,
  *         otherwise returns false.
  */
-snBool ap_cl_hmapIterEnd(apHashMapIterator* iter);
+snBool ap_cl_hmapIterEnd(snHashMapIterator* iter);
 
 /**
  * @brief Retrieves the value at the current position of the hashmap iterator.
@@ -173,11 +173,11 @@ snBool ap_cl_hmapIterEnd(apHashMapIterator* iter);
  * This function returns a pointer to the value associated with the current
  * key-value pair that the iterator is pointing to in the hashmap.
  *
- * @param iter A pointer to an apHashMapIterator that is used to iterate over
+ * @param iter A pointer to an snHashMapIterator that is used to iterate over
  *             the hashmap.
  * @return A void pointer to the value at the current iterator position.
  *         The returned pointer should be cast to the appropriate type by the
  * caller.
  */
-void* ap_cl_hmapIterGet(apHashMapIterator* iter);
-#endif  // AP_CL_HMAP_H
+void* ap_cl_hmapIterGet(snHashMapIterator* iter);
+#endif  // SN_CL_HMAP_H

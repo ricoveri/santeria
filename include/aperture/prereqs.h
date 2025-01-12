@@ -68,8 +68,8 @@
 // ---------------------------------------------------------
 
 // Collections
-typedef struct apHashMap apHashMap;
-typedef struct apHashMapIterator apHashMapIterator;
+typedef struct snHashMap snHashMap;
+typedef struct snHashMapIterator snHashMapIterator;
 typedef struct apQueue apQueue;
 
 // CVar
