@@ -36,9 +36,9 @@
 // clang-format on
 
 #ifndef SANTERIA_PAL_ENABLE_WINDOW_RESIZE
-#define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
+#define SN_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
 #else  // SANTERIA_PAL_ENABLE_WINDOW_RESIZE
-#define AP_SDL_WINDOW_FLAGS \
+#define SN_SDL_WINDOW_FLAGS \
     (SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN)
 #endif
 
@@ -86,7 +86,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
 
     // create the SDL window
     new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,
-                                       AP_SDL_WINDOW_FLAGS);
+                                       SN_SDL_WINDOW_FLAGS);
 
     if (!new_ctx->window) {
         SN_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
