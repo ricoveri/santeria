@@ -61,9 +61,9 @@ int main(void) {
     }
 
     // Create a graphics context.
-    err = ap_pal_gfxCtxNew(
+    err = sn_gfx_contextNew(
         &ctx,
-        &(snPALGraphicsContextOpts){
+        &(snPALGraphicsContextNewParams){
             .width = GCTX_WIDTH, .height = GCTX_HEIGHT, .title = GCTX_TITLE});
     if (err != SN_OK) {
         shutDown();

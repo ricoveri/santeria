@@ -59,8 +59,8 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
 }
 
 // ---------------------------------------------------------
-snError ap_pal_gfxCtxNew(snPALGraphicsContext **ctx,
-                         snPALGraphicsContextOpts *opts) {
+snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
+                          snPALGraphicsContextNewParams *opts) {
     snPALGraphicsContext *new_ctx;  // new graphics context
 
     // Sanity checks

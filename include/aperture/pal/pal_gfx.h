@@ -40,26 +40,26 @@
 typedef struct snPALGraphicsContext snPALGraphicsContext;
 
 /**
- * @struct snPALGraphicsContextOpts
+ * @struct snPALGraphicsContextNewParams
  * @brief Structure to hold graphics context options.
  *
  * This structure contains options for configuring a graphics context,
  * including the width, height, and title of the context.
  *
- * @var snPALGraphicsContextOpts::width
+ * @var snPALGraphicsContextNewParams::width
  * Width of the graphics context.
  *
- * @var snPALGraphicsContextOpts::height
+ * @var snPALGraphicsContextNewParams::height
  * Height of the graphics context.
  *
- * @var snPALGraphicsContextOpts::title
+ * @var snPALGraphicsContextNewParams::title
  * Title of the graphics context window.
  */
 typedef struct {
     snUInt16 width;     // context width
     snUInt16 height;    // context height
     const char *title;  // context title (window title)
-} snPALGraphicsContextOpts;
+} snPALGraphicsContextNewParams;
 
 /**
  * @brief Creates a new graphics context.
@@ -73,8 +73,8 @@ typedef struct {
  *
  * @return An snError indicating the success or failure of the operation.
  */
-snError ap_pal_gfxCtxNew(snPALGraphicsContext **ctx,
-                         snPALGraphicsContextOpts *opts);
+snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
+                          snPALGraphicsContextNewParams *opts);
 
 /**
  * @brief Destroys the given graphics context.

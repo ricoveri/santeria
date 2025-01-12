@@ -59,11 +59,11 @@ static snError ap_gl_initGraphicsContext(void) {
     SN_LOG_INFO("gl: initializing the graphics context");
 
     // FIXME: this must be done in a more flexible way
-    snError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(snPALGraphicsContextOpts){
-                                                  .width = 800,
-                                                  .height = 600,
-                                                  .title = "Example Window",
-                                              });
+    snError err = sn_gfx_contextNew(&g_gl_ctx, &(snPALGraphicsContextNewParams){
+                                                   .width = 800,
+                                                   .height = 600,
+                                                   .title = "Example Window",
+                                               });
     if (err != SN_OK) {
         SN_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
                       sn_err_getLastError());
