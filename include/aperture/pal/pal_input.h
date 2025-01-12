@@ -178,7 +178,7 @@ typedef enum {
 // NOLINTEND(misc-confusable-identifiers)
 
 /**
- * @enum apInputSourceAxis
+ * @enum snInputSourceAxis
  * @brief Enumeration of input source axes.
  *
  * This enumeration defines various input source axes that can be used
@@ -187,15 +187,15 @@ typedef enum {
  * gamepads and joysticks.
  */
 typedef enum {
-    AP_IN_AXIS_UNKNOWN = 0,
+    SN_IN_AXIS_UNKNOWN = 0,
 
     // Mouse axes
-    AP_IN_AXIS_MOUSE_POSITION,
-    AP_IN_AXIS_MOUSE_WHEEL,
+    SN_IN_AXIS_MOUSE_POSITION,
+    SN_IN_AXIS_MOUSE_WHEEL,
 
     // FIXME: Other devices include gamepads, joysticks, etc.
     // FIXME: implement this when the time comes
-} apInputSourceAxis;
+} snInputSourceAxis;
 
 /**
  * @union apInputActionTrigger
@@ -207,7 +207,7 @@ typedef enum {
  */
 typedef union {
     snInputSourceButton button;
-    apInputSourceAxis axis;
+    snInputSourceAxis axis;
 } apInputActionTrigger;
 
 /**
