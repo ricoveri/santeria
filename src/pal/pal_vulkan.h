@@ -28,8 +28,8 @@
  * (see: src/gl/vk/vk.h)
  */
 
-#ifndef AP_PALVULKAN_H
-#define AP_PALVULKAN_H
+#ifndef SN_PALVULKAN_H
+#define SN_PALVULKAN_H
 
 #include <vulkan/vulkan.h>
 
@@ -55,7 +55,7 @@
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
+snError sn_pal_VkGetRequiredInstanceExt(const char *const **extensions,
                                         snUInt32 *count);
 
 /**
@@ -70,7 +70,7 @@ snError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
  * @return Returns an error code of type snError indicating the success or
  * failure of the surface creation.
  */
-snError ap_pal_VkCreateSurface(snPALGraphicsContext *ctx, VkInstance instance,
+snError sn_pal_VkCreateSurface(snPALGraphicsContext *ctx, VkInstance instance,
                                VkSurfaceKHR *surface);
 
-#endif  // AP_PALVULKAN_H
+#endif  // SN_PALVULKAN_H

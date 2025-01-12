@@ -77,7 +77,7 @@ snError ap_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
     SN_LOG_DEBUG("vk: creating window surface from PAL ...");
 
     // Create the window surface
-    snError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
+    snError err = sn_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
     if (err != SN_OK) {
         return err;
     }

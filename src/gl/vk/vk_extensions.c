@@ -118,7 +118,7 @@ static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 
     // get the strictly required Vulkan instance extensions
     // from PAL (Platform Abstraction Layer)
-    snError err = ap_pal_VkGetRequiredInstanceExt(&palRequiredExtNames,
+    snError err = sn_pal_VkGetRequiredInstanceExt(&palRequiredExtNames,
                                                   &palRequiredExtCount);
     if (err != SN_OK) {
         return err;
