@@ -76,7 +76,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
         *ctx = NULL;
         SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to allocate memory for the graphics : %s",
-                      ap_err_getLastError());
+                      sn_err_getLastError());
     }
 
     // zero out the memory

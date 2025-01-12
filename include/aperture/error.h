@@ -138,7 +138,7 @@ typedef enum {
  * @return A pointer to a constant character string containing the last error
  * message.
  */
-const char *ap_err_getLastError(void);
+const char *sn_err_getLastError(void);
 
 /**
  * @brief Set the last error message.

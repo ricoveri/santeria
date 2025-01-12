@@ -466,7 +466,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
                                                    &imageIndex);
     if (err != SN_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+        AP_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
@@ -503,7 +503,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .signalSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
             .signalFence = g_vk_draw_inFlightFences[currentFrame],
         }) != SN_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+        AP_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
@@ -515,7 +515,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .imageIndex = imageIndex,
             .waitSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
         }) != SN_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+        AP_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 

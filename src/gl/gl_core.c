@@ -66,7 +66,7 @@ static apError ap_gl_initGraphicsContext(void) {
                                               });
     if (err != SN_OK) {
         SN_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
-                      ap_err_getLastError());
+                      sn_err_getLastError());
     }
 
     // finally, show the window

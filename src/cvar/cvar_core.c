@@ -179,7 +179,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
                         sizeof(apConfigVariable));
     if (err != SN_OK) {
         SN_RETURN_ERR(SN_ERR_CVAR_INIT, "cvar: %s: failed to register cvar: %s",
-                      params->name, ap_err_getLastError());
+                      params->name, sn_err_getLastError());
     }
 
     // set up the new cvar
@@ -234,7 +234,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
         AP_MEM_FREE(g_cvar_malloc, new_cvar);
         // return error
         SN_RETURN_ERR(err, "cvar: %s: failed to register cvar: %s",
-                      params->name, ap_err_getLastError());
+                      params->name, sn_err_getLastError());
     }
 
     AP_LOG_INFO("cvar: %s: registered cvar", params->name);

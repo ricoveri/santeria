@@ -21,7 +21,7 @@ static apMemoryAllocator *allocator = NULL;
 // ---------------------------------------------------------
 static void shutDown(void) {
     // Print the last error message.
-    printf("err: %s\n", ap_err_getLastError());
+    printf("err: %s\n", sn_err_getLastError());
 
     // Destroy the graphics context.
     ap_pal_gfxCtxDestroy(ctx);

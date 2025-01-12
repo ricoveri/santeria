@@ -318,7 +318,7 @@ apError ap_fe_main(int argc, char *argv[]) {
         if (err == SN_ERR_CVAR_HELP_REQUESTED) {
             ap_fe_help();  // display help
         } else {
-            AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());
+            AP_LOG_ERROR("ERROR: %s", sn_err_getLastError());
         }
     }
 

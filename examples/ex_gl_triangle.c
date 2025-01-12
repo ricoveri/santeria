@@ -37,7 +37,7 @@ static void shutDown(apError err) {
 
     // Print the error message.
     if (err != SN_OK) {
-        printf("Error: %s\n", ap_err_getLastError());
+        printf("Error: %s\n", sn_err_getLastError());
     }
 }
 
