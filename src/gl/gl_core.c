@@ -79,7 +79,7 @@ static snError ap_gl_initGraphicsContext(void) {
  */
 static void ap_gl_destroyWindow(void) {
     if (g_gl_ctx) {
-        ap_pal_gfxCtxDestroy(g_gl_ctx);
+        sn_gfx_contextDestroy(g_gl_ctx);
     }
     g_gl_ctx = NULL;
 }

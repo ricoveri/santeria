@@ -84,7 +84,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
  *
  * @param ctx A pointer to the graphics context to be destroyed.
  */
-void ap_pal_gfxCtxDestroy(snPALGraphicsContext *ctx);
+void sn_gfx_contextDestroy(snPALGraphicsContext *ctx);
 
 /**
  * @brief Displays the given graphics context.

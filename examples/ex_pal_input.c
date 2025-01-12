@@ -30,7 +30,7 @@ static void shutDown(void) {
     ap_input_shutDown();
 
     // Destroy the graphics context.
-    ap_pal_gfxCtxDestroy(ctx);
+    sn_gfx_contextDestroy(ctx);
 
     // Shutdown the platform abstraction layer.
     sn_pal_shutDown();

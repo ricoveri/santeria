@@ -24,7 +24,7 @@ static void shutDown(void) {
     printf("err: %s\n", sn_err_getLastError());
 
     // Destroy the graphics context.
-    ap_pal_gfxCtxDestroy(ctx);
+    sn_gfx_contextDestroy(ctx);
 
     // Shutdown the platform abstraction layer.
     sn_pal_shutDown();

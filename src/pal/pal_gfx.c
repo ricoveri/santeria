@@ -103,7 +103,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
 }
 
 // ---------------------------------------------------------
-void ap_pal_gfxCtxDestroy(snPALGraphicsContext *ctx) {
+void sn_gfx_contextDestroy(snPALGraphicsContext *ctx) {
     SN_LOG_DEBUG("PAL: Destroying graphics context ...");
 
     // destroy the window and the renderer
