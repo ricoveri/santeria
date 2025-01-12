@@ -44,7 +44,7 @@
 
 // Register a configuration variable (int)
 // see: ap_cvar_register
-#define AP_CVAR_REG_INT(cvar_name, cvar_info, cvar_value, cvar_flags) \
+#define SN_CVAR_REG_INT(cvar_name, cvar_info, cvar_value, cvar_flags) \
     ap_cvar_register(&(apConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
@@ -55,7 +55,7 @@
 
 // Register a configuration variable (float)
 // see: ap_cvar_register
-#define AP_CVAR_REG_FLT(cvar_name, cvar_info, cvar_value, cvar_flags) \
+#define SN_CVAR_REG_FLT(cvar_name, cvar_info, cvar_value, cvar_flags) \
     ap_cvar_register(&(apConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
@@ -66,7 +66,7 @@
 
 // Register a configuration variable (string)
 // see: ap_cvar_register
-#define AP_CVAR_REG_STR(cvar_name, cvar_info, cvar_value, cvar_flags) \
+#define SN_CVAR_REG_STR(cvar_name, cvar_info, cvar_value, cvar_flags) \
     ap_cvar_register(&(apConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
@@ -77,7 +77,7 @@
 
 // Register a configuration variable (bool)
 // see: ap_cvar_register
-#define AP_CVAR_REG_BOOL(cvar_name, cvar_info, cvar_value, cvar_flags) \
+#define SN_CVAR_REG_BOOL(cvar_name, cvar_info, cvar_value, cvar_flags) \
     ap_cvar_register(&(apConfigVariableRegisterParams){                \
         .name = (cvar_name),                                           \
         .info = (cvar_info),                                           \

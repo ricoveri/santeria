@@ -42,7 +42,7 @@ void ap_cvar_setDefaults(void) {
     apConfigVariableString engine_version;
     (void)sprintf(engine_version, "%d.%d.%d-%s", SN_VER_MAJOR, SN_VER_MINOR,
                   SN_VER_PATCH, SN_VER_GIT_COMMIT_HASH);
-    AP_CVAR_REG_STR("core.version", "Engine version", engine_version,
+    SN_CVAR_REG_STR("core.version", "Engine version", engine_version,
                     SN_CVAR_READONLY);
 
     SN_LOG_DEBUG("cvar: done setting default values");

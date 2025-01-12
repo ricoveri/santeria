@@ -54,11 +54,11 @@ void test_cvar_core(void) {
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK,
-                      AP_CVAR_REG_INT("test_int", "test_int", i, SN_CVAR_NONE));
+                      SN_CVAR_REG_INT("test_int", "test_int", i, SN_CVAR_NONE));
     TEST_ASSERT_EQUAL(
-        SN_OK, AP_CVAR_REG_FLT("test_float", "test_float", f, SN_CVAR_NONE));
+        SN_OK, SN_CVAR_REG_FLT("test_float", "test_float", f, SN_CVAR_NONE));
     TEST_ASSERT_EQUAL(
-        SN_OK, AP_CVAR_REG_BOOL("test_bool", "test_bool", b, SN_CVAR_NONE));
+        SN_OK, SN_CVAR_REG_BOOL("test_bool", "test_bool", b, SN_CVAR_NONE));
 
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setInt("test_int", i));
@@ -87,7 +87,7 @@ void test_cvar_string(void) {
                       ap_cvar_setString("test_string", s));
 
     // register the variables
-    TEST_ASSERT_EQUAL(SN_OK, AP_CVAR_REG_STR("test_string", "test_string",
+    TEST_ASSERT_EQUAL(SN_OK, SN_CVAR_REG_STR("test_string", "test_string",
                                              "ap_cvar_register", SN_CVAR_NONE));
 
     // test setting variables after registering them
@@ -115,7 +115,7 @@ void test_cvar_readonly(void) {
     apConfigVariableInt i2 = 2;
 
     // register the variable
-    TEST_ASSERT_EQUAL(SN_OK, AP_CVAR_REG_INT("test_readonly", "test_readonly",
+    TEST_ASSERT_EQUAL(SN_OK, SN_CVAR_REG_INT("test_readonly", "test_readonly",
                                              i, SN_CVAR_READONLY));
 
     // test setting a read-only variable
@@ -133,7 +133,7 @@ void test_cvar_incompatible_type(void) {
 
     // register the variable
     TEST_ASSERT_EQUAL(
-        SN_OK, AP_CVAR_REG_INT("test_incompatible", "test_incompatible", i, 0));
+        SN_OK, SN_CVAR_REG_INT("test_incompatible", "test_incompatible", i, 0));
 
     // test setting a variable with an incompatible type
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,

@@ -32,11 +32,11 @@ void setUp(void) {
     // register a couple cvars
 
     // int cvar
-    AP_CVAR_REG_INT("test_int", "Test configuration variable 1", 0,
+    SN_CVAR_REG_INT("test_int", "Test configuration variable 1", 0,
                     SN_CVAR_NONE);
 
     // boolean cvar
-    AP_CVAR_REG_BOOL("test_bool", "Test configuration variable 2", false,
+    SN_CVAR_REG_BOOL("test_bool", "Test configuration variable 2", false,
                      SN_CVAR_NONE);
 }
 
