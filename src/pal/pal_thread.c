@@ -262,7 +262,7 @@ snError sn_threadpool_init(snThreadInitParams *params) {
 }
 
 // ---------------------------------------------------------
-snError ap_threadpool_start(void) {
+snError sn_threadpool_start(void) {
     snError err;
 
     // sanity checks
@@ -302,7 +302,7 @@ void sn_threadpool_halt(void) {
 }
 
 // ---------------------------------------------------------
-void ap_threadpool_shutDown(void) {
+void sn_threadpool_shutDown(void) {
     SN_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
@@ -333,7 +333,7 @@ void ap_threadpool_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-void ap_threadpool_join(void) {
+void sn_threadpool_join(void) {
     // sanity checks
     SN_ASSERT(g_threadpool_num_workers > 0);
     SN_ASSERT(g_threadpool_malloc != NULL);
@@ -349,7 +349,7 @@ void ap_threadpool_join(void) {
             SDL_WaitThread(g_worker_pool[i]->thread, NULL);
 
             // set the thread pointer to NULL
-            // so that ap_threadpool_shutDown() does not
+            // so that sn_threadpool_shutDown() does not
             // attempt to free it again
             g_worker_pool[i]->thread = NULL;
         }

@@ -163,7 +163,7 @@ void sn_job_shutDown(void) {
     SN_LOG_INFO("job: shutting down job subsystem");
 
     // shut down the worker thread subsystem
-    ap_threadpool_shutDown();  // shut it down, don't mind the error
+    sn_threadpool_shutDown();  // shut it down, don't mind the error
 
     // destroy the job queue
     ap_job_purgeJobQueue();
@@ -235,7 +235,7 @@ void sn_job_join(void) {
 
     SN_LOG_DEBUG("job: waiting for all jobs to finish ...");
 
-    ap_threadpool_join();
+    sn_threadpool_join();
 }
 
 // ---------------------------------------------------------
@@ -269,7 +269,7 @@ snError sn_job_start() {
 
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (sn_threadpool_hasHalted()) {
-        err = ap_threadpool_start();
+        err = sn_threadpool_start();
         if (err != SN_OK) {
             return err;
         }

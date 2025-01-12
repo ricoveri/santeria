@@ -151,7 +151,7 @@ void sn_threadpool_halt(void);
  * @return Returns an error code of type `snError` indicating the success or
  * failure of the thread start operation.
  */
-snError ap_threadpool_start(void);
+snError sn_threadpool_start(void);
 
 /**
  * @brief Waits for all worker threads to complete their tasks.
@@ -160,9 +160,9 @@ snError ap_threadpool_start(void);
  * been halted (see: sn_threadpool_halt). It ensures that all parallel
  * operations are completed before proceeding. This function will get rid
  * of the worker threads but it will not free the worker pool, as it is done by
- * ap_threadpool_shutDown.
+ * sn_threadpool_shutDown.
  */
-void ap_threadpool_join(void);
+void sn_threadpool_join(void);
 
 /**
  * @brief Shuts down the worker thread subsystem.
@@ -171,6 +171,6 @@ void ap_threadpool_join(void);
  * waits for them to finish their current tasks. It then frees the worker pool
  * and sets the number of workers to zero.
  */
-void ap_threadpool_shutDown(void);
+void sn_threadpool_shutDown(void);
 
 #endif  // SN_PAL_THREAD_H
