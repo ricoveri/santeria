@@ -91,7 +91,7 @@ snBool sn_pal_wasInit(void);
 void sn_pal_shutDown(void);
 
 /**
- * @enum apPALEvent
+ * @enum snPALEvent
  * @brief Enumeration for PAL (Platform Abstraction Layer) events.
  *
  * This enumeration defines the possible events that can be handled by the PAL.
@@ -104,18 +104,18 @@ typedef enum {
     AP_PAL_EVT_GFX_CTX_RESIZE,    // graphics context resize event
     AP_PAL_EVT_GFX_CTX_MINIMIZE,  // graphics context minimize event
     AP_PAL_EVT_GFX_CTX_MAXIMIZE,  // graphics context maximize event
-} apPALEvent;
+} snPALEvent;
 
 /**
  * @brief Polls for platform-specific events.
  *
  * This function checks for any pending platform-specific events and populates
- * the provided `apPALEvent` structure with the event details if an event is
+ * the provided `snPALEvent` structure with the event details if an event is
  * found.
  *
- * @param event A pointer to an `apPALEvent` structure that will be filled with
+ * @param event A pointer to an `snPALEvent` structure that will be filled with
  *              the details of the event if one is found.
  */
-void ap_pal_pollEvents(apPALEvent *event);
+void ap_pal_pollEvents(snPALEvent *event);
 
 #endif  // SN_PAL_CORE_H

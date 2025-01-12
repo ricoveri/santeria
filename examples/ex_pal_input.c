@@ -131,7 +131,7 @@ int main(void) {
     ap_input_setActiveContext(context);
 
     // Poll events (this is mostly for input).
-    apPALEvent event;
+    snPALEvent event;
     snBool quit = false;
     while (!quit) {
         ap_pal_pollEvents(&event);

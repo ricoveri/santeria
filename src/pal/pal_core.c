@@ -109,7 +109,7 @@ void sn_pal_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_pollEvents(apPALEvent *event) {
+void ap_pal_pollEvents(snPALEvent *event) {
     SDL_Event sdl_evt;
 
     // sanity checks

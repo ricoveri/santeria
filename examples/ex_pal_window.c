@@ -38,7 +38,7 @@ static void shutDown(void) {
 // ---------------------------------------------------------
 int main(void) {
     snError err;  // err
-    apPALEvent event;
+    snPALEvent event;
 
     // Initialize the memory allocator.
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
