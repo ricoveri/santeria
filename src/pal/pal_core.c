@@ -51,7 +51,7 @@ void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_setWindowResizeEventCallback(void (*callback)(void)) {
+void sn_pal_setWindowResizeEventCallback(void (*callback)(void)) {
     g_pal_window_resize_callback = callback;
 }
 

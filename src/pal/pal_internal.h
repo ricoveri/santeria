@@ -79,7 +79,7 @@ void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
  *                 resize events. The callback function should have the
  * following signature: void callback(snUInt32 width, snUInt32 height);
  */
-void ap_pal_setWindowResizeEventCallback(void (*callback)(void));
+void sn_pal_setWindowResizeEventCallback(void (*callback)(void));
 
 /**
  * @brief Sets the callback function to be called when the window minimize event
