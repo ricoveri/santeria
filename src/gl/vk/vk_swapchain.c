@@ -174,7 +174,7 @@ static VkSurfaceFormatKHR ap_vk_swap_chooseSwapSurfaceFormat(
 }
 
 // ---------------------------------------------------------
-VkExtent2D ap_vk_swap_getExtent(void) {
+VkExtent2D sn_vk_swap_getExtent(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     return g_vk_swapChainInfo.extent;
@@ -351,7 +351,7 @@ snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
 
     // recreate image views
     // --------------------
-    err = ap_vk_swap_createImageViews(params->device);
+    err = sn_vk_swap_createImageViews(params->device);
     if (err != SN_OK) {
         return err;
     }
@@ -539,7 +539,7 @@ snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_createImageViews(VkDevice device) {
+snError sn_vk_swap_createImageViews(VkDevice device) {
     // sanity checks
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);

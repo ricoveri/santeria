@@ -456,7 +456,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step #7: Create the image views
     // --------------------------
-    err = ap_vk_swap_createImageViews(device);
+    err = sn_vk_swap_createImageViews(device);
     if (err != SN_OK) {
         return err;
     }
@@ -465,7 +465,7 @@ snError sn_vk_init(snVkInitParams* params) {
     // --------------------------
 
     // Get the extent of the swapchain
-    VkExtent2D swapChainExtent = ap_vk_swap_getExtent();
+    VkExtent2D swapChainExtent = sn_vk_swap_getExtent();
 
     // Get the image format of the swapchain
     VkFormat swapChainImageFormat = ap_vk_swap_getImageFormat();

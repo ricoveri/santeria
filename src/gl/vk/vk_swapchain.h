@@ -173,7 +173,7 @@ snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params);
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_swap_createImageViews(VkDevice logicalDevice);
+snError sn_vk_swap_createImageViews(VkDevice logicalDevice);
 
 /**
  * @brief Retrieves the extent (width and height) of the Vulkan swapchain.
@@ -184,7 +184,7 @@ snError ap_vk_swap_createImageViews(VkDevice logicalDevice);
  *
  * @return VkExtent2D The extent of the swapchain.
  */
-VkExtent2D ap_vk_swap_getExtent(void);
+VkExtent2D sn_vk_swap_getExtent(void);
 
 /**
  * @brief Retrieves the image format used by the Vulkan swapchain.
