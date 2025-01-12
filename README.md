@@ -226,7 +226,7 @@ Status: `done`
 
 ## Refactors
 
-- Rebrand the whole to Santeria []
+- Rebrand the whole to Santeria [x]
 - Make sure all tests pass []
 - Make sure no warnings are thrown out by clang []
 - Proper LICENSE file []
