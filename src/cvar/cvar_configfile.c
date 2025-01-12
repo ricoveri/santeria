@@ -67,7 +67,7 @@ static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
         }
         case SN_CVAR_TYPE_FLOAT: {
             toml_value = toml_double_in(config_table, key);
-            return toml_value.ok ? ap_cvar_setFloat(key, toml_value.u.d)
+            return toml_value.ok ? sn_cvar_setFloat(key, toml_value.u.d)
                                  : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
         case SN_CVAR_TYPE_STRING: {
