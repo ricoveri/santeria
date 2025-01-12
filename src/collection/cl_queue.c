@@ -94,7 +94,7 @@ void sn_cl_queueDestroy(snQueue* queue) {
 }
 
 // ---------------------------------------------------------
-snUInt16 ap_cl_queueSize(snQueue* queue) {
+snUInt16 sn_cl_queueSize(snQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 
@@ -102,7 +102,7 @@ snUInt16 ap_cl_queueSize(snQueue* queue) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_queueIsEmpty(snQueue* queue) {
+snBool sn_cl_queueIsEmpty(snQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 

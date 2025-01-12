@@ -55,7 +55,7 @@ int main(void) {
             return -1;
         }
         printf(">> Enqueued item: %d: queue size: %d\n", *item,
-               ap_cl_queueSize(queue));
+               sn_cl_queueSize(queue));
     }
 
     // Dequeue some items
@@ -66,12 +66,12 @@ int main(void) {
             return -1;
         }
         printf("<< Dequeued item: %d: queue size: %d\n", *item,
-               ap_cl_queueSize(queue));
+               sn_cl_queueSize(queue));
         SN_MEM_FREE(allocator, item);
     }
 
     // Check if the queue is empty
-    if (ap_cl_queueIsEmpty(queue)) {
+    if (sn_cl_queueIsEmpty(queue)) {
         printf("Queue is empty\n");
     } else {
         printf("Queue is not empty\n");

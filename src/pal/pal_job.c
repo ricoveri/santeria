@@ -140,7 +140,7 @@ static void ap_job_purgeJobQueue(void) {
 
     SN_LOG_DEBUG(
         "job: purging job queue: current number of outstanding jobs: %d",
-        ap_cl_queueSize(g_job_queue));
+        sn_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
     while (true) {
         sn_cl_queueDequeue(g_job_queue, (void **)&job);
@@ -265,7 +265,7 @@ snError sn_job_start() {
         "job: starting job subsystem: all previouly scheduled jobs "
         "will be executed");
     SN_LOG_DEBUG("job: number of scheduled jobs: %d",
-                 ap_cl_queueSize(g_job_queue));
+                 sn_cl_queueSize(g_job_queue));
 
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (sn_threadpool_hasHalted()) {

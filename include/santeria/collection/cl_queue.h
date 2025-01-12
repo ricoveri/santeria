@@ -98,7 +98,7 @@ snError sn_cl_queueDequeue(snQueue* queue, void** item);
  * @param queue A pointer to the queue whose size is to be determined.
  * @return The number of elements in the queue.
  */
-snUInt16 ap_cl_queueSize(snQueue* queue);
+snUInt16 sn_cl_queueSize(snQueue* queue);
 
 /**
  * @brief Checks if the queue is empty.
@@ -108,6 +108,6 @@ snUInt16 ap_cl_queueSize(snQueue* queue);
  * @param queue A pointer to the queue to be checked.
  * @return Returns `true` if the queue is empty, otherwise returns `false`.
  */
-snBool ap_cl_queueIsEmpty(snQueue* queue);
+snBool sn_cl_queueIsEmpty(snQueue* queue);
 
 #endif  // SN_CL_QUEUE_H

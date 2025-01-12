@@ -53,7 +53,7 @@ void test_cl_queueConsistency(void) {
     }
 
     // check the size
-    TEST_ASSERT_EQUAL(ap_cl_queueSize(queue), 100);
+    TEST_ASSERT_EQUAL(sn_cl_queueSize(queue), 100);
 
     // dequeue all items
     for (int j = 0; j < 100; j++) {
@@ -62,7 +62,7 @@ void test_cl_queueConsistency(void) {
     }
 
     // check the size
-    TEST_ASSERT_EQUAL(ap_cl_queueSize(queue), 0);
+    TEST_ASSERT_EQUAL(sn_cl_queueSize(queue), 0);
 
     // destroy the queue
     sn_cl_queueDestroy(queue);
