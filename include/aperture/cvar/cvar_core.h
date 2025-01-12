@@ -102,7 +102,7 @@ typedef snFloat64 apConfigVariableFloat;
  * @typedef apConfigVariableString
  * @brief A type definition for a string configuration variable.
  */
-typedef char apConfigVariableString[AP_CVAR_MAX_STR_SIZE];
+typedef char apConfigVariableString[SN_CVAR_MAX_STR_SIZE];
 
 /**
  * @brief Structure representing a configuration variable in the Aperture

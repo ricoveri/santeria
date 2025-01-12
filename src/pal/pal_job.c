@@ -202,7 +202,7 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     job->data = params->data;  // data to pass to the function
     job->id = params->id;      // job id
     // copy the job name
-    (void)snprintf(job->name, AP_JOB_NAME_MAX_LEN, "%s", params->name);
+    (void)snprintf(job->name, SN_JOB_NAME_MAX_LEN, "%s", params->name);
 
     // mutex lock
     // ------------------

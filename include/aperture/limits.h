@@ -25,23 +25,20 @@
  * All limits and constraints are defined here
  */
 
-#ifndef APERTURE_LIMITS_H
-#define APERTURE_LIMITS_H
+#ifndef SN_LIMITS_H
+#define SN_LIMITS_H
 
 // clang-format off
 #include "aperture/prereqs.h"
 // clang-format on
 
-// filesystem limits
-#define AP_FILE_MAX_PATH 260
-
 // cvar limits
-#define AP_CVAR_MAX_NAME_LEN 64  // maximum length of a cvar name
-#define AP_CVAR_MAP_SIZE 128     // maximum number of cvars
-#define AP_CVAR_MAX_STR_SIZE 64  // maximum length of a cvar string
+#define SN_CVAR_MAX_NAME_LEN 64  // maximum length of a cvar name
+#define SN_CVAR_MAP_SIZE 128     // maximum number of cvars
+#define SN_CVAR_MAX_STR_SIZE 64  // maximum length of a cvar string
 
 // job system limits
-#define AP_JOB_NAME_MAX_LEN 32  // job name size
+#define SN_JOB_NAME_MAX_LEN 32  // job name size
 
 // error handling limits
 #define SN_ERR_MAX_LEN 512
@@ -60,4 +57,4 @@
 // renderer limits
 #define AP_GL_MAX_FRAMES_IN_FLIGHT 2  // maximum number of frames in flight
 
-#endif  // APERTURE_LIMITS_H
+#endif  // SN_LIMITS_H

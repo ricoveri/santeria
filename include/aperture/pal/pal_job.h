@@ -63,7 +63,7 @@ typedef snUInt16 apJobID;
  */
 typedef struct apJob {
     apJobID id;                      // job id
-    char name[AP_JOB_NAME_MAX_LEN];  // job name
+    char name[SN_JOB_NAME_MAX_LEN];  // job name
     apJobFunc func;                  // job function
     void *data;                      // data to be passed to the job function
 } apJob;

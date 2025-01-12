@@ -56,7 +56,7 @@ typedef union apConfigVariableValue {
  * project.
  */
 typedef struct apConfigVariable {
-    char name[AP_CVAR_MAX_NAME_LEN];  // name of the cvar
+    char name[SN_CVAR_MAX_NAME_LEN];  // name of the cvar
     apConfigVariableValue value;      // value of the cvar
     apConfigVariableType type;        // type of the cvar
     apConfigVariableString info;      // information about the cvar
@@ -93,7 +93,7 @@ apError ap_cvar_init(apConfigInitParams *params) {
     }
 
     // create hashmap
-    err = ap_cl_hmapNew(&g_cvar_map, AP_CVAR_MAP_SIZE, params->mem_allocator);
+    err = ap_cl_hmapNew(&g_cvar_map, SN_CVAR_MAP_SIZE, params->mem_allocator);
     if (err != SN_OK) {
         return err;
     }
@@ -127,9 +127,9 @@ apError ap_cvar_init(apConfigInitParams *params) {
         AP_LOG_WARN("cvar: no configuration file specified");
     }
 
-    AP_LOG_DEBUG("cvar: initialized: max capacity: %d", AP_CVAR_MAP_SIZE);
-    AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
-    AP_LOG_DEBUG("cvar: max string length: %d", AP_CVAR_MAX_STR_SIZE);
+    AP_LOG_DEBUG("cvar: initialized: max capacity: %d", SN_CVAR_MAP_SIZE);
+    AP_LOG_DEBUG("cvar: max name length: %d", SN_CVAR_MAX_NAME_LEN);
+    AP_LOG_DEBUG("cvar: max string length: %d", SN_CVAR_MAX_STR_SIZE);
 
     return SN_OK;
 }
@@ -185,22 +185,22 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     // set up the new cvar
     AP_MEM_ZERO(new_cvar, sizeof(apConfigVariable));  // set up mem
 
-    // name: dest_size is assumed to be AP_CVAR_MAX_NAME_LEN
+    // name: dest_size is assumed to be SN_CVAR_MAX_NAME_LEN
 #ifdef SN_HAS_strncpy_s
-    strncpy_s(new_cvar->name, AP_CVAR_MAX_NAME_LEN, params->name,
-              AP_CVAR_MAX_NAME_LEN);
+    strncpy_s(new_cvar->name, SN_CVAR_MAX_NAME_LEN, params->name,
+              SN_CVAR_MAX_NAME_LEN);
 #else
-    strncpy(new_cvar->name, params->name, AP_CVAR_MAX_NAME_LEN);
+    strncpy(new_cvar->name, params->name, SN_CVAR_MAX_NAME_LEN);
 #endif
     new_cvar->type = params->type;    // type
     new_cvar->flags = params->flags;  // flags
 
-    // info: dest_size is assumed to be AP_CVAR_MAX_STR_SIZE
+    // info: dest_size is assumed to be SN_CVAR_MAX_STR_SIZE
 #ifdef SN_HAS_strncpy_s
-    strncpy_s(new_cvar->info, AP_CVAR_MAX_STR_SIZE, params->info,
-              AP_CVAR_MAX_STR_SIZE);
+    strncpy_s(new_cvar->info, SN_CVAR_MAX_STR_SIZE, params->info,
+              SN_CVAR_MAX_STR_SIZE);
 #else
-    strncpy(new_cvar->info, params->info, AP_CVAR_MAX_STR_SIZE);
+    strncpy(new_cvar->info, params->info, SN_CVAR_MAX_STR_SIZE);
 #endif
 
     // value
@@ -214,10 +214,10 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
         case AP_CVAR_TYPE_STRING:
             // set the string value: dest_size is assumed to be
 #ifdef SN_HAS_strncpy_s
-            strncpy_s(new_cvar->value.s, AP_CVAR_MAX_STR_SIZE, params->value.s,
-                      AP_CVAR_MAX_STR_SIZE);
+            strncpy_s(new_cvar->value.s, SN_CVAR_MAX_STR_SIZE, params->value.s,
+                      SN_CVAR_MAX_STR_SIZE);
 #else
-            strncpy(new_cvar->value.s, params->value.s, AP_CVAR_MAX_STR_SIZE);
+            strncpy(new_cvar->value.s, params->value.s, SN_CVAR_MAX_STR_SIZE);
 #endif
             break;
         case AP_CVAR_TYPE_BOOL:
@@ -304,16 +304,16 @@ static inline apError ap_cvar_set(const char *name, void *value,
             break;
         case AP_CVAR_TYPE_STRING:
             // check if the string is too long
-            if (strlen((char *)value) >= AP_CVAR_MAX_STR_SIZE) {
+            if (strlen((char *)value) >= SN_CVAR_MAX_STR_SIZE) {
                 SN_RETURN_ERR(SN_ERR_CVAR_INTEGRITY, "string too long");
             }
             // set the string value: dest_size is assumed to be
-            // AP_CVAR_MAX_STR_SIZE
+            // SN_CVAR_MAX_STR_SIZE
 #ifdef SN_HAS_strncpy_s
-            strncpy_s(cvar->value.s, AP_CVAR_MAX_STR_SIZE, (char *)value,
-                      AP_CVAR_MAX_STR_SIZE);
+            strncpy_s(cvar->value.s, SN_CVAR_MAX_STR_SIZE, (char *)value,
+                      SN_CVAR_MAX_STR_SIZE);
 #else
-            strncpy(cvar->value.s, (char *)value, AP_CVAR_MAX_STR_SIZE);
+            strncpy(cvar->value.s, (char *)value, SN_CVAR_MAX_STR_SIZE);
 #endif
             break;
         case AP_CVAR_TYPE_BOOL:
@@ -377,12 +377,12 @@ static inline apError ap_cvar_get(const char *name, void *value,
             break;
         case AP_CVAR_TYPE_STRING:
             // retrieve the string value: dest_size is assumed to be
-            // AP_CVAR_MAX_STR_SIZE
+            // SN_CVAR_MAX_STR_SIZE
 #ifdef SN_HAS_strncpy_s
-            strncpy_s((char *)value, AP_CVAR_MAX_STR_SIZE, cvar->value.s,
-                      AP_CVAR_MAX_STR_SIZE);
+            strncpy_s((char *)value, SN_CVAR_MAX_STR_SIZE, cvar->value.s,
+                      SN_CVAR_MAX_STR_SIZE);
 #else
-            strncpy((char *)value, cvar->value.s, AP_CVAR_MAX_STR_SIZE);
+            strncpy((char *)value, cvar->value.s, SN_CVAR_MAX_STR_SIZE);
 #endif
             break;
         case AP_CVAR_TYPE_BOOL:
