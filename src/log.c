@@ -26,7 +26,7 @@
 #include "aperture/log.h"
 // clang-format on
 
-static apLogLevel g_log_level = AP_LOG_LEVEL_DEFAULT;  // Log level
+static apLogLevel g_log_level = SN_LOG_LEVEL_DEFAULT;  // Log level
 
 // ---------------------------------------------------------
 void ap_log_setLevel(apLogLevel level) {

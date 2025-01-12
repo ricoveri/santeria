@@ -49,9 +49,9 @@
 #define AP_LOG_TEST(...)  // noop
 
 // Default log level
-#ifndef AP_LOG_LEVEL_DEFAULT
-#define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
-#endif  // AP_LOG_LEVEL_DEFAULT
+#ifndef SN_LOG_LEVEL_DEFAULT
+#define SN_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
+#endif  // SN_LOG_LEVEL_DEFAULT
 
 // Log message size
 #define AP_LOG_MSG_SIZE 1024
