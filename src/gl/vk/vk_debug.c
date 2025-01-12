@@ -165,7 +165,7 @@ static void ap_vk_debug_destroyDebugUtilsMessengerEXT(
 }
 
 // ---------------------------------------------------------
-void ap_vk_debug_populateMessengerCreateInfo(
+void sn_vk_debug_populateMessengerCreateInfo(
     VkDebugUtilsMessengerCreateInfoEXT* createInfo) {
     // zero out the structure
     SN_MEM_ZERO(createInfo, sizeof(VkDebugUtilsMessengerCreateInfoEXT));
@@ -190,14 +190,14 @@ void ap_vk_debug_populateMessengerCreateInfo(
 }
 
 // ---------------------------------------------------------
-snError ap_vk_debug_createMessenger(VkInstance* instance) {
+snError sn_vk_debug_createMessenger(VkInstance* instance) {
     SN_LOG_DEBUG("vk: setting up debug messenger");
 
     VkDebugUtilsMessengerCreateInfoEXT createInfo = {0};
 
     // configure the debug messenger
     // --------------------------
-    ap_vk_debug_populateMessengerCreateInfo(&createInfo);
+    sn_vk_debug_populateMessengerCreateInfo(&createInfo);
 
     // create the debug messenger via its proxy function
     // --------------------------
@@ -213,7 +213,7 @@ snError ap_vk_debug_createMessenger(VkInstance* instance) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_debug_destroyMessenger(VkInstance instance) {
+void sn_vk_debug_destroyMessenger(VkInstance instance) {
     // Destroy the debug messenger
     if (g_vk_debug_messenger != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
         ap_vk_debug_destroyDebugUtilsMessengerEXT(instance,

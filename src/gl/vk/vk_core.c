@@ -191,7 +191,7 @@ static snError ap_vk_createInstance(VkInstance* instance) {
     // destruction at the end of the block, where it might
     // be needed by vkCreateInstance
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        ap_vk_debug_populateMessengerCreateInfo(&debugCreateInfo);
+        sn_vk_debug_populateMessengerCreateInfo(&debugCreateInfo);
         createInfo.pNext =
             (VkDebugUtilsMessengerCreateInfoEXT*)&debugCreateInfo;
     } else {
@@ -400,7 +400,7 @@ snError sn_vk_init(snVkInitParams* params) {
     // Step #2: Set up the debug messenger
     // --------------------------
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        err = ap_vk_debug_createMessenger(&g_vk_instance);
+        err = sn_vk_debug_createMessenger(&g_vk_instance);
         if (err != SN_OK) {
             return err;
         }
@@ -541,7 +541,7 @@ void sn_vk_shutDown(void) {
     // Destroy the debug messenger
     // --------------------------
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        ap_vk_debug_destroyMessenger(g_vk_instance);
+        sn_vk_debug_destroyMessenger(g_vk_instance);
     }
 
     // Reset global variables
