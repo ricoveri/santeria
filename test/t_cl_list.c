@@ -30,7 +30,7 @@ void tearDown(void) {
 
 // ---------------------------------------------------------
 void test_cl_list(void) {
-    apList* list = NULL;
+    snList* list = NULL;
     snError err = ap_cl_listNew(&list, g_malloc);
     TEST_ASSERT_EQUAL(SN_OK, err);
     TEST_ASSERT_NOT_NULL(list);
@@ -42,7 +42,7 @@ void test_cl_list(void) {
 // ---------------------------------------------------------
 void test_cl_crud_operations(void) {
     // create a new list
-    apList* list = NULL;
+    snList* list = NULL;
     snError err = ap_cl_listNew(&list, g_malloc);
 
     // insert an item
@@ -86,7 +86,7 @@ void test_cl_crud_operations(void) {
 // ---------------------------------------------------------
 void test_cl_list_iterations(void) {
     // create a new list
-    apList* list = NULL;
+    snList* list = NULL;
     snError err = ap_cl_listNew(&list, g_malloc);
 
     // insert some items

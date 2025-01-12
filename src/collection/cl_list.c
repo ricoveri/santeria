@@ -54,59 +54,59 @@ typedef struct apListNode {
 } apListNode;
 
 /**
- * @struct apList
+ * @struct snList
  * @brief A structure representing a doubly linked list.
  *
  * This structure defines a doubly linked list with pointers to the head and
  * tail nodes, the size of the list, and a memory allocator for dynamic memory
  * management.
  *
- * @var apList::head
+ * @var snList::head
  * Pointer to the first node in the list.
  *
- * @var apList::tail
+ * @var snList::tail
  * Pointer to the last node in the list.
  *
- * @var apList::size
+ * @var snList::size
  * The number of nodes in the list.
  *
- * @var apList::malloc
+ * @var snList::malloc
  * Pointer to a memory allocator used for dynamic memory management.
  */
-typedef struct apList {
+typedef struct snList {
     apListNode* head;
     apListNode* tail;
     snUInt16 size;
     snMemoryAllocator* malloc;
-} apList;
+} snList;
 
 /**
  * @struct apListIterator
- * @brief Iterator for traversing an apList.
+ * @brief Iterator for traversing an snList.
  *
- * This structure is used to iterate over the elements of an apList.
+ * This structure is used to iterate over the elements of an snList.
  *
  * @var apListIterator::list
- * Pointer to the apList being iterated.
+ * Pointer to the snList being iterated.
  *
  * @var apListIterator::node
- * Pointer to the current node in the apList.
+ * Pointer to the current node in the snList.
  */
 typedef struct apListIterator {
-    apList* list;
+    snList* list;
     apListNode* node;
 } apListIterator;
 
 // ---------------------------------------------------------
-snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator) {
-    apList* new_list;
+snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator) {
+    snList* new_list;
 
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(allocator != NULL);
 
     // bootstrap the list by using its own allocator
-    sn_mem_malloc(allocator, (void**)&new_list, sizeof(apList));
+    sn_mem_malloc(allocator, (void**)&new_list, sizeof(snList));
 
     // check for allocation errors
     if (new_list == NULL) {
@@ -118,7 +118,7 @@ snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator) {
     // zero out the memory
     // this will set all pointers to NULL
     // also sets the size to 0
-    SN_MEM_ZERO(new_list, sizeof(apList));
+    SN_MEM_ZERO(new_list, sizeof(snList));
 
     // assign the allocator
     new_list->malloc = allocator;
@@ -131,7 +131,7 @@ snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_cl_listDestroy(apList* list) {
+void ap_cl_listDestroy(snList* list) {
     apListNode* current = list->head;
     apListNode* next;
 
@@ -150,7 +150,7 @@ void ap_cl_listDestroy(apList* list) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_listInsert(apList* list, void* item) {
+snError ap_cl_listInsert(snList* list, void* item) {
     apListNode* new_node;
 
     // check for NULL pointers
@@ -192,7 +192,7 @@ snError ap_cl_listInsert(apList* list, void* item) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_listRemove(apList* list, void* item) {
+snError ap_cl_listRemove(snList* list, void* item) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(item != NULL);
@@ -231,7 +231,7 @@ snError ap_cl_listRemove(apList* list, void* item) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
+snError ap_cl_listGet(snList* list, snUInt16 index, void** item) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(item != NULL);
@@ -259,7 +259,7 @@ snError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
 }
 
 // ---------------------------------------------------------
-snUInt16 ap_cl_listGetSize(apList* list) {
+snUInt16 ap_cl_listGetSize(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 
@@ -267,7 +267,7 @@ snUInt16 ap_cl_listGetSize(apList* list) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_listIsEmpty(apList* list) {
+snBool ap_cl_listIsEmpty(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 
@@ -275,7 +275,7 @@ snBool ap_cl_listIsEmpty(apList* list) {
 }
 
 // ---------------------------------------------------------
-apListIterator* ap_cl_listIterBegin(apList* list) {
+apListIterator* ap_cl_listIterBegin(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 

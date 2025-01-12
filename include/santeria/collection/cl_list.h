@@ -25,8 +25,8 @@
  * Standard doubly linked list implementation
  */
 
-#ifndef AP_CL_LIST_H
-#define AP_CL_LIST_H
+#ifndef SN_CL_LIST_H
+#define SN_CL_LIST_H
 
 // clang-format off
 #include "santeria/prereqs.h"
@@ -34,10 +34,10 @@
 // clang-format on
 
 /**
- * @typedef apList
- * @brief A typedef for the apList structure.
+ * @typedef snList
+ * @brief A typedef for the snList structure.
  */
-typedef struct apList apList;
+typedef struct snList snList;
 
 /**
  * @typedef apListIterator
@@ -58,7 +58,7 @@ typedef struct apListIterator apListIterator;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator);
+snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given list and frees associated memory.
@@ -68,7 +68,7 @@ snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator);
  *
  * @param list A pointer to the list to be destroyed.
  */
-void ap_cl_listDestroy(apList* list);
+void ap_cl_listDestroy(snList* list);
 
 /**
  * @brief Inserts an item into the specified list.
@@ -78,7 +78,7 @@ void ap_cl_listDestroy(apList* list);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_listInsert(apList* list, void* item);
+snError ap_cl_listInsert(snList* list, void* item);
 
 /**
  * @brief Removes an item from the list.
@@ -90,7 +90,7 @@ snError ap_cl_listInsert(apList* list, void* item);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_cl_listRemove(apList* list, void* item);
+snError ap_cl_listRemove(snList* list, void* item);
 
 /**
  * @brief Retrieves the size of the given list.
@@ -101,7 +101,7 @@ snError ap_cl_listRemove(apList* list, void* item);
  * @param list A pointer to the list whose size is to be retrieved.
  * @return The number of elements in the list.
  */
-snUInt16 ap_cl_listGetSize(apList* list);
+snUInt16 ap_cl_listGetSize(snList* list);
 
 /**
  * @brief Checks if the given list is empty.
@@ -111,7 +111,7 @@ snUInt16 ap_cl_listGetSize(apList* list);
  * @param list A pointer to the list to be checked.
  * @return snBool Returns true if the list is empty, false otherwise.
  */
-snBool ap_cl_listIsEmpty(apList* list);
+snBool ap_cl_listIsEmpty(snList* list);
 
 /**
  * @brief Retrieves an item from the list at the specified index.
@@ -121,7 +121,7 @@ snBool ap_cl_listIsEmpty(apList* list);
  * @param item A pointer to a pointer where the retrieved item will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cl_listGet(apList* list, snUInt16 index, void** item);
+snError ap_cl_listGet(snList* list, snUInt16 index, void** item);
 
 /**
  * @brief Returns an iterator pointing to the first element in the list.
@@ -131,7 +131,7 @@ snError ap_cl_listGet(apList* list, snUInt16 index, void** item);
  * @param list A pointer to the list for which the iterator is to be created.
  * @return A pointer to an iterator positioned at the first element of the list.
  */
-apListIterator* ap_cl_listIterBegin(apList* list);
+apListIterator* ap_cl_listIterBegin(snList* list);
 
 /**
  * @brief Advances the list iterator to the next element in the list.
@@ -167,4 +167,4 @@ snBool ap_cl_listIterEnd(apListIterator* iter);
  */
 void* ap_cl_listIterGet(apListIterator* iter);
 
-#endif  // AP_CL_LIST_H
+#endif  // SN_CL_LIST_H
