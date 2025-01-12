@@ -26,7 +26,7 @@ static void shutDown(void) {
 }
 
 int main(void) {
-    apError err;  // err
+    snError err;  // err
     // NOLINTNEXTLINE(readability-identifier-length)
     int i;      // iterator
     int* item;  // item

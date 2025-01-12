@@ -75,10 +75,10 @@ typedef struct apMutex apMutex;
  *
  * @param[out] mutex A pointer to a pointer that will be set to the newly
  * created mutex.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_thread_mutexNew(apMutex **mutex);
+snError ap_thread_mutexNew(apMutex **mutex);
 
 /**
  * @brief Frees the resources associated with the specified mutex.
@@ -122,10 +122,10 @@ void ap_thread_mutexUnlock(apMutex *mutex);
  * @param params A pointer to an `apThreadInitParams` structure containing
  *               the initialization parameters for the thread pool.
  *
- * @return Returns an `apError` code indicating the success or failure of the
+ * @return Returns an `snError` code indicating the success or failure of the
  *         initialization process.
  */
-apError ap_threadpool_init(apThreadInitParams *params);
+snError ap_threadpool_init(apThreadInitParams *params);
 
 /**
  * @brief Checks if the worker thread pool has halted.
@@ -154,10 +154,10 @@ void ap_threadpool_halt();
  * allowing them to start plucking and processing jobs from the internal job
  * queue.
  *
- * @return Returns an error code of type `apError` indicating the success or
+ * @return Returns an error code of type `snError` indicating the success or
  * failure of the thread start operation.
  */
-apError ap_threadpool_start(void);
+snError ap_threadpool_start(void);
 
 /**
  * @brief Waits for all worker threads to complete their tasks.

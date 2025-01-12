@@ -62,7 +62,7 @@ static apMemoryAllocator* g_vk_allocator = NULL;
  *
  * @param instance Pointer to a VkInstance where the created instance will be
  * stored.
- * @return apError Returns SN_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * @details The function performs the following steps:
@@ -85,8 +85,8 @@ static apMemoryAllocator* g_vk_allocator = NULL;
  * @see VkInstanceCreateInfo
  * @see vkCreateInstance
  */
-static apError ap_vk_createInstance(VkInstance* instance) {
-    apError err = SN_OK;
+static snError ap_vk_createInstance(VkInstance* instance) {
+    snError err = SN_OK;
 
     SN_LOG_DEBUG("vk: creating Vulkan instance");
 
@@ -290,15 +290,15 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
  * @param params A pointer to an apVkInitParams structure containing the
  *               initialization parameters for the Vulkan subsystem.
  *
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-static apError ap_vk_subsys_bootstrap(apVkInitParams* params) {
+static snError ap_vk_subsys_bootstrap(apVkInitParams* params) {
     // Initialize Vulkan window surface submodule
     ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
 
     // Initialize Vulkan layer submodule
-    apError err = ap_vk_layer_init(params->layer_allocator);
+    snError err = ap_vk_layer_init(params->layer_allocator);
     if (err != SN_OK) {
         return err;
     }
@@ -349,7 +349,7 @@ static apError ap_vk_subsys_bootstrap(apVkInitParams* params) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_init(apVkInitParams* params) {
+snError ap_vk_init(apVkInitParams* params) {
     SN_ASSERT(params->core_allocator);
     SN_ASSERT(params->gfx_ctx);
     SN_ASSERT(params->ext_allocator);
@@ -361,7 +361,7 @@ apError ap_vk_init(apVkInitParams* params) {
     SN_ASSERT(params->shader_allocator);
     SN_ASSERT(params->command_allocator);
 
-    apError err = SN_OK;
+    snError err = SN_OK;
 
     // Initialize Vulkan
     SN_LOG_INFO("vk: initializing Vulkan");

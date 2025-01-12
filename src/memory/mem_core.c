@@ -48,7 +48,7 @@ typedef struct apMemoryAllocator {
 } apMemoryAllocator;
 
 // ---------------------------------------------------------
-apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
+snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
@@ -86,7 +86,7 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
 }
 
 // ---------------------------------------------------------
-apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
@@ -118,7 +118,7 @@ apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
 }
 
 // ---------------------------------------------------------
-apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
+snError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);

@@ -55,10 +55,10 @@ typedef struct apListIterator apListIterator;
  * @param[in] allocator A pointer to a memory allocator to be used for list
  * memory management.
  *
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cl_listNew(apList** list, apMemoryAllocator* allocator);
+snError ap_cl_listNew(apList** list, apMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given list and frees associated memory.
@@ -75,10 +75,10 @@ void ap_cl_listDestroy(apList* list);
  *
  * @param list A pointer to the list where the item will be inserted.
  * @param item A pointer to the item to be inserted into the list.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cl_listInsert(apList* list, void* item);
+snError ap_cl_listInsert(apList* list, void* item);
 
 /**
  * @brief Removes an item from the list.
@@ -87,10 +87,10 @@ apError ap_cl_listInsert(apList* list, void* item);
  *
  * @param list A pointer to the list from which the item will be removed.
  * @param item A pointer to the item to be removed from the list.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-apError ap_cl_listRemove(apList* list, void* item);
+snError ap_cl_listRemove(apList* list, void* item);
 
 /**
  * @brief Retrieves the size of the given list.
@@ -121,7 +121,7 @@ snBool ap_cl_listIsEmpty(apList* list);
  * @param item A pointer to a pointer where the retrieved item will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cl_listGet(apList* list, snUInt16 index, void** item);
+snError ap_cl_listGet(apList* list, snUInt16 index, void** item);
 
 /**
  * @brief Returns an iterator pointing to the first element in the list.

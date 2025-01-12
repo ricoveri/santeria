@@ -67,10 +67,10 @@ void ap_vk_wsurf_shutDown(VkInstance instance);
  * @param ctx The graphics context containing the window for which the surface
  * @param instance The Vulkan instance for which the window surface is to be
  * created.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance);
+snError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance);
 
 /**
  * @brief Retrieves the Vulkan surface.

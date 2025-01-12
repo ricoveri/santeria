@@ -33,14 +33,14 @@ void test_cl_queueNew(void) {
 
     // test creating a queue with a NULL allocator
     ap_mem_allocNew(&nullAllocator, AP_MALLOC_NULL);
-    apError err = ap_cl_queueNew(&queue, nullAllocator);
+    snError err = ap_cl_queueNew(&queue, nullAllocator);
     TEST_ASSERT_EQUAL(SN_ERR_CL_QUEUE_NEW, err);
 }
 
 // ---------------------------------------------------------
 void test_cl_queueConsistency(void) {
     apQueue* queue;
-    apError err;
+    snError err;
     int* i = NULL;
 
     // create a new queue

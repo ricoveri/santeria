@@ -35,7 +35,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
+snError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
                                         snUInt32 *count) {
     SN_ASSERT(ap_pal_wasInit());
     SN_ASSERT(extensions != NULL);
@@ -55,7 +55,7 @@ apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
 }
 
 // ---------------------------------------------------------
-apError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
+snError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
                                VkSurfaceKHR *surface) {
     // sanity checks
     SN_ASSERT(ap_pal_wasInit());

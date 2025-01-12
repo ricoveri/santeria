@@ -43,8 +43,8 @@ static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
 static apMutex *g_jobqueue_mutex = NULL;        // job mutex
 
 // ---------------------------------------------------------
-apError ap_job_init(apJobInitParams *params) {
-    apError err;
+snError ap_job_init(apJobInitParams *params) {
+    snError err;
 
     // sanity checks
     SN_ASSERT(params != NULL);
@@ -179,8 +179,8 @@ void ap_job_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_job_schedule(apJobScheduleParams *params) {
-    apError err;  // error code
+snError ap_job_schedule(apJobScheduleParams *params) {
+    snError err;  // error code
     apJob *job;   // job
 
     // sanity checks
@@ -251,8 +251,8 @@ void ap_job_halt(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_job_start() {
-    apError err = SN_OK;
+snError ap_job_start() {
+    snError err = SN_OK;
 
     // sanity checks
     SN_ASSERT(g_job_init == true);

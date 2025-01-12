@@ -59,10 +59,10 @@ typedef struct apHashMapIterator apHashMapIterator;
  * @param[in] allocator Pointer to the memory allocator to be used for the hash
  * map.
  *
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
+snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
                       apMemoryAllocator* allocator);
 
 /**
@@ -86,10 +86,10 @@ void ap_cl_hmapDestroy(apHashMap* hmap);
  * inserted.
  * @param key A constant character pointer representing the key to be inserted.
  * @param value A pointer to the value to be associated with the key.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value);
+snError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value);
 
 /**
  * @brief Removes an entry from the hash map.
@@ -102,7 +102,7 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value);
  * @return Returns an error code indicating the success or failure of the
  * operation.
  */
-apError ap_cl_hmapRemove(apHashMap* hmap, const char* key);
+snError ap_cl_hmapRemove(apHashMap* hmap, const char* key);
 
 /**
  * @brief Retrieves the value associated with the specified key from the hash
@@ -119,7 +119,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key);
  *
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value);
+snError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value);
 
 /**
  * @brief Returns the size of the hash map.

@@ -115,7 +115,7 @@ typedef enum {
  *
  * @return An error code indicating the success or failure of the allocation.
  */
-apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
+snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type);
 
 /**
@@ -145,7 +145,7 @@ void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator);
  *
  * @return An error code indicating the success or failure of the allocation.
  */
-apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
+snError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
                       size_t size);
 
 /**
@@ -161,10 +161,10 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
  * will be stored.
  * @param num The number of elements to allocate.
  * @param size The size of each element in bytes.
- * @return An error code of type `apError` indicating the success or failure of
+ * @return An error code of type `snError` indicating the success or failure of
  * the allocation.
  */
-apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size);
 
 /**

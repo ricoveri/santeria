@@ -65,11 +65,11 @@ static apMemoryAllocator *g_malloc_threadpool =
  * This function sets up the necessary memory allocations and initializations
  * required for the entire engine to operate correctly.
  *
- * @return apError Returns an error code indicating the success or failure of
+ * @return snError Returns an error code indicating the success or failure of
  * the initialization.
  */
-static apError ap_fe_initMemory() {
-    apError err = SN_OK;
+static snError ap_fe_initMemory() {
+    snError err = SN_OK;
 
     // Initialize the root memory allocator
     err = ap_mem_allocNew(&g_malloc_root, AP_MALLOC_STDC);
@@ -147,11 +147,11 @@ static void ap_fe_shutDownMemory(void) {
  *
  * @param argc The number of command-line arguments.
  * @param argv An array of strings representing the command-line arguments.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the initialization.
  */
-static apError ap_fe_init(int argc, char *argv[]) {
-    apError err = SN_OK;
+static snError ap_fe_init(int argc, char *argv[]) {
+    snError err = SN_OK;
 
     // FIXME: init renderer
     // FIXME: init input subsystem
@@ -210,11 +210,11 @@ static apError ap_fe_init(int argc, char *argv[]) {
 /**
  * @brief Schedules main jobs and kickstarts the job system.
  *
- * @return apError Returns an error code indicating the success or failure of
+ * @return snError Returns an error code indicating the success or failure of
  * the job start operation.
  */
-static apError ap_fe_jobStart() {
-    apError err = SN_OK;
+static snError ap_fe_jobStart() {
+    snError err = SN_OK;
 
     // schedule jobs
     // FIXME: implement me
@@ -234,10 +234,10 @@ static apError ap_fe_jobStart() {
  * This function is responsible for executing the frontend process
  * and returns an error code indicating the success or failure of the operation.
  *
- * @return apError Returns SN_OK on success.
+ * @return snError Returns SN_OK on success.
  */
-static apError ap_fe_run() {
-    apError err = SN_OK;
+static snError ap_fe_run() {
+    snError err = SN_OK;
 
     // start job system
     err = ap_fe_jobStart();
@@ -296,8 +296,8 @@ static void ap_fe_shutDown() {
 static void ap_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
 
 // ---------------------------------------------------------
-apError sn_fe_main(int argc, char *argv[]) {
-    apError err = SN_OK;
+snError sn_fe_main(int argc, char *argv[]) {
+    snError err = SN_OK;
 
     // check for invalid arguments
     if (argc < 1 || !argv) {

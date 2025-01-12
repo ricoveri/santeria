@@ -56,6 +56,6 @@ typedef struct apConfigOptions {
  * @return An error code indicating the success or failure of the parsing
  * operation.
  */
-apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options);
+snError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options);
 
 #endif  // AP_CVAR_ARGS_H

@@ -271,10 +271,10 @@ typedef union {
  *
  * @param allocator A pointer to the memory allocator to be used for input
  * system allocations.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_input_init(apMemoryAllocator* allocator);
+snError ap_input_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Checks if the input system was initialized.
@@ -304,10 +304,10 @@ void ap_input_shutDown(void);
  * @param params A pointer to a structure containing the parameters for the
  * action binding. This structure should be of type `apInputBindActionParams`.
  *
- * @return Returns an `apError` code indicating the success or failure of the
+ * @return Returns an `snError` code indicating the success or failure of the
  * binding operation.
  */
-apError ap_input_bindAction(apInputBindActionParams* params);
+snError ap_input_bindAction(apInputBindActionParams* params);
 
 /**
  * @brief Retrieves the state of a specified input action.
@@ -318,7 +318,7 @@ apError ap_input_bindAction(apInputBindActionParams* params);
  * be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_input_getActionState(apInputContext* context, apInputActionId action,
+snError ap_input_getActionState(apInputContext* context, apInputActionId action,
                                 apInputActionState* state);
 /**
  * @brief Creates a new input context.
@@ -329,7 +329,7 @@ apError ap_input_getActionState(apInputContext* context, apInputActionId action,
  * created input context.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_input_contextNew(apInputContext** context);
+snError ap_input_contextNew(apInputContext** context);
 
 /**
  * @brief Destroys the given input context.

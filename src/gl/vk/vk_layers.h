@@ -51,10 +51,10 @@
  *
  * @param allocator The memory allocator to be used by the Vulkan layer
  * submodule.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_layer_init(apMemoryAllocator* allocator);
+snError ap_vk_layer_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan layer submodule.
@@ -78,7 +78,7 @@ void ap_vk_layer_shutDown(void);
  * @return SN_OK on success, or an error code if layers are not
  * available.
  */
-apError ap_vk_layer_getEnabledLayers(const char* const** layers,
+snError ap_vk_layer_getEnabledLayers(const char* const** layers,
                                      snUInt32* layerCount);
 
 #endif  // AP_VK_LAYER_H

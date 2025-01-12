@@ -40,8 +40,8 @@
  *
  * @param argc The number of command-line arguments.
  * @param argv An array of command-line arguments.
- * @return An apError code indicating the success or failure of the operation.
+ * @return An snError code indicating the success or failure of the operation.
  */
-apError sn_fe_main(int argc, char *argv[]);
+snError sn_fe_main(int argc, char *argv[]);
 
 #endif  // AP_FRONTEND_H

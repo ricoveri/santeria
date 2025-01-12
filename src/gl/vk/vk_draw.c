@@ -92,7 +92,7 @@ static VkCommandBuffer g_vk_draw_commandBuffers[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
  * rendered at a time and that rendering and presentation operations are
  * properly synchronized.
  *
- * @return apError Returns SN_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * @note This function asserts that the Vulkan instance and logical device are
@@ -103,7 +103,7 @@ static VkCommandBuffer g_vk_draw_commandBuffers[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
  * https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
  * @see ap_vk_drawOneFrame
  */
-apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
+snError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(device != VK_NULL_HANDLE);
 
@@ -210,7 +210,7 @@ typedef struct apVkSubmitCommandBufferParams {
  * @return Returns SN_OK on successful submission, or an error code if the
  *         submission fails.
  */
-static apError ap_vk_draw_submitCommandBuffer(
+static snError ap_vk_draw_submitCommandBuffer(
     apVkSubmitCommandBufferParams* params) {
     VkSubmitInfo submitInfo = {0};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -282,7 +282,7 @@ typedef struct apVkPresentImageParams {
  *
  * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
-static apError ap_vk_draw_presentSwapchainImage(
+static snError ap_vk_draw_presentSwapchainImage(
     apVkPresentImageParams* params) {
     // This semaphore is signaled when rendering is finished
     VkSemaphore waitSemaphores[] = {params->waitSemaphore};
@@ -353,7 +353,7 @@ typedef struct apVkAcquireNextImageParams {
  *                   image will be stored.
  * @return Returns `SN_OK` on success, or an appropriate error code on failure.
  */
-static apError ap_vk_draw_acquireNextImageFromSwapChain(
+static snError ap_vk_draw_acquireNextImageFromSwapChain(
     apVkAcquireNextImageParams* params, snUInt32* imageIndex) {
     VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
                                             UINT64_MAX, params->signalSemaphore,
@@ -377,7 +377,7 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
         g_vk_draw_framebufferResized = false;
 
         // Recreate the swap chain
-        apError err =
+        snError err =
             ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
         if (err != SN_OK) {
             SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
@@ -430,7 +430,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     static snUInt32 currentFrame = 0;
 
     // latest error
-    apError err = SN_OK;
+    snError err = SN_OK;
 
     // 1. Wait for the previous frame to finish
     // --------------------------
@@ -524,7 +524,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_draw_createCommandBuffers(VkDevice device,
+snError ap_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool) {
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(commandPool != VK_NULL_HANDLE);
@@ -583,7 +583,7 @@ static void ap_vk_draw_windowMinimizeEventCallback(snBool minimized) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_draw_init(void) {
+snError ap_vk_draw_init(void) {
     g_vk_draw_init = true;
 
     // Set up the window resize callback
@@ -606,7 +606,7 @@ void ap_vk_draw_shutDown(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
+snError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(params);

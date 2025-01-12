@@ -67,7 +67,7 @@ void ap_vk_wsurf_shutDown(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
+snError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
     SN_ASSERT(g_vk_wsurf_init);
     SN_ASSERT(instance != VK_NULL_HANDLE);
     SN_ASSERT(ctx);
@@ -76,7 +76,7 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
     SN_LOG_DEBUG("vk: creating window surface from PAL ...");
 
     // Create the window surface
-    apError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
+    snError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
     if (err != SN_OK) {
         return err;
     }

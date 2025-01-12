@@ -59,7 +59,7 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
+snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     apGfxCtx *new_ctx;  // new graphics context
 
     // Sanity checks
@@ -130,7 +130,7 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height) {
+snError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height) {
     // sanity checks
     SN_ASSERT(ap_pal_wasInit());
     SN_ASSERT(ctx != NULL);

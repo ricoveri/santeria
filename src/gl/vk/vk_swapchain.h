@@ -105,10 +105,10 @@ typedef struct apVkSwapChainRecreateParams {
  *
  * @param allocator A pointer to the memory allocator to be used for swapchain
  * initialization.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_swap_init(apMemoryAllocator* allocator);
+snError ap_vk_swap_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan swapchain.
@@ -141,10 +141,10 @@ void ap_vk_swap_destroySwapChainSupportDetails(
  * ap_vk_swap_destroySwapChainSupportDetails.
  * @param[in] device The Vulkan physical device to query.
  * @param[in] surface The Vulkan surface to query.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
+snError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface);
 
@@ -156,10 +156,10 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
  *
  * @param params A pointer to a structure containing the parameters required to
  * create the swap chain.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the swap chain creation.
  */
-apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
+snError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
 
 /**
  * @brief Creates image views for the Vulkan swapchain.
@@ -170,10 +170,10 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
  *
  * @param logicalDevice The Vulkan logical device that will be used to create
  * the image views.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
+snError ap_vk_swap_createImageViews(VkDevice logicalDevice);
 
 /**
  * @brief Retrieves the extent (width and height) of the Vulkan swapchain.
@@ -249,10 +249,10 @@ VkFramebuffer* ap_vk_swap_getFramebuffers(void);
  *
  * @param params A pointer to a structure containing the parameters required
  *               for creating the framebuffers.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  *         failure of the framebuffer creation process.
  */
-apError ap_vk_swap_createFramebuffers(
+snError ap_vk_swap_createFramebuffers(
     apVkSwapChainCreateFramebuffersParams* params);
 
 /**
@@ -265,9 +265,9 @@ apError ap_vk_swap_createFramebuffers(
  *
  * @param params A pointer to a structure containing the parameters required
  *               to recreate the swap chain.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  *         failure of the swap chain recreation.
  */
-apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
+snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
 
 #endif  // !AP_VK_SWAP_H

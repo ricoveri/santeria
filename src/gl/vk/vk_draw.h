@@ -86,10 +86,10 @@ typedef struct {
  * This function sets up the necessary resources and state for Vulkan drawing
  * operations.
  *
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_draw_init(void);
+snError ap_vk_draw_init(void);
 
 /**
  * @brief Shuts down the Vulkan drawing operations.
@@ -109,10 +109,10 @@ void ap_vk_draw_shutDown(VkDevice device);
  *
  * @param device The Vulkan device on which to create the synchronization
  * primitives.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_draw_createSyncPrimitives(VkDevice device);
+snError ap_vk_draw_createSyncPrimitives(VkDevice device);
 
 /**
  * @brief Renders a single frame using Vulkan.
@@ -133,10 +133,10 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params);
  * @param device The Vulkan device to be used for creating command buffers.
  * @param commandPool The command pool from which command buffers will be
  * allocated.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-apError ap_vk_draw_createCommandBuffers(VkDevice device,
+snError ap_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool);
 
 // FIXME: This function is likely very short-lived
@@ -153,8 +153,8 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
  * @param params A pointer to an `apVkRecordCommandBufferParams` structure that
  *               contains the parameters for recording the command buffer.
  *
- * @return An `apError` code indicating the success or failure of the operation.
+ * @return An `snError` code indicating the success or failure of the operation.
  */
-apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params);
+snError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params);
 
 #endif  // !AP_VK_DRAW_H

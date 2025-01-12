@@ -52,10 +52,10 @@
  * @param[out] count A pointer to an unsigned integer that will be filled with
  * the number of required Vulkan instance extensions.
  *
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
+snError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
                                         snUInt32 *count);
 
 /**
@@ -67,10 +67,10 @@ apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
  * @param ctx Pointer to the graphics context.
  * @param instance The Vulkan instance to be used for surface creation.
  * @param surface Pointer to the Vulkan surface handle that will be created.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the surface creation.
  */
-apError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
+snError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
                                VkSurfaceKHR *surface);
 
 #endif  // AP_PALVULKAN_H

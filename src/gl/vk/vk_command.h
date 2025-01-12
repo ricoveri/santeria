@@ -46,10 +46,10 @@
  *
  * @param allocator The memory allocator to be used by the Vulkan command buffer
  * submodule.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_command_init(apMemoryAllocator* allocator);
+snError ap_vk_command_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan command buffer submodule.
@@ -69,10 +69,10 @@ void ap_vk_command_shutDown(VkDevice device);
  *
  * @param device The Vulkan device to create the command pool for.
  * @param queueFamilyIndex The index of the graphics queue family.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the command pool creation.
  */
-apError ap_vk_command_createCommandPool(VkDevice device,
+snError ap_vk_command_createCommandPool(VkDevice device,
                                         snUInt32 queueFamilyIndex);
 
 /**

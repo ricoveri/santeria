@@ -68,10 +68,10 @@ typedef struct apVkInitParams {
  * @param params A pointer to an apVkInitParams structure containing the
  *               initialization parameters.
  *
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_init(apVkInitParams* params);
+snError ap_vk_init(apVkInitParams* params);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.

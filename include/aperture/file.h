@@ -66,9 +66,9 @@ typedef struct snFileBuffer {
  *               will be stored.
  * @param allocator A pointer to an apMemoryAllocator structure used to allocate
  *                  memory for the buffer.
- * @return An apError code indicating the success or failure of the operation.
+ * @return An snError code indicating the success or failure of the operation.
  */
-apError sn_file_read(const char* path, snFileBuffer* buffer,
+snError sn_file_read(const char* path, snFileBuffer* buffer,
                      apMemoryAllocator* allocator);
 
 #endif  // SN_FILE_H

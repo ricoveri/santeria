@@ -109,7 +109,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     WinMain_get_argv(&argc, &argv);
 
     // call the main entry point and take it from there
-    apError err = sn_fe_main(argc, argv);
+    snError err = sn_fe_main(argc, argv);
 
     // free the allocated memory for the arguments
     // see: WinMain_get_argv

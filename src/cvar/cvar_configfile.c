@@ -44,7 +44,7 @@
 #include "toml.h"
 
 // ---------------------------------------------------------
-static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
+static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
                                           const char* key) {
     // Check if a cvar with the same name exists in the first place
     if (!ap_cvar_exists(key)) {
@@ -71,7 +71,7 @@ static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
                                  : SN_ERR_CVAR_CONFIG_TOML_VALUE;
         }
         case AP_CVAR_TYPE_STRING: {
-            apError err;
+            snError err;
             toml_value = toml_string_in(config_table, key);
             err = toml_value.ok ? ap_cvar_setString(key, toml_value.u.s)
                                 : SN_ERR_CVAR_CONFIG_TOML_VALUE;
@@ -91,7 +91,7 @@ static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
 
 // NOLINTBEGIN(readability-identifier-length)
 // ---------------------------------------------------------
-apError ap_cvar_setFromConfigFile(const char* config_file) {
+snError ap_cvar_setFromConfigFile(const char* config_file) {
     FILE* fp;                // file pointer
     char toml_errbuff[200];  // error buffer (for TOML library)
 
@@ -132,7 +132,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
         }
 
         // Set the configuration variable from the key
-        apError err = ap_cvar_setCVarFromTOMLKey(config_table, key);
+        snError err = ap_cvar_setCVarFromTOMLKey(config_table, key);
         if (err != SN_OK) {
             // errors are logged, but we continue
             AP_LOG_WARN_CVAR_CONFIG_INVALID_VALUE(key);

@@ -68,12 +68,12 @@ static apHashMap *g_cvar_map = NULL;  // hashmap for configuration variables
 static snBool g_cvar_init = false;    // initialization flag
 
 // ---------------------------------------------------------
-apError ap_cvar_init(apConfigInitParams *params) {
+snError ap_cvar_init(apConfigInitParams *params) {
     // sanity checks
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->mem_allocator != NULL);
 
-    apError err;
+    snError err;
     apConfigOptions options = {0};  // argument parsing options
 
     // parse arguments
@@ -165,13 +165,13 @@ void ap_cvar_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_register(apConfigVariableRegisterParams *params) {
+snError ap_cvar_register(apConfigVariableRegisterParams *params) {
     // sanity checks
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->name != NULL);
     SN_ASSERT(g_cvar_init);
 
-    apError err;
+    snError err;
 
     // create a new cvar
     apConfigVariable *new_cvar;
@@ -266,7 +266,7 @@ snBool ap_cvar_exists(const char *name) {
  * @param type The type of the configuration variable.
  * @return An error code indicating the success or failure of the operation.
  */
-static inline apError ap_cvar_set(const char *name, void *value,
+static inline snError ap_cvar_set(const char *name, void *value,
                                   apConfigVariableType type) {
     // sanity checks
     SN_ASSERT(name != NULL);
@@ -344,7 +344,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
  * @param type The type of the configuration variable.
  * @return An error code indicating the success or failure of the operation.
  */
-static inline apError ap_cvar_get(const char *name, void *value,
+static inline snError ap_cvar_get(const char *name, void *value,
                                   apConfigVariableType type) {
     // sanity checks
     SN_ASSERT(name != NULL);
@@ -417,41 +417,41 @@ apConfigVariableType ap_cvar_getType(const char *name) {
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_setInt(const char *name, apConfigVariableInt value) {
+snError ap_cvar_setInt(const char *name, apConfigVariableInt value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_INT);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_setFloat(const char *name, apConfigVariableFloat value) {
+snError ap_cvar_setFloat(const char *name, apConfigVariableFloat value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_setString(const char *name, const char *value) {
+snError ap_cvar_setString(const char *name, const char *value) {
     return ap_cvar_set(name, (void *)value, AP_CVAR_TYPE_STRING);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_setBool(const char *name, snBool value) {
+snError ap_cvar_setBool(const char *name, snBool value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_BOOL);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_getInt(const char *name, apConfigVariableInt *value) {
+snError ap_cvar_getInt(const char *name, apConfigVariableInt *value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_INT);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value) {
+snError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_getString(const char *name, apConfigVariableString value) {
+snError ap_cvar_getString(const char *name, apConfigVariableString value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_STRING);
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_getBool(const char *name, snBool *value) {
+snError ap_cvar_getBool(const char *name, snBool *value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_BOOL);
 }

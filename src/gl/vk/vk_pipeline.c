@@ -78,7 +78,7 @@ typedef struct apVkPipelineCreateShaderModuleParams {
 } apVkPipelineCreateShaderModuleParams;
 
 // ---------------------------------------------------------
-apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
+snError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan pipeline submodule
     SN_LOG_DEBUG("vk: initializing Vulkan pipeline submodule");
 
@@ -99,10 +99,10 @@ apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
  *
  * @param output A pointer to the apVkGLSLCompileOutput structure containing the
  * compiled shader output.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-static apError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
+static snError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
     // Generate input
     apVkGLSLCompileInput input = {
         .source = AP_VK_SHADER_VERT,
@@ -122,10 +122,10 @@ static apError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
  * into the Vulkan pipeline. It ensures that the shader is properly
  * compiled and linked for use in rendering operations.
  *
- * @return apError Returns an error code indicating the success or failure of
+ * @return snError Returns an error code indicating the success or failure of
  * the operation.
  */
-static apError ap_vk_pipeline_loadFragmentShader(
+static snError ap_vk_pipeline_loadFragmentShader(
     apVkGLSLCompileOutput* output) {
     // Generate input
     apVkGLSLCompileInput input = {
@@ -156,7 +156,7 @@ static apError ap_vk_pipeline_loadFragmentShader(
  *
  * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
-static apError ap_vk_pipeline_createShaderModule(
+static snError ap_vk_pipeline_createShaderModule(
     apVkPipelineCreateShaderModuleParams* params) {
     VkShaderModuleCreateInfo createInfo = {0};
     createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -182,10 +182,10 @@ static apError ap_vk_pipeline_createShaderModule(
  * @param renderPass A pointer to a VkRenderPass handle where the created render
  * pass will be stored.
  * @param swapChainImageFormat The format of the swap chain images.
- * @return apError An error code indicating the success or failure of the render
+ * @return snError An error code indicating the success or failure of the render
  * pass creation.
  */
-static apError ap_vk_pipeline_createRenderPass(VkDevice device,
+static snError ap_vk_pipeline_createRenderPass(VkDevice device,
                                                VkRenderPass* renderPass,
                                                VkFormat swapChainImageFormat) {
     // 1. set up framebuffer attachments
@@ -294,7 +294,7 @@ static apError ap_vk_pipeline_createRenderPass(VkDevice device,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+snError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat) {
     SN_ASSERT(g_vk_pipeline_init);
@@ -311,7 +311,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // Load SPIR-V shader code from built-in shaders and create shader modules.
 
     // load the vertex shader
-    apError err =
+    snError err =
         ap_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_output);
     if (err != SN_OK) {
         return err;

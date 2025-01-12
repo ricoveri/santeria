@@ -185,7 +185,7 @@ void ap_input_setActiveContext(apInputContext *context) {
 }
 
 // ---------------------------------------------------------
-apError ap_input_init(apMemoryAllocator *allocator) {
+snError ap_input_init(apMemoryAllocator *allocator) {
     SN_ASSERT(allocator != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
@@ -243,13 +243,13 @@ static const char *ap_input_actionTypeToString(apInputActionType type) {
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-apError ap_input_contextNew(apInputContext **context) {
+snError ap_input_contextNew(apInputContext **context) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(context != NULL);
 
     // Allocate a new input context.
-    apError err = ap_mem_malloc(g_input_allocator, (void **)context,
+    snError err = ap_mem_malloc(g_input_allocator, (void **)context,
                                 sizeof(apInputContext));
     if (err != SN_OK) {
         return err;
@@ -283,14 +283,14 @@ void ap_input_contextDestroy(apInputContext *context) {
  *
  * @return SN_OK on success, or an error code on failure.
  */
-static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
+static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
                                            apInputActionType type) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(record != NULL);
 
     // Allocate a new action map record.
-    apError err = ap_mem_malloc(g_input_allocator, (void **)record,
+    snError err = ap_mem_malloc(g_input_allocator, (void **)record,
                                 sizeof(apInputActionMapRecord));
     if (err != SN_OK) {
         return err;
@@ -483,11 +483,11 @@ typedef struct {
  *               - context: The input context where the binding will be
  * inserted.
  *
- * @return apError SN_OK on success, or an error code on failure.
+ * @return snError SN_OK on success, or an error code on failure.
  *         - SN_ERR_IN_BIND_ACTION: If the action trigger is unknown or the
  * input event is already bound to another action.
  */
-static apError ap_input_contextBindingInsert(
+static snError ap_input_contextBindingInsert(
     apInputContextBindInsertParams *params) {
     // get the binding index
     // this will translate the action trigger to an SDL input event
@@ -521,7 +521,7 @@ static apError ap_input_contextBindingInsert(
 }
 
 // ---------------------------------------------------------
-apError ap_input_bindAction(apInputBindActionParams *params) {
+snError ap_input_bindAction(apInputBindActionParams *params) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(params != NULL);
@@ -546,7 +546,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
                       params->action_id);
     }
 
-    apError err = SN_OK;
+    snError err = SN_OK;
 
     // insert binding(s) into the context for the action
     for (snUInt32 i = 0; i < params->num_action_triggers; i++) {
@@ -578,7 +578,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
 }
 
 // ---------------------------------------------------------
-apError ap_input_getActionState(apInputContext *context, apInputActionId action,
+snError ap_input_getActionState(apInputContext *context, apInputActionId action,
                                 apInputActionState *state) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);

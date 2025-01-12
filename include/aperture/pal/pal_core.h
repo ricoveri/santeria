@@ -62,10 +62,10 @@ typedef struct snPALInitParams {
  *
  * @param params A pointer to an apInitParams structure containing
  * initialization parameters.
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_pal_init(snPALInitParams *params);
+snError ap_pal_init(snPALInitParams *params);
 
 /**
  * @brief Checks if the PAL (Platform Abstraction Layer) was initialized.
@@ -85,7 +85,7 @@ snBool ap_pal_wasInit(void);
  * PAL is no longer needed, typically during the shutdown sequence of
  * the application.
  *
- * @return apError Returns an error code indicating the success or failure
+ * @return snError Returns an error code indicating the success or failure
  *                 of the shutdown operation.
  */
 void ap_pal_shutDown(void);

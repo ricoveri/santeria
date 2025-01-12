@@ -39,7 +39,7 @@ static apMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
 static snBool g_vk_shader_init = false;  // submodule initialized flag
 
 // ---------------------------------------------------------
-apError ap_vk_shader_init(apMemoryAllocator* allocator) {
+snError ap_vk_shader_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan shader submodule
     SN_LOG_DEBUG("vk: initializing Vulkan shader submodule");
 
@@ -65,7 +65,7 @@ void ap_vk_shader_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_shader_loadSpvFromFile(const char* path,
+snError ap_vk_shader_loadSpvFromFile(const char* path,
                                      snFileBuffer* file_buffer) {
     // sanity checks
     SN_ASSERT(g_vk_shader_init);
@@ -78,7 +78,7 @@ apError ap_vk_shader_loadSpvFromFile(const char* path,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
+snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
                              apVkGLSLCompileOutput* output) {
     // sanity checks
     SN_ASSERT(g_vk_shader_init);
@@ -146,7 +146,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     output->buffer_size = shaderc_result_get_length(result);
 
     // Allocate memory for the compiled shader
-    apError err = ap_mem_malloc(g_vk_shader_allocator, (void**)&output->buffer,
+    snError err = ap_mem_malloc(g_vk_shader_allocator, (void**)&output->buffer,
                                 output->buffer_size);
     if (err != SN_OK) {
         return err;

@@ -71,9 +71,9 @@ typedef struct {
  * @param[in] opts A pointer to a structure containing the options for the
  * graphics context.
  *
- * @return An apError indicating the success or failure of the operation.
+ * @return An snError indicating the success or failure of the operation.
  */
-apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
+snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
 
 /**
  * @brief Destroys the given graphics context.
@@ -107,9 +107,9 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx);
  * stored.
  * @param height A pointer to an integer where the height of the context will be
  * stored.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height);
+snError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height);
 
 #endif  // AP_PAL_GFX_H

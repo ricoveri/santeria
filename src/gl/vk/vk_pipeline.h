@@ -51,7 +51,7 @@
  * @param allocator The memory allocator to use for the pipeline submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
+snError ap_vk_pipeline_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Creates a Vulkan graphics pipeline.
@@ -64,10 +64,10 @@ apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
  * images.
  * @param swapChainImageFormat The format of the swap chain images.
  *
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the pipeline creation.
  */
-apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+snError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat);
 

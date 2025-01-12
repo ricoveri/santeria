@@ -98,7 +98,7 @@ typedef struct apListIterator {
 } apListIterator;
 
 // ---------------------------------------------------------
-apError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
+snError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
     apList* new_list;
 
     // check for NULL pointers
@@ -150,7 +150,7 @@ void ap_cl_listDestroy(apList* list) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_listInsert(apList* list, void* item) {
+snError ap_cl_listInsert(apList* list, void* item) {
     apListNode* new_node;
 
     // check for NULL pointers
@@ -158,7 +158,7 @@ apError ap_cl_listInsert(apList* list, void* item) {
     SN_ASSERT(item != NULL);
 
     // allocate memory for the new node
-    apError err =
+    snError err =
         ap_mem_malloc(list->malloc, (void**)&new_node, sizeof(apListNode));
 
     // check for allocation errors
@@ -192,7 +192,7 @@ apError ap_cl_listInsert(apList* list, void* item) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_listRemove(apList* list, void* item) {
+snError ap_cl_listRemove(apList* list, void* item) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(item != NULL);
@@ -231,7 +231,7 @@ apError ap_cl_listRemove(apList* list, void* item) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
+snError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(item != NULL);
@@ -282,7 +282,7 @@ apListIterator* ap_cl_listIterBegin(apList* list) {
     apListIterator* iter;
 
     // allocate memory for the iterator
-    apError err =
+    snError err =
         ap_mem_malloc(list->malloc, (void**)&iter, sizeof(apListIterator));
 
     // check for allocation errors

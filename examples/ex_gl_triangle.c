@@ -20,7 +20,7 @@ static apGfxCtx *ctx = NULL;  // graphics context
 static apMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------
-static void shutDown(apError err) {
+static void shutDown(snError err) {
     // Destroy the renderer
     ap_gl_shutDown();
 
@@ -43,7 +43,7 @@ static void shutDown(apError err) {
 
 // ---------------------------------------------------------
 int main(void) {
-    apError err;  // err
+    snError err;  // err
     apPALEvent event;
 
     // Initialize the memory allocator.

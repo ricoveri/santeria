@@ -72,8 +72,8 @@ static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 static snBool g_threadpool_isActive = false;  // active flag
 
 // ---------------------------------------------------------
-apError ap_thread_mutexNew(apMutex **mutex) {
-    apError err;
+snError ap_thread_mutexNew(apMutex **mutex) {
+    snError err;
     apMutex *new_mutex = NULL;
 
     // sanity checks
@@ -185,7 +185,7 @@ static int ap_threadpool_worker_fn(void *data) {
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
+static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
                                                        snUInt8 worker_id) {
     // sanity checks
     SN_ASSERT(worker != NULL);
@@ -220,8 +220,8 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_init(apThreadInitParams *params) {
-    apError err;
+snError ap_threadpool_init(apThreadInitParams *params) {
+    snError err;
 
     // sanity checks
     SN_ASSERT(params != NULL);
@@ -262,8 +262,8 @@ apError ap_threadpool_init(apThreadInitParams *params) {
 }
 
 // ---------------------------------------------------------
-apError ap_threadpool_start(void) {
-    apError err;
+snError ap_threadpool_start(void) {
+    snError err;
 
     // sanity checks
     SN_ASSERT(g_threadpool_num_workers > 0);

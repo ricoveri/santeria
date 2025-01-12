@@ -47,10 +47,10 @@ typedef struct apQueue apQueue;
  * @param[out] queue Pointer to the queue to be created.
  * @param[in] allocator Memory allocator to be used for the queue.
  *
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator);
+snError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given queue and frees associated resources.
@@ -71,10 +71,10 @@ void ap_cl_queueDestroy(apQueue* queue);
  *
  * @param queue A pointer to the queue where the item will be enqueued.
  * @param item A pointer to the item to be enqueued.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  *         the operation.
  */
-apError ap_cl_queueEnqueue(apQueue* queue, void* item);
+snError ap_cl_queueEnqueue(apQueue* queue, void* item);
 
 /**
  * @brief Dequeues an item from the specified queue.
@@ -88,7 +88,7 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item);
  *
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cl_queueDequeue(apQueue* queue, void** item);
+snError ap_cl_queueDequeue(apQueue* queue, void** item);
 
 /**
  * @brief Returns the number of elements in the queue.

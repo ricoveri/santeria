@@ -118,9 +118,9 @@ typedef struct apJobInitParams {
  *
  * @param params A pointer to an apJobInitParams structure containing the
  * initialization parameters.
- * @return An apError indicating the success or failure of the initialization.
+ * @return An snError indicating the success or failure of the initialization.
  */
-apError ap_job_init(apJobInitParams *params);
+snError ap_job_init(apJobInitParams *params);
 
 /**
  * @brief Checks if the job system was initialized.
@@ -138,9 +138,9 @@ snBool ap_job_wasInit(void);
  * @param params A pointer to an apJobScheduleParams structure containing
  *               the parameters for the job to be scheduled.
  *
- * @return An apError code indicating the success or failure of the operation.
+ * @return An snError code indicating the success or failure of the operation.
  */
-apError ap_job_schedule(apJobScheduleParams *params);
+snError ap_job_schedule(apJobScheduleParams *params);
 
 /**
  * @brief Destroys the specified job.
@@ -190,9 +190,9 @@ void ap_job_shutDown(void);
  * @brief This function kicks off the execution of all scheduled jobs,
  * and it will do so until ap_job_halt() is called.
  *
- * @return apError Returns an error code indicating the success or failure of
+ * @return snError Returns an error code indicating the success or failure of
  * the job start operation.
  */
-apError ap_job_start(void);
+snError ap_job_start(void);
 
 #endif  // AP_PAL_JOB_H

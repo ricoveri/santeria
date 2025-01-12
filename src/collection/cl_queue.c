@@ -44,7 +44,7 @@ typedef struct apQueue {
 } apQueue;
 
 // ---------------------------------------------------------
-apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
+snError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     apQueue* new_queue;  // new queue
 
     // check for NULL pointers
@@ -110,7 +110,7 @@ snBool ap_cl_queueIsEmpty(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
+snError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     apQueueNode* new_node;
 
     // check for NULL pointers
@@ -137,7 +137,7 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDequeue(apQueue* queue, void** item) {
+snError ap_cl_queueDequeue(apQueue* queue, void** item) {
     apQueueNode* temp;
 
     // check for NULL pointers

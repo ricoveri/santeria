@@ -37,7 +37,7 @@ static snBool g_vk_command_init = false;  // submodule initialized flag
 static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 
 // ---------------------------------------------------------
-apError ap_vk_command_init(apMemoryAllocator* allocator) {
+snError ap_vk_command_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan command buffer submodule
     SN_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
 
@@ -51,7 +51,7 @@ apError ap_vk_command_init(apMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_command_createCommandPool(VkDevice device,
+snError ap_vk_command_createCommandPool(VkDevice device,
                                         snUInt32 queueFamilyIndex) {
     SN_ASSERT(g_vk_command_init);
     SN_ASSERT(g_vk_command_allocator);

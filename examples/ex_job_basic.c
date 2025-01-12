@@ -63,7 +63,7 @@ static void shutDown(void) {
 }
 
 int main(void) {
-    apError err;
+    snError err;
 
     // Initialize memory allocators
     err = ap_mem_allocNew(&pal_allocator, AP_MALLOC_STDC);

@@ -44,7 +44,7 @@ void test_cl_hashmap(void) {
     // test ap_cl_hmapRemove
     int res;
     ap_cl_hmapRemove(g_hmap, "key");
-    apError err = ap_cl_hmapGet(g_hmap, "key", (void *)&res);
+    snError err = ap_cl_hmapGet(g_hmap, "key", (void *)&res);
     TEST_ASSERT_EQUAL(SN_ERR_CL_HMAP_GET, err);
 }
 

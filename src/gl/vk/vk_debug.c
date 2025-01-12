@@ -190,7 +190,7 @@ void ap_vk_debug_populateMessengerCreateInfo(
 }
 
 // ---------------------------------------------------------
-apError ap_vk_debug_createMessenger(VkInstance* instance) {
+snError ap_vk_debug_createMessenger(VkInstance* instance) {
     SN_LOG_DEBUG("vk: setting up debug messenger");
 
     VkDebugUtilsMessengerCreateInfoEXT createInfo = {0};

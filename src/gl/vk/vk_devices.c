@@ -94,7 +94,7 @@ const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
     (sizeof(AP_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
 
 // ---------------------------------------------------------
-apError ap_vk_dev_init(apMemoryAllocator* allocator) {
+snError ap_vk_dev_init(apMemoryAllocator* allocator) {
     SN_ASSERT(allocator);
 
     // Set up the memory allocator
@@ -123,7 +123,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     // query the swapchain support details
     // -----------------------------------
     apVkSwapChainSupportDetails* details = NULL;
-    apError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
+    snError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
     if (err != SN_OK) {
         SN_LOG_ERROR("vk: failed to query swapchain support details: %s",
                      sn_err_getLastError());
@@ -225,9 +225,9 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
  *
  * @param params A pointer to a structure containing the parameters
  *               required to check queue family support.
- * @return An error code of type apError indicating the result of the check.
+ * @return An error code of type snError indicating the result of the check.
  */
-static apError ap_vk_dev_checkQueueFamilySupport(
+static snError ap_vk_dev_checkQueueFamilySupport(
     apVkCheckQueFamilySupportParams* params) {
     // sanity checks
     SN_ASSERT(params->details);
@@ -247,7 +247,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
 
     // create a list to hold all queue families' properties
     VkQueueFamilyProperties* queueFamilies = VK_NULL_HANDLE;
-    apError err =
+    snError err =
         ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
                       queueFamilyCount * sizeof(VkQueueFamilyProperties));
     if (err != SN_OK) {
@@ -378,7 +378,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 
     // First of all, we query support for queue families we need
     // to be present in the physical device
-    apError err =
+    snError err =
         ap_vk_dev_checkQueueFamilySupport(&(apVkCheckQueFamilySupportParams){
             .device = device,
             .deviceProperties = deviceProperties,
@@ -492,7 +492,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
+snError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
                                      VkSurfaceKHR surface) {
     SN_ASSERT(instance != VK_NULL_HANDLE);
     SN_ASSERT(g_vk_dev_allocator);
@@ -513,7 +513,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     // create a list to hold all physical devices
     // found in the Vulkan instance
     VkPhysicalDevice* devices = VK_NULL_HANDLE;
-    apError err = ap_mem_malloc(g_vk_dev_allocator, (void**)&devices,
+    snError err = ap_mem_malloc(g_vk_dev_allocator, (void**)&devices,
                                 deviceCount * sizeof(VkPhysicalDevice));
     if (err != SN_OK) {
         return err;
@@ -579,10 +579,10 @@ void ap_vk_dev_shutDown(void) {
  *                             by this function.
  * @param[out] queueCreateInfoCount Pointer to the number of queue creation
  * info structures created.
- * @return apError Error code indicating success or failure of the
+ * @return snError Error code indicating success or failure of the
  * operation.
  */
-static apError ap_vk_dev_createQueueCreateInfo(
+static snError ap_vk_dev_createQueueCreateInfo(
     VkDeviceQueueCreateInfo** queueCreateInfo, snUInt32* queueCreateInfoCount) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_allocator);
@@ -612,7 +612,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
     }
 
     // allocate memory for the queue creation info structures
-    apError err =
+    snError err =
         ap_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
                       *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
     if (err != SN_OK) {
@@ -688,7 +688,7 @@ static void ap_vk_dev_destroyQueueCreateInfo(
 }
 
 // ---------------------------------------------------------
-apError ap_vk_dev_createLogicalDevice(void) {
+snError ap_vk_dev_createLogicalDevice(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_allocator);
 
@@ -703,7 +703,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // -----------------------------------
     snUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
     VkDeviceQueueCreateInfo* queueCreateInfos = NULL;  // queue creation infos
-    apError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
+    snError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
                                                   &queueCreateInfoCount);
     if (err != SN_OK) {
         return err;

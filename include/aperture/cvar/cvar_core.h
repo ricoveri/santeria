@@ -153,10 +153,10 @@ typedef struct apConfigVariableRegisterParams {
  *
  * @param params A pointer to an apConfigInitParams structure containing the
  * initialization parameters.
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_cvar_init(apConfigInitParams *params);
+snError ap_cvar_init(apConfigInitParams *params);
 
 /**
  * @brief Shuts down the cvar (configuration variable) system.
@@ -176,10 +176,10 @@ void ap_cvar_shutDown(void);
  * @param params A pointer to a structure containing the parameters for
  *               registering the configuration variable.
  *
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  *         failure of the registration process.
  */
-apError ap_cvar_register(apConfigVariableRegisterParams *params);
+snError ap_cvar_register(apConfigVariableRegisterParams *params);
 
 /**
  * @brief Checks if a configuration variable (cvar) with the given name exists.
@@ -197,10 +197,10 @@ snBool ap_cvar_exists(const char *name);
  *
  * @param name The name of the configuration variable to set.
  * @param value The integer value to set the configuration variable to.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setInt(const char *name, apConfigVariableInt value);
+snError ap_cvar_setInt(const char *name, apConfigVariableInt value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) of type float.
@@ -211,10 +211,10 @@ apError ap_cvar_setInt(const char *name, apConfigVariableInt value);
  * @param name The name of the configuration variable to set.
  * @param value The new floating-point value to assign to the configuration
  * variable.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setFloat(const char *name, apConfigVariableFloat value);
+snError ap_cvar_setFloat(const char *name, apConfigVariableFloat value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) as a string.
@@ -224,10 +224,10 @@ apError ap_cvar_setFloat(const char *name, apConfigVariableFloat value);
  *
  * @param name The name of the configuration variable to set.
  * @param value The new string value to assign to the configuration variable.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setString(const char *name, const char *value);
+snError ap_cvar_setString(const char *name, const char *value);
 
 /**
  * @brief Sets the value of a boolean configuration variable.
@@ -237,10 +237,10 @@ apError ap_cvar_setString(const char *name, const char *value);
  *
  * @param name The name of the configuration variable to set.
  * @param value The boolean value to set the configuration variable to.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setBool(const char *name, snBool value);
+snError ap_cvar_setBool(const char *name, snBool value);
 
 /**
  * @brief Retrieves the integer value of a configuration variable (cvar) by its
@@ -254,7 +254,7 @@ apError ap_cvar_setBool(const char *name, snBool value);
  * variable will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cvar_getInt(const char *name, apConfigVariableInt *value);
+snError ap_cvar_getInt(const char *name, apConfigVariableInt *value);
 
 /**
  * @brief Retrieves the value of a configuration variable (cvar) as a
@@ -267,10 +267,10 @@ apError ap_cvar_getInt(const char *name, apConfigVariableInt *value);
  * @param name The name of the configuration variable to retrieve.
  * @param value A pointer to a 32-bit floating-point variable where the
  * retrieved value will be stored.
- * @return An error code of type `apError` indicating the success or failure of
+ * @return An error code of type `snError` indicating the success or failure of
  * the operation.
  */
-apError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value);
+snError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value);
 
 /**
  * @brief Retrieves the value of a configuration variable as a string.
@@ -279,7 +279,7 @@ apError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value);
  * @param value A structure to store the retrieved string value.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cvar_getString(const char *name, apConfigVariableString value);
+snError ap_cvar_getString(const char *name, apConfigVariableString value);
 
 /**
  * @brief Retrieves the boolean value of a configuration variable (cvar) by its
@@ -287,9 +287,9 @@ apError ap_cvar_getString(const char *name, apConfigVariableString value);
  *
  * @param name The name of the configuration variable to retrieve.
  * @param value A pointer to an snBool where the retrieved value will be stored.
- * @return An apError indicating the success or failure of the operation.
+ * @return An snError indicating the success or failure of the operation.
  */
-apError ap_cvar_getBool(const char *name, snBool *value);
+snError ap_cvar_getBool(const char *name, snBool *value);
 
 /**
  * @brief Registers and sets the default values for all configuration variables.

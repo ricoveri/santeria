@@ -112,10 +112,10 @@ static XXH64_hash_t ap_cl_hmapHash(const char* key) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
+snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
                       apMemoryAllocator* allocator) {
     apHashMap* new_hmap;
-    apError err;
+    snError err;
 
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(allocator != NULL);
@@ -189,14 +189,14 @@ void ap_cl_hmapDestroy(apHashMap* hmap) {
  * @return Returns an error code indicating the success or failure of the
  * operation.
  */
-static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
+static inline snError ap_cl_hmapNewNode(apHashMap* hmap,
                                         apHashMapNode** new_node,
                                         XXH64_hash_t hash, void* value) {
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(new_node != NULL);
     SN_ASSERT(value != NULL);
 
-    apError err;
+    snError err;
     err =
         ap_mem_malloc(hmap->allocator, (void**)new_node, sizeof(apHashMapNode));
     if (err != SN_OK) {
@@ -213,8 +213,8 @@ static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
-    apError err;
+snError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
+    snError err;
 
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(key != NULL);
@@ -271,7 +271,7 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
+snError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(key != NULL);
 
@@ -314,7 +314,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
+snError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(key != NULL);
     SN_ASSERT(value != NULL);
@@ -357,7 +357,7 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
 
     // NOLINTNEXTLINE(readability-identifier-length)
     apHashMapIterator* itr;
-    apError err;
+    snError err;
 
     // allocate memory for the iterator
     err =

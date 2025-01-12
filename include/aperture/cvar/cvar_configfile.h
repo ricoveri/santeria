@@ -42,6 +42,6 @@
  * @param config_file The path to the configuration file.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cvar_setFromConfigFile(const char *config_file);
+snError ap_cvar_setFromConfigFile(const char *config_file);
 
 #endif  // AP_CVAR_CFGFILE_H

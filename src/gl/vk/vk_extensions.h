@@ -44,10 +44,10 @@
  *
  * @param allocator The memory allocator to be used by the Vulkan extension
  * submodule.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_ext_init(apMemoryAllocator* allocator);
+snError ap_vk_ext_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan extension submodule.
@@ -71,10 +71,10 @@ void ap_vk_ext_shutDown(void);
  * names.
  * @param[out] enabledExtensionCount Pointer to the number of required
  * extensions.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_ext_getEnabledExtensions(
+snError ap_vk_ext_getEnabledExtensions(
     const char* const** enabledExtensionNames, snUInt32* enabledExtensionCount);
 
 #endif  // AP_VK_EXT_H

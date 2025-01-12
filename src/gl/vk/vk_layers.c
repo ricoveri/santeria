@@ -44,7 +44,7 @@ static apMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
 static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
 
 // ---------------------------------------------------------
-apError ap_vk_layer_init(apMemoryAllocator* allocator) {
+snError ap_vk_layer_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
     SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 
@@ -128,7 +128,7 @@ static snBool ap_vk_layer_checkLayerSupport(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_layer_getEnabledLayers(const char* const** layers,
+snError ap_vk_layer_getEnabledLayers(const char* const** layers,
                                      snUInt32* layerCount) {
     SN_ASSERT(layers != NULL);
     SN_ASSERT(layerCount != NULL);

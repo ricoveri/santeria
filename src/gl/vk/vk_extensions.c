@@ -40,7 +40,7 @@ static snBool g_vk_ext_init = false;  // Vulkan extension initialization flag
 static char** g_vk_ext_enabledExtensions = NULL;  // enabled extensions
 
 // ---------------------------------------------------------
-apError ap_vk_ext_init(apMemoryAllocator* allocator) {
+snError ap_vk_ext_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
     SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 
@@ -103,10 +103,10 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
  * @param[out] extCount Pointer to an unsigned integer that will be filled
  *                      with the number of required extensions.
  *
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
+static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
                                                snUInt32* extCount) {
     SN_ASSERT(g_vk_ext_init);
     SN_ASSERT(g_vk_ext_allocator);
@@ -118,7 +118,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 
     // get the strictly required Vulkan instance extensions
     // from PAL (Platform Abstraction Layer)
-    apError err = ap_pal_VkGetRequiredInstanceExt(&palRequiredExtNames,
+    snError err = ap_pal_VkGetRequiredInstanceExt(&palRequiredExtNames,
                                                   &palRequiredExtCount);
     if (err != SN_OK) {
         return err;
@@ -167,14 +167,14 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_ext_getEnabledExtensions(
+snError ap_vk_ext_getEnabledExtensions(
     const char* const** enabledExtensionNames,
     snUInt32* enabledExtensionCount) {
     SN_ASSERT(g_vk_ext_init);
     SN_ASSERT(g_vk_ext_allocator);
 
     // NOTE: at the moment, only required extensions are enabled.
-    apError err = ap_vk_ext_getRequiredExtensions(enabledExtensionNames,
+    snError err = ap_vk_ext_getRequiredExtensions(enabledExtensionNames,
                                                   enabledExtensionCount);
     if (err == SN_OK) {
         // log the enabled extensions

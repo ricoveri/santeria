@@ -37,7 +37,7 @@ static void shutDown(void) {
 
 // ---------------------------------------------------------
 int main(void) {
-    apError err;  // err
+    snError err;  // err
     apPALEvent event;
 
     // Initialize the memory allocator.

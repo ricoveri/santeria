@@ -45,7 +45,7 @@
  * @param allocator The memory allocator to use for the shader submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_vk_shader_init(apMemoryAllocator* allocator);
+snError ap_vk_shader_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan shader submodule.
@@ -64,9 +64,9 @@ void ap_vk_shader_shutDown(void);
  * @param path The path to the SPIR-V shader file to be loaded.
  * @param buffer A pointer to an snFileBuffer structure where the file contents
  * will be stored.
- * @return An apError code indicating the success or failure of the operation.
+ * @return An snError code indicating the success or failure of the operation.
  */
-apError ap_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
+snError ap_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
 
 /**
  * @enum apVkShaderType
@@ -143,10 +143,10 @@ typedef struct {
  * @param output A pointer to an apVkGLSLCompileOutput structure that will be
  *               filled with the compiled shader and any compilation results.
  * The buffer contained within this structure must be deallocated by the caller.
- * @return An apError code indicating the success or failure of the compilation
+ * @return An snError code indicating the success or failure of the compilation
  *         process.
  */
-apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
+snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
                              apVkGLSLCompileOutput* output);
 
 #endif  // !AP_VK_SHADER_H

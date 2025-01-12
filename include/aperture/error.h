@@ -126,7 +126,7 @@ typedef enum {
                                          // primitive
     SN_ERR_VK_DRAW_FRAME,                // Failed to draw a frame
     SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED,  // Swap chain was recreated
-} apError;
+} snError;
 
 /**
  * @brief Retrieves the last error message.

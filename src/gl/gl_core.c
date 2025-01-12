@@ -51,15 +51,15 @@ static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
  * initialization process and handles any errors that occur during the creation
  * of the graphics context. Finally, it shows the created window.
  *
- * @return apError Returns SN_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  */
-static apError ap_gl_initGraphicsContext(void) {
+static snError ap_gl_initGraphicsContext(void) {
     // Initialize the graphics context
     SN_LOG_INFO("gl: initializing the graphics context");
 
     // FIXME: this must be done in a more flexible way
-    apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
+    snError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
                                                   .width = 800,
                                                   .height = 600,
                                                   .title = "Example Window",
@@ -85,12 +85,12 @@ static void ap_gl_destroyWindow(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_gl_init(apGLInitParams* params) {
+snError ap_gl_init(apGLInitParams* params) {
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->allocator != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
-    apError err = SN_OK;
+    snError err = SN_OK;
 
     // Initialize the renderer
     SN_LOG_INFO("gl: initializing the renderer");

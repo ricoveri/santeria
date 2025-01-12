@@ -55,10 +55,10 @@ typedef struct apGLInitParams {
  *
  * @param params A pointer to an apGLInitParams structure containing the
  *               initialization parameters.
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-apError ap_gl_init(apGLInitParams* params);
+snError ap_gl_init(apGLInitParams* params);
 
 /**
  * @brief Shuts down the the renderer and releases any associated

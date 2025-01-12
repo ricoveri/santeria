@@ -38,7 +38,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wsign-compare")
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
+snError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
     // sanity checks
     SN_ASSERT(argv != NULL);
     SN_ASSERT(options != NULL);

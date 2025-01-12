@@ -50,10 +50,10 @@
  *
  * @param instance The Vulkan instance containing the physical devices.
  * @param surface The Vulkan surface to be used for rendering.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
+snError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
 
 /**
  * @brief Initializes the Vulkan device.
@@ -63,10 +63,10 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
  * @param allocator A pointer to an apMemoryAllocator structure that will be
  * used for memory allocation during the initialization process.
  *
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_dev_init(apMemoryAllocator* allocator);
+snError ap_vk_dev_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan device.
@@ -82,10 +82,10 @@ void ap_vk_dev_shutDown(void);
  *
  * This function initializes and creates a logical device for Vulkan operations.
  *
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_dev_createLogicalDevice(void);
+snError ap_vk_dev_createLogicalDevice(void);
 
 /**
  * @brief Retrieves the Vulkan graphics queue.
