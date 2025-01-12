@@ -4,54 +4,54 @@
  * Benchmark: cl_queue
  */
 
-#include "aperture/collection/cl_queue.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_time.h"
-#include "aperture/types.h"
 #include "benchmark.h"
+#include "santeria/collection/cl_queue.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_time.h"
+#include "santeria/types.h"
 
 static int pushitem = 0;
 static int *popitem = NULL;
-static apMemoryAllocator *queue_malloc = NULL;
-static apMemoryAllocator *pal_malloc = NULL;
-static apQueue *queue = NULL;
+static snMemoryAllocator *queue_malloc = NULL;
+static snMemoryAllocator *pal_malloc = NULL;
+static snQueue *queue = NULL;
 
 // ---------------------------------------------------------
 static void b_cl_queue_setUp(void) {
     // Initialize memory allocators
-    ap_mem_allocNew(&queue_malloc, AP_MALLOC_STDC);
-    ap_mem_allocNew(&pal_malloc, AP_MALLOC_STDC);
+    sn_mem_allocatorNew(&queue_malloc, SN_MALLOC_TYPE_STDC);
+    sn_mem_allocatorNew(&pal_malloc, SN_MALLOC_TYPE_STDC);
 
     // Initialize PAL
-    ap_pal_init(&(apPALInitParams){.core_allocator = pal_malloc,
+    sn_pal_init(&(snPALInitParams){.core_allocator = pal_malloc,
                                    .gfx_allocator = pal_malloc});
 
     // Initialize the queue
-    ap_cl_queueNew(&queue, queue_malloc);
+    sn_cl_queueNew(&queue, queue_malloc);
 }
 
 // ---------------------------------------------------------
 static void b_cl_queue_tearDown(void) {
     // Destroy the queue
     if (queue) {
-        ap_cl_queueDestroy(queue);
+        sn_cl_queueDestroy(queue);
     }
 
     // Destroy PAL
-    ap_pal_shutDown();
+    sn_pal_shutDown();
 
     // Destroy memory allocators
     if (queue_malloc) {
-        ap_mem_allocDestroy(queue_malloc);
+        sn_mem_allocatorDestroy(queue_malloc);
     }
     if (pal_malloc) {
-        ap_mem_allocDestroy(pal_malloc);
+        sn_mem_allocatorDestroy(pal_malloc);
     }
 }
 
 // ---------------------------------------------------------
-static void b_cl_queue_enqueue(void) { ap_cl_queueEnqueue(queue, &pushitem); }
+static void b_cl_queue_enqueue(void) { sn_cl_queueEnqueue(queue, &pushitem); }
 
 // ---------------------------------------------------------
 static void b_cl_queue_dequeue_setUp(void) {
@@ -59,13 +59,13 @@ static void b_cl_queue_dequeue_setUp(void) {
 
     // Enqueue some items before running the benchmark
     for (int i = 0; i < BENCH_ITERATIONS; ++i) {
-        ap_cl_queueEnqueue(queue, &pushitem);
+        sn_cl_queueEnqueue(queue, &pushitem);
     }
 }
 
 // ---------------------------------------------------------
 static void b_cl_queue_dequeue(void) {
-    ap_cl_queueDequeue(queue, (void **)&popitem);
+    sn_cl_queueDequeue(queue, (void **)&popitem);
 }
 
 int main(void) {

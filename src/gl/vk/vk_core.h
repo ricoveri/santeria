@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -29,35 +29,35 @@
  * ---------------
  */
 
-#ifndef AP_VK_CORE_H
-#define AP_VK_CORE_H
+#ifndef SN_VK_CORE_H
+#define SN_VK_CORE_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
- * @struct apVkInitParams
+ * @struct snVkInitParams
  * @brief Structure containing initialization parameters for Vulkan.
  *
  * This structure holds various memory allocators and a graphics context
  * required for initializing Vulkan components.
  */
-typedef struct apVkInitParams {
-    apMemoryAllocator* core_allocator;  // core memory module allocator
-    apMemoryAllocator*
+typedef struct snVkInitParams {
+    snMemoryAllocator* core_allocator;  // core memory module allocator
+    snMemoryAllocator*
         wsurf_allocator;  // window surface submodule memory allocator
-    apMemoryAllocator* layer_allocator;  // layer submodule memory allocator
-    apMemoryAllocator* ext_allocator;    // extension submodule memory allocator
-    apMemoryAllocator* dev_allocator;    // device submodule memory allocator
-    apMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
-    apMemoryAllocator*
+    snMemoryAllocator* layer_allocator;  // layer submodule memory allocator
+    snMemoryAllocator* ext_allocator;    // extension submodule memory allocator
+    snMemoryAllocator* dev_allocator;    // device submodule memory allocator
+    snMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
+    snMemoryAllocator*
         pipeline_allocator;               // pipeline submodule memory allocator
-    apMemoryAllocator* shader_allocator;  // shader submodule memory allocator
-    apMemoryAllocator* command_allocator;  // command submodule memory allocator
-    apGfxCtx* gfx_ctx;                     // graphics context from PAL
-} apVkInitParams;
+    snMemoryAllocator* shader_allocator;  // shader submodule memory allocator
+    snMemoryAllocator* command_allocator;  // command submodule memory allocator
+    snPALGraphicsContext* gfx_ctx;         // graphics context from PAL
+} snVkInitParams;
 
 /**
  * @brief Initializes the Vulkan core with the given parameters.
@@ -65,13 +65,13 @@ typedef struct apVkInitParams {
  * This function sets up the necessary Vulkan resources and configurations
  * based on the provided initialization parameters.
  *
- * @param params A pointer to an apVkInitParams structure containing the
+ * @param params A pointer to an snVkInitParams structure containing the
  *               initialization parameters.
  *
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_init(apVkInitParams* params);
+snError sn_vk_init(snVkInitParams* params);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.
@@ -81,6 +81,6 @@ apError ap_vk_init(apVkInitParams* params);
  * application's shutdown sequence to ensure proper resource management and
  * avoid memory leaks.
  */
-void ap_vk_shutDown(void);
+void sn_vk_shutDown(void);
 
-#endif /* AP_VK_CORE_H */
+#endif /* SN_VK_CORE_H */

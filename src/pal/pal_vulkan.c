@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -29,42 +29,42 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/pal/pal_core.h"
+#include "santeria/pal/pal_core.h"
 #include "pal_internal.h"
 #include "pal_vulkan.h"
 // clang-format on
 
 // ---------------------------------------------------------
-apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
-                                        apUInt32 *count) {
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(extensions != NULL);
-    AP_ASSERT(count != NULL);
+snError sn_pal_VkGetRequiredInstanceExt(const char *const **extensions,
+                                        snUInt32 *count) {
+    SN_ASSERT(sn_pal_wasInit());
+    SN_ASSERT(extensions != NULL);
+    SN_ASSERT(count != NULL);
 
     // get the number of required extensions
     const char *const *vk_exts = SDL_Vulkan_GetInstanceExtensions(count);
     if (vk_exts == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_VK_INST_EXT,
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_GET_VK_INST_EXT,
                       "PAL: failed to get Vulkan instance extensions: %s",
                       SDL_GetError());
     }
 
     *extensions = vk_exts;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
+snError sn_pal_VkCreateSurface(snPALGraphicsContext *ctx, VkInstance instance,
                                VkSurfaceKHR *surface) {
     // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(ctx != NULL);
+    SN_ASSERT(sn_pal_wasInit());
+    SN_ASSERT(ctx != NULL);
 
     if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_CREATE_VK_SURFACE,
                       "PAL: failed to create Vulkan surface: %s",
                       SDL_GetError());
     }
-    return AP_OK;
+    return SN_OK;
 }

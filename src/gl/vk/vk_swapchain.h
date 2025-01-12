@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -32,14 +32,14 @@
  * - A Vulkan swap chain extent
  */
 
-#ifndef AP_VK_SWAP_H
-#define AP_VK_SWAP_H
+#ifndef SN_VK_SWAP_H
+#define SN_VK_SWAP_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -49,13 +49,13 @@
  * for a Vulkan pipeline, including the logical device, swap chain image views,
  * the number of swap chain images, and the swap chain extent.
  */
-typedef struct apVkSwapChainCreateFramebuffersParams {
+typedef struct snVkSwapChainCreateFramebuffersParams {
     VkDevice device;          // Vulkan logical device
     VkRenderPass renderPass;  // Vulkan render pass
-} apVkSwapChainCreateFramebuffersParams;
+} snVkSwapChainCreateFramebuffersParams;
 
 /**
- * @struct apVkSwapChainSupportDetails
+ * @struct snVkSwapChainSupportDetails
  * @brief Structure that holds details about swap chain support.
  *
  * This structure contains information about the swap chain support details
@@ -63,39 +63,39 @@ typedef struct apVkSwapChainCreateFramebuffersParams {
  * formats, and present modes.
  *
  */
-typedef struct apVkSwapChainSupportDetails {
+typedef struct snVkSwapChainSupportDetails {
     VkSurfaceCapabilitiesKHR capabilities;  // surface capabilities
     VkSurfaceFormatKHR* formats;            // available surface formats
-    apUInt32 formatCount;            // number of available surface formats
+    snUInt32 formatCount;            // number of available surface formats
     VkPresentModeKHR* presentModes;  // available present modes
-    apUInt32 presentModeCount;       // number of available present modes
-} apVkSwapChainSupportDetails;       // swap chain support details
+    snUInt32 presentModeCount;       // number of available present modes
+} snVkSwapChainSupportDetails;       // swap chain support details
 
 /**
- * @struct apVkCreateSwapChainParams
+ * @struct snVkCreateSwapChainParams
  * @brief Parameters for creating a Vulkan swap chain.
  */
-typedef struct apVkCreateSwapChainParams {
-    apGfxCtx* ctx;                      // graphics context
+typedef struct snVkCreateSwapChainParams {
+    snPALGraphicsContext* ctx;          // graphics context
     VkPhysicalDevice physicalDevice;    // Vulkan physical device
     VkDevice logicalDevice;             // Vulkan logical device
     VkSurfaceKHR surface;               // Vulkan surface
-    apUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
-    apUInt32 presentQueueFamilyIndex;   // presentation queue family index
-} apVkCreateSwapChainParams;            // create swap chain parameters
+    snUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
+    snUInt32 presentQueueFamilyIndex;   // presentation queue family index
+} snVkCreateSwapChainParams;            // create swap chain parameters
 
 /**
  * @brief Parameters required to recreate a Vulkan swap chain.
  */
-typedef struct apVkSwapChainRecreateParams {
+typedef struct snVkSwapChainRecreateParams {
     VkDevice device;                   /**< Vulkan logical device */
     VkPhysicalDevice physicalDevice;   /**< Vulkan physical device */
-    apGfxCtx* ctx;                     /**< Graphics context */
+    snPALGraphicsContext* ctx;         /**< Graphics context */
     VkSurfaceKHR surface;              /**< Vulkan surface */
-    apUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
-    apUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */
+    snUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
+    snUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */
     VkRenderPass renderPass;           /**< Vulkan render pass */
-} apVkSwapChainRecreateParams;
+} snVkSwapChainRecreateParams;
 
 /**
  * @brief Initializes the Vulkan swapchain submodule.
@@ -105,10 +105,10 @@ typedef struct apVkSwapChainRecreateParams {
  *
  * @param allocator A pointer to the memory allocator to be used for swapchain
  * initialization.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_swap_init(apMemoryAllocator* allocator);
+snError sn_vk_swap_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan swapchain.
@@ -118,7 +118,7 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator);
  *
  * @param logicalDevice The Vulkan logical device associated with the swapchain.
  */
-void ap_vk_swap_shutDown(VkDevice logicalDevice);
+void sn_vk_swap_shutDown(VkDevice logicalDevice);
 
 /**
  * @brief Destroys the swap chain support details by freeing allocated memory.
@@ -126,11 +126,11 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice);
  * This function releases the memory allocated for the formats, present modes,
  * and the details structure itself using the specified allocator.
  *
- * @param details Pointer to the apVkSwapChainSupportDetails structure to be
+ * @param details Pointer to the snVkSwapChainSupportDetails structure to be
  * destroyed.
  */
-void ap_vk_swap_destroySwapChainSupportDetails(
-    apVkSwapChainSupportDetails* details);
+void sn_vk_swap_destroySwapChainSupportDetails(
+    snVkSwapChainSupportDetails* details);
 
 /**
  * @brief Queries the swap chain support details for a given Vulkan physical
@@ -138,13 +138,13 @@ void ap_vk_swap_destroySwapChainSupportDetails(
  *
  * @param[out] details Pointer to a pointer that will be set to the swap chain
  * support details. Must be freed using
- * ap_vk_swap_destroySwapChainSupportDetails.
+ * sn_vk_swap_destroySwapChainSupportDetails.
  * @param[in] device The Vulkan physical device to query.
  * @param[in] surface The Vulkan surface to query.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
+snError sn_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface);
 
@@ -156,10 +156,10 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
  *
  * @param params A pointer to a structure containing the parameters required to
  * create the swap chain.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the swap chain creation.
  */
-apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
+snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params);
 
 /**
  * @brief Creates image views for the Vulkan swapchain.
@@ -170,10 +170,10 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
  *
  * @param logicalDevice The Vulkan logical device that will be used to create
  * the image views.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
+snError sn_vk_swap_createImageViews(VkDevice logicalDevice);
 
 /**
  * @brief Retrieves the extent (width and height) of the Vulkan swapchain.
@@ -184,7 +184,7 @@ apError ap_vk_swap_createImageViews(VkDevice logicalDevice);
  *
  * @return VkExtent2D The extent of the swapchain.
  */
-VkExtent2D ap_vk_swap_getExtent(void);
+VkExtent2D sn_vk_swap_getExtent(void);
 
 /**
  * @brief Retrieves the image format used by the Vulkan swapchain.
@@ -195,16 +195,16 @@ VkExtent2D ap_vk_swap_getExtent(void);
  *
  * @return VkFormat The format of the images in the swapchain.
  */
-VkFormat ap_vk_swap_getImageFormat(void);
+VkFormat sn_vk_swap_getImageFormat(void);
 
 /**
  * @brief Retrieves the number of images in the Vulkan swapchain.
  *
  * This function returns the number of images in the Vulkan swapchain.
  *
- * @return apUInt32 The number of images in the swapchain.
+ * @return snUInt32 The number of images in the swapchain.
  */
-apUInt32 ap_vk_swap_getImageCount(void);
+snUInt32 sn_vk_swap_getImageCount(void);
 
 /**
  * @brief Retrieves the image views associated with the Vulkan swapchain.
@@ -215,7 +215,7 @@ apUInt32 ap_vk_swap_getImageCount(void);
  *
  * @return VkImage* Pointer to an array of VkImage handles.
  */
-VkImageView* ap_vk_swap_getImageViews(void);
+VkImageView* sn_vk_swap_getImageViews(void);
 
 /**
  * @brief Retrieves the Vulkan swapchain.
@@ -225,7 +225,7 @@ VkImageView* ap_vk_swap_getImageViews(void);
  *
  * @return VkSwapchainKHR The handle to the Vulkan swapchain.
  */
-VkSwapchainKHR ap_vk_swap_getSwapChain(void);
+VkSwapchainKHR sn_vk_swap_getSwapChain(void);
 
 /**
  * @brief Retrieves the framebuffers associated with the Vulkan pipeline.
@@ -239,7 +239,7 @@ VkSwapchainKHR ap_vk_swap_getSwapChain(void);
  *
  * @return VkFramebuffer* Pointer to the array of framebuffers.
  */
-VkFramebuffer* ap_vk_swap_getFramebuffers(void);
+VkFramebuffer* sn_vk_swap_getFramebuffers(void);
 
 /**
  * @brief Creates Vulkan framebuffers for the given pipeline.
@@ -249,11 +249,11 @@ VkFramebuffer* ap_vk_swap_getFramebuffers(void);
  *
  * @param params A pointer to a structure containing the parameters required
  *               for creating the framebuffers.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  *         failure of the framebuffer creation process.
  */
-apError ap_vk_swap_createFramebuffers(
-    apVkSwapChainCreateFramebuffersParams* params);
+snError sn_vk_swap_createFramebuffers(
+    snVkSwapChainCreateFramebuffersParams* params);
 
 /**
  * @brief Recreates the Vulkan swap chain with the specified parameters.
@@ -265,9 +265,9 @@ apError ap_vk_swap_createFramebuffers(
  *
  * @param params A pointer to a structure containing the parameters required
  *               to recreate the swap chain.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  *         failure of the swap chain recreation.
  */
-apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
+snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params);
 
-#endif  // !AP_VK_SWAP_H
+#endif  // !SN_VK_SWAP_H

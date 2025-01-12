@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -29,24 +29,24 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
+#include "santeria/log.h"
 #include "gl/vk/vk_layers.h"
 // clang-format on
 
 // The list of validation layers to enable in Vulkan
-const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
+const char* const SN_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
 
 // The list of validation layers to enable in Vulkan
-#define AP_VK_VALIDATION_LAYER_COUNT \
-    (sizeof(AP_VK_VALIDATION_LAYERS) / sizeof(AP_VK_VALIDATION_LAYERS[0]))
+#define SN_VK_VALIDATION_LAYER_COUNT \
+    (sizeof(SN_VK_VALIDATION_LAYERS) / sizeof(SN_VK_VALIDATION_LAYERS[0]))
 
-static apMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
-static apBool g_vk_layer_init = false;  // Vulkan extension initialization flag
+static snMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
+static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
 
 // ---------------------------------------------------------
-apError ap_vk_layer_init(apMemoryAllocator* allocator) {
+snError sn_vk_layer_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan extension submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 
     // Set up the memory allocator
     g_vk_layer_allocator = allocator;
@@ -54,13 +54,13 @@ apError ap_vk_layer_init(apMemoryAllocator* allocator) {
     // Set initialization flag
     g_vk_layer_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_vk_layer_shutDown(void) {
+void sn_vk_layer_shutDown(void) {
     // Shutdown Vulkan extension submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan layer submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan layer submodule");
 
     // Reset memory allocator
     g_vk_layer_allocator = NULL;
@@ -77,12 +77,12 @@ void ap_vk_layer_shutDown(void) {
  * implementation. It logs the available layers and whether each required layer
  * is found.
  *
- * @return apBool True if all required validation layers are supported, false
+ * @return snBool True if all required validation layers are supported, false
  * otherwise.
  */
-static apBool ap_vk_layer_checkLayerSupport(void) {
+static snBool sn_vk_layer_checkLayerSupport(void) {
     // the number of available layers
-    apUInt32 availableLayerCount;
+    snUInt32 availableLayerCount;
 
     // get the number of available layers only
     vkEnumerateInstanceLayerProperties(&availableLayerCount, NULL);
@@ -96,22 +96,22 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
 
     // Next, check if all of the layers in AP_VK_VALIDATION_LAYERS exist in
     // availableLayers
-    AP_LOG_DEBUG("vk: checking layers support");
-    AP_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
-    for (apUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
-        const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
-        apBool requiredLayerFound = false;
+    SN_LOG_DEBUG("vk: checking layers support");
+    SN_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
+    for (snUInt32 i = 0; i < SN_VK_VALIDATION_LAYER_COUNT; i++) {
+        const char* requiredLayerName = SN_VK_VALIDATION_LAYERS[i];
+        snBool requiredLayerFound = false;
 
-#ifdef AP_CONFIG_DEBUG
-        AP_LOG_DEBUG("vk: available layer(s):");
-        for (apUInt32 j = 0; j < availableLayerCount; j++) {
-            AP_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
+#ifdef SN_CONFIG_DEBUG
+        SN_LOG_DEBUG("vk: available layer(s):");
+        for (snUInt32 j = 0; j < availableLayerCount; j++) {
+            SN_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
         }
 #endif
         // check if the required layer is in the available layers
-        for (apUInt32 j = 0; j < availableLayerCount; j++) {
+        for (snUInt32 j = 0; j < availableLayerCount; j++) {
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
-                AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
+                SN_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
                 requiredLayerFound = true;
                 break;
             }
@@ -128,19 +128,19 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_layer_getEnabledLayers(const char* const** layers,
-                                     apUInt32* layerCount) {
-    AP_ASSERT(layers != NULL);
-    AP_ASSERT(layerCount != NULL);
+snError sn_vk_layer_getEnabledLayers(const char* const** layers,
+                                     snUInt32* layerCount) {
+    SN_ASSERT(layers != NULL);
+    SN_ASSERT(layerCount != NULL);
 
-    if (!ap_vk_layer_checkLayerSupport()) {
-        AP_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
+    if (!sn_vk_layer_checkLayerSupport()) {
+        SN_RETURN_ERR(SN_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
                       "vk: layers requested, but not available!");
     }
 
     // return the enabled layers
-    *layers = AP_VK_VALIDATION_LAYERS;
-    *layerCount = AP_VK_VALIDATION_LAYER_COUNT;
+    *layers = SN_VK_VALIDATION_LAYERS;
+    *layerCount = SN_VK_VALIDATION_LAYER_COUNT;
 
-    return AP_OK;
+    return SN_OK;
 }

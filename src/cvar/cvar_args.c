@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,20 +28,20 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/cvar/cvar_args.h"
+#include "santeria/cvar/cvar_args.h"
 // clang-format on
 
 // Portable command-line argument parser for C programs
 // https://github.com/eriknyquist/parse_args
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wsign-compare")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wsign-compare")
 #include "parse_args.h"
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
+snError sn_cvar_parseArgs(int argc, char **argv, snConfigOptions *options) {
     // sanity checks
-    AP_ASSERT(argv != NULL);
-    AP_ASSERT(options != NULL);
+    SN_ASSERT(argv != NULL);
+    SN_ASSERT(options != NULL);
 
     // Initialize options and set default values
     options->config_file = NULL;
@@ -63,10 +63,10 @@ apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
             options->config_file = NULL;
         }
         options->help = true;  // set help flag
-        AP_RETURN_ERR(AP_ERR_CVAR_PARSE_ARGS,
+        SN_RETURN_ERR(SN_ERR_CVAR_PARSE_ARGS,
                       "cvar: error parsing arguments: %s ",
                       parse_arguments_error_string());
     }
 
-    return AP_OK;
+    return SN_OK;
 }

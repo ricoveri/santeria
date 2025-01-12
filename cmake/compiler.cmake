@@ -1,24 +1,24 @@
 # compiler.cmake
 # ~~~
-# aperture: compiler configuration
+# Santería: compiler configuration
 
 # C17 as the standard
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 # clang minimum version
-set(APERTURE_COMPILER_CLANG_MIN_VERSION "18.1")
+set(SANTERIA_COMPILER_CLANG_MIN_VERSION "18.1")
 
 # Detect compiler
 # ###########################
 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
-    set(APERTURE_COMPILER_CLANG 1)
+    set(SANTERIA_COMPILER_CLANG 1)
     message(STATUS "clang compiler detected")
     message(STATUS "compiler version: ${CMAKE_C_COMPILER_VERSION}")
 
     # Check the compiler version
-    if(CMAKE_C_COMPILER_VERSION VERSION_LESS APERTURE_COMPILER_CLANG_MIN_VERSION)
-        message(FATAL_ERROR "clang version must be at least ${APERTURE_COMPILER_CLANG_MIN_VERSION}")
+    if(CMAKE_C_COMPILER_VERSION VERSION_LESS SANTERIA_COMPILER_CLANG_MIN_VERSION)
+        message(FATAL_ERROR "clang version must be at least ${SANTERIA_COMPILER_CLANG_MIN_VERSION}")
     endif()
 
     # Always export compile_commands.json
@@ -38,12 +38,12 @@ endif()
 #
 # Parameters:
 # target - The name of the target for which to set the compiler flags.
-function(Aperture_SetCompilerFlags target)
+function(S_CC_SetFlags target)
     # using Clang
     # see: https://clang.llvm.org/docs/UsersManual.html
     # -Weverythin gives all warnings, but it's been problematic
     # see: https://clang.llvm.org/docs/UsersManual.html#enabling-all-diagnostics
-    SET(APERTURE_CC_FLAGS
+    SET(S_CC_FLAGS
         -Wall # Enable all warnings
         -Wextra # Enable extra warnings
         -Werror # Treat warning as errors (strict mode from now on)
@@ -53,23 +53,23 @@ function(Aperture_SetCompilerFlags target)
     # ------------------------------
 
     # address sanitizer
-    if(APERTURE_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
-        set(APERTURE_SANITIZERS_ENABLED 1)
-        list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+    if(SANTERIA_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
+        set(SANTERIA_SANITIZERS_ENABLED 1)
+        list(APPEND S_CC_FLAGS ${S_CC_FLAGS}
             -fsanitize=address # AddressSanitizer
         )
     endif()
 
     # thread sanitizer
-    if(APERTURE_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
-        set(APERTURE_SANITIZERS_ENABLED 1)
-        list(APPEND APERTURE_CC_FLAGS ${APERTURE_CC_FLAGS}
+    if(SANTERIA_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
+        set(SANTERIA_SANITIZERS_ENABLED 1)
+        list(APPEND S_CC_FLAGS ${S_CC_FLAGS}
             -fsanitize=thread # ThreadSanitizer
         )
     endif()
 
-    if(APERTURE_SANITIZERS_ENABLED)
-        LIST(APPEND APERTURE_CC_FLAGS
+    if(SANTERIA_SANITIZERS_ENABLED)
+        LIST(APPEND S_CC_FLAGS
 
             # To get nicer stack traces in error messages add -fno-omit-frame-pointer
             -fno-omit-frame-pointer
@@ -77,10 +77,10 @@ function(Aperture_SetCompilerFlags target)
     endif()
 
     # Apply the compiler flags
-    target_compile_options(${target} PRIVATE ${APERTURE_CC_FLAGS})
+    target_compile_options(${target} PRIVATE ${S_CC_FLAGS})
 endfunction()
 
-# Function: Aperture_SetLinkerFlags
+# Function: S_LD_SetFlags
 # Sets linker flags for the specified target based on the build type.
 #
 # Parameters:
@@ -92,26 +92,26 @@ endfunction()
 #
 # References:
 # - Clang Users Manual: https://clang.llvm.org/docs/UsersManual.html
-function(Aperture_SetLinkerFlags target)
-    SET(APERTURE_LD_FLAGS)
+function(S_LD_SetFlags target)
+    SET(S_LD_FLAGS)
 
     # Sanitizers
     # ------------------------------
-    if(APERTURE_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
-        SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
+    if(SANTERIA_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
+        SET(S_LD_FLAGS ${S_LD_FLAGS}
             -fsanitize=address # AddressSanitizer
         )
     endif()
 
-    if(APERTURE_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
-        SET(APERTURE_LD_FLAGS ${APERTURE_LD_FLAGS}
+    if(SANTERIA_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
+        SET(S_LD_FLAGS ${S_LD_FLAGS}
             -fsanitize=thread # ThreadSanitizer
         )
     endif()
 
     # Apply the linker flags
     # These are set to PUBLIC so that they are also applied to any targets that link against
-    target_link_options(${target} PUBLIC ${APERTURE_LD_FLAGS})
+    target_link_options(${target} PUBLIC ${S_LD_FLAGS})
 endfunction() #
 
 # -------------------------------------------------------
@@ -125,16 +125,16 @@ endfunction() #
 #
 # Parameters:
 # func_name - The name of the function to check for availability.
-function(Aperture_CheckCAvailability func_name)
+function(S_CC_CheckAvailability func_name)
     try_compile(
-        AP_HAS_${func_name}
+        SN_HAS_${func_name}
         ${CMAKE_BINARY_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/cmake/checks/has_${func_name}.c
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
-        OUTPUT_VARIABLE AP_HAS_${func_name}
+        OUTPUT_VARIABLE SN_HAS_${func_name}
     )
 endfunction()
 
-Aperture_CheckCAvailability(strncpy_s) # Check for strncpy_s
-Aperture_CheckCAvailability(fopen_s) # Check for fopen_s
+S_CC_CheckAvailability(strncpy_s) # Check for strncpy_s
+S_CC_CheckAvailability(fopen_s) # Check for fopen_s

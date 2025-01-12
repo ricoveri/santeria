@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,20 +28,20 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/frontend.h"
-#include "aperture/error.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/cvar/cvar_core.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
-#include "aperture/pal/pal_cpu.h"
+#include "santeria/frontend.h"
+#include "santeria/error.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/cvar/cvar_core.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
+#include "santeria/pal/pal_cpu.h"
 // clang-format on
 
 #define AP_FE_HELP_MSG                                      \
     "--------------------------------------------------\n"  \
-    "Aperture - A simple game engine in C\n"                \
-    "Usage: aperture [options]\n"                           \
+    "Santeria - A game engine in C\n"                       \
+    "Usage: santeria [options]\n"                           \
     "Options:\n"                                            \
     "  -h, --help  Display this help message\n"             \
     "  -c, --config <file>  Specify a configuration file\n" \
@@ -50,13 +50,13 @@
 // FIXME: This will change for a better allocator hierarchy
 // including a stack allocator as the root one and subsequent
 // "child" object pool allocators for each subsystem (e.g. rendering,)
-static apMemoryAllocator *g_malloc_root = NULL;  // root memory allocator
-static apMemoryAllocator *g_malloc_cvar = NULL;  // memory allocator for cvars
-static apMemoryAllocator *g_malloc_pal_core = NULL;  // memory allocator for PAL
-static apMemoryAllocator *g_malloc_pal_gfx =
+static snMemoryAllocator *g_malloc_root = NULL;  // root memory allocator
+static snMemoryAllocator *g_malloc_cvar = NULL;  // memory allocator for cvars
+static snMemoryAllocator *g_malloc_pal_core = NULL;  // memory allocator for PAL
+static snMemoryAllocator *g_malloc_pal_gfx =
     NULL;  // memory allocator for PAL (graphics)
-static apMemoryAllocator *g_malloc_job = NULL;  // memory allocator for jobs
-static apMemoryAllocator *g_malloc_threadpool =
+static snMemoryAllocator *g_malloc_job = NULL;  // memory allocator for jobs
+static snMemoryAllocator *g_malloc_threadpool =
     NULL;  // memory allocator for thread pool
 
 /**
@@ -65,45 +65,45 @@ static apMemoryAllocator *g_malloc_threadpool =
  * This function sets up the necessary memory allocations and initializations
  * required for the entire engine to operate correctly.
  *
- * @return apError Returns an error code indicating the success or failure of
+ * @return snError Returns an error code indicating the success or failure of
  * the initialization.
  */
-static apError ap_fe_initMemory() {
-    apError err = AP_OK;
+static snError sn_fe_initMemory() {
+    snError err = SN_OK;
 
     // Initialize the root memory allocator
-    err = ap_mem_allocNew(&g_malloc_root, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    err = sn_mem_allocatorNew(&g_malloc_root, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for cvars
-    err = ap_mem_allocNew(&g_malloc_cvar, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    err = sn_mem_allocatorNew(&g_malloc_cvar, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for PAL
-    err = ap_mem_allocNew(&g_malloc_pal_core, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    err = sn_mem_allocatorNew(&g_malloc_pal_core, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for PAL (graphics)
-    err = ap_mem_allocNew(&g_malloc_pal_gfx, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    err = sn_mem_allocatorNew(&g_malloc_pal_gfx, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for jobs
-    err = ap_mem_allocNew(&g_malloc_job, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    err = sn_mem_allocatorNew(&g_malloc_job, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for thread pool
-    err = ap_mem_allocNew(&g_malloc_threadpool, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    err = sn_mem_allocatorNew(&g_malloc_threadpool, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
         return err;
     }
 
@@ -118,24 +118,24 @@ static apError ap_fe_initMemory() {
  * shutdown process to ensure that all memory is properly freed and
  * no memory leaks occur.
  */
-static void ap_fe_shutDownMemory(void) {
+static void sn_fe_shutDownMemory(void) {
     // Shutdown the thread pool memory allocator
-    ap_mem_allocDestroy(g_malloc_threadpool);
+    sn_mem_allocatorDestroy(g_malloc_threadpool);
 
     // Shutdown the job memory allocator
-    ap_mem_allocDestroy(g_malloc_job);
+    sn_mem_allocatorDestroy(g_malloc_job);
 
     // Shutdown the PAL (graphics) memory allocator
-    ap_mem_allocDestroy(g_malloc_pal_gfx);
+    sn_mem_allocatorDestroy(g_malloc_pal_gfx);
 
     // Shutdown the PAL memory allocator
-    ap_mem_allocDestroy(g_malloc_pal_core);
+    sn_mem_allocatorDestroy(g_malloc_pal_core);
 
     // Shutdown the cvar memory allocator
-    ap_mem_allocDestroy(g_malloc_cvar);
+    sn_mem_allocatorDestroy(g_malloc_cvar);
 
     // Shutdown the root memory allocator
-    ap_mem_allocDestroy(g_malloc_root);
+    sn_mem_allocatorDestroy(g_malloc_root);
 }
 
 /**
@@ -147,83 +147,83 @@ static void ap_fe_shutDownMemory(void) {
  *
  * @param argc The number of command-line arguments.
  * @param argv An array of strings representing the command-line arguments.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the initialization.
  */
-static apError ap_fe_init(int argc, char *argv[]) {
-    apError err = AP_OK;
+static snError sn_fe_init(int argc, char *argv[]) {
+    snError err = SN_OK;
 
     // FIXME: init renderer
     // FIXME: init input subsystem
     // FIXME: init audio subsystem
 
-    AP_LOG_WARN("Initializing engine ...");
-    AP_LOG_WARN("----------------------");
+    SN_LOG_WARN("Initializing engine ...");
+    SN_LOG_WARN("----------------------");
 
     // Initialize the logger
-    ap_log_setLevel(AP_LOG_LEVEL_DEFAULT);
+    sn_log_setLevel(SN_LOG_LEVEL_DEFAULT);
 
     // Initialize memory allocators
-    AP_LOG_DEBUG("Initializing memory allocators...");
-    err = ap_fe_initMemory();
-    if (err != AP_OK) {
+    SN_LOG_DEBUG("Initializing memory allocators...");
+    err = sn_fe_initMemory();
+    if (err != SN_OK) {
         return err;
     }
 
     // Set up configuration
-    AP_LOG_INFO("Setting up configuration...");
-    err = ap_cvar_init(&(apConfigInitParams){
+    SN_LOG_INFO("Setting up configuration...");
+    err = sn_cvar_init(&(snConfigInitParams){
         .mem_allocator = g_malloc_cvar,
         .argc = argc,
         .argv = argv,
         .parse_cmd_line = true,  // parse command line arguments
         .setup_defaults = true,  // set up default configration values
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize PAL
-    AP_LOG_INFO("Initializing PAL...");
-    err = ap_pal_init(&(apPALInitParams){
+    SN_LOG_INFO("Initializing PAL...");
+    err = sn_pal_init(&(snPALInitParams){
         .core_allocator = g_malloc_pal_core,
         .gfx_allocator = g_malloc_pal_gfx,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize job system
-    AP_LOG_INFO("Initializing job system...");
-    err = ap_job_init(&(apJobInitParams){
+    SN_LOG_INFO("Initializing job system...");
+    err = sn_job_init(&(snJobInitParams){
         .job_malloc = g_malloc_job,
         .threadpool_malloc = g_malloc_threadpool,
-        .num_workers = ap_cpu_getNumCores(),
+        .num_workers = sn_cpu_getNumCores(),
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
  * @brief Schedules main jobs and kickstarts the job system.
  *
- * @return apError Returns an error code indicating the success or failure of
+ * @return snError Returns an error code indicating the success or failure of
  * the job start operation.
  */
-static apError ap_fe_jobStart() {
-    apError err = AP_OK;
+static snError sn_fe_jobStart() {
+    snError err = SN_OK;
 
     // schedule jobs
     // FIXME: implement me
-    // err = ap_job_schedule(...);
+    // err = sn_job_schedule(...);
     // at the time of writing, there are no job
     // implementations to schedule
 
     // start running jobs
-    err = ap_job_start();
+    err = sn_job_start();
 
     return err;
 }
@@ -234,14 +234,14 @@ static apError ap_fe_jobStart() {
  * This function is responsible for executing the frontend process
  * and returns an error code indicating the success or failure of the operation.
  *
- * @return apError Returns AP_OK on success.
+ * @return snError Returns SN_OK on success.
  */
-static apError ap_fe_run() {
-    apError err = AP_OK;
+static snError sn_fe_run() {
+    snError err = SN_OK;
 
     // start job system
-    err = ap_fe_jobStart();
-    if (err != AP_OK) {
+    err = sn_fe_jobStart();
+    if (err != SN_OK) {
         return err;
     }
 
@@ -255,10 +255,10 @@ static apError ap_fe_run() {
     // in the meantime: we'll have to halt the job system here
     // otherwise, the main thread will be blocked by the job system
     // FIXME: remove me
-    ap_job_halt();  // halt the job system
+    sn_job_halt();  // halt the job system
 
     // wait for jobs to finish
-    ap_job_join();
+    sn_job_join();
 
     return err;
 }
@@ -270,55 +270,55 @@ static apError ap_fe_run() {
  * for the frontend of the application. It should be called when the
  * frontend is no longer needed or before the application exits.
  */
-static void ap_fe_shutDown() {
-    AP_LOG_WARN("Shutting down...");
+static void sn_fe_shutDown() {
+    SN_LOG_WARN("Shutting down...");
 
     // shutdown job system
-    AP_LOG_INFO("Shutting down job system...");
-    ap_job_shutDown();
+    SN_LOG_INFO("Shutting down job system...");
+    sn_job_shutDown();
 
     // shutdown PAL
-    AP_LOG_INFO("Shutting down PAL...");
-    ap_pal_shutDown();
+    SN_LOG_INFO("Shutting down PAL...");
+    sn_pal_shutDown();
 
     // shutdown configuration
-    AP_LOG_INFO("Shutting down configuration...");
-    ap_cvar_shutDown();
+    SN_LOG_INFO("Shutting down configuration...");
+    sn_cvar_shutDown();
 
     // shutdown memory allocators
-    AP_LOG_INFO("Shutting down memory allocators...");
-    ap_fe_shutDownMemory();
+    SN_LOG_INFO("Shutting down memory allocators...");
+    sn_fe_shutDownMemory();
 }
 
 /**
  * @brief Displays the help message for the frontend.
  */
-static void ap_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
+static void sn_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
 
 // ---------------------------------------------------------
-apError ap_fe_main(int argc, char *argv[]) {
-    apError err = AP_OK;
+snError sn_fe_main(int argc, char *argv[]) {
+    snError err = SN_OK;
 
     // check for invalid arguments
     if (argc < 1 || !argv) {
-        AP_LOG_ERROR("ERROR: No command-line arguments provided.");
-        return AP_ERR_FE_INVALID_ARGV;
+        SN_LOG_ERROR("ERROR: No command-line arguments provided.");
+        return SN_ERR_FE_INVALID_ARGV;
     }
 
-    err = ap_fe_init(argc, argv);  // initialize the engine
+    err = sn_fe_init(argc, argv);  // initialize the engine
 
-    if (err == AP_OK) {
-        err = ap_fe_run();  // run
+    if (err == SN_OK) {
+        err = sn_fe_run();  // run
     }
 
-    ap_fe_shutDown();  // shutdown
+    sn_fe_shutDown();  // shutdown
 
     // log any errors
-    if (err != AP_OK) {
-        if (err == AP_ERR_CVAR_HELP_REQUESTED) {
-            ap_fe_help();  // display help
+    if (err != SN_OK) {
+        if (err == SN_ERR_CVAR_HELP_REQUESTED) {
+            sn_fe_help();  // display help
         } else {
-            AP_LOG_ERROR("ERROR: %s", ap_err_getLastError());
+            SN_LOG_ERROR("ERROR: %s", sn_err_getLastError());
         }
     }
 

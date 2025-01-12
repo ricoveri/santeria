@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -31,14 +31,14 @@
 #include "mem_internal.h"
 // clang-format on
 
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 
 // ---------------------------------------------------------
 // NOLINTNEXTLINE(misc-unused-parameters)
-void *ap_mem_null_malloc(size_t size) { return NULL; }
+void *sn_mem_null_malloc(size_t size) { return NULL; }
 
 // ---------------------------------------------------------
 // NOLINTNEXTLINE(misc-unused-parameters)
-void ap_mem_null_free(void *ptr) {}
+void sn_mem_null_free(void *ptr) {}
 
-APERTURE_CLANG_SUPPRESS_WARNING_POP  // -Wunused-parameter
+SANTERIA_CLANG_SUPPRESS_WARNING_POP  // -Wunused-parameter

@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -30,21 +30,21 @@
 // ---------------------------------------------------------
 // NOLINTNEXTLINE(readability-identifier-length)
 void bench_run(bench_fn fn, const char *name) {
-    apUInt64 min = 0;
-    apUInt64 max = 0;
-    apUInt64 avg = 0;
-    apUInt64 sum = 0;
+    snUInt64 min = 0;
+    snUInt64 max = 0;
+    snUInt64 avg = 0;
+    snUInt64 sum = 0;
 
     for (int i = 0; i < BENCH_ITERATIONS; ++i) {
         // NOLINTNEXTLINE(readability-identifier-length)
-        apUInt64 dt;
-        apUInt64 t_start;
-        apUInt64 t_end;
+        snUInt64 dt;
+        snUInt64 t_start;
+        snUInt64 t_end;
 
         // Run the benchmark
-        t_start = ap_time_getTicksNS();
+        t_start = sn_time_getTicksNS();
         fn();
-        t_end = ap_time_getTicksNS();
+        t_end = sn_time_getTicksNS();
 
         // Calculate the time it took to run the benchmark
         dt = t_end - t_start;

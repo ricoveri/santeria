@@ -5,22 +5,22 @@
  */
 
 // clang-format off
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
-#include "aperture/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 // clang-format on
 
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
-apMemoryAllocator *mem_allocator = NULL;
+snMemoryAllocator *mem_allocator = NULL;
 
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_mem_allocNew(&mem_allocator, AP_MALLOC_STDC);
-    ap_pal_init(&(apPALInitParams){
+    sn_mem_allocatorNew(&mem_allocator, SN_MALLOC_TYPE_STDC);
+    sn_pal_init(&(snPALInitParams){
         .core_allocator = mem_allocator,
         .gfx_allocator = mem_allocator,
     });  // use the default memory allocator
@@ -29,17 +29,17 @@ void setUp(void) {
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_mem_allocDestroy(mem_allocator);
-    ap_pal_shutDown();
+    sn_mem_allocatorDestroy(mem_allocator);
+    sn_pal_shutDown();
 }
 
-void f_job1(apJobContext *ctx) {
+void f_job1(snJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     printf("hello world from job1: job id is %d: data contains message: %s\n",
            ctx->job_id, msg);
 }
 
-void f_job2(apJobContext *ctx) {
+void f_job2(snJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     printf("hello world from job2: job id is %d: data contains message: %s\n",
            ctx->job_id, msg);
@@ -51,8 +51,8 @@ void f_job2(apJobContext *ctx) {
     // this will give the signal to the job system to stop
     // all worker threads from processing any more jobs
     // until this is called the job system will keep running
-    // ap_job_join() will wait for all worker threads to finish
-    ap_job_halt();
+    // sn_job_join() will wait for all worker threads to finish
+    sn_job_halt();
 }
 
 // ---------------------------------------------------------
@@ -61,18 +61,18 @@ void f_job2(apJobContext *ctx) {
 //     // test basic parallel job execution
 
 //     // initialize the job system
-//     ap_job_init(2);
+//     sn_job_init(2);
 
 //     // schedule two jobs
-//     ap_job_schedule(&f_job1, "should I fail?");
-//     ap_job_schedule(&f_job2, "I hope not!");
+//     sn_job_schedule(&f_job1, "should I fail?");
+//     sn_job_schedule(&f_job2, "I hope not!");
 
 //     // wait for all jobs to finish and shut down the job system
 //     // this one will wait for all worker threads to finish
-//     ap_job_join();
+//     sn_job_join();
 
 //     // ...after which we can shut down the job system
-//     ap_job_shutDown();
+//     sn_job_shutDown();
 // }
 
 // ---------------------------------------------------------

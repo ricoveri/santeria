@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -26,8 +26,8 @@
  */
 
 // clang-format off
-#include "aperture/memory/memory.h"
-#include "aperture/collection/cl_queue.h"
+#include "santeria/memory/memory.h"
+#include "santeria/collection/cl_queue.h"
 // clang-format on
 
 // ---------------------------------------------------------
@@ -37,34 +37,34 @@ typedef struct apQueueNode {
 } apQueueNode;
 
 // ---------------------------------------------------------
-typedef struct apQueue {
+typedef struct snQueue {
     apQueueNode *front, *rear;  // pointers to the front and rear nodes
-    apUInt16 size;              // size of the queue
-    apMemoryAllocator* malloc;  // memory allocator
-} apQueue;
+    snUInt16 size;              // size of the queue
+    snMemoryAllocator* malloc;  // memory allocator
+} snQueue;
 
 // ---------------------------------------------------------
-apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
-    apQueue* new_queue;  // new queue
+snError sn_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator) {
+    snQueue* new_queue;  // new queue
 
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
-    AP_ASSERT(allocator != NULL);
+    SN_ASSERT(queue != NULL);
+    SN_ASSERT(allocator != NULL);
 
     // bootstrap the queue by using its own allocator
-    ap_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
+    sn_mem_malloc(allocator, (void**)&new_queue, sizeof(snQueue));
 
     // check for allocation errors
     if (new_queue == NULL) {
         *queue = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_QUEUE_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_QUEUE_NEW,
                       "CL: Failed to allocate memory for the queue");
     }
 
     // zero out the memory
     // this will set all pointers to NULL
     // also sets the size to 0
-    AP_MEM_ZERO(new_queue, sizeof(apQueue));
+    SN_MEM_ZERO(new_queue, sizeof(snQueue));
 
     // assign the allocator
     new_queue->malloc = allocator;
@@ -73,51 +73,51 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     *queue = new_queue;
 
     // return results
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_cl_queueDestroy(apQueue* queue) {
+void sn_cl_queueDestroy(snQueue* queue) {
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     // free all nodes
     while (queue->front != NULL) {
         apQueueNode* temp = queue->front;
         queue->front = queue->front->previous;
-        AP_MEM_FREE(queue->malloc, temp);
+        SN_MEM_FREE(queue->malloc, temp);
     }
 
     // free the queue
-    apMemoryAllocator* tmp = queue->malloc;
-    AP_MEM_FREE(tmp, queue);
+    snMemoryAllocator* tmp = queue->malloc;
+    SN_MEM_FREE(tmp, queue);
 }
 
 // ---------------------------------------------------------
-apUInt16 ap_cl_queueSize(apQueue* queue) {
+snUInt16 sn_cl_queueSize(snQueue* queue) {
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     return queue->size;
 }
 
 // ---------------------------------------------------------
-apBool ap_cl_queueIsEmpty(apQueue* queue) {
+snBool sn_cl_queueIsEmpty(snQueue* queue) {
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     return queue->size == 0;
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
+snError sn_cl_queueEnqueue(snQueue* queue, void* item) {
     apQueueNode* new_node;
 
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     // create a new node
-    ap_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
+    sn_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
     new_node->data = item;
     new_node->previous = NULL;
 
@@ -133,15 +133,15 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     // increment the size
     queue->size++;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_cl_queueDequeue(apQueue* queue, void** item) {
+snError sn_cl_queueDequeue(snQueue* queue, void** item) {
     apQueueNode* temp;
 
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     // check if the queue is empty
     if (queue->front == NULL) {
@@ -160,11 +160,11 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item) {
         }
 
         // free the node
-        AP_MEM_FREE(queue->malloc, temp);
+        SN_MEM_FREE(queue->malloc, temp);
 
         // decrement the size
         queue->size--;
     }
 
-    return AP_OK;
+    return SN_OK;
 }

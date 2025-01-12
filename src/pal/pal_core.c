@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,13 +28,13 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/pal/pal_core.h"
+#include "santeria/log.h"
+#include "santeria/pal/pal_core.h"
 #include "pal_internal.h"
 // clang-format on
 
-static apBool g_pal_init = false;               // PAL initialization flag
-static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
+static snBool g_pal_init = false;               // PAL initialization flag
+static snMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 
 // input callback
 static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
@@ -43,59 +43,59 @@ static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
 static void (*g_pal_window_resize_callback)(void) = NULL;
 
 // window minimize callback
-static void (*g_pal_window_minimize_callback)(apBool minimized) = NULL;
+static void (*g_pal_window_minimize_callback)(snBool minimized) = NULL;
 
 // ---------------------------------------------------------
-void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
+void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
     g_pal_input_callback = callback;
 }
 
 // ---------------------------------------------------------
-void ap_pal_setWindowResizeEventCallback(void (*callback)(void)) {
+void sn_pal_setWindowResizeEventCallback(void (*callback)(void)) {
     g_pal_window_resize_callback = callback;
 }
 
 // ---------------------------------------------------------
-void ap_pal_setWindowMinimizeEventCallback(void (*callback)(apBool)) {
+void sn_pal_setWindowMinimizeEventCallback(void (*callback)(snBool)) {
     g_pal_window_minimize_callback = callback;
 }
 
 // ---------------------------------------------------------
-apError ap_pal_init(apPALInitParams *params) {
+snError sn_pal_init(snPALInitParams *params) {
     // Sanity checks
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->core_allocator != NULL);
-    AP_ASSERT(params->gfx_allocator != NULL);
-    AP_ASSERT(g_pal_init == false);
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->core_allocator != NULL);
+    SN_ASSERT(params->gfx_allocator != NULL);
+    SN_ASSERT(g_pal_init == false);
 
-    AP_LOG_INFO("PAL: initializing subsystem");
+    SN_LOG_INFO("PAL: initializing subsystem");
 
     // initialize SDL subsystems
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_VIDEO)) {
-        AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
+        SN_RETURN_ERR(SN_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
                       SDL_GetError());
     }
 
     // print SDL version
-    AP_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
-    AP_LOG_DEBUG("SDL_GetVersion() => %d", SDL_GetVersion());
+    SN_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
+    SN_LOG_DEBUG("SDL_GetVersion() => %d", SDL_GetVersion());
 
     g_pal_init = true;  // set PAL initialization flag
-    AP_LOG_INFO("PAL: subsystem initialized");
+    SN_LOG_INFO("PAL: subsystem initialized");
 
     // set up memory allocators
     g_pal_malloc = params->core_allocator;
-    ap_pal_gfxSetMemoryAllocator(params->gfx_allocator);
+    sn_gfx_setMemoryAllocator(params->gfx_allocator);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apBool ap_pal_wasInit(void) { return g_pal_init; }
+snBool sn_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
-void ap_pal_shutDown(void) {
-    AP_LOG_INFO("PAL: shutting down subsystem");
+void sn_pal_shutDown(void) {
+    SN_LOG_INFO("PAL: shutting down subsystem");
     if (SDL_WasInit(0)) {
         SDL_Quit();  // shut down SDL subsystems
     }
@@ -109,18 +109,18 @@ void ap_pal_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_pollEvents(apPALEvent *event) {
+void sn_pal_pollEvents(snPALEvent *event) {
     SDL_Event sdl_evt;
 
     // sanity checks
-    AP_ASSERT(g_pal_init == true);
-    AP_ASSERT(g_pal_malloc != NULL);
+    SN_ASSERT(g_pal_init == true);
+    SN_ASSERT(g_pal_malloc != NULL);
 
     // poll SDL events
     while (SDL_PollEvent(&sdl_evt)) {
         switch (sdl_evt.type) {
             case SDL_EVENT_QUIT:
-                *event = AP_PAL_EVT_QUIT;
+                *event = SN_PAL_EVT_QUIT;
                 return;
             case SDL_EVENT_KEY_DOWN:
             case SDL_EVENT_KEY_UP:
@@ -129,7 +129,7 @@ void ap_pal_pollEvents(apPALEvent *event) {
                 if (g_pal_input_callback != NULL) {
                     g_pal_input_callback(&sdl_evt);
                 }
-                *event = AP_PAL_EVT_INPUT;
+                *event = SN_PAL_EVT_INPUT;
                 return;
             case SDL_EVENT_WINDOW_MAXIMIZED:
             case SDL_EVENT_WINDOW_RESIZED:
@@ -138,7 +138,7 @@ void ap_pal_pollEvents(apPALEvent *event) {
                 if (g_pal_window_resize_callback != NULL) {
                     g_pal_window_resize_callback();
                 }
-                *event = AP_PAL_EVT_GFX_CTX_RESIZE;
+                *event = SN_PAL_EVT_GFX_CTX_RESIZE;
                 return;
             case SDL_EVENT_WINDOW_MINIMIZED:
                 // window minimized event
@@ -146,7 +146,7 @@ void ap_pal_pollEvents(apPALEvent *event) {
                 if (g_pal_window_minimize_callback != NULL) {
                     g_pal_window_minimize_callback(true);
                 }
-                *event = AP_PAL_EVT_GFX_CTX_MINIMIZE;
+                *event = SN_PAL_EVT_GFX_CTX_MINIMIZE;
                 return;
 
             case SDL_EVENT_WINDOW_RESTORED:
@@ -155,7 +155,7 @@ void ap_pal_pollEvents(apPALEvent *event) {
                 if (g_pal_window_minimize_callback != NULL) {
                     g_pal_window_minimize_callback(false);
                 }
-                *event = AP_PAL_EVT_GFX_CTX_MAXIMIZE;
+                *event = SN_PAL_EVT_GFX_CTX_MAXIMIZE;
                 return;
 
             default:
@@ -163,5 +163,5 @@ void ap_pal_pollEvents(apPALEvent *event) {
         }
     }
 
-    *event = AP_PAL_EVT_NONE;
+    *event = SN_PAL_EVT_NONE;
 }

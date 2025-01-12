@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -29,23 +29,23 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/limits.h"
+#include "santeria/log.h"
+#include "santeria/limits.h"
 #include "pal/pal_internal.h"
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_swapchain.h"
 // clang-format on
 
 // Drawing submodule initialization flag
-static apBool g_vk_draw_init = false;
+static snBool g_vk_draw_init = false;
 
 // Flag to indicate that the framebuffer has been resized
 // This is used to recreate the swap chain when the window is resized
 // see: ap_vk_draw_windowResizeCallback
 // see: ap_vk_draw_acquireNextImageFromSwapChain
-// see: ap_vk_draw_renderOneFrame
-// see: ap_vk_init
-static apBool g_vk_draw_framebufferResized = false;
+// see: sn_vk_draw_renderOneFrame
+// see: sn_vk_init
+static snBool g_vk_draw_framebufferResized = false;
 
 /**
  * @brief A global boolean variable indicating whether the Vulkan draw window is
@@ -54,7 +54,7 @@ static apBool g_vk_draw_framebufferResized = false;
  * This variable is used to track the minimized state of the Vulkan draw window.
  * It is initialized to false, meaning the window is not minimized by default.
  */
-static apBool g_vk_draw_windowMinimized = false;
+static snBool g_vk_draw_windowMinimized = false;
 
 // Drawing synchronization primitives
 // -------------------------------
@@ -66,23 +66,23 @@ static apBool g_vk_draw_windowMinimized = false;
 // these semaphores is signaled when an image has been acquired from the
 // swapchain
 static VkSemaphore
-    g_vk_draw_imageAvailableSemaphores[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+    g_vk_draw_imageAvailableSemaphores[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
         VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // these semaphores is signaled when rendering has finished and presentation can
 // happen
 static VkSemaphore
-    g_vk_draw_renderFinishedSemaphores[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+    g_vk_draw_renderFinishedSemaphores[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
         VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // these fences is used to make sure only one frame is rendering at a time
-static VkFence g_vk_draw_inFlightFences[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+static VkFence g_vk_draw_inFlightFences[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
     VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // Command buffer used for drawing
 // NOTE: I'm not entirely sure if this is going to be the
 // way rendering is going to be in this engine, we'll see about it
-static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+static VkCommandBuffer g_vk_draw_commandBuffers[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
     VK_NULL_HANDLE, VK_NULL_HANDLE};
 /**
  * @brief Creates synchronization primitives for Vulkan drawing operations.
@@ -92,7 +92,7 @@ static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
  * rendered at a time and that rendering and presentation operations are
  * properly synchronized.
  *
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * @note This function asserts that the Vulkan instance and logical device are
@@ -103,28 +103,28 @@ static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
  * https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
  * @see ap_vk_drawOneFrame
  */
-apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(device != VK_NULL_HANDLE);
+snError sn_vk_draw_createSyncPrimitives(VkDevice device) {
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(device != VK_NULL_HANDLE);
 
     // Create semaphores for drawing synchronization
     // see:
     // https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
-    // see: ap_vk_draw_renderOneFrame
+    // see: sn_vk_draw_renderOneFrame
 
     // Create semaphores for drawing synchronization
     // These are used to synchronize rendering and presentation
     VkSemaphoreCreateInfo semaphoreInfo = {0};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-    for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
+    for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
         if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_imageAvailableSemaphores[i]) !=
                 VK_SUCCESS ||
             vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_renderFinishedSemaphores[i]) !=
                 VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+            SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating semaphores");
         }
     }
@@ -138,16 +138,16 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     // see: ap_vk_drawOneFrame
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-    for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+    for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; i++) {
         if (vkCreateFence(device, &fenceInfo, NULL,
                           &g_vk_draw_inFlightFences[i]) != VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+            SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating fences");
         }
     }
 
-    AP_LOG_DEBUG("vk: draw synchronization primitives created successfully");
-    return AP_OK;
+    SN_LOG_DEBUG("vk: draw synchronization primitives created successfully");
+    return SN_OK;
 }
 
 /**
@@ -158,9 +158,9 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
  * the Vulkan instance and logical device are valid before proceeding with
  * the destruction of these synchronization primitives.
  */
-static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
+static void sn_vk_draw_destroySyncPrimitives(VkDevice device) {
     if (device) {
-        for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+        for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; i++) {
             // Destroy semaphores
             if (g_vk_draw_imageAvailableSemaphores[i] != VK_NULL_HANDLE) {
                 vkDestroySemaphore(device,
@@ -178,13 +178,13 @@ static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
         }
     }
 
-    AP_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
+    SN_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
 }
 
 /**
  * @brief Parameters for submitting a command buffer to a Vulkan queue.
  */
-typedef struct apVkSubmitCommandBufferParams {
+typedef struct {
     VkQueue graphicsQueue;         /**< The graphics queue. */
     VkCommandBuffer commandBuffer; /**< The command buffer to submit. */
     VkSemaphore waitSemaphore; /**< Semaphore to wait on before queue submission
@@ -193,7 +193,7 @@ typedef struct apVkSubmitCommandBufferParams {
                                     submission batch after execution. */
     VkFence signalFence; /**< Fence to signal when all submitted command buffers
                             have completed execution. */
-} apVkSubmitCommandBufferParams;
+} snVkSubmitCommandBufferParams;
 
 /**
  * @brief Submits a command buffer to the graphics queue for execution.
@@ -207,11 +207,11 @@ typedef struct apVkSubmitCommandBufferParams {
  *               submitting the command buffer. This includes the command buffer
  *               itself, semaphores for synchronization, and the graphics queue.
  *
- * @return Returns AP_OK on successful submission, or an error code if the
+ * @return Returns SN_OK on successful submission, or an error code if the
  *         submission fails.
  */
-static apError ap_vk_draw_submitCommandBuffer(
-    apVkSubmitCommandBufferParams* params) {
+static snError sn_vk_draw_submitCommandBuffer(
+    snVkSubmitCommandBufferParams* params) {
     VkSubmitInfo submitInfo = {0};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
@@ -245,11 +245,11 @@ static apError ap_vk_draw_submitCommandBuffer(
     // buffer
     if (vkQueueSubmit(params->graphicsQueue, 1, &submitInfo,
                       params->signalFence) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                       "vk: failed to submit draw command buffer");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -258,13 +258,13 @@ static apError ap_vk_draw_submitCommandBuffer(
  * This structure contains the necessary parameters to present an image
  * using Vulkan's presentation mechanism.
  */
-typedef struct apVkPresentImageParams {
+typedef struct {
     VkQueue presentQueue;      /**< The present queue */
     VkSwapchainKHR swapchain;  /**< The swapchain */
     uint32_t imageIndex;       /**< The index of the image to present */
     VkSemaphore waitSemaphore; /**< Semaphore to wait on before presentation can
                                   happen */
-} apVkPresentImageParams;
+} snVkPresentImageParams;
 
 /**
  * @brief Presents a swapchain image to the display.
@@ -280,10 +280,10 @@ typedef struct apVkPresentImageParams {
  *               - imageIndex: The index of the image to present.
  *               - presentQueue: The queue used for presentation.
  *
- * @return Returns AP_OK on success, or an appropriate error code on failure.
+ * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
-static apError ap_vk_draw_presentSwapchainImage(
-    apVkPresentImageParams* params) {
+static snError sn_vk_draw_presentSwapchainImage(
+    snVkPresentImageParams* params) {
     // This semaphore is signaled when rendering is finished
     VkSemaphore waitSemaphores[] = {params->waitSemaphore};
 
@@ -312,9 +312,9 @@ static apError ap_vk_draw_presentSwapchainImage(
     // The presentation queue is the one that is capable of presenting the image
     // !!!!!! FUCKING FINALLY !!!!!! :D
     if (vkQueuePresentKHR(params->presentQueue, &presentInfo) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
     }
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -332,12 +332,12 @@ static apError ap_vk_draw_presentSwapchainImage(
  * @param swapchainRecreateParams Optional parameters for recreating the
  * swapchain.
  */
-typedef struct apVkAcquireNextImageParams {
+typedef struct {
     VkDevice device;
     VkSwapchainKHR swapchain;
     VkSemaphore signalSemaphore;
-    apVkSwapChainRecreateParams* swapchainRecreateParams;
-} apVkAcquireNextImageParams;
+    snVkSwapChainRecreateParams* swapchainRecreateParams;
+} snVkAcquireNextImageParams;
 
 /**
  * @brief Acquires the next image from the Vulkan swap chain.
@@ -351,10 +351,10 @@ typedef struct apVkAcquireNextImageParams {
  *               chain, semaphore, and swap chain recreation parameters.
  * @param imageIndex A pointer to a variable where the index of the acquired
  *                   image will be stored.
- * @return Returns `AP_OK` on success, or an appropriate error code on failure.
+ * @return Returns `SN_OK` on success, or an appropriate error code on failure.
  */
-static apError ap_vk_draw_acquireNextImageFromSwapChain(
-    apVkAcquireNextImageParams* params, apUInt32* imageIndex) {
+static snError sn_vk_draw_acquireNextImageFromSwapChain(
+    snVkAcquireNextImageParams* params, snUInt32* imageIndex) {
     VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
                                             UINT64_MAX, params->signalSemaphore,
                                             VK_NULL_HANDLE, imageIndex);
@@ -364,62 +364,62 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
         // longer be used for rendering. Usually happens after a window resize.
 
         if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-            AP_LOG_WARN("vk: swap chain out of date (%s), recreating...",
+            SN_LOG_WARN("vk: swap chain out of date (%s), recreating...",
                         string_VkResult(result));
         } else if (result == VK_SUBOPTIMAL_KHR) {
-            AP_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
+            SN_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
                         string_VkResult(result));
         } else {
-            AP_LOG_WARN("vk: window resized, recreating swap chain...");
+            SN_LOG_WARN("vk: window resized, recreating swap chain...");
         }
 
         // Reset the flag
         g_vk_draw_framebufferResized = false;
 
         // Recreate the swap chain
-        apError err =
-            ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
-        if (err != AP_OK) {
-            AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        snError err =
+            sn_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
+        if (err != SN_OK) {
+            SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                           "vk: draw: failed to recreate swap chain");
         }
 
         // inform that the swap chain has been recreated
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
                       "vk: draw: swap chain recreated");
     }
 
     if (result != VK_SUCCESS) {
         // Something went wrong
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                       "vk: draw: failed to acquire next image from swap chain");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
+void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     // sanity checks
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_renderFinishedSemaphores != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_inFlightFences != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
-    AP_ASSERT(params);
-    AP_ASSERT(params->device != VK_NULL_HANDLE);
-    AP_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
-    AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
-    AP_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
-    AP_ASSERT(params->presentQueue != VK_NULL_HANDLE);
-    AP_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
-    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
-    AP_ASSERT(params->swapchainExtent.width > 0);
-    AP_ASSERT(params->swapchainExtent.height > 0);
-    AP_ASSERT(params->swapchainFramebuffers != NULL);
-    AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
-    AP_ASSERT(params->surface != VK_NULL_HANDLE);
-    AP_ASSERT(params->ctx != NULL);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_renderFinishedSemaphores != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_inFlightFences != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
+    SN_ASSERT(params);
+    SN_ASSERT(params->device != VK_NULL_HANDLE);
+    SN_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    SN_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
+    SN_ASSERT(params->presentQueue != VK_NULL_HANDLE);
+    SN_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
+    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapchainExtent.width > 0);
+    SN_ASSERT(params->swapchainExtent.height > 0);
+    SN_ASSERT(params->swapchainFramebuffers != NULL);
+    SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    SN_ASSERT(params->surface != VK_NULL_HANDLE);
+    SN_ASSERT(params->ctx != NULL);
 
     // don't bother rendering if the window is minimized
     if (g_vk_draw_windowMinimized) {
@@ -427,10 +427,10 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     }
 
     // current frame
-    static apUInt32 currentFrame = 0;
+    static snUInt32 currentFrame = 0;
 
     // latest error
-    apError err = AP_OK;
+    snError err = SN_OK;
 
     // 1. Wait for the previous frame to finish
     // --------------------------
@@ -443,9 +443,9 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 3. Acquire an image from the swap chain
     // --------------------------
-    apUInt32 imageIndex;
+    snUInt32 imageIndex;
 
-    apVkSwapChainRecreateParams swapchainRecreateParams = {0};
+    snVkSwapChainRecreateParams swapchainRecreateParams = {0};
     swapchainRecreateParams.device = params->device;
     swapchainRecreateParams.physicalDevice = params->physicalDevice;
     swapchainRecreateParams.ctx = params->ctx;
@@ -456,17 +456,17 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         params->presentQueueFamilyIndex;
     swapchainRecreateParams.renderPass = params->renderPass;
 
-    apVkAcquireNextImageParams acquireNextImageParams = {0};
+    snVkAcquireNextImageParams acquireNextImageParams = {0};
     acquireNextImageParams.device = params->device;
     acquireNextImageParams.swapchain = params->swapchain;
     acquireNextImageParams.signalSemaphore =
         g_vk_draw_imageAvailableSemaphores[currentFrame];
     acquireNextImageParams.swapchainRecreateParams = &swapchainRecreateParams;
 
-    err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
+    err = sn_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
                                                    &imageIndex);
-    if (err != AP_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+    if (err != SN_OK) {
+        SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
@@ -481,7 +481,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
 
     // Record the command buffer
-    err = ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
+    err = sn_vk_draw_recordCommandBuffer(&(snVkRecordCommandBufferParams){
         .imageIndex = imageIndex,
         .renderPass = params->renderPass,
         .swapChainExtent = params->swapchainExtent,
@@ -489,46 +489,46 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         .graphicsPipeline = params->graphicsPipeline,
         .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
     });
-    if (err != AP_OK) {
-        AP_LOG_ERROR("vk: failed to record command buffer");
+    if (err != SN_OK) {
+        SN_LOG_ERROR("vk: failed to record command buffer");
         return;
     }
 
     // 3. Submit the recorded command buffer
     // --------------------------
-    if (ap_vk_draw_submitCommandBuffer(&(apVkSubmitCommandBufferParams){
+    if (sn_vk_draw_submitCommandBuffer(&(snVkSubmitCommandBufferParams){
             .graphicsQueue = params->graphicsQueue,
             .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
             .waitSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
             .signalSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
             .signalFence = g_vk_draw_inFlightFences[currentFrame],
-        }) != AP_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+        }) != SN_OK) {
+        SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
     // 3. Present the swap chain image
     // --------------------------
-    if (ap_vk_draw_presentSwapchainImage(&(apVkPresentImageParams){
+    if (sn_vk_draw_presentSwapchainImage(&(snVkPresentImageParams){
             .presentQueue = params->presentQueue,
             .swapchain = params->swapchain,
             .imageIndex = imageIndex,
             .waitSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
-        }) != AP_OK) {
-        AP_LOG_ERROR("%s", ap_err_getLastError());
+        }) != SN_OK) {
+        SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
     // Move to the next frame
-    currentFrame = (currentFrame + 1) % AP_GL_MAX_FRAMES_IN_FLIGHT;
+    currentFrame = (currentFrame + 1) % SN_GL_MAX_FRAMES_IN_FLIGHT;
 }
 
 // ---------------------------------------------------------
-apError ap_vk_draw_createCommandBuffers(VkDevice device,
+snError sn_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool) {
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(commandPool != VK_NULL_HANDLE);
-    AP_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(commandPool != VK_NULL_HANDLE);
+    SN_ASSERT(device != VK_NULL_HANDLE);
 
     // This structure is used to allocate command buffers
     // from the command pool set in g_vk_command_pool
@@ -536,18 +536,18 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     allocInfo.commandPool = commandPool;
     allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocInfo.commandBufferCount = AP_GL_MAX_FRAMES_IN_FLIGHT;
+    allocInfo.commandBufferCount = SN_GL_MAX_FRAMES_IN_FLIGHT;
 
     // The command buffers is allocated from the command pool
     if (vkAllocateCommandBuffers(device, &allocInfo,
                                  g_vk_draw_commandBuffers) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_CREATE,
                       "vk: failed to allocate command buffer");
     }
 
-    AP_LOG_DEBUG("vk: command buffer allocated successfully");
+    SN_LOG_DEBUG("vk: command buffer allocated successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -559,8 +559,8 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
  * @param width The new width of the window.
  * @param height The new height of the window.
  */
-static void ap_vk_draw_windowResizeEventCallback(void) {
-    AP_LOG_DEBUG("vk: draw: window resized");
+static void sn_vk_draw_windowResizeEventCallback(void) {
+    SN_LOG_DEBUG("vk: draw: window resized");
     g_vk_draw_framebufferResized = true;
 }
 
@@ -573,49 +573,49 @@ static void ap_vk_draw_windowResizeEventCallback(void) {
  *                   - `true` if the window is minimized.
  *                   - `false` if the window is restored.
  */
-static void ap_vk_draw_windowMinimizeEventCallback(apBool minimized) {
+static void sn_vk_draw_windowMinimizeEventCallback(snBool minimized) {
     if (minimized) {
-        AP_LOG_DEBUG("vk: draw: window minimized");
+        SN_LOG_DEBUG("vk: draw: window minimized");
     } else {
-        AP_LOG_DEBUG("vk: draw: window restored");
+        SN_LOG_DEBUG("vk: draw: window restored");
     }
     g_vk_draw_windowMinimized = minimized;
 }
 
 // ---------------------------------------------------------
-apError ap_vk_draw_init(void) {
+snError sn_vk_draw_init(void) {
     g_vk_draw_init = true;
 
     // Set up the window resize callback
-    ap_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeEventCallback);
+    sn_pal_setWindowResizeEventCallback(sn_vk_draw_windowResizeEventCallback);
 
     // Set up the window minimize/restore callback
-    ap_pal_setWindowMinimizeEventCallback(
-        ap_vk_draw_windowMinimizeEventCallback);
+    sn_pal_setWindowMinimizeEventCallback(
+        sn_vk_draw_windowMinimizeEventCallback);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_vk_draw_shutDown(VkDevice device) {
+void sn_vk_draw_shutDown(VkDevice device) {
     if (g_vk_draw_init && device != VK_NULL_HANDLE) {
-        ap_vk_draw_destroySyncPrimitives(device);
+        sn_vk_draw_destroySyncPrimitives(device);
     }
     g_vk_draw_init = false;
-    AP_LOG_DEBUG("vk: drawing submodule shut down");
+    SN_LOG_DEBUG("vk: drawing submodule shut down");
 }
 
 // ---------------------------------------------------------
-apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
+snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
     // sanity checks
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(params);
-    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
-    AP_ASSERT(params->swapChainExtent.width > 0);
-    AP_ASSERT(params->swapChainExtent.height > 0);
-    AP_ASSERT(params->swapChainFramebuffers != NULL);
-    AP_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
-    AP_ASSERT(params->commandBuffer != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(params);
+    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapChainExtent.width > 0);
+    SN_ASSERT(params->swapChainExtent.height > 0);
+    SN_ASSERT(params->swapChainFramebuffers != NULL);
+    SN_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
+    SN_ASSERT(params->commandBuffer != VK_NULL_HANDLE);
 
     // In short:
     // This is a command buffer
@@ -633,7 +633,7 @@ apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
     if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
                       "vk: failed to begin recording command buffer");
     }
 
@@ -686,9 +686,9 @@ apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
 
     // -- End recording the command buffer
     if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_END,
                       "vk: failed to record command buffer");
     }
 
-    return AP_OK;
+    return SN_OK;
 }

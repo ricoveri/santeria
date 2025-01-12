@@ -1,0 +1,113 @@
+/*
+ * Santería - A game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * cl_queue.h
+ * ---------------
+ * Standard queue implementation
+ */
+
+#ifndef SN_CL_QUEUE_H
+#define SN_CL_QUEUE_H
+
+// clang-format off
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
+// clang-format on
+
+/**
+ * @typedef snQueue
+ * @brief A type definition for the snQueue structure.
+ */
+typedef struct snQueue snQueue;
+
+/**
+ * @brief Creates a new queue.
+ *
+ * This function initializes a new queue and assigns it to the provided pointer.
+ *
+ * @param[out] queue Pointer to the queue to be created.
+ * @param[in] allocator Memory allocator to be used for the queue.
+ *
+ * @return Returns an error code of type snError indicating the success or
+ * failure of the operation.
+ */
+snError sn_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator);
+
+/**
+ * @brief Destroys the given queue and frees associated resources.
+ *
+ * This function deallocates the memory used by the queue and its elements.
+ * After calling this function, the queue pointer should not be used unless
+ * it is reinitialized.
+ *
+ * @param queue A pointer to the queue to be destroyed.
+ */
+void sn_cl_queueDestroy(snQueue* queue);
+
+/**
+ * @brief Enqueues an item into the specified queue.
+ *
+ * This function adds an item to the end of the queue. The memory for the item
+ * is allocated using the provided memory allocator.
+ *
+ * @param queue A pointer to the queue where the item will be enqueued.
+ * @param item A pointer to the item to be enqueued.
+ * @return An error code of type snError indicating the success or failure of
+ *         the operation.
+ */
+snError sn_cl_queueEnqueue(snQueue* queue, void* item);
+
+/**
+ * @brief Dequeues an item from the specified queue.
+ *
+ * This function removes an item from the front of the queue and returns it.
+ *
+ * @param queue A pointer to the queue from which the item will be dequeued.
+ * @param item A pointer to a location where the dequeued item will be stored.
+ *             The caller is responsible for ensuring that this pointer is
+ * valid.
+ *
+ * @return An error code indicating the success or failure of the operation.
+ */
+snError sn_cl_queueDequeue(snQueue* queue, void** item);
+
+/**
+ * @brief Returns the number of elements in the queue.
+ *
+ * This function retrieves the current size of the specified queue.
+ *
+ * @param queue A pointer to the queue whose size is to be determined.
+ * @return The number of elements in the queue.
+ */
+snUInt16 sn_cl_queueSize(snQueue* queue);
+
+/**
+ * @brief Checks if the queue is empty.
+ *
+ * This function determines whether the specified queue is empty.
+ *
+ * @param queue A pointer to the queue to be checked.
+ * @return Returns `true` if the queue is empty, otherwise returns `false`.
+ */
+snBool sn_cl_queueIsEmpty(snQueue* queue);
+
+#endif  // SN_CL_QUEUE_H

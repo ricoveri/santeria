@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,19 +28,19 @@
  * - A list of all enabled Vulkan layers
  */
 
-#ifndef AP_VK_LAYER_H
-#define AP_VK_LAYER_H
+#ifndef SN_VK_LAYER_H
+#define SN_VK_LAYER_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 // Enable validation layers only in debug mode
-#ifdef AP_CONFIG_DEBUG
-#define AP_VK_ENABLE_VALIDATION_LAYERS true
+#ifdef SN_CONFIG_DEBUG
+#define SN_VK_ENABLE_VALIDATION_LAYERS true
 #else
-#define AP_VK_ENABLE_VALIDATION_LAYERS false
+#define SN_VK_ENABLE_VALIDATION_LAYERS false
 #endif
 
 /**
@@ -51,10 +51,10 @@
  *
  * @param allocator The memory allocator to be used by the Vulkan layer
  * submodule.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_layer_init(apMemoryAllocator* allocator);
+snError sn_vk_layer_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan layer submodule.
@@ -62,7 +62,7 @@ apError ap_vk_layer_init(apMemoryAllocator* allocator);
  * This function logs a debug message indicating that the Vulkan layer submodule
  * is being shut down and resets the memory allocator.
  */
-void ap_vk_layer_shutDown(void);
+void sn_vk_layer_shutDown(void);
 
 /**
  * @brief Retrieves the enabled Vulkan layers.
@@ -75,10 +75,10 @@ void ap_vk_layer_shutDown(void);
  * @param[out] layerCount Pointer to a variable that will receive the count of
  * enabled layers.
  *
- * @return AP_OK on success, or an error code if layers are not
+ * @return SN_OK on success, or an error code if layers are not
  * available.
  */
-apError ap_vk_layer_getEnabledLayers(const char* const** layers,
-                                     apUInt32* layerCount);
+snError sn_vk_layer_getEnabledLayers(const char* const** layers,
+                                     snUInt32* layerCount);
 
-#endif  // AP_VK_LAYER_H
+#endif  // SN_VK_LAYER_H

@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -29,8 +29,8 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
 #include "gl/vk/vk_command.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_debug.h"
@@ -50,7 +50,7 @@
 static VkInstance g_vk_instance = VK_NULL_HANDLE;
 
 // Memory allocator
-static apMemoryAllocator* g_vk_allocator = NULL;
+static snMemoryAllocator* g_vk_allocator = NULL;
 
 /**
  * @brief Creates a Vulkan instance.
@@ -62,7 +62,7 @@ static apMemoryAllocator* g_vk_allocator = NULL;
  *
  * @param instance Pointer to a VkInstance where the created instance will be
  * stored.
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * @details The function performs the following steps:
@@ -85,10 +85,10 @@ static apMemoryAllocator* g_vk_allocator = NULL;
  * @see VkInstanceCreateInfo
  * @see vkCreateInstance
  */
-static apError ap_vk_createInstance(VkInstance* instance) {
-    apError err = AP_OK;
+static snError sn_vk_createInstance(VkInstance* instance) {
+    snError err = SN_OK;
 
-    AP_LOG_DEBUG("vk: creating Vulkan instance");
+    SN_LOG_DEBUG("vk: creating Vulkan instance");
 
     /**
      * @brief Initializes the VkApplicationInfo structure with application and
@@ -110,11 +110,11 @@ static apError ap_vk_createInstance(VkInstance* instance) {
 
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 
-    appInfo.pApplicationName = "Aperture";  // FIXME: get the name from the app
+    appInfo.pApplicationName = "Santería";  // FIXME: get the name from the app
     appInfo.applicationVersion =
         VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the app
 
-    appInfo.pEngineName = "Aperture";  // FIXME: get the name from the engine
+    appInfo.pEngineName = "Santería";  // FIXME: get the name from the engine
     appInfo.engineVersion =
         VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the engine
 
@@ -127,10 +127,10 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // Initialize enabled layers for Vulkan if layers are
     // enabled.
     const char* const* enabledLayers = NULL;  // layer list
-    apUInt32 enabledLayerCount = 0;           // number of layers
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
-        if (err != AP_OK) {
+    snUInt32 enabledLayerCount = 0;           // number of layers
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
+        err = sn_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
+        if (err != SN_OK) {
             return err;
         }
     }
@@ -140,11 +140,11 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // specify the required global extensions. Vulkan is a platform agnostic
     // API, which means that you need an extension to interface with the window
     // system, which we will get from PAL.
-    apUInt32 enabledExtensionCount = 0;
+    snUInt32 enabledExtensionCount = 0;
     const char* const* enabledExtensionNames = NULL;
-    err = ap_vk_ext_getEnabledExtensions(&enabledExtensionNames,
+    err = sn_vk_ext_getEnabledExtensions(&enabledExtensionNames,
                                          &enabledExtensionCount);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -190,8 +190,8 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // scope of the if block in order to avoid
     // destruction at the end of the block, where it might
     // be needed by vkCreateInstance
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        ap_vk_debug_populateMessengerCreateInfo(&debugCreateInfo);
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
+        sn_vk_debug_populateMessengerCreateInfo(&debugCreateInfo);
         createInfo.pNext =
             (VkDebugUtilsMessengerCreateInfoEXT*)&debugCreateInfo;
     } else {
@@ -216,12 +216,12 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // Create the Vulkan instance
     VkResult res = vkCreateInstance(&createInfo, NULL, instance);
     if (res != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_INSTANCE_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_INSTANCE_CREATE,
                       "vk: error creating Vulkan instance: %s",
                       string_VkResult(res));
     }
 
-    AP_LOG_DEBUG("vk: Vulkan instance created successfully");
+    SN_LOG_DEBUG("vk: Vulkan instance created successfully");
     return err;
 }
 
@@ -234,8 +234,8 @@ static apError ap_vk_createInstance(VkInstance* instance) {
  *
  * @param instance The Vulkan instance to be destroyed.
  */
-static void ap_vk_destroyInstance(VkInstance* instance) {
-    AP_LOG_DEBUG("vk: destroying Vulkan instance");
+static void sn_vk_destroyInstance(VkInstance* instance) {
+    SN_LOG_DEBUG("vk: destroying Vulkan instance");
     vkDestroyInstance(*instance, NULL);
     *instance = VK_NULL_HANDLE;
 }
@@ -249,36 +249,36 @@ static void ap_vk_destroyInstance(VkInstance* instance) {
  *
  * @param device The Vulkan device to clean up.
  */
-static void ap_vk_subsys_cleanup(VkDevice device) {
+static void sn_vk_subsys_cleanup(VkDevice device) {
     // Shutdown drawing submodule
-    ap_vk_draw_shutDown(device);
+    sn_vk_draw_shutDown(device);
 
     // Shutdown Vulkan command
-    ap_vk_command_shutDown(device);
+    sn_vk_command_shutDown(device);
 
     // Shutdown Vulkan shader submodule
-    ap_vk_shader_shutDown();
+    sn_vk_shader_shutDown();
 
     // Shutdown Vulkan pipeline submodule
-    ap_vk_pipeline_shutDown(device);
+    sn_vk_pipeline_shutDown(device);
 
     // Shutdown Vulkan swapchain submodule
-    ap_vk_swap_shutDown(device);
+    sn_vk_swap_shutDown(device);
 
     // Foundation
     // --------------------------
 
     // Shutdown Vulkan device submodule
-    ap_vk_dev_shutDown();
+    sn_vk_dev_shutDown();
 
     // Shutdown Vulkan extension submodule
-    ap_vk_ext_shutDown();
+    sn_vk_ext_shutDown();
 
     // Shutdown Vulkan layer submodule
-    ap_vk_layer_shutDown();
+    sn_vk_layer_shutDown();
 
     // Shutdown window surface submodule
-    ap_vk_wsurf_shutDown(g_vk_instance);
+    sn_vk_wsurf_shutDown(g_vk_instance);
 }
 
 /**
@@ -287,84 +287,84 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
  * This function sets up the necessary components and configurations to
  * bootstrap the Vulkan subsystem.
  *
- * @param params A pointer to an apVkInitParams structure containing the
+ * @param params A pointer to an snVkInitParams structure containing the
  *               initialization parameters for the Vulkan subsystem.
  *
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-static apError ap_vk_subsys_bootstrap(apVkInitParams* params) {
+static snError sn_vk_subsys_bootstrap(snVkInitParams* params) {
     // Initialize Vulkan window surface submodule
-    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
+    sn_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
 
     // Initialize Vulkan layer submodule
-    apError err = ap_vk_layer_init(params->layer_allocator);
-    if (err != AP_OK) {
+    snError err = sn_vk_layer_init(params->layer_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan extension submodule
-    err = ap_vk_ext_init(params->ext_allocator);
-    if (err != AP_OK) {
+    err = sn_vk_ext_init(params->ext_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan device submodule
-    err = ap_vk_dev_init(params->dev_allocator);
-    if (err != AP_OK) {
+    err = sn_vk_dev_init(params->dev_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan swapchain
-    err = ap_vk_swap_init(params->swap_allocator);
-    if (err != AP_OK) {
+    err = sn_vk_swap_init(params->swap_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan pipeline submodule
-    err = ap_vk_pipeline_init(params->pipeline_allocator);
-    if (err != AP_OK) {
+    err = sn_vk_pipeline_init(params->pipeline_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan shader submodule
-    err = ap_vk_shader_init(params->shader_allocator);
-    if (err != AP_OK) {
+    err = sn_vk_shader_init(params->shader_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan command submodule
-    err = ap_vk_command_init(params->command_allocator);
-    if (err != AP_OK) {
+    err = sn_vk_command_init(params->command_allocator);
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan draw submodule
-    err = ap_vk_draw_init();
-    if (err != AP_OK) {
+    err = sn_vk_draw_init();
+    if (err != SN_OK) {
         return err;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_vk_init(apVkInitParams* params) {
-    AP_ASSERT(params->core_allocator);
-    AP_ASSERT(params->gfx_ctx);
-    AP_ASSERT(params->ext_allocator);
-    AP_ASSERT(params->layer_allocator);
-    AP_ASSERT(params->wsurf_allocator);
-    AP_ASSERT(params->swap_allocator);
-    AP_ASSERT(params->dev_allocator);
-    AP_ASSERT(params->pipeline_allocator);
-    AP_ASSERT(params->shader_allocator);
-    AP_ASSERT(params->command_allocator);
+snError sn_vk_init(snVkInitParams* params) {
+    SN_ASSERT(params->core_allocator);
+    SN_ASSERT(params->gfx_ctx);
+    SN_ASSERT(params->ext_allocator);
+    SN_ASSERT(params->layer_allocator);
+    SN_ASSERT(params->wsurf_allocator);
+    SN_ASSERT(params->swap_allocator);
+    SN_ASSERT(params->dev_allocator);
+    SN_ASSERT(params->pipeline_allocator);
+    SN_ASSERT(params->shader_allocator);
+    SN_ASSERT(params->command_allocator);
 
-    apError err = AP_OK;
+    snError err = SN_OK;
 
     // Initialize Vulkan
-    AP_LOG_INFO("vk: initializing Vulkan");
+    SN_LOG_INFO("vk: initializing Vulkan");
 
     // Set up the memory allocator
     g_vk_allocator = params->core_allocator;
@@ -376,8 +376,8 @@ apError ap_vk_init(apVkInitParams* params) {
     // This is done in order to avoid having to either pass a lot of
     // parameters to each function or having to share global variables
     // --------------------------
-    err = ap_vk_subsys_bootstrap(params);
-    if (err != AP_OK) {
+    err = sn_vk_subsys_bootstrap(params);
+    if (err != SN_OK) {
         return err;
     }
 
@@ -392,39 +392,39 @@ apError ap_vk_init(apVkInitParams* params) {
 
     // Step #1: Create the Vulkan instance
     // --------------------------
-    err = ap_vk_createInstance(&g_vk_instance);
-    if (err != AP_OK) {
+    err = sn_vk_createInstance(&g_vk_instance);
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #2: Set up the debug messenger
     // --------------------------
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        err = ap_vk_debug_createMessenger(&g_vk_instance);
-        if (err != AP_OK) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
+        err = sn_vk_debug_createMessenger(&g_vk_instance);
+        if (err != SN_OK) {
             return err;
         }
     }
 
     // Step #3: Set up the window surface
     // --------------------------
-    err = ap_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
-    if (err != AP_OK) {
+    err = sn_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #4: Pick a suitable physical device using the window surface
     // --------------------------
-    VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
-    err = ap_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
-    if (err != AP_OK) {
+    VkSurfaceKHR surface = sn_vk_wsurf_getSurface();
+    err = sn_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #5: Create the logical device
     // --------------------------
-    err = ap_vk_dev_createLogicalDevice();
-    if (err != AP_OK) {
+    err = sn_vk_dev_createLogicalDevice();
+    if (err != SN_OK) {
         return err;
     }
 
@@ -432,17 +432,17 @@ apError ap_vk_init(apVkInitParams* params) {
     // as well as the graphics and presentation queue family indices
     // as they will be needed by other submodules along the road
     VkPhysicalDevice physicalDevice =
-        ap_vk_dev_getPhysicalDevice();               // physical device
-    VkDevice device = ap_vk_dev_getLogicalDevice();  // logical device
-    apUInt32 graphicsQueueFamilyIndex =
-        ap_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
-    apUInt32 presentationQueueFamilyIndex =
-        ap_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
+        sn_vk_dev_getPhysicalDevice();               // physical device
+    VkDevice device = sn_vk_dev_getLogicalDevice();  // logical device
+    snUInt32 graphicsQueueFamilyIndex =
+        sn_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
+    snUInt32 presentationQueueFamilyIndex =
+        sn_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
                                                       // family index
 
     // Step #6: Create the swapchain
     // --------------------------
-    err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
+    err = sn_vk_swap_createSwapChain(&(snVkCreateSwapChainParams){
         .ctx = params->gfx_ctx,
         .physicalDevice = physicalDevice,
         .logicalDevice = device,
@@ -450,14 +450,14 @@ apError ap_vk_init(apVkInitParams* params) {
         .graphicsQueueFamilyIndex = graphicsQueueFamilyIndex,
         .presentQueueFamilyIndex = presentationQueueFamilyIndex,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #7: Create the image views
     // --------------------------
-    err = ap_vk_swap_createImageViews(device);
-    if (err != AP_OK) {
+    err = sn_vk_swap_createImageViews(device);
+    if (err != SN_OK) {
         return err;
     }
 
@@ -465,64 +465,64 @@ apError ap_vk_init(apVkInitParams* params) {
     // --------------------------
 
     // Get the extent of the swapchain
-    VkExtent2D swapChainExtent = ap_vk_swap_getExtent();
+    VkExtent2D swapChainExtent = sn_vk_swap_getExtent();
 
     // Get the image format of the swapchain
-    VkFormat swapChainImageFormat = ap_vk_swap_getImageFormat();
+    VkFormat swapChainImageFormat = sn_vk_swap_getImageFormat();
 
     // Create the graphics pipeline
-    err = ap_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
+    err = sn_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
                                                 swapChainImageFormat);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Get the render pass from the pipeline
-    VkRenderPass renderPass = ap_vk_pipeline_getRenderPass();
+    VkRenderPass renderPass = sn_vk_pipeline_getRenderPass();
 
     // Step #9: Create the framebuffers
     // --------------------------
     err =
-        ap_vk_swap_createFramebuffers(&(apVkSwapChainCreateFramebuffersParams){
+        sn_vk_swap_createFramebuffers(&(snVkSwapChainCreateFramebuffersParams){
             .device = device,
             .renderPass = renderPass,
         });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #10: Create a command pool for the graphics queue family
     // --------------------------
-    err = ap_vk_command_createCommandPool(device, graphicsQueueFamilyIndex);
-    if (err != AP_OK) {
+    err = sn_vk_command_createCommandPool(device, graphicsQueueFamilyIndex);
+    if (err != SN_OK) {
         return err;
     }
 
     // Step 11: Create the command buffers
     // --------------------------
     err =
-        ap_vk_draw_createCommandBuffers(device, ap_vk_command_getCommandPool());
-    if (err != AP_OK) {
+        sn_vk_draw_createCommandBuffers(device, sn_vk_command_getCommandPool());
+    if (err != SN_OK) {
         return err;
     }
 
     // Step 12: Create the semaphores and fences for drawing at this point
     // --------------------------
-    err = ap_vk_draw_createSyncPrimitives(device);
-    if (err != AP_OK) {
+    err = sn_vk_draw_createSyncPrimitives(device);
+    if (err != SN_OK) {
         return err;
     }
 
-    AP_LOG_INFO("vk: Vulkan initialized successfully");
+    SN_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
 
 // ---------------------------------------------------------
-void ap_vk_shutDown(void) {
-    VkDevice device = ap_vk_dev_getLogicalDevice();
+void sn_vk_shutDown(void) {
+    VkDevice device = sn_vk_dev_getLogicalDevice();
 
     // Shutdown Vulkan
-    AP_LOG_INFO("vk: shutting down Vulkan");
+    SN_LOG_INFO("vk: shutting down Vulkan");
 
     // Wait for the device to finish
     // --------------------------
@@ -530,25 +530,25 @@ void ap_vk_shutDown(void) {
     // because they are used in the drawOneFrame function
     // Also, this is a good practice to ensure that the device is not in use
     // before proceeding with tearing down all Vulkan subsystems
-    AP_LOG_DEBUG("vk: waiting for logical device to finish");
+    SN_LOG_DEBUG("vk: waiting for logical device to finish");
     vkDeviceWaitIdle(device);
-    AP_LOG_DEBUG("vk: logical device done");
+    SN_LOG_DEBUG("vk: logical device done");
 
     // Shutdown Vulkan submodules
     // --------------------------
-    ap_vk_subsys_cleanup(device);
+    sn_vk_subsys_cleanup(device);
 
     // Destroy the debug messenger
     // --------------------------
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
-        ap_vk_debug_destroyMessenger(g_vk_instance);
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
+        sn_vk_debug_destroyMessenger(g_vk_instance);
     }
 
     // Reset global variables
     // --------------------------
 
     // Destroy the Vulkan instance
-    ap_vk_destroyInstance(&g_vk_instance);
+    sn_vk_destroyInstance(&g_vk_instance);
 
     // Reset memory allocator
     g_vk_allocator = NULL;

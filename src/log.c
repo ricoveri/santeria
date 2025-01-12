@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -23,24 +23,24 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/log.h"
+#include "santeria/log.h"
 // clang-format on
 
-static apLogLevel g_log_level = AP_LOG_LEVEL_DEFAULT;  // Log level
+static snLogLevel g_log_level = SN_LOG_LEVEL_DEFAULT;  // Log level
 
 // ---------------------------------------------------------
-void ap_log_setLevel(apLogLevel level) {
+void sn_log_setLevel(snLogLevel level) {
     // Set the log level
     g_log_level = level;
 }
 
 // ---------------------------------------------------------
-APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
+SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
 // NOLINTBEGIN(cert-err33-c)
-void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
+void sn_log_msg(snLogLevel level, const char *func, const snInt16 line,
                 const char *fmt, ...) {
     va_list args;               // Variable argument list
-    char msg[AP_LOG_MSG_SIZE];  // Message buffer
+    char msg[SN_LOG_MSG_SIZE];  // Message buffer
     int ret;                    // Return value of vsnprintf
 
     // Check if the log level is less than the current log level
@@ -50,7 +50,7 @@ void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
 
     // Format the message
     va_start(args, fmt);
-    ret = vsnprintf(msg, AP_LOG_MSG_SIZE, fmt, args);
+    ret = vsnprintf(msg, SN_LOG_MSG_SIZE, fmt, args);
     if (ret < 0) {
         fprintf(stderr, "[ERROR] Failed to format log message\n");
         return;
@@ -59,25 +59,25 @@ void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
 
     // Print the message
     switch (level) {
-        case AP_LOG_LEVEL_DEBUG:
+        case SN_LOG_LEVEL_DEBUG:
             fprintf(stdout, "[DEBUG] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_INFO:
+        case SN_LOG_LEVEL_INFO:
             fprintf(stdout, "[INFO] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_WARN:
+        case SN_LOG_LEVEL_WARN:
             fprintf(stdout, "[WARN] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_ERROR:
+        case SN_LOG_LEVEL_ERROR:
             fprintf(stderr, "[ERROR] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_FATAL:
+        case SN_LOG_LEVEL_FATAL:
             fprintf(stderr, "[FATAL] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_TEST:
+        case SN_LOG_LEVEL_TEST:
             // Do nothing
             break;
     }
 }
 // NOLINTEND(cert-err33-c)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP

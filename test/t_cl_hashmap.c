@@ -4,48 +4,48 @@
  * Test file for hashmap
  */
 
-#include "aperture/collection/cl_hashmap.h"
-#include "aperture/memory/memory.h"
+#include "santeria/collection/cl_hashmap.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
 #define HMAP_SIZE 10
-apMemoryAllocator *g_malloc;
-apHashMap *g_hmap;
+snMemoryAllocator *g_malloc;
+snHashMap *g_hmap;
 
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
-    ap_cl_hmapNew(&g_hmap, HMAP_SIZE, g_malloc);
+    sn_mem_allocatorNew(&g_malloc, SN_MALLOC_TYPE_STDC);
+    sn_cl_hmapNew(&g_hmap, HMAP_SIZE, g_malloc);
 }
 
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_cl_hmapDestroy(g_hmap);
-    ap_mem_allocDestroy(g_malloc);
+    sn_cl_hmapDestroy(g_hmap);
+    sn_mem_allocatorDestroy(g_malloc);
 }
 
 // ---------------------------------------------------------
 void test_cl_hashmap(void) {
-    // test ap_cl_hmapNew and ap_cl_hmapGetSize
-    TEST_ASSERT_EQUAL(HMAP_SIZE, ap_cl_hmapGetSize(g_hmap));
+    // test sn_cl_hmapNew and sn_cl_hmapGetSize
+    TEST_ASSERT_EQUAL(HMAP_SIZE, sn_cl_hmapGetSize(g_hmap));
 
     // test ap_cl_hmapInsert
     int value = 42;
-    ap_cl_hmapUpsert(g_hmap, "key", &value);
+    sn_cl_hmapUpsert(g_hmap, "key", &value);
     int *result;
-    ap_cl_hmapGet(g_hmap, "key", (void **)&result);
+    sn_cl_hmapGet(g_hmap, "key", (void **)&result);
     TEST_ASSERT_EQUAL(42, *result);
 
-    // test ap_cl_hmapRemove
+    // test sn_cl_hmapRemove
     int res;
-    ap_cl_hmapRemove(g_hmap, "key");
-    apError err = ap_cl_hmapGet(g_hmap, "key", (void *)&res);
-    TEST_ASSERT_EQUAL(AP_ERR_CL_HMAP_GET, err);
+    sn_cl_hmapRemove(g_hmap, "key");
+    snError err = sn_cl_hmapGet(g_hmap, "key", (void *)&res);
+    TEST_ASSERT_EQUAL(SN_ERR_CL_HMAP_GET, err);
 }
 
 // ---------------------------------------------------------
@@ -53,17 +53,17 @@ void test_cl_hashmap_iterations(void) {
     // test iterations over the hashmap
 
     int value = 42;
-    ap_cl_hmapUpsert(g_hmap, "key1", &value);
-    ap_cl_hmapUpsert(g_hmap, "key2", &value);
-    ap_cl_hmapUpsert(g_hmap, "key3", &value);
-    ap_cl_hmapUpsert(g_hmap, "key4", &value);
-    ap_cl_hmapUpsert(g_hmap, "key5", &value);
+    sn_cl_hmapUpsert(g_hmap, "key1", &value);
+    sn_cl_hmapUpsert(g_hmap, "key2", &value);
+    sn_cl_hmapUpsert(g_hmap, "key3", &value);
+    sn_cl_hmapUpsert(g_hmap, "key4", &value);
+    sn_cl_hmapUpsert(g_hmap, "key5", &value);
 
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;
-    for (apHashMapIterator *iter = ap_cl_hmapIterBegin(g_hmap);
-         !ap_cl_hmapIterEnd(iter); ap_cl_hmapIterNext(iter)) {
-        int *result = ap_cl_hmapIterGet(iter);
+    for (snHashMapIterator *iter = sn_cl_hmapIterBegin(g_hmap);
+         !sn_cl_hmapIterEnd(iter); sn_cl_hmapIterNext(iter)) {
+        int *result = sn_cl_hmapIterGet(iter);
         TEST_ASSERT_EQUAL(42, *result);
         i++;
     }

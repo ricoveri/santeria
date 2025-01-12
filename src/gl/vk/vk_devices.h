@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -31,14 +31,14 @@
  * - The presentation queue
  */
 
-#ifndef AP_VK_DEV_H
-#define AP_VK_DEV_H
+#ifndef SN_VK_DEV_H
+#define SN_VK_DEV_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -50,23 +50,23 @@
  *
  * @param instance The Vulkan instance containing the physical devices.
  * @param surface The Vulkan surface to be used for rendering.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
+snError sn_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
 
 /**
  * @brief Initializes the Vulkan device.
  *
  * This function sets up the Vulkan device using the provided memory allocator.
  *
- * @param allocator A pointer to an apMemoryAllocator structure that will be
+ * @param allocator A pointer to an snMemoryAllocator structure that will be
  * used for memory allocation during the initialization process.
  *
- * @return An apError code indicating the success or failure of the
+ * @return An snError code indicating the success or failure of the
  * initialization.
  */
-apError ap_vk_dev_init(apMemoryAllocator* allocator);
+snError sn_vk_dev_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan device.
@@ -75,17 +75,17 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator);
  * the Vulkan device, releasing any resources that were allocated during
  * its operation.
  */
-void ap_vk_dev_shutDown(void);
+void sn_vk_dev_shutDown(void);
 
 /**
  * @brief Creates a logical device for Vulkan.
  *
  * This function initializes and creates a logical device for Vulkan operations.
  *
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_dev_createLogicalDevice(void);
+snError sn_vk_dev_createLogicalDevice(void);
 
 /**
  * @brief Retrieves the Vulkan graphics queue.
@@ -95,7 +95,7 @@ apError ap_vk_dev_createLogicalDevice(void);
  *
  * @return VkQueue The Vulkan graphics queue handle.
  */
-VkQueue ap_vk_dev_getGraphicsQueue(void);
+VkQueue sn_vk_dev_getGraphicsQueue(void);
 
 /**
  * @brief Retrieves the Vulkan presentation queue.
@@ -106,7 +106,7 @@ VkQueue ap_vk_dev_getGraphicsQueue(void);
  *
  * @return VkQueue The Vulkan presentation queue.
  */
-VkQueue ap_vk_dev_getPresentationQueue(void);
+VkQueue sn_vk_dev_getPresentationQueue(void);
 
 /**
  * @brief Retrieves the physical device used by the Vulkan application.
@@ -119,27 +119,27 @@ VkQueue ap_vk_dev_getPresentationQueue(void);
  *
  * @return VkPhysicalDevice The handle to the physical device.
  */
-VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void);
+VkPhysicalDevice sn_vk_dev_getPhysicalDevice(void);
 
 /**
  * @brief Retrieves the logical Vulkan device.
  *
  * @return VkDevice The logical Vulkan device.
  */
-VkDevice ap_vk_dev_getLogicalDevice(void);
+VkDevice sn_vk_dev_getLogicalDevice(void);
 
 /**
  * @brief Retrieves the index of the graphics queue family.
  *
- * @return apUInt32 The index of the graphics queue family.
+ * @return snUInt32 The index of the graphics queue family.
  */
-apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void);
+snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void);
 
 /**
  * @brief Retrieves the index of the presentation queue family.
  *
- * @return apUInt32 The index of the presentation queue family.
+ * @return snUInt32 The index of the presentation queue family.
  */
-apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void);
+snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void);
 
-#endif  // !AP_VK_DEV_H
+#endif  // !SN_VK_DEV_H

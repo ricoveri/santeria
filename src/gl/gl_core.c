@@ -1,6 +1,6 @@
 
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -27,11 +27,11 @@
  */
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_gfx.h"
-#include "aperture/gl/gl_core.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_gfx.h"
+#include "santeria/gl/gl_core.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_draw.h"
@@ -40,8 +40,8 @@
 #include "gl/vk/vk_window_surface.h"
 // clang-format on
 
-static apGfxCtx* g_gl_ctx = NULL;                 // graphics context
-static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
+static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
+static snMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
 
 /**
  * @brief Initializes the graphics context for the application.
@@ -51,53 +51,53 @@ static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
  * initialization process and handles any errors that occur during the creation
  * of the graphics context. Finally, it shows the created window.
  *
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  */
-static apError ap_gl_initGraphicsContext(void) {
+static snError sn_gl_initGraphicsContext(void) {
     // Initialize the graphics context
-    AP_LOG_INFO("gl: initializing the graphics context");
+    SN_LOG_INFO("gl: initializing the graphics context");
 
     // FIXME: this must be done in a more flexible way
-    apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
-                                                  .width = 800,
-                                                  .height = 600,
-                                                  .title = "Example Window",
-                                              });
-    if (err != AP_OK) {
-        AP_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
-                      ap_err_getLastError());
+    snError err = sn_gfx_contextNew(&g_gl_ctx, &(snPALGraphicsContextNewParams){
+                                                   .width = 800,
+                                                   .height = 600,
+                                                   .title = "Example Window",
+                                               });
+    if (err != SN_OK) {
+        SN_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
+                      sn_err_getLastError());
     }
 
     // finally, show the window
-    ap_pal_gfxCtxShow(g_gl_ctx);
-    return AP_OK;
+    sn_gfx_contextShow(g_gl_ctx);
+    return SN_OK;
 }
 
 /**
  * @brief Destroys the current graphics context.
  */
-static void ap_gl_destroyWindow(void) {
+static void sn_gl_destroyWindow(void) {
     if (g_gl_ctx) {
-        ap_pal_gfxCtxDestroy(g_gl_ctx);
+        sn_gfx_contextDestroy(g_gl_ctx);
     }
     g_gl_ctx = NULL;
 }
 
 // ---------------------------------------------------------
-apError ap_gl_init(apGLInitParams* params) {
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->allocator != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+snError sn_gl_init(snGLInitParams* params) {
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->allocator != NULL);
+    SN_ASSERT(sn_pal_wasInit());
 
-    apError err = AP_OK;
+    snError err = SN_OK;
 
     // Initialize the renderer
-    AP_LOG_INFO("gl: initializing the renderer");
+    SN_LOG_INFO("gl: initializing the renderer");
 
     // Initialize the window
-    err = ap_gl_initGraphicsContext();
-    if (err != AP_OK) {
+    err = sn_gl_initGraphicsContext();
+    if (err != SN_OK) {
         return err;
     }
 
@@ -111,7 +111,7 @@ apError ap_gl_init(apGLInitParams* params) {
     // to track memory leaks to a specific submodule, and besides,
     // I don't think it's a bad idea to have a memory allocator for
     // each submodule anyway
-    err = ap_vk_init(&(apVkInitParams){
+    err = sn_vk_init(&(snVkInitParams){
         .core_allocator = params->allocator,  // core memory module allocator
         .wsurf_allocator =
             params->allocator,  // window surface submodule memory allocator
@@ -131,7 +131,7 @@ apError ap_gl_init(apGLInitParams* params) {
         .command_allocator =
             params->allocator,  // command submodule memory allocator
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -142,37 +142,37 @@ apError ap_gl_init(apGLInitParams* params) {
 }
 
 // ---------------------------------------------------------
-void ap_gl_shutDown(void) {
+void sn_gl_shutDown(void) {
     // Destroy the graphics context
-    ap_gl_destroyWindow();
+    sn_gl_destroyWindow();
 
     // Shutdown Vulkan
-    ap_vk_shutDown();
+    sn_vk_shutDown();
 
     // Reset the allocator
     g_gl_allocator = NULL;
 }
 
 // ---------------------------------------------------------
-void ap_gl_renderOneFrame(void) {
+void sn_gl_renderOneFrame(void) {
     // Compile all parameters for drawing a frame
-    apVkDrawFrameParams drawParams = {0};
-    drawParams.device = ap_vk_dev_getLogicalDevice();
-    drawParams.physicalDevice = ap_vk_dev_getPhysicalDevice();
-    drawParams.graphicsQueue = ap_vk_dev_getGraphicsQueue();
-    drawParams.presentQueue = ap_vk_dev_getPresentationQueue();
+    snVkDrawFrameParams drawParams = {0};
+    drawParams.device = sn_vk_dev_getLogicalDevice();
+    drawParams.physicalDevice = sn_vk_dev_getPhysicalDevice();
+    drawParams.graphicsQueue = sn_vk_dev_getGraphicsQueue();
+    drawParams.presentQueue = sn_vk_dev_getPresentationQueue();
     drawParams.graphicsQueueFamilyIndex =
-        ap_vk_dev_getGraphicsQueueFamilyIndex();
+        sn_vk_dev_getGraphicsQueueFamilyIndex();
     drawParams.presentQueueFamilyIndex =
-        ap_vk_dev_getPresentationQueueFamilyIndex();
-    drawParams.graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline();
-    drawParams.renderPass = ap_vk_pipeline_getRenderPass();
-    drawParams.swapchainExtent = ap_vk_swap_getExtent();
-    drawParams.swapchainFramebuffers = ap_vk_swap_getFramebuffers();
-    drawParams.swapchain = ap_vk_swap_getSwapChain();
-    drawParams.surface = ap_vk_wsurf_getSurface();
+        sn_vk_dev_getPresentationQueueFamilyIndex();
+    drawParams.graphicsPipeline = sn_vk_pipeline_getGraphicsPipeline();
+    drawParams.renderPass = sn_vk_pipeline_getRenderPass();
+    drawParams.swapchainExtent = sn_vk_swap_getExtent();
+    drawParams.swapchainFramebuffers = sn_vk_swap_getFramebuffers();
+    drawParams.swapchain = sn_vk_swap_getSwapChain();
+    drawParams.surface = sn_vk_wsurf_getSurface();
     drawParams.ctx = g_gl_ctx;
 
     // actually draw the frame
-    ap_vk_draw_renderOneFrame(&drawParams);
+    sn_vk_draw_renderOneFrame(&drawParams);
 }

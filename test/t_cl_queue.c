@@ -4,69 +4,68 @@
  * Standard queue test file
  */
 
-#include "aperture/collection/cl_queue.h"
-#include "aperture/error.h"
-#include "aperture/memory/memory.h"
+#include "santeria/collection/cl_queue.h"
+#include "santeria/error.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
-
 
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
-static apMemoryAllocator* allocator;
+static snMemoryAllocator* allocator;
 
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
+    sn_mem_allocatorNew(&allocator, SN_MALLOC_TYPE_STDC);
 }
 
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_mem_allocDestroy(allocator);
+    sn_mem_allocatorDestroy(allocator);
 }
 
 // ---------------------------------------------------------
 void test_cl_queueNew(void) {
-    apQueue* queue;
-    apMemoryAllocator* nullAllocator = NULL;
+    snQueue* queue;
+    snMemoryAllocator* nullAllocator = NULL;
 
     // test creating a queue with a NULL allocator
-    ap_mem_allocNew(&nullAllocator, AP_MALLOC_NULL);
-    apError err = ap_cl_queueNew(&queue, nullAllocator);
-    TEST_ASSERT_EQUAL(AP_ERR_CL_QUEUE_NEW, err);
+    sn_mem_allocatorNew(&nullAllocator, SN_MALLOC_TYPE_NULL);
+    snError err = sn_cl_queueNew(&queue, nullAllocator);
+    TEST_ASSERT_EQUAL(SN_ERR_CL_QUEUE_NEW, err);
 }
 
 // ---------------------------------------------------------
 void test_cl_queueConsistency(void) {
-    apQueue* queue;
-    apError err;
+    snQueue* queue;
+    snError err;
     int* i = NULL;
 
     // create a new queue
-    ap_cl_queueNew(&queue, allocator);
+    sn_cl_queueNew(&queue, allocator);
 
     // enqueue many items
     for (int j = 0; j < 100; j++) {
-        ap_mem_malloc(allocator, (void**)&i, sizeof(int));
-        ap_cl_queueEnqueue(queue, i);
+        sn_mem_malloc(allocator, (void**)&i, sizeof(int));
+        sn_cl_queueEnqueue(queue, i);
     }
 
     // check the size
-    TEST_ASSERT_EQUAL(ap_cl_queueSize(queue), 100);
+    TEST_ASSERT_EQUAL(sn_cl_queueSize(queue), 100);
 
     // dequeue all items
     for (int j = 0; j < 100; j++) {
-        ap_cl_queueDequeue(queue, (void**)&i);
-        AP_MEM_FREE(allocator, i);
+        sn_cl_queueDequeue(queue, (void**)&i);
+        SN_MEM_FREE(allocator, i);
     }
 
     // check the size
-    TEST_ASSERT_EQUAL(ap_cl_queueSize(queue), 0);
+    TEST_ASSERT_EQUAL(sn_cl_queueSize(queue), 0);
 
     // destroy the queue
-    ap_cl_queueDestroy(queue);
+    sn_cl_queueDestroy(queue);
 }
 
 // ---------------------------------------------------------

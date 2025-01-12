@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,18 +28,18 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
+#include "santeria/log.h"
 #include "gl/vk/vk_command.h"
 // clang-format on
 
-static apMemoryAllocator* g_vk_command_allocator = NULL;  // memory allocator
-static apBool g_vk_command_init = false;  // submodule initialized flag
+static snMemoryAllocator* g_vk_command_allocator = NULL;  // memory allocator
+static snBool g_vk_command_init = false;  // submodule initialized flag
 static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 
 // ---------------------------------------------------------
-apError ap_vk_command_init(apMemoryAllocator* allocator) {
+snError sn_vk_command_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan command buffer submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
 
     // Set up the memory allocator
     g_vk_command_allocator = allocator;
@@ -47,14 +47,14 @@ apError ap_vk_command_init(apMemoryAllocator* allocator) {
     // Set initialized flag
     g_vk_command_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_vk_command_createCommandPool(VkDevice device,
-                                        apUInt32 queueFamilyIndex) {
-    AP_ASSERT(g_vk_command_init);
-    AP_ASSERT(g_vk_command_allocator);
+snError sn_vk_command_createCommandPool(VkDevice device,
+                                        snUInt32 queueFamilyIndex) {
+    SN_ASSERT(g_vk_command_init);
+    SN_ASSERT(g_vk_command_allocator);
 
     VkCommandPoolCreateInfo poolInfo = {0};
     poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -66,25 +66,25 @@ apError ap_vk_command_createCommandPool(VkDevice device,
     poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
     poolInfo.queueFamilyIndex = queueFamilyIndex;
 
-    AP_LOG_DEBUG("vk: creating command pool, queue family index: %d",
+    SN_LOG_DEBUG("vk: creating command pool, queue family index: %d",
                  queueFamilyIndex);
 
     // Create the command pool
     if (vkCreateCommandPool(device, &poolInfo, NULL, &g_vk_command_pool) !=
         VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_POOL_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_POOL_CREATE,
                       "vk: failed to create command pool");
     }
 
-    AP_LOG_DEBUG("vk: command pool created successfully");
+    SN_LOG_DEBUG("vk: command pool created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_vk_command_shutDown(VkDevice device) {
+void sn_vk_command_shutDown(VkDevice device) {
     // Shutdown Vulkan command buffer submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
 
     // Destroy the command pool
     if (g_vk_command_pool != VK_NULL_HANDLE) {
@@ -100,10 +100,10 @@ void ap_vk_command_shutDown(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-VkCommandPool ap_vk_command_getCommandPool() {
-    AP_ASSERT(g_vk_command_init);
-    AP_ASSERT(g_vk_command_allocator);
-    AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
+VkCommandPool sn_vk_command_getCommandPool() {
+    SN_ASSERT(g_vk_command_init);
+    SN_ASSERT(g_vk_command_allocator);
+    SN_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
 
     return g_vk_command_pool;
 }

@@ -1,0 +1,170 @@
+/*
+ * Santería - A game engine in C
+ * (c) 2024+ Alejandro Ricoveri
+
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+/*
+ * cl_list.h
+ * ---------------
+ * Standard doubly linked list implementation
+ */
+
+#ifndef SN_CL_LIST_H
+#define SN_CL_LIST_H
+
+// clang-format off
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
+// clang-format on
+
+/**
+ * @typedef snList
+ * @brief A typedef for the snList structure.
+ */
+typedef struct snList snList;
+
+/**
+ * @typedef snListIterator
+ * @brief A typedef for the iterator used in the list collection.
+ */
+typedef struct snListIterator snListIterator;
+
+/**
+ * @brief Creates a new list.
+ *
+ * This function initializes a new list and assigns it to the provided pointer.
+ *
+ * @param[out] list A pointer to a pointer that will hold the address of the
+ * newly created list.
+ * @param[in] allocator A pointer to a memory allocator to be used for list
+ * memory management.
+ *
+ * @return Returns an error code of type snError indicating the success or
+ * failure of the operation.
+ */
+snError sn_cl_listNew(snList** list, snMemoryAllocator* allocator);
+
+/**
+ * @brief Destroys the given list and frees associated memory.
+ *
+ * This function deallocates all memory associated with the list, including
+ * the memory for the list itself and any elements contained within it.
+ *
+ * @param list A pointer to the list to be destroyed.
+ */
+void sn_cl_listDestroy(snList* list);
+
+/**
+ * @brief Inserts an item into the specified list.
+ *
+ * @param list A pointer to the list where the item will be inserted.
+ * @param item A pointer to the item to be inserted into the list.
+ * @return Returns an error code of type snError indicating the success or
+ * failure of the operation.
+ */
+snError sn_cl_listInsert(snList* list, void* item);
+
+/**
+ * @brief Removes an item from the list.
+ *
+ * This function removes the specified item from the given list.
+ *
+ * @param list A pointer to the list from which the item will be removed.
+ * @param item A pointer to the item to be removed from the list.
+ * @return An error code of type snError indicating the success or failure of
+ * the operation.
+ */
+snError sn_cl_listRemove(snList* list, void* item);
+
+/**
+ * @brief Retrieves the size of the given list.
+ *
+ * This function returns the number of elements currently stored in the
+ * specified list.
+ *
+ * @param list A pointer to the list whose size is to be retrieved.
+ * @return The number of elements in the list.
+ */
+snUInt16 sn_cl_listGetSize(snList* list);
+
+/**
+ * @brief Checks if the given list is empty.
+ *
+ * This function determines whether the specified list contains any elements.
+ *
+ * @param list A pointer to the list to be checked.
+ * @return snBool Returns true if the list is empty, false otherwise.
+ */
+snBool sn_cl_listIsEmpty(snList* list);
+
+/**
+ * @brief Retrieves an item from the list at the specified index.
+ *
+ * @param list A pointer to the list from which to retrieve the item.
+ * @param index The index of the item to retrieve.
+ * @param item A pointer to a pointer where the retrieved item will be stored.
+ * @return An error code indicating the success or failure of the operation.
+ */
+snError sn_cl_listGet(snList* list, snUInt16 index, void** item);
+
+/**
+ * @brief Returns an iterator pointing to the first element in the list.
+ *
+ * This function initializes an iterator to the beginning of the given list.
+ *
+ * @param list A pointer to the list for which the iterator is to be created.
+ * @return A pointer to an iterator positioned at the first element of the list.
+ */
+snListIterator* sn_cl_listIterBegin(snList* list);
+
+/**
+ * @brief Advances the list iterator to the next element in the list.
+ *
+ * This function moves the iterator to the next element in the list. If the
+ * iterator is already at the end of the list, it will remain at the end.
+ *
+ * @param iter A pointer to the list iterator to be advanced.
+ */
+void sn_cl_listIterNext(snListIterator* iter);
+
+/**
+ * @brief Checks if the list iterator has reached the end of the list.
+ *
+ * This function determines whether the given list iterator has reached the end
+ * of the list it is iterating over.
+ *
+ * @param iter A pointer to the list iterator to check.
+ * @return snBool Returns a boolean value indicating whether the iterator is at
+ * the end of the list.
+ */
+snBool sn_cl_listIterEnd(snListIterator* iter);
+
+/**
+ * @brief Retrieves the current element from the list iterator.
+ *
+ * This function returns a pointer to the current element in the list
+ * that the iterator is pointing to. If the iterator is invalid or
+ * points to the end of the list, the behavior is undefined.
+ *
+ * @param iter A pointer to the list iterator.
+ * @return A pointer to the current element in the list.
+ */
+void* sn_cl_listIterGet(snListIterator* iter);
+
+#endif  // SN_CL_LIST_H

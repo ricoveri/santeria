@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -31,72 +31,72 @@
 #include <xxhash.h>
 
 // clang-format off
-#include "aperture/memory/memory.h"
-#include "aperture/math/math_numbers.h"
-#include "aperture/collection/cl_hashmap.h"
+#include "santeria/memory/memory.h"
+#include "santeria/math/math_numbers.h"
+#include "santeria/collection/cl_hashmap.h"
 // clang-format on
 
 /**
- * @struct apHashMapNode
+ * @struct snHashMapNode
  * @brief Represents a node in the hash map.
  *
  * This structure defines a node in the hash map, containing a hash value,
  * a pointer to the value, and a pointer to the next node in the chain.
  *
- * @var apHashMapNode::hash
+ * @var snHashMapNode::hash
  * The hash value associated with the node.
  *
- * @var apHashMapNode::value
+ * @var snHashMapNode::value
  * A pointer to the value stored in the node.
  *
- * @var apHashMapNode::next
+ * @var snHashMapNode::next
  * A pointer to the next node in the chain.
  */
-typedef struct apHashMapNode {
+typedef struct snHashMapNode {
     XXH64_hash_t hash;
     void* value;
-    struct apHashMapNode* next;
-} apHashMapNode;
+    struct snHashMapNode* next;
+} snHashMapNode;
 
 /**
- * @struct apHashMap
+ * @struct snHashMap
  * @brief A structure representing a hash map.
  *
  * This structure is used to store key-value pairs in a hash map.
  *
- * @var apHashMap::nodes
+ * @var snHashMap::nodes
  * Pointer to an array of pointers to hash map nodes.
  *
- * @var apHashMap::size
+ * @var snHashMap::size
  * The current number of elements in the hash map.
  *
- * @var apHashMap::original_size
+ * @var snHashMap::original_size
  * The initial size of the hash map.
  *
- * @var apHashMap::allocator
+ * @var snHashMap::allocator
  * Pointer to a memory allocator used for managing memory allocations.
  */
-typedef struct apHashMap {
-    apHashMapNode** nodes;
+typedef struct snHashMap {
+    snHashMapNode** nodes;
     size_t size;  // current size of the hash map (it is normally resized to the
                   // closest prime number)
     size_t original_size;
-    apMemoryAllocator* allocator;
-} apHashMap;
+    snMemoryAllocator* allocator;
+} snHashMap;
 
 /**
- * @struct apHashMapIterator
+ * @struct snHashMapIterator
  * @brief Iterator for traversing elements in a hash map.
  *
  * This structure is used to iterate over the elements stored in a hash map.
  * It maintains the state of the iteration, allowing the user to traverse
  * the hash map in a controlled manner.
  */
-typedef struct apHashMapIterator {
+typedef struct snHashMapIterator {
     size_t index;
-    apHashMapNode* node;
-    apHashMap* hmap;
-} apHashMapIterator;
+    snHashMapNode* node;
+    snHashMap* hmap;
+} snHashMapIterator;
 
 /**
  * @brief Computes the hash value for a given key using the XXH64 algorithm.
@@ -112,22 +112,22 @@ static XXH64_hash_t ap_cl_hmapHash(const char* key) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
-                      apMemoryAllocator* allocator) {
-    apHashMap* new_hmap;
-    apError err;
+snError sn_cl_hmapNew(snHashMap** hmap, size_t size,
+                      snMemoryAllocator* allocator) {
+    snHashMap* new_hmap;
+    snError err;
 
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(allocator != NULL);
-    AP_ASSERT(size > 0);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(allocator != NULL);
+    SN_ASSERT(size > 0);
 
     // allocate memory for the new hash map
-    ap_mem_malloc(allocator, (void**)&new_hmap, sizeof(apHashMap));
+    sn_mem_malloc(allocator, (void**)&new_hmap, sizeof(snHashMap));
 
     // check for allocation errors
     if (new_hmap == NULL) {
         *hmap = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map");
     }
 
@@ -137,44 +137,44 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
      * "clustering" of nodes colliding into the same index.
      */
     new_hmap->size =
-        ap_math_getClosestPrime(size);  // set the size of the hash map
+        sn_math_getClosestPrime(size);  // set the size of the hash map
 
     new_hmap->original_size = size;   // set the original size of the hash map
     new_hmap->allocator = allocator;  // set the allocator
 
     // allocate memory for the hash map nodes
-    err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
-                        sizeof(apHashMapNode*));
-    if (err != AP_OK) {
-        AP_MEM_FREE(allocator, new_hmap);
+    err = sn_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
+                        sizeof(snHashMapNode*));
+    if (err != SN_OK) {
+        SN_MEM_FREE(allocator, new_hmap);
         *hmap = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map nodes");
     }
 
     *hmap = new_hmap;
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_cl_hmapDestroy(apHashMap* hmap) {
-    AP_ASSERT(hmap != NULL);
+void sn_cl_hmapDestroy(snHashMap* hmap) {
+    SN_ASSERT(hmap != NULL);
 
     // free each node in the hash map
     for (size_t i = 0; i < hmap->size; i++) {
-        apHashMapNode* node = hmap->nodes[i];
+        snHashMapNode* node = hmap->nodes[i];
         while (node != NULL) {
-            apHashMapNode* temp = node;
+            snHashMapNode* temp = node;
             node = node->next;
-            AP_MEM_FREE(hmap->allocator, temp);
+            SN_MEM_FREE(hmap->allocator, temp);
         }
     }
 
     // free the hash map node array
-    AP_MEM_FREE(hmap->allocator, hmap->nodes);
+    SN_MEM_FREE(hmap->allocator, hmap->nodes);
 
     // free the hash map
-    AP_MEM_FREE(hmap->allocator, hmap);
+    SN_MEM_FREE(hmap->allocator, hmap);
 }
 
 /**
@@ -189,18 +189,18 @@ void ap_cl_hmapDestroy(apHashMap* hmap) {
  * @return Returns an error code indicating the success or failure of the
  * operation.
  */
-static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
-                                        apHashMapNode** new_node,
+static inline snError ap_cl_hmapNewNode(snHashMap* hmap,
+                                        snHashMapNode** new_node,
                                         XXH64_hash_t hash, void* value) {
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(new_node != NULL);
-    AP_ASSERT(value != NULL);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(new_node != NULL);
+    SN_ASSERT(value != NULL);
 
-    apError err;
+    snError err;
     err =
-        ap_mem_malloc(hmap->allocator, (void**)new_node, sizeof(apHashMapNode));
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_INSERT,
+        sn_mem_malloc(hmap->allocator, (void**)new_node, sizeof(snHashMapNode));
+    if (err != SN_OK) {
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_INSERT,
                       "CL: Failed to allocate memory for the hash map node");
     }
 
@@ -209,16 +209,16 @@ static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
     (*new_node)->value = value;
     (*new_node)->next = NULL;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
-    apError err;
+snError sn_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value) {
+    snError err;
 
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(key != NULL);
-    AP_ASSERT(value != NULL);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(key != NULL);
+    SN_ASSERT(value != NULL);
 
     // create a hash from the key
     XXH64_hash_t hash = ap_cl_hmapHash(key);
@@ -227,28 +227,28 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
     size_t index = hash % hmap->size;
 
     // this will accommodate the new node (if needed)
-    apHashMapNode* new_node;
+    snHashMapNode* new_node;
 
     // insert the new node into the hash map
     if (hmap->nodes[index] != NULL) {
         // collision detected
 
         // find the last node in the linked list
-        apHashMapNode* node = hmap->nodes[index];
+        snHashMapNode* node = hmap->nodes[index];
 
         while (node->next != NULL) {
             // check if the key already exists
             // if it does, update the value and return
             if (node->hash == hash) {
                 node->value = value;
-                return AP_OK;
+                return SN_OK;
             }
             node = node->next;
         }
 
         // create a new node
         err = ap_cl_hmapNewNode(hmap, &new_node, hash, value);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -260,20 +260,20 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
         // allocate memory for the new node
         // create a new node
         err = ap_cl_hmapNewNode(hmap, &new_node, hash, value);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
         hmap->nodes[index] = new_node;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(key != NULL);
+snError sn_cl_hmapRemove(snHashMap* hmap, const char* key) {
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(key != NULL);
 
     // create a hash from the key
     XXH64_hash_t hash = ap_cl_hmapHash(key);
@@ -281,43 +281,43 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
     // calculate the index in the hash map for the new node
     size_t index = hash % hmap->size;
 
-    apHashMapNode* node = hmap->nodes[index];
+    snHashMapNode* node = hmap->nodes[index];
 
     // remove the node from the hash map (if it exists)
     if (node == NULL) {
         // key not found
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
     }
 
     // check if the first node is the one to remove
     if (node->hash == hash) {
         hmap->nodes[index] = node->next;
-        AP_MEM_FREE(hmap->allocator, node);
+        SN_MEM_FREE(hmap->allocator, node);
     } else {
         // search for the node to remove
-        apHashMapNode* prev = node;
+        snHashMapNode* prev = node;
         node = node->next;
         while (node != NULL) {
             if (node->hash == hash) {
                 prev->next = node->next;
-                AP_MEM_FREE(hmap->allocator, node);
-                return AP_OK;
+                SN_MEM_FREE(hmap->allocator, node);
+                return SN_OK;
             }
             prev = node;
             node = node->next;
         }
         // key not found
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+        SN_RETURN_ERR(SN_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(key != NULL);
-    AP_ASSERT(value != NULL);
+snError sn_cl_hmapGet(snHashMap* hmap, const char* key, void** value) {
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(key != NULL);
+    SN_ASSERT(value != NULL);
 
     // create a hash from the key
     XXH64_hash_t hash = ap_cl_hmapHash(key);
@@ -326,43 +326,43 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
     size_t index = hash % hmap->size;
 
     // retrieve the node from the hash map (if it exists)
-    apHashMapNode* node = hmap->nodes[index];
+    snHashMapNode* node = hmap->nodes[index];
     while (node != NULL) {
         if (node->hash == hash) {
             *value = node->value;
-            return AP_OK;
+            return SN_OK;
         }
         node = node->next;
     }
 
-    AP_RETURN_ERR(AP_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
+    SN_RETURN_ERR(SN_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
 }
 
 // ---------------------------------------------------------
-size_t ap_cl_hmapGetSize(apHashMap* hmap) {
-    AP_ASSERT(hmap != NULL);
+size_t sn_cl_hmapGetSize(snHashMap* hmap) {
+    SN_ASSERT(hmap != NULL);
     return hmap->original_size;
 }
 
 // ---------------------------------------------------------
-void ap_cl_hmapIterDestroy(apHashMapIterator* itr) {
+void ap_cl_hmapIterDestroy(snHashMapIterator* itr) {
     if (itr != NULL) {
-        AP_MEM_FREE(itr->hmap->allocator, itr);
+        SN_MEM_FREE(itr->hmap->allocator, itr);
     }
 }
 
 // ---------------------------------------------------------
-apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
-    AP_ASSERT(hmap != NULL);
+snHashMapIterator* sn_cl_hmapIterBegin(snHashMap* hmap) {
+    SN_ASSERT(hmap != NULL);
 
     // NOLINTNEXTLINE(readability-identifier-length)
-    apHashMapIterator* itr;
-    apError err;
+    snHashMapIterator* itr;
+    snError err;
 
     // allocate memory for the iterator
     err =
-        ap_mem_malloc(hmap->allocator, (void**)&itr, sizeof(apHashMapIterator));
-    if (err != AP_OK) {
+        sn_mem_malloc(hmap->allocator, (void**)&itr, sizeof(snHashMapIterator));
+    if (err != SN_OK) {
         return NULL;
     }
 
@@ -373,18 +373,18 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
 
     // if the first node is NULL, move to the next available node
     if (!itr->node) {
-        ap_cl_hmapIterNext(itr);
+        sn_cl_hmapIterNext(itr);
     }
 
     return itr;
 }
 
 // ---------------------------------------------------------
-void ap_cl_hmapIterNext(apHashMapIterator* iter) {
-    AP_ASSERT(iter != NULL);
-    AP_ASSERT(iter->hmap != NULL);
+void sn_cl_hmapIterNext(snHashMapIterator* iter) {
+    SN_ASSERT(iter != NULL);
+    SN_ASSERT(iter->hmap != NULL);
 
-    apHashMap* hmap = iter->hmap;
+    snHashMap* hmap = iter->hmap;
 
     // move to the next available node in the index's linked list
     if (iter->node != NULL && iter->node->next != NULL) {
@@ -404,13 +404,13 @@ void ap_cl_hmapIterNext(apHashMapIterator* iter) {
 }
 
 // ---------------------------------------------------------
-apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
-    AP_ASSERT(iter != NULL);
+snBool sn_cl_hmapIterEnd(snHashMapIterator* iter) {
+    SN_ASSERT(iter != NULL);
 
     // check if the iterator has reached the end of the hash map
     if (iter->index >= iter->hmap->size) {
         // free the iterator
-        AP_MEM_FREE(iter->hmap->allocator, iter);
+        SN_MEM_FREE(iter->hmap->allocator, iter);
 
         return true;  // reached the end
     }
@@ -419,7 +419,7 @@ apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
 }
 
 // ---------------------------------------------------------
-void* ap_cl_hmapIterGet(apHashMapIterator* iter) {
-    AP_ASSERT(iter != NULL);
+void* sn_cl_hmapIterGet(snHashMapIterator* iter) {
+    SN_ASSERT(iter != NULL);
     return iter->node->value;
 }

@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,17 +28,17 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_gfx.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_gfx.h"
 #include "pal_internal.h"
 // clang-format on
 
-#ifndef APERTURE_PAL_ENABLE_WINDOW_RESIZE
-#define AP_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
-#else  // APERTURE_PAL_ENABLE_WINDOW_RESIZE
-#define AP_SDL_WINDOW_FLAGS \
+#ifndef SANTERIA_PAL_ENABLE_WINDOW_RESIZE
+#define SN_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
+#else  // SANTERIA_PAL_ENABLE_WINDOW_RESIZE
+#define SN_SDL_WINDOW_FLAGS \
     (SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN)
 #endif
 
@@ -51,45 +51,47 @@
  * set to a valid allocator before any graphics memory allocations are
  * performed.
  */
-static apMemoryAllocator *g_gfx_malloc = NULL;
+static snMemoryAllocator *g_gfx_malloc = NULL;
 
 // ---------------------------------------------------------
-void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
+void sn_gfx_setMemoryAllocator(snMemoryAllocator *allocator) {
     g_gfx_malloc = allocator;
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
-    apGfxCtx *new_ctx;  // new graphics context
+snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
+                          snPALGraphicsContextNewParams *opts) {
+    snPALGraphicsContext *new_ctx;  // new graphics context
 
     // Sanity checks
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(opts != NULL);
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(g_gfx_malloc != NULL);
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(opts != NULL);
+    SN_ASSERT(sn_pal_wasInit());
+    SN_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
-    ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
+    sn_mem_malloc(g_gfx_malloc, (void **)&new_ctx,
+                  sizeof(snPALGraphicsContext));
 
     // check for allocation errors
     if (new_ctx == NULL) {
         *ctx = NULL;
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to allocate memory for the graphics : %s",
-                      ap_err_getLastError());
+                      sn_err_getLastError());
     }
 
     // zero out the memory
-    AP_MEM_ZERO(new_ctx, sizeof(apGfxCtx));
+    SN_MEM_ZERO(new_ctx, sizeof(snPALGraphicsContext));
 
     // create the SDL window
     new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,
-                                       AP_SDL_WINDOW_FLAGS);
+                                       SN_SDL_WINDOW_FLAGS);
 
     if (!new_ctx->window) {
-        AP_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
+        SN_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
         *ctx = NULL;
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
     }
 
@@ -97,31 +99,31 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     *ctx = new_ctx;
 
     // return results
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
-    AP_LOG_DEBUG("PAL: Destroying graphics context ...");
+void sn_gfx_contextDestroy(snPALGraphicsContext *ctx) {
+    SN_LOG_DEBUG("PAL: Destroying graphics context ...");
 
     // destroy the window and the renderer
     if (ctx && ctx->window) {
         SDL_DestroyWindow(ctx->window);
-        AP_LOG_DEBUG("PAL: SDL window destroyed ...");
+        SN_LOG_DEBUG("PAL: SDL window destroyed ...");
     }
 
     // free the context
-    AP_MEM_FREE(g_gfx_malloc, ctx);  // free the context
+    SN_MEM_FREE(g_gfx_malloc, ctx);  // free the context
 
     // reset global variables
     g_gfx_malloc = NULL;  // reset the memory allocator
 }
 
 // ---------------------------------------------------------
-void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
+void sn_gfx_contextShow(snPALGraphicsContext *ctx) {
     // sanity checks
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(sn_pal_wasInit());
 
     // show the window
     if (ctx->window) {
@@ -130,18 +132,19 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, apInt32 *width, apInt32 *height) {
+snError sn_gfx_contextGetSize(snPALGraphicsContext *ctx, snInt32 *width,
+                              snInt32 *height) {
     // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(width != NULL);
-    AP_ASSERT(height != NULL);
+    SN_ASSERT(sn_pal_wasInit());
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(width != NULL);
+    SN_ASSERT(height != NULL);
 
     // get the window size
     if (SDL_GetWindowSizeInPixels(ctx->window, width, height) != 0) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_CTX_SIZE,
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_GET_CTX_SIZE,
                       "PAL: failed to get window size: %s", SDL_GetError());
     }
 
-    return AP_OK;
+    return SN_OK;
 }

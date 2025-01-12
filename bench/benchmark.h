@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -31,8 +31,8 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/pal/pal_time.h"
+#include "santeria/prereqs.h"
+#include "santeria/pal/pal_time.h"
 // clang-format on
 
 #define BENCH_ITERATIONS 100000000  // 100 million

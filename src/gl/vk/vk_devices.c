@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,8 +28,8 @@
 #include <vulkan/vk_enum_string_helper.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_layers.h"
 #include "gl/vk/vk_swapchain.h"
@@ -38,43 +38,43 @@
 /**
  * @brief Structure to hold details about Vulkan queue family support.
  */
-typedef struct apVkQueueFamilySupportDetails {
-    apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
+typedef struct {
+    snBool hasGraphicsQueueFamily;  // does the physical device have a graphics
                                     // queue family?
-    apBool hasPresentQueueFamily;   // does the physical device have a
+    snBool hasPresentQueueFamily;   // does the physical device have a
                                     // presentation queue family?
-    apUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
-    apUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
-} apVkQueueFamilySupportDetails;
+    snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
+    snUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
+} snVkQueueFamilySupportDetails;
 
 /**
  * @brief Parameters for checking Vulkan queue family support.
  * @see ap_vk_dev_checkQueueFamilySupport
  */
-typedef struct apVkCheckQueFamilySupportParams {
+typedef struct {
     VkPhysicalDevice device;                      // Vulkan physical device
     VkPhysicalDeviceProperties deviceProperties;  // device properties
     VkSurfaceKHR surface;                         // Vulkan surface
-    apVkQueueFamilySupportDetails* details;  // queue family support details
-} apVkCheckQueFamilySupportParams;  // check queue family support parameters
+    snVkQueueFamilySupportDetails* details;  // queue family support details
+} snVkCheckQueFamilySupportParams;  // check queue family support parameters
 
 static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
 static VkPhysicalDevice g_vk_dev_pdev =
     VK_NULL_HANDLE;  // Vulkan physical device
 
-static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
-static apBool g_vk_dev_init = false;  // submodule initialized flag
+static snMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
+static snBool g_vk_dev_init = false;  // submodule initialized flag
 
 /**
  * @brief Structure to hold information about the physical device
  */
 static struct {
-    apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
+    snBool hasGraphicsQueueFamily;  // does the physical device have a graphics
                                     // queue family?
-    apBool hasPresentationQueueFamily;  // does the physical device have a
+    snBool hasPresentationQueueFamily;  // does the physical device have a
                                         // presentation queue family?
-    apUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
-    apUInt32 presentationQueueFamilyIndex;  // index of the presentation queue
+    snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
+    snUInt32 presentationQueueFamilyIndex;  // index of the presentation queue
                                             // family
 } g_vk_dev_physicalDeviceInfo = {0};
 
@@ -86,16 +86,16 @@ static struct {
  * includes only the VK_KHR_SWAPCHAIN_EXTENSION_NAME, which is necessary
  * for creating and managing swapchains.
  */
-const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
+const char* SN_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 };
 // The number of required device extensions
-#define AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT \
-    (sizeof(AP_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
+#define SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT \
+    (sizeof(SN_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
 
 // ---------------------------------------------------------
-apError ap_vk_dev_init(apMemoryAllocator* allocator) {
-    AP_ASSERT(allocator);
+snError sn_vk_dev_init(snMemoryAllocator* allocator) {
+    SN_ASSERT(allocator);
 
     // Set up the memory allocator
     g_vk_dev_allocator = allocator;
@@ -103,7 +103,7 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
     // Set initialized flag
     g_vk_dev_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -115,27 +115,27 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
  *
  * @param physicalDevice The Vulkan physical device to check.
  * @param surface The Vulkan surface to check against.
- * @return apBool True if the physical device supports swap chains, false
+ * @return snBool True if the physical device supports swap chains, false
  * otherwise.
  */
-static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
+static snBool sn_vk_dev_checkPhysicalDeviceSwapChainSupport(
     VkPhysicalDevice device, VkSurfaceKHR surface) {
     // query the swapchain support details
     // -----------------------------------
-    apVkSwapChainSupportDetails* details = NULL;
-    apError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
-    if (err != AP_OK) {
-        AP_LOG_ERROR("vk: failed to query swapchain support details: %s",
-                     ap_err_getLastError());
+    snVkSwapChainSupportDetails* details = NULL;
+    snError err = sn_vk_swap_querySwapChainSupport(&details, device, surface);
+    if (err != SN_OK) {
+        SN_LOG_ERROR("vk: failed to query swapchain support details: %s",
+                     sn_err_getLastError());
         return false;
     }
 
     // check if the device has swapchain support
-    apBool hasSwapChainSupport =
+    snBool hasSwapChainSupport =
         details->formatCount != 0 && details->presentModeCount != 0;
 
     // free the swapchain support details
-    ap_vk_swap_destroySwapChainSupportDetails(details);
+    sn_vk_swap_destroySwapChainSupportDetails(details);
 
     return hasSwapChainSupport;
 }
@@ -149,59 +149,59 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
  * @param device The Vulkan device to check for extension support.
  * @param requiredExtensions An array of required extension names.
  * @param requiredExtensionCount The number of required extensions.
- * @return apBool True if all required extensions are supported, false
+ * @return snBool True if all required extensions are supported, false
  * otherwise.
  */
-static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
+static snBool sn_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkPhysicalDevice device, const char** requiredExtensions,
-    apUInt32 requiredExtensionCount) {
-    AP_ASSERT(device != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_allocator);
-    AP_ASSERT(g_vk_dev_init);
+    snUInt32 requiredExtensionCount) {
+    SN_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_init);
 
     // log required extensions
     // the macro might be overkill, but I wanna make sure that
     // the required extensions are logged only in debug mode
     // (especially that for loop)
-#ifdef AP_CONFIG_DEBUG
-    AP_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
-    AP_LOG_DEBUG("vk: required extensions from physical device:");
-    for (apUInt32 i = 0; i < requiredExtensionCount; i++) {
-        AP_LOG_DEBUG("\t>> %s", requiredExtensions[i]);
+#ifdef SN_CONFIG_DEBUG
+    SN_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
+    SN_LOG_DEBUG("vk: required extensions from physical device:");
+    for (snUInt32 i = 0; i < requiredExtensionCount; i++) {
+        SN_LOG_DEBUG("\t>> %s", requiredExtensions[i]);
     }
 #endif
 
     // Get available extensions present in the physical device
     // -------------------------------------------------------
-    apUInt32 availableExtensionCount;
+    snUInt32 availableExtensionCount;
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
                                          NULL);
 
     //
     VkExtensionProperties* availableExtensions = NULL;
-    ap_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
+    sn_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
                   availableExtensionCount * sizeof(VkExtensionProperties));
-    AP_MEM_ZERO(availableExtensions,
+    SN_MEM_ZERO(availableExtensions,
                 availableExtensionCount * sizeof(VkExtensionProperties));
 
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
                                          availableExtensions);
 
-#ifdef AP_CONFIG_DEBUG
-    AP_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
-    AP_LOG_DEBUG("vk: available extensions from physical device:");
-    for (apUInt32 i = 0; i < availableExtensionCount; i++) {
-        AP_LOG_DEBUG("\t>> %s", availableExtensions[i].extensionName);
+#ifdef SN_CONFIG_DEBUG
+    SN_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
+    SN_LOG_DEBUG("vk: available extensions from physical device:");
+    for (snUInt32 i = 0; i < availableExtensionCount; i++) {
+        SN_LOG_DEBUG("\t>> %s", availableExtensions[i].extensionName);
     }
 #endif
 
     // Check if all required extensions are supported
-    apUInt32 requiredExtensionMatchCount = 0;
-    for (apUInt32 i = 0; i < availableExtensionCount; i++) {
-        for (apUInt32 j = 0; j < requiredExtensionCount; j++) {
+    snUInt32 requiredExtensionMatchCount = 0;
+    for (snUInt32 i = 0; i < availableExtensionCount; i++) {
+        for (snUInt32 j = 0; j < requiredExtensionCount; j++) {
             if (strcmp(availableExtensions[i].extensionName,
                        requiredExtensions[j]) == 0) {
-                AP_LOG_DEBUG("vk: found required extension: %s",
+                SN_LOG_DEBUG("vk: found required extension: %s",
                              requiredExtensions[j]);
                 requiredExtensionMatchCount++;
             }
@@ -209,7 +209,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     }
 
     // free the list of available extensions
-    AP_MEM_FREE(g_vk_dev_allocator, availableExtensions);
+    SN_MEM_FREE(g_vk_dev_allocator, availableExtensions);
 
     // return true if all required extensions are supported
     return requiredExtensionMatchCount == requiredExtensionCount;
@@ -225,33 +225,33 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
  *
  * @param params A pointer to a structure containing the parameters
  *               required to check queue family support.
- * @return An error code of type apError indicating the result of the check.
+ * @return An error code of type snError indicating the result of the check.
  */
-static apError ap_vk_dev_checkQueueFamilySupport(
-    apVkCheckQueFamilySupportParams* params) {
+static snError sn_vk_dev_checkQueueFamilySupport(
+    snVkCheckQueFamilySupportParams* params) {
     // sanity checks
-    AP_ASSERT(params->details);
-    AP_ASSERT(params->device);
-    AP_ASSERT(params->surface);
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(params->details);
+    SN_ASSERT(params->device);
+    SN_ASSERT(params->surface);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_allocator);
 
     // just in case, we set an clean state for the details
-    AP_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
+    SN_MEM_ZERO(params->details, sizeof(snVkQueueFamilySupportDetails));
 
     // First of all, we need to get the number of queue families
     // present in the physical device
-    apUInt32 queueFamilyCount = 0;
+    snUInt32 queueFamilyCount = 0;
     vkGetPhysicalDeviceQueueFamilyProperties(params->device, &queueFamilyCount,
                                              NULL);
 
     // create a list to hold all queue families' properties
     VkQueueFamilyProperties* queueFamilies = VK_NULL_HANDLE;
-    apError err =
-        ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
+    snError err =
+        sn_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
                       queueFamilyCount * sizeof(VkQueueFamilyProperties));
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+    if (err != SN_OK) {
+        SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: failed to allocate memory for queue families");
     }
 
@@ -259,11 +259,11 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     vkGetPhysicalDeviceQueueFamilyProperties(params->device, &queueFamilyCount,
                                              queueFamilies);
 
-    for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
+    for (snUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
         if (params->details->hasGraphicsQueueFamily &&
             params->details->hasPresentQueueFamily) {
             // no need to continue if we have already found the queue families
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "vk: both graphics and presentation queue families found, "
                 "moving on ...");
             break;
@@ -274,7 +274,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
             // good, at this point we have found a queue family in
             // the physical device that supports graphics
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "vk: %s: physical device queue family %d supports graphics",
                 params->deviceProperties.deviceName, qfam_index);
 
@@ -295,7 +295,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
         vkGetPhysicalDeviceSurfaceSupportKHR(
             params->device, qfam_index, params->surface, &hasPresentSupport);
         if (hasPresentSupport) {
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "vk: %s: physical device queue family %d supports "
                 "presentation "
                 "to the window "
@@ -313,10 +313,10 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     }
 
     // free the list of queue families
-    AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
+    SN_MEM_FREE(g_vk_dev_allocator, queueFamilies);
 
     // all good
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -332,9 +332,9 @@ static apError ap_vk_dev_checkQueueFamilySupport(
  *
  * @param device The Vulkan physical device to check.
  * @param surface The Vulkan window surface to check.
- * @return apBool True if the device is suitable, false otherwise.
+ * @return snBool True if the device is suitable, false otherwise.
  */
-static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
+static snBool sn_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                                                  VkSurfaceKHR surface) {
     VkPhysicalDeviceProperties deviceProperties;  // device properties
 
@@ -342,17 +342,17 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     vkGetPhysicalDeviceProperties(device, &deviceProperties);
 
     // log device properties
-    AP_LOG_INFO("vk: found physical device: %s", deviceProperties.deviceName);
-    AP_LOG_DEBUG("vk: device properties:");
-    AP_LOG_DEBUG("\t>> API version: %u.%u.%u",
+    SN_LOG_INFO("vk: found physical device: %s", deviceProperties.deviceName);
+    SN_LOG_DEBUG("vk: device properties:");
+    SN_LOG_DEBUG("\t>> API version: %u.%u.%u",
                  VK_VERSION_MAJOR(deviceProperties.apiVersion),
                  VK_VERSION_MINOR(deviceProperties.apiVersion),
                  VK_VERSION_PATCH(deviceProperties.apiVersion));
-    AP_LOG_DEBUG("\t>> driver version: %u", deviceProperties.driverVersion);
-    AP_LOG_DEBUG("\t>> vendor ID: %u", deviceProperties.vendorID);
-    AP_LOG_DEBUG("\t>> device ID: %u", deviceProperties.deviceID);
-    AP_LOG_DEBUG("\t>> device name: %s", deviceProperties.deviceName);
-    AP_LOG_DEBUG("\t>> device type: %s",
+    SN_LOG_DEBUG("\t>> driver version: %u", deviceProperties.driverVersion);
+    SN_LOG_DEBUG("\t>> vendor ID: %u", deviceProperties.vendorID);
+    SN_LOG_DEBUG("\t>> device ID: %u", deviceProperties.deviceID);
+    SN_LOG_DEBUG("\t>> device name: %s", deviceProperties.deviceName);
+    SN_LOG_DEBUG("\t>> device type: %s",
                  string_VkPhysicalDeviceType(deviceProperties.deviceType));
 
     //////////////////////////////////////////////////////////////////////
@@ -369,24 +369,24 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     //////////////////////////////////////////////////////////////////////
 
     // queue family feature support details are stored here
-    apVkQueueFamilySupportDetails queueFamilySupport = {0};
+    snVkQueueFamilySupportDetails queueFamilySupport = {0};
 
     // flags indicating whether the physical device has the required
     // features for queue families.
-    apBool hasGraphicsQueueFamily = false;
-    apBool hasPresentQueueFamily = false;
+    snBool hasGraphicsQueueFamily = false;
+    snBool hasPresentQueueFamily = false;
 
     // First of all, we query support for queue families we need
     // to be present in the physical device
-    apError err =
-        ap_vk_dev_checkQueueFamilySupport(&(apVkCheckQueFamilySupportParams){
+    snError err =
+        sn_vk_dev_checkQueueFamilySupport(&(snVkCheckQueFamilySupportParams){
             .device = device,
             .deviceProperties = deviceProperties,
             .surface = surface,
             .details = &queueFamilySupport,
         });
-    if (err != AP_OK) {
-        AP_LOG_ERROR("vk: failed to check queue family support");
+    if (err != SN_OK) {
+        SN_LOG_ERROR("vk: failed to check queue family support");
     } else {
         // Requirement #1:
         // now, we check if the device has at least one queue family that
@@ -394,10 +394,10 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // ----------------------------------------------------------------
         hasGraphicsQueueFamily = queueFamilySupport.hasGraphicsQueueFamily;
         if (!hasGraphicsQueueFamily) {
-            AP_LOG_ERROR("vk: %s: no graphics queue family support",
+            SN_LOG_ERROR("vk: %s: no graphics queue family support",
                          deviceProperties.deviceName);
         } else {
-            AP_LOG_DEBUG("vk: %s: device has graphics queue family support",
+            SN_LOG_DEBUG("vk: %s: device has graphics queue family support",
                          deviceProperties.deviceName);
         }
 
@@ -407,10 +407,10 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // ----------------------------------------------------------------
         hasPresentQueueFamily = queueFamilySupport.hasPresentQueueFamily;
         if (!hasPresentQueueFamily) {
-            AP_LOG_ERROR("vk: %s: no present queue family support",
+            SN_LOG_ERROR("vk: %s: no present queue family support",
                          deviceProperties.deviceName);
         } else {
-            AP_LOG_DEBUG("vk: %s: has present queue family support",
+            SN_LOG_DEBUG("vk: %s: has present queue family support",
                          deviceProperties.deviceName);
         }
     }
@@ -424,17 +424,17 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // infrastructure (swapchain et al.) These are covered in
     // AP_VK_REQUIRED_DEVICE_EXTENSIONS
     // ----------------------------------------------------------------
-    apBool hasRequiredExtensions =
-        ap_vk_dev_checkPhysicalDeviceExtensionSupport(
-            device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
-            AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
+    snBool hasRequiredExtensions =
+        sn_vk_dev_checkPhysicalDeviceExtensionSupport(
+            device, SN_VK_REQUIRED_DEVICE_EXTENSIONS,
+            SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
     if (!hasRequiredExtensions) {
-        AP_LOG_ERROR(
+        SN_LOG_ERROR(
             "vk: %s: physical device does not support required "
             "extensions",
             deviceProperties.deviceName);
     } else {
-        AP_LOG_DEBUG("vk: %s: physical device supports required extensions",
+        SN_LOG_DEBUG("vk: %s: physical device supports required extensions",
                      deviceProperties.deviceName);
     }
 
@@ -442,23 +442,23 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // now we check if the device has an adequate swapchain support
     // (see: ap_vk_dev_querySwapChainSupport)
     // ----------------------------------------------------------------
-    apBool hasSwapChainSupport =
-        ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
+    snBool hasSwapChainSupport =
+        sn_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
     if (!hasSwapChainSupport) {
-        AP_LOG_WARN(
+        SN_LOG_WARN(
             "vk: %s: physical device does not have adequate swapchain "
             "support",
             deviceProperties.deviceName);
     } else {
-        AP_LOG_DEBUG("vk: %s: physical device has adequate swapchain support",
+        SN_LOG_DEBUG("vk: %s: physical device has adequate swapchain support",
                      deviceProperties.deviceName);
     }
 
     // check if the physical device is suitable
-    apBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
+    snBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
                               hasRequiredExtensions && hasSwapChainSupport;
 
-    AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
+    SN_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
     if (isDeviceSuitable) {
         // wrap up
@@ -480,10 +480,10 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // that supports presentation
         g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily = true;
 
-        AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
+        SN_LOG_INFO("vk: %s: queue family index [graphics]: %d",
                     deviceProperties.deviceName,
                     g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex);
-        AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
+        SN_LOG_INFO("vk: %s: queue family index [presentation]: %d",
                     deviceProperties.deviceName,
                     g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex);
     }
@@ -492,40 +492,40 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 }
 
 // ---------------------------------------------------------
-apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
+snError sn_vk_dev_pickPhysicalDevice(VkInstance instance,
                                      VkSurfaceKHR surface) {
-    AP_ASSERT(instance != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_allocator);
-    AP_ASSERT(g_vk_dev_init);
+    SN_ASSERT(instance != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_init);
 
     // Get the number of physical devices
-    apUInt32 deviceCount = 0;
+    snUInt32 deviceCount = 0;
     vkEnumeratePhysicalDevices(instance, &deviceCount, NULL);
 
     // If no physical devices are found, return an error
     if (!deviceCount) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_PHYSICAL_DEVICES,
+        SN_RETURN_ERR(SN_ERR_VK_NO_PHYSICAL_DEVICES,
                       "no physical devices found with Vulkan support");
     }
 
-    AP_LOG_DEBUG("vk: found %d physical device(s)", deviceCount);
+    SN_LOG_DEBUG("vk: found %d physical device(s)", deviceCount);
 
     // create a list to hold all physical devices
     // found in the Vulkan instance
     VkPhysicalDevice* devices = VK_NULL_HANDLE;
-    apError err = ap_mem_malloc(g_vk_dev_allocator, (void**)&devices,
+    snError err = sn_mem_malloc(g_vk_dev_allocator, (void**)&devices,
                                 deviceCount * sizeof(VkPhysicalDevice));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(devices, deviceCount * sizeof(VkPhysicalDevice));
+    SN_MEM_ZERO(devices, deviceCount * sizeof(VkPhysicalDevice));
 
     // Get the list of physical devices
     vkEnumeratePhysicalDevices(instance, &deviceCount, devices);
 
     // Pick the first suitable physical device from the list
-    for (apUInt32 i = 0; i < deviceCount; i++) {
-        if (ap_vk_dev_isPhysicalDeviceSuitable(devices[i], surface)) {
+    for (snUInt32 i = 0; i < deviceCount; i++) {
+        if (sn_vk_dev_isPhysicalDeviceSuitable(devices[i], surface)) {
             // set the physical device
             g_vk_dev_pdev = devices[i];
             break;
@@ -533,20 +533,20 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     }
 
     // free the list of physical devices
-    AP_MEM_FREE(g_vk_dev_allocator, devices);
+    SN_MEM_FREE(g_vk_dev_allocator, devices);
 
     // no suitable physical device found
     if (g_vk_dev_pdev == VK_NULL_HANDLE) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,
+        SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,
                       "no suitable physical device found");
     }
 
-    return AP_OK;  // all good
+    return SN_OK;  // all good
 }
 
 // ---------------------------------------------------------
-void ap_vk_dev_shutDown(void) {
-    AP_LOG_DEBUG("vk: shutting down Vulkan device submodule");
+void sn_vk_dev_shutDown(void) {
+    SN_LOG_DEBUG("vk: shutting down Vulkan device submodule");
 
     // Cleanup Vulkan logical device
     if (g_vk_dev_ldev != VK_NULL_HANDLE) {
@@ -572,28 +572,28 @@ void ap_vk_dev_shutDown(void) {
  * families for graphics and presentation, it creates two queue creation
  * info structures, one for each queue family. Otherwise, it creates a
  * single queue creation info structure. These structures are used to create
- * the logical device. (see: ap_vk_dev_createLogicalDevice)
+ * the logical device. (see: sn_vk_dev_createLogicalDevice)
  *
  * @param[out] queueCreateInfo Pointer to an array of
  * VkDeviceQueueCreateInfo structures that will be allocated and populated
  *                             by this function.
  * @param[out] queueCreateInfoCount Pointer to the number of queue creation
  * info structures created.
- * @return apError Error code indicating success or failure of the
+ * @return snError Error code indicating success or failure of the
  * operation.
  */
-static apError ap_vk_dev_createQueueCreateInfo(
-    VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_allocator);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
-    AP_ASSERT(queueCreateInfoCount);
+static snError sn_vk_dev_createQueueCreateInfo(
+    VkDeviceQueueCreateInfo** queueCreateInfo, snUInt32* queueCreateInfoCount) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(queueCreateInfoCount);
 
     // check if the physical device has suitable queue families
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
     if (!g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily ||
         !g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+        SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: no queue family indices found for physical device");
     }
 
@@ -604,26 +604,26 @@ static apError ap_vk_dev_createQueueCreateInfo(
     // structures, one for each queue family
     if (g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex !=
         g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex) {
-        AP_LOG_DEBUG(
+        SN_LOG_DEBUG(
             "vk: physical device has separate graphics and presentation "
             "queue families");
-        AP_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
+        SN_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
         *queueCreateInfoCount = 2;
     }
 
     // allocate memory for the queue creation info structures
-    apError err =
-        ap_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
+    snError err =
+        sn_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
                       *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(*queueCreateInfo,
+    SN_MEM_ZERO(*queueCreateInfo,
                 *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
 
     // create the queue creation info structures
     // one for each queue family (graphics and presentation)
-    for (apUInt32 i = 0; i < (*queueCreateInfoCount); i++) {
+    for (snUInt32 i = 0; i < (*queueCreateInfoCount); i++) {
         // create a queue creation info structure
         (*queueCreateInfo)[i].sType =
             VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
@@ -652,9 +652,9 @@ static apError ap_vk_dev_createQueueCreateInfo(
         // numbers between 0.0 and 1.0. This is required even if there is
         // only a single queue:
         float* queuePriority = NULL;
-        err = ap_mem_malloc(g_vk_dev_allocator, (void**)&queuePriority,
+        err = sn_mem_malloc(g_vk_dev_allocator, (void**)&queuePriority,
                             sizeof(float));
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -663,7 +663,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
         (*queueCreateInfo)[i].pQueuePriorities = queuePriority;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -678,34 +678,34 @@ static apError ap_vk_dev_createQueueCreateInfo(
  * @param queueCreateInfoCount The number of elements in the queueCreateInfo
  * array.
  */
-static void ap_vk_dev_destroyQueueCreateInfo(
-    VkDeviceQueueCreateInfo* queueCreateInfo, apUInt32 queueCreateInfoCount) {
-    for (apUInt32 i = 0; i < queueCreateInfoCount; i++) {
+static void sn_vk_dev_destroyQueueCreateInfo(
+    VkDeviceQueueCreateInfo* queueCreateInfo, snUInt32 queueCreateInfoCount) {
+    for (snUInt32 i = 0; i < queueCreateInfoCount; i++) {
         float* queuePriority = (float*)queueCreateInfo[i].pQueuePriorities;
-        AP_MEM_FREE(g_vk_dev_allocator, queuePriority);
+        SN_MEM_FREE(g_vk_dev_allocator, queuePriority);
     }
-    AP_MEM_FREE(g_vk_dev_allocator, queueCreateInfo);
+    SN_MEM_FREE(g_vk_dev_allocator, queueCreateInfo);
 }
 
 // ---------------------------------------------------------
-apError ap_vk_dev_createLogicalDevice(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_allocator);
+snError sn_vk_dev_createLogicalDevice(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_allocator);
 
     // having a physical device infers that we have a graphics and
     // presentation queue families selected for it (see:
     // ap_vk_dev_isPhysicalDeviceSuitable on how this is done)
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     // Specifying the queues to be created
     // (see: ap_vk_dev_createQueueCreateInfo)
     // (see: ap_vk_pickPhysicalDevice)
     // -----------------------------------
-    apUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
+    snUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
     VkDeviceQueueCreateInfo* queueCreateInfos = NULL;  // queue creation infos
-    apError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
+    snError err = sn_vk_dev_createQueueCreateInfo(&queueCreateInfos,
                                                   &queueCreateInfoCount);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -713,12 +713,12 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // FIXME: we'll come back to this later
     // -------------------------------
     VkPhysicalDeviceFeatures deviceFeatures;
-    AP_MEM_ZERO(&deviceFeatures, sizeof(VkPhysicalDeviceFeatures));
+    SN_MEM_ZERO(&deviceFeatures, sizeof(VkPhysicalDeviceFeatures));
 
     // setting up the VkDeviceCreateInfo structure
     // to be used to create the logical device
     VkDeviceCreateInfo createInfo;
-    AP_MEM_ZERO(&createInfo, sizeof(VkDeviceCreateInfo));
+    SN_MEM_ZERO(&createInfo, sizeof(VkDeviceCreateInfo));
 
     createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;  // structure type
     createInfo.pQueueCreateInfos = queueCreateInfos;  // queue creation info
@@ -734,11 +734,11 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // ppEnabledLayerNames fields of VkDeviceCreateInfo are ignored by
     // up-to-date implementations. However, it is still a good idea to set
     // them anyway to be compatible with older implementations:
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         // enable validation layers
-        apUInt32 layerCount = 0;
+        snUInt32 layerCount = 0;
         const char* const* layers = NULL;
-        ap_vk_layer_getEnabledLayers(&layers, &layerCount);
+        sn_vk_layer_getEnabledLayers(&layers, &layerCount);
         createInfo.enabledLayerCount = layerCount;
         createInfo.ppEnabledLayerNames = layers;
     } else {
@@ -746,31 +746,31 @@ apError ap_vk_dev_createLogicalDevice(void) {
     }
 
     // add the required device extensions
-    createInfo.enabledExtensionCount = AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
-    createInfo.ppEnabledExtensionNames = AP_VK_REQUIRED_DEVICE_EXTENSIONS;
+    createInfo.enabledExtensionCount = SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
+    createInfo.ppEnabledExtensionNames = SN_VK_REQUIRED_DEVICE_EXTENSIONS;
 
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
         VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_LOGICAL_DEVICE_CREATE,
+        SN_RETURN_ERR(SN_ERR_VK_LOGICAL_DEVICE_CREATE,
                       "vk: failed to create logical device");
     }
 
     // free the queue creation info structures used to create the logical
     // device these were allocated in ap_vk_dev_createQueueCreateInfo (see:
     // ap_vk_dev_createQueueCreateInfo)
-    ap_vk_dev_destroyQueueCreateInfo(queueCreateInfos, queueCreateInfoCount);
+    sn_vk_dev_destroyQueueCreateInfo(queueCreateInfos, queueCreateInfoCount);
 
     // log the creation of the logical device
-    AP_LOG_DEBUG("vk: logical device created successfully");
+    SN_LOG_DEBUG("vk: logical device created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-VkQueue ap_vk_dev_getGraphicsQueue(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+VkQueue sn_vk_dev_getGraphicsQueue(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
     // get the graphics queue
     VkQueue queue;
@@ -781,9 +781,9 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 }
 
 // ---------------------------------------------------------
-VkQueue ap_vk_dev_getPresentationQueue(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+VkQueue sn_vk_dev_getPresentationQueue(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
     // get the graphics queue
     VkQueue queue;
@@ -795,33 +795,33 @@ VkQueue ap_vk_dev_getPresentationQueue(void) {
 }
 
 // ---------------------------------------------------------
-VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+VkPhysicalDevice sn_vk_dev_getPhysicalDevice(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     return g_vk_dev_pdev;
 }
 
 // ---------------------------------------------------------
-VkDevice ap_vk_dev_getLogicalDevice(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+VkDevice sn_vk_dev_getLogicalDevice(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
     return g_vk_dev_ldev;
 }
 
 // ---------------------------------------------------------
-apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     return g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex;
 }
 
 // ---------------------------------------------------------
-apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void) {
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     return g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex;
 }

@@ -13,7 +13,7 @@ The `math.h` module provides a suite of mathematical operations, data structures
   - **Matrices**
   - **Complex Numbers**
 - **Performance and Accuracy**: Ensures optimized performance and precision across all computations.
-- **Integration**: Designed for seamless interaction with other components of the Aperture library.
+- **Integration**: Designed for seamless interaction with other components of the Santeria library.
 - **Utility Functions**: Offers tools for common mathematical tasks to simplify development.
 - **Cross-Platform Consistency**: Maintains reliable behavior across diverse platforms and compilers.
 - **Documentation**: Includes detailed guides and examples to facilitate understanding and usage.

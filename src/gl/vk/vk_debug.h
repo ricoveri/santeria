@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,14 +28,14 @@
  * - Debug messenger
  */
 
-#ifndef AP_VK_DEBUG_H
-#define AP_VK_DEBUG_H
+#ifndef SN_VK_DEBUG_H
+#define SN_VK_DEBUG_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -50,7 +50,7 @@
  * @param createInfo A pointer to the VkDebugUtilsMessengerCreateInfoEXT
  * structure to be populated.
  */
-void ap_vk_debug_populateMessengerCreateInfo(
+void sn_vk_debug_populateMessengerCreateInfo(
     VkDebugUtilsMessengerCreateInfoEXT* createInfo);
 
 /**
@@ -63,10 +63,10 @@ void ap_vk_debug_populateMessengerCreateInfo(
  *
  * @param instance Pointer to the Vulkan instance.
  * @param debugMessenger Pointer to the debug messenger handle to be created.
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  */
-apError ap_vk_debug_createMessenger(VkInstance* instance);
+snError sn_vk_debug_createMessenger(VkInstance* instance);
 
 /**
  * @brief Destroys the Vulkan debug messenger.
@@ -76,6 +76,6 @@ apError ap_vk_debug_createMessenger(VkInstance* instance);
  *
  * @param instance The Vulkan instance whose debug messenger is to be destroyed.
  */
-void ap_vk_debug_destroyMessenger(VkInstance instance);
+void sn_vk_debug_destroyMessenger(VkInstance instance);
 
-#endif  // AP_VK_DEBUG_H
+#endif  // SN_VK_DEBUG_H

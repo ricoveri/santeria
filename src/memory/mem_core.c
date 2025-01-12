@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,71 +28,71 @@
 #include <stdlib.h>
 
 // clang-format off
-#include "aperture/memory/memory.h"
+#include "santeria/memory/memory.h"
 #include "mem_internal.h"
 // clang-format on
 
-#ifdef AP_CONFIG_DEBUG
-#define AP_MEM_DEBUG_MALLOC  // debug malloc
+#ifdef SN_CONFIG_DEBUG
+#define SN_MEM_DEBUG_MALLOC  // debug malloc
 #endif
 
-// apMemoryAllocator structure implementation
+// snMemoryAllocator structure implementation
 // ---------------------------------------------------------
-typedef struct apMemoryAllocator {
-#ifdef AP_MEM_DEBUG_MALLOC
-    apInt64 malloc_count;  // number of malloc calls
+typedef struct snMemoryAllocator {
+#ifdef SN_MEM_DEBUG_MALLOC
+    snInt64 malloc_count;  // number of malloc calls
 #endif
     void *buffer;                  // memory buffer
     void *(*malloc)(size_t size);  // malloc function
     void (*free)(void *ptr);       // free function
-} apMemoryAllocator;
+} snMemoryAllocator;
 
 // ---------------------------------------------------------
-apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
-                        apMemoryAllocatorType type) {
+snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
+                            snMemoryAllocatorType type) {
     // sanity check
-    AP_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator != NULL);
 
     // Allocate memory for the memory allocator
-    *mem_allocator = (apMemoryAllocator *)malloc(sizeof(apMemoryAllocator));
+    *mem_allocator = (snMemoryAllocator *)malloc(sizeof(snMemoryAllocator));
 
     // Check if memory allocation was successful
     if (*mem_allocator == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_ALLOC_NEW,
+        SN_RETURN_ERR(SN_ERR_MEM_ALLOC_NEW,
                       "Memory: Failed to create memory allocator");
     }
 
     // Zero out the memory allocator
-    AP_MEM_ZERO(*mem_allocator, sizeof(apMemoryAllocator));
+    SN_MEM_ZERO(*mem_allocator, sizeof(snMemoryAllocator));
 
     // Initialize the memory allocator based on the type
-    APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
+    SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
     switch (type) {
-        case AP_MALLOC_NULL:
+        case SN_MALLOC_TYPE_NULL:
             (*mem_allocator)->buffer = NULL;
-            (*mem_allocator)->malloc = ap_mem_null_malloc;
-            (*mem_allocator)->free = ap_mem_null_free;
+            (*mem_allocator)->malloc = sn_mem_null_malloc;
+            (*mem_allocator)->free = sn_mem_null_free;
             break;
-        case AP_MALLOC_STDC:
+        case SN_MALLOC_TYPE_STDC:
             (*mem_allocator)->buffer = NULL;
             (*mem_allocator)->malloc = malloc;
             (*mem_allocator)->free = free;
             break;
     }
-    APERTURE_CLANG_SUPPRESS_WARNING_POP
+    SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
     // Return success
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size) {
     // sanity check
-    AP_ASSERT(mem_allocator != NULL);
-    AP_ASSERT(mem_allocator->malloc != NULL);
-    AP_ASSERT(num > 0);
-    AP_ASSERT(size > 0);
+    SN_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator->malloc != NULL);
+    SN_ASSERT(num > 0);
+    SN_ASSERT(size > 0);
 
     // Calculate the total size
     size_t total_size = num * size;
@@ -102,65 +102,65 @@ apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
 
     // Check if memory allocation was successful
     if (*ptr == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Failed to allocate memory");
+        SN_RETURN_ERR(SN_ERR_MEM_NULL, "Memory: Failed to allocate memory");
     }
 
     // Zero out the memory
-    AP_MEM_ZERO(*ptr, total_size);
+    SN_MEM_ZERO(*ptr, total_size);
 
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     // Increment the malloc count
     mem_allocator->malloc_count++;
 #endif
 
     // Return success
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
+snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
                       size_t size) {
     // sanity check
-    AP_ASSERT(mem_allocator != NULL);
-    AP_ASSERT(mem_allocator->malloc != NULL);
-    AP_ASSERT(ptr != NULL);
-    AP_ASSERT(size > 0);
+    SN_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator->malloc != NULL);
+    SN_ASSERT(ptr != NULL);
+    SN_ASSERT(size > 0);
 
     // Allocate memory using the malloc function
     *ptr = mem_allocator->malloc(size);
 
     // Check if memory allocation was successful
     if (*ptr == NULL) {
-        AP_RETURN_ERR(AP_ERR_MEM_NULL, "Memory: Failed to allocate memory");
+        SN_RETURN_ERR(SN_ERR_MEM_NULL, "Memory: Failed to allocate memory");
     }
 
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     // Increment the malloc count
     mem_allocator->malloc_count++;
 #endif
 
     // Return success
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
+void sn_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
     // sanity checks
-    AP_ASSERT(mem_allocator != NULL);
-    AP_ASSERT(mem_allocator->free != NULL);
-    AP_ASSERT(ptr != NULL);
+    SN_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator->free != NULL);
+    SN_ASSERT(ptr != NULL);
 
     // Free memory using the free function
     mem_allocator->free(ptr);
 
-#ifdef AP_MEM_DEBUG_MALLOC
+#ifdef SN_MEM_DEBUG_MALLOC
     // Decrement the malloc count
     mem_allocator->malloc_count--;
 #endif
 }
 
 // ---------------------------------------------------------
-void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator) {
+void sn_mem_allocatorDestroy(snMemoryAllocator *mem_allocator) {
     if (mem_allocator) {
         free(mem_allocator);
     }

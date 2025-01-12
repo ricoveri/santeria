@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,11 +28,11 @@
 #include <stddef.h>
 
 // clang-format off
-#include "aperture/math/math_numbers.h"
+#include "santeria/math/math_numbers.h"
 // clang-format on
 
 // ---------------------------------------------------------
-apUInt64 ap_math_getClosestPrime(apUInt64 n) {
+snUInt64 sn_math_getClosestPrime(snUInt64 n) {
     // If the number is negative, return 2 (the first prime number)
     if (n < 0) {
         return 2;
@@ -54,10 +54,10 @@ apUInt64 ap_math_getClosestPrime(apUInt64 n) {
     // Loop until a prime number is found
     while (true) {
         // Assume the number is prime
-        apBool is_prime = true;
+        snBool is_prime = true;
 
         // Loop through all odd numbers from 3 to the square root of the number
-        for (apUInt64 i = 3; i * i <= n; i += 2) {
+        for (snUInt64 i = 3; i * i <= n; i += 2) {
             // If the number is divisible by i, it is not prime
             if (n % i == 0) {
                 is_prime = false;

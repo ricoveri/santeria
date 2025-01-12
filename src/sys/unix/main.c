@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -26,7 +26,7 @@
  */
 
 // clang-format off
-#include "aperture/frontend.h"
+#include "santeria/frontend.h"
 // clang-format on
 
 /**
@@ -41,5 +41,5 @@
  */
 int main(int argc, char *argv[]) {
     // call the main entry point and take it from there
-    return ap_fe_main(argc, argv);
+    return sn_fe_main(argc, argv);
 }

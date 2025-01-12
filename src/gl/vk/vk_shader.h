@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,12 +28,12 @@
  * - None
  */
 
-#ifndef AP_VK_SHADER_H
-#define AP_VK_SHADER_H
+#ifndef SN_VK_SHADER_H
+#define SN_VK_SHADER_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -45,7 +45,7 @@
  * @param allocator The memory allocator to use for the shader submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_vk_shader_init(apMemoryAllocator* allocator);
+snError sn_vk_shader_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan shader submodule.
@@ -53,83 +53,83 @@ apError ap_vk_shader_init(apMemoryAllocator* allocator);
  * This function shuts down the Vulkan shader submodule, releasing any
  * resources associated with the submodule.
  */
-void ap_vk_shader_shutDown(void);
+void sn_vk_shader_shutDown(void);
 
 /**
  * @brief Loads a SPIR-V Vulkan shader from a file.
  *
  * This function reads the contents of a file specified by the given path
- * and loads it into the provided apFileBuffer structure.
+ * and loads it into the provided snFileBuffer structure.
  *
  * @param path The path to the SPIR-V shader file to be loaded.
- * @param buffer A pointer to an apFileBuffer structure where the file contents
+ * @param buffer A pointer to an snFileBuffer structure where the file contents
  * will be stored.
- * @return An apError code indicating the success or failure of the operation.
+ * @return An snError code indicating the success or failure of the operation.
  */
-apError ap_vk_shader_loadSpvFromFile(const char* path, apFileBuffer* buffer);
+snError sn_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
 
 /**
- * @enum apVkShaderType
+ * @enum snVkShaderType
  * @brief Enumerates the types of Vulkan shaders.
  *
  * This enumeration defines the different types of shaders that can be used
  * in a Vulkan graphics pipeline.
  *
- * @var AP_VK_SHADER_TYPE_VERTEX
+ * @var SN_VK_SHADER_TYPE_VERTEX
  * Represents a vertex shader.
  *
- * @var AP_VK_SHADER_TYPE_FRAGMENT
+ * @var SN_VK_SHADER_TYPE_FRAGMENT
  * Represents a fragment shader.
  */
 typedef enum {
-    AP_VK_SHADER_TYPE_VERTEX,
-    AP_VK_SHADER_TYPE_FRAGMENT,
-} apVkShaderType;
+    SN_VK_SHADER_TYPE_VERTEX,
+    SN_VK_SHADER_TYPE_FRAGMENT,
+} snVkShaderType;
 
 /**
- * @struct apVkGLSLCompileInput
+ * @struct snVkGLSLCompileInput
  * @brief Structure to hold input data for compiling a GLSL shader.
  *
  * This structure contains the necessary information to compile a GLSL shader,
  * including the source code, the name of the shader, the size of the source
  * code, and the type of the shader.
  *
- * @var apVkGLSLCompileInput::source
+ * @var snVkGLSLCompileInput::source
  * GLSL source code.
  *
- * @var apVkGLSLCompileInput::source_name
+ * @var snVkGLSLCompileInput::source_name
  * Name of the shader.
  *
- * @var apVkGLSLCompileInput::source_size
+ * @var snVkGLSLCompileInput::source_size
  * Size of the source code in bytes.
  *
- * @var apVkGLSLCompileInput::source_type
+ * @var snVkGLSLCompileInput::source_type
  * Type of the shader (e.g., vertex, fragment).
  */
 typedef struct {
     const char* source;          // GLSL source code
     const char* source_name;     // shader name
     size_t source_size;          // size of the source code (in bytes)
-    apVkShaderType source_type;  // shader type
-} apVkGLSLCompileInput;
+    snVkShaderType source_type;  // shader type
+} snVkGLSLCompileInput;
 
 /**
- * @struct apVkGLSLCompileOutput
+ * @struct snVkGLSLCompileOutput
  * @brief Structure to hold the output of a GLSL to SPIR-V compilation.
  *
  * This structure contains the buffer that holds the compiled SPIR-V code
  * and the size of this buffer.
  *
- * @var apVkGLSLCompileOutput::buffer
+ * @var snVkGLSLCompileOutput::buffer
  * SPIR-V output buffer.
  *
- * @var apVkGLSLCompileOutput::buffer_size
+ * @var snVkGLSLCompileOutput::buffer_size
  * Size of the SPIR-V output buffer.
  */
 typedef struct {
     char* buffer;        // SPIR-V output buffer
     size_t buffer_size;  // size of the SPIR-V output buffer
-} apVkGLSLCompileOutput;
+} snVkGLSLCompileOutput;
 
 /**
  * @brief Compiles a Vulkan GLSL shader.
@@ -138,15 +138,15 @@ typedef struct {
  * suitable for use with Vulkan. The input and output parameters are used to
  * pass the source code and receive the compiled shader, respectively.
  *
- * @param input A pointer to an apVkGLSLCompileInput structure containing the
+ * @param input A pointer to an snVkGLSLCompileInput structure containing the
  *              GLSL source code and other compilation parameters.
- * @param output A pointer to an apVkGLSLCompileOutput structure that will be
+ * @param output A pointer to an snVkGLSLCompileOutput structure that will be
  *               filled with the compiled shader and any compilation results.
  * The buffer contained within this structure must be deallocated by the caller.
- * @return An apError code indicating the success or failure of the compilation
+ * @return An snError code indicating the success or failure of the compilation
  *         process.
  */
-apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
-                             apVkGLSLCompileOutput* output);
+snError sn_vk_shader_compile(snVkGLSLCompileInput* input,
+                             snVkGLSLCompileOutput* output);
 
-#endif  // !AP_VK_SHADER_H
+#endif  // !SN_VK_SHADER_H

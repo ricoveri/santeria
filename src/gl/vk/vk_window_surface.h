@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,14 +28,14 @@
  * - A Vulkan window surface
  */
 
-#ifndef AP_VK_WSURF_H
-#define AP_VK_WSURF_H
+#ifndef SN_VK_WSURF_H
+#define SN_VK_WSURF_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -47,7 +47,7 @@
  * @param allocator A pointer to the memory allocator to be used for
  *                  allocating resources.
  */
-void ap_vk_wsurf_init(apMemoryAllocator* allocator);
+void sn_vk_wsurf_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan surface.
@@ -57,7 +57,7 @@ void ap_vk_wsurf_init(apMemoryAllocator* allocator);
  *
  * @param instance The Vulkan instance to shut down.
  */
-void ap_vk_wsurf_shutDown(VkInstance instance);
+void sn_vk_wsurf_shutDown(VkInstance instance);
 
 /**
  * @brief Creates a Vulkan window surface.
@@ -67,10 +67,11 @@ void ap_vk_wsurf_shutDown(VkInstance instance);
  * @param ctx The graphics context containing the window for which the surface
  * @param instance The Vulkan instance for which the window surface is to be
  * created.
- * @return Returns an apError code indicating the success or failure of the
+ * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance);
+snError sn_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
+                                        VkInstance instance);
 
 /**
  * @brief Retrieves the Vulkan surface.
@@ -80,6 +81,6 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance);
  *
  * @return VkSurfaceKHR The Vulkan surface handle.
  */
-VkSurfaceKHR ap_vk_wsurf_getSurface(void);
+VkSurfaceKHR sn_vk_wsurf_getSurface(void);
 
-#endif  // !AP_VK_WSURF_H
+#endif  // !SN_VK_WSURF_H

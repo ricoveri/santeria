@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -32,17 +32,17 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 //////////////////////////
 // Core subsystem
 //////////////////////////
 
-// apGfxCtx structure implementation
-typedef struct apGfxCtx {
+// snPALGraphicsContext structure implementation
+typedef struct snPALGraphicsContext {
     SDL_Window *window;  // SDL window
-} apGfxCtx;
+} snPALGraphicsContext;
 
 /**
  * @brief Sets the memory allocator for the graphics low level subsystem.
@@ -54,7 +54,7 @@ typedef struct apGfxCtx {
  *
  * @param allocator A pointer to the memory allocator to be used.
  */
-void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
+void sn_gfx_setMemoryAllocator(snMemoryAllocator *allocator);
 
 /**
  * @brief Sets the callback function to handle input events.
@@ -66,7 +66,7 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
  * pointer as an argument. This function will be called with the event data
  * whenever an input event is detected.
  */
-void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
+void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
 
 /**
  * @brief Sets the callback function to be called when the window is resized.
@@ -77,16 +77,16 @@ void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
  *
  * @param callback A pointer to the callback function that will handle window
  *                 resize events. The callback function should have the
- * following signature: void callback(apUInt32 width, apUInt32 height);
+ * following signature: void callback(snUInt32 width, snUInt32 height);
  */
-void ap_pal_setWindowResizeEventCallback(void (*callback)(void));
+void sn_pal_setWindowResizeEventCallback(void (*callback)(void));
 
 /**
  * @brief Sets the callback function to be called when the window minimize event
  * occurs.
  *
  * @param callback A pointer to a function that takes a single parameter of type
- * apBool indicating whether the window is minimized (true) or not (false).
+ * snBool indicating whether the window is minimized (true) or not (false).
  */
-void ap_pal_setWindowMinimizeEventCallback(void (*callback)(apBool minimized));
+void sn_pal_setWindowMinimizeEventCallback(void (*callback)(snBool minimized));
 #endif  // AP_PALINTERNAL_H

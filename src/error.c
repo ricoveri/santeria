@@ -1,6 +1,6 @@
 
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -31,35 +31,35 @@
 #include <string.h>
 
 // clang-format off
-#include "aperture/error.h"
-#include "aperture/limits.h"
+#include "santeria/error.h"
+#include "santeria/limits.h"
 // clang-format on
 
-static char g_last_error[AP_ERR_MAX_LEN] = {0};  // last error message
+static char g_last_error[SN_ERR_MAX_LEN] = {0};  // last error message
 
 // ---------------------------------------------------------
-const char *ap_err_getLastError(void) { return g_last_error; }
+const char *sn_err_getLastError(void) { return g_last_error; }
 
 // ---------------------------------------------------------
-void ap_err_setLastError(const char *fmt, ...) {
+void sn_err_setLastError(const char *fmt, ...) {
     int ret;
     va_list args;
 
     va_start(args, fmt);  // reset the va_list
-    ret = vsnprintf(g_last_error, AP_ERR_MAX_LEN, fmt, args);
+    ret = vsnprintf(g_last_error, SN_ERR_MAX_LEN, fmt, args);
     if (ret < 0) {
         // Handle encoding error
-#ifdef AP_HAS_strncpy_s
-        strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
+#ifdef SN_HAS_strncpy_s
+        strncpy_s(g_last_error, SN_ERR_MAX_LEN, "Encoding error", _TRUNCATE);
 #else
-        strncpy(g_last_error, "Encoding error", AP_ERR_MAX_LEN);
+        strncpy(g_last_error, "Encoding error", SN_ERR_MAX_LEN);
 #endif
-    } else if (ret >= AP_ERR_MAX_LEN) {
+    } else if (ret >= SN_ERR_MAX_LEN) {
         // Handle truncation
-#ifdef AP_HAS_strncpy_s
-        strncpy_s(g_last_error, AP_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
+#ifdef SN_HAS_strncpy_s
+        strncpy_s(g_last_error, SN_ERR_MAX_LEN, "Message truncated", _TRUNCATE);
 #else
-        strncpy(g_last_error, "Message truncated", AP_ERR_MAX_LEN);
+        strncpy(g_last_error, "Message truncated", SN_ERR_MAX_LEN);
 #endif
     }
     va_end(args);  // cleanup

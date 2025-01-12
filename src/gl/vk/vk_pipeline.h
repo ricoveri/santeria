@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -32,14 +32,14 @@
  * - Shader modules (vertex and fragment)
  */
 
-#ifndef AP_VK_PIPELINE_H
-#define AP_VK_PIPELINE_H
+#ifndef SN_VK_PIPELINE_H
+#define SN_VK_PIPELINE_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -51,7 +51,7 @@
  * @param allocator The memory allocator to use for the pipeline submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
+snError sn_vk_pipeline_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Creates a Vulkan graphics pipeline.
@@ -64,10 +64,10 @@ apError ap_vk_pipeline_init(apMemoryAllocator* allocator);
  * images.
  * @param swapChainImageFormat The format of the swap chain images.
  *
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the pipeline creation.
  */
-apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat);
 
@@ -79,7 +79,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
  *
  * @param device The Vulkan device whose pipeline is to be shut down.
  */
-void ap_vk_pipeline_shutDown(VkDevice device);
+void sn_vk_pipeline_shutDown(VkDevice device);
 
 /**
  * @brief Retrieves the Vulkan render pass.
@@ -88,7 +88,7 @@ void ap_vk_pipeline_shutDown(VkDevice device);
  *
  * @return VkRenderPass The Vulkan render pass.
  */
-VkRenderPass ap_vk_pipeline_getRenderPass(void);
+VkRenderPass sn_vk_pipeline_getRenderPass(void);
 
 /**
  * @brief Retrieves the Vulkan graphics pipeline.
@@ -99,6 +99,6 @@ VkRenderPass ap_vk_pipeline_getRenderPass(void);
  *
  * @return VkPipeline Handle to the Vulkan graphics pipeline.
  */
-VkPipeline ap_vk_pipeline_getGraphicsPipeline(void);
+VkPipeline sn_vk_pipeline_getGraphicsPipeline(void);
 
-#endif  // !AP_VK_PIPELINE_H
+#endif  // !SN_VK_PIPELINE_H

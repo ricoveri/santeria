@@ -1,6 +1,6 @@
 # config.cmake
 # ~~~
-# aperture: project general configuration
+# Santería: project general configuration
 
 # -------------------------------------------------------
 # Configuration header
@@ -15,4 +15,4 @@ execute_process(
 )
 
 # Generate the configuration header
-configure_file(include/aperture/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/aperture/config.h)
+configure_file(include/santeria/config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/santeria/config.h)

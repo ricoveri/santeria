@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,12 +28,12 @@
  * - A list of all enabled Vulkan extensions
  */
 
-#ifndef AP_VK_EXT_H
-#define AP_VK_EXT_H
+#ifndef SN_VK_EXT_H
+#define SN_VK_EXT_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -44,10 +44,10 @@
  *
  * @param allocator The memory allocator to be used by the Vulkan extension
  * submodule.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_ext_init(apMemoryAllocator* allocator);
+snError sn_vk_ext_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan extension submodule.
@@ -55,7 +55,7 @@ apError ap_vk_ext_init(apMemoryAllocator* allocator);
  * This function logs a debug message indicating that the Vulkan extension
  * submodule is being shut down and resets the memory allocator.
  */
-void ap_vk_ext_shutDown(void);
+void sn_vk_ext_shutDown(void);
 
 /**
  * @brief Retrieves the required Vulkan instance extensions.
@@ -71,10 +71,10 @@ void ap_vk_ext_shutDown(void);
  * names.
  * @param[out] enabledExtensionCount Pointer to the number of required
  * extensions.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_ext_getEnabledExtensions(
-    const char* const** enabledExtensionNames, apUInt32* enabledExtensionCount);
+snError sn_vk_ext_getEnabledExtensions(
+    const char* const** enabledExtensionNames, snUInt32* enabledExtensionCount);
 
-#endif  // AP_VK_EXT_H
+#endif  // SN_VK_EXT_H

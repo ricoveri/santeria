@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,22 +28,22 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/cvar/cvar_core.h"
-#include "aperture/log.h"
+#include "santeria/cvar/cvar_core.h"
+#include "santeria/log.h"
 // clang-format on
 
 // ---------------------------------------------------------
-void ap_cvar_setDefaults(void) {
-    AP_LOG_DEBUG("cvar: setting default values");
+void sn_cvar_setDefaults(void) {
+    SN_LOG_DEBUG("cvar: setting default values");
     // Basics
     // ---------------------------------------------------------
 
     // Engine version
-    apConfigVariableString engine_version;
-    (void)sprintf(engine_version, "%d.%d.%d-%s", AP_VER_MAJOR, AP_VER_MINOR,
-                  AP_VERSION_PATCH, AP_VER_GIT_COMMIT_HASH);
-    AP_CVAR_REG_STR("core.version", "Engine version", engine_version,
-                    AP_CVAR_READONLY);
+    snConfigVariableString engine_version;
+    (void)sprintf(engine_version, "%d.%d.%d-%s", SN_VER_MAJOR, SN_VER_MINOR,
+                  SN_VER_PATCH, SN_VER_GIT_COMMIT_HASH);
+    SN_CVAR_REG_STR("core.version", "Engine version", engine_version,
+                    SN_CVAR_READONLY);
 
-    AP_LOG_DEBUG("cvar: done setting default values");
+    SN_LOG_DEBUG("cvar: done setting default values");
 }

@@ -1,6 +1,6 @@
 
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -29,19 +29,19 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
+#include "santeria/log.h"
 #include "gl/vk/vk_window_surface.h"
 #include "pal/pal_vulkan.h"
 // clang-format on
 
 // Vulkan window surface
 static VkSurfaceKHR g_vk_wsurf_surface = VK_NULL_HANDLE;
-static apMemoryAllocator* g_vk_wsurf_allocator = NULL;
-static apBool g_vk_wsurf_init = false;
+static snMemoryAllocator* g_vk_wsurf_allocator = NULL;
+static snBool g_vk_wsurf_init = false;
 
 // ---------------------------------------------------------
-void ap_vk_wsurf_init(apMemoryAllocator* allocator) {
-    AP_ASSERT(allocator);
+void sn_vk_wsurf_init(snMemoryAllocator* allocator) {
+    SN_ASSERT(allocator);
 
     // Set up the memory allocator
     g_vk_wsurf_allocator = allocator;
@@ -51,9 +51,9 @@ void ap_vk_wsurf_init(apMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_wsurf_shutDown(VkInstance instance) {
+void sn_vk_wsurf_shutDown(VkInstance instance) {
     // Cleanup window surface
-    AP_LOG_DEBUG("vk: destroying window surface ...");
+    SN_LOG_DEBUG("vk: destroying window surface ...");
     if (g_vk_wsurf_surface != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(instance, g_vk_wsurf_surface, NULL);
         g_vk_wsurf_surface = VK_NULL_HANDLE;
@@ -67,29 +67,30 @@ void ap_vk_wsurf_shutDown(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
-    AP_ASSERT(g_vk_wsurf_init);
-    AP_ASSERT(instance != VK_NULL_HANDLE);
-    AP_ASSERT(ctx);
+snError sn_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
+                                        VkInstance instance) {
+    SN_ASSERT(g_vk_wsurf_init);
+    SN_ASSERT(instance != VK_NULL_HANDLE);
+    SN_ASSERT(ctx);
 
     // Create the window surface
-    AP_LOG_DEBUG("vk: creating window surface from PAL ...");
+    SN_LOG_DEBUG("vk: creating window surface from PAL ...");
 
     // Create the window surface
-    apError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
-    if (err != AP_OK) {
+    snError err = sn_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
+    if (err != SN_OK) {
         return err;
     }
 
-    AP_LOG_DEBUG("vk: window surface created successfully");
+    SN_LOG_DEBUG("vk: window surface created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-VkSurfaceKHR ap_vk_wsurf_getSurface(void) {
-    AP_ASSERT(g_vk_wsurf_init);
-    AP_ASSERT(g_vk_wsurf_surface != VK_NULL_HANDLE);
+VkSurfaceKHR sn_vk_wsurf_getSurface(void) {
+    SN_ASSERT(g_vk_wsurf_init);
+    SN_ASSERT(g_vk_wsurf_surface != VK_NULL_HANDLE);
 
     return g_vk_wsurf_surface;
 }

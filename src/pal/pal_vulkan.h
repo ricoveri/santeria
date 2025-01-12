@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,14 +28,14 @@
  * (see: src/gl/vk/vk.h)
  */
 
-#ifndef AP_PALVULKAN_H
-#define AP_PALVULKAN_H
+#ifndef SN_PALVULKAN_H
+#define SN_PALVULKAN_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -52,11 +52,11 @@
  * @param[out] count A pointer to an unsigned integer that will be filled with
  * the number of required Vulkan instance extensions.
  *
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
-                                        apUInt32 *count);
+snError sn_pal_VkGetRequiredInstanceExt(const char *const **extensions,
+                                        snUInt32 *count);
 
 /**
  * @brief Creates a Vulkan surface for the given graphics context.
@@ -67,10 +67,10 @@ apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
  * @param ctx Pointer to the graphics context.
  * @param instance The Vulkan instance to be used for surface creation.
  * @param surface Pointer to the Vulkan surface handle that will be created.
- * @return Returns an error code of type apError indicating the success or
+ * @return Returns an error code of type snError indicating the success or
  * failure of the surface creation.
  */
-apError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
+snError sn_pal_VkCreateSurface(snPALGraphicsContext *ctx, VkInstance instance,
                                VkSurfaceKHR *surface);
 
-#endif  // AP_PALVULKAN_H
+#endif  // SN_PALVULKAN_H

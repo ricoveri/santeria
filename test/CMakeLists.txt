@@ -35,17 +35,17 @@ file(COPY ${CMAKE_SOURCE_DIR}/test/files DESTINATION ${CMAKE_BINARY_DIR}/test)
 # testCaseExeName     - The name of the executable to be created for the test case.
 # testCaseSourceFile  - The source file for the test case.
 #
-function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
+function(S_TEST_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     # 1. Adds an executable target with the specified executable name and source file.
     add_executable(${testCaseExeName} ${testCaseSourceFile} unity/unity.c)
 
-    # For test executables, define the AP_TEST preprocessor macro.
+    # For test executables, define the SN_TEST preprocessor macro.
     # This is used to conditionally include test-specific code in the library.
     # et al. to be included in the library.
-    add_compile_definitions(AP_TEST)
+    add_compile_definitions(SN_TEST)
 
-    # 2. Links the executable target with the APERTURE_LIB_NAME library.
-    target_link_libraries(${testCaseExeName} ${APERTURE_LIB})
+    # 2. Links the executable target with the S_LIB_NAME library.
+    target_link_libraries(${testCaseExeName} ${S_LIB})
 
     # 3. Sets the include directories for the executable target to include the 'unity' directory.
     target_include_directories(${testCaseExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
@@ -61,5 +61,5 @@ endfunction()
 foreach(testCaseName IN LISTS testCases)
     set(testCaseExeName "t_${testCaseName}")
     set(testCaseSourceFile "t_${testCaseName}.c")
-    Aperture_CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
+    S_TEST_CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
 endforeach()

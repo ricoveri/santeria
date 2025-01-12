@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,22 +28,22 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/pal/pal_time.h"
-#include "aperture/pal/pal_core.h"
+#include "santeria/pal/pal_time.h"
+#include "santeria/pal/pal_core.h"
 // clang-format on
 
 // ---------------------------------------------------------
-apUInt64 ap_time_getTicksNS(void) {
+snUInt64 sn_time_getTicksNS(void) {
     // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     return SDL_GetTicksNS();
 }
 
 // ---------------------------------------------------------
-apUInt64 ap_time_getTicks(void) {
+snUInt64 sn_time_getTicks(void) {
     // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(sn_pal_wasInit());
 
     return SDL_GetTicks();
 }

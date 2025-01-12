@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -28,14 +28,14 @@
  * - A Vulkan command pool
  */
 
-#ifndef AP_VK_COMMAND_H
-#define AP_VK_COMMAND_H
+#ifndef SN_VK_COMMAND_H
+#define SN_VK_COMMAND_H
 
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
@@ -46,10 +46,10 @@
  *
  * @param allocator The memory allocator to be used by the Vulkan command buffer
  * submodule.
- * @return apError Error code indicating the success or failure of the
+ * @return snError Error code indicating the success or failure of the
  * operation.
  */
-apError ap_vk_command_init(apMemoryAllocator* allocator);
+snError sn_vk_command_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan command buffer submodule.
@@ -59,7 +59,7 @@ apError ap_vk_command_init(apMemoryAllocator* allocator);
  * for. This function shuts down the Vulkan command buffer submodule by
  * resetting the memory allocator and the initialization flag.
  */
-void ap_vk_command_shutDown(VkDevice device);
+void sn_vk_command_shutDown(VkDevice device);
 
 /**
  * @brief Creates a Vulkan command pool.
@@ -69,11 +69,11 @@ void ap_vk_command_shutDown(VkDevice device);
  *
  * @param device The Vulkan device to create the command pool for.
  * @param queueFamilyIndex The index of the graphics queue family.
- * @return An error code of type apError indicating the success or failure of
+ * @return An error code of type snError indicating the success or failure of
  * the command pool creation.
  */
-apError ap_vk_command_createCommandPool(VkDevice device,
-                                        apUInt32 queueFamilyIndex);
+snError sn_vk_command_createCommandPool(VkDevice device,
+                                        snUInt32 queueFamilyIndex);
 
 /**
  * @brief Retrieves the Vulkan command pool.
@@ -83,6 +83,6 @@ apError ap_vk_command_createCommandPool(VkDevice device,
  *
  * @return VkCommandPool The Vulkan command pool handle.
  */
-VkCommandPool ap_vk_command_getCommandPool(void);
+VkCommandPool sn_vk_command_getCommandPool(void);
 
-#endif  // !AP_VK_COMMAND_H
+#endif  // !SN_VK_COMMAND_H

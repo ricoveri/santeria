@@ -1,5 +1,5 @@
 /*
- * Aperture - A simple game engine in C
+ * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
 
  * This software is provided 'as-is', without any express or implied
@@ -25,10 +25,10 @@
  * Memory management (internal functions)
  */
 
-#ifndef AP_MEMINTERNAL_H
-#define AP_MEMINTERNAL_H
+#ifndef SN_MEMINTERNAL_H
+#define SN_MEMINTERNAL_H
 
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 
 // NULL memory allocator implementation
 // ---------------------------------------------------------
@@ -43,7 +43,7 @@
  * @param size The size of the memory block to allocate, in bytes.
  * @return NULL
  */
-void *ap_mem_null_malloc(size_t size);
+void *sn_mem_null_malloc(size_t size);
 
 /**
  * @brief Pretends to free the memory pointed to by ptr and sets the pointer to
@@ -55,6 +55,6 @@ void *ap_mem_null_malloc(size_t size);
  * @param ptr A pointer to the memory to be freed. If ptr is NULL, no action is
  * taken.
  */
-void ap_mem_null_free(void *ptr);
+void sn_mem_null_free(void *ptr);
 
-#endif  // AP_MEMINTERNAL_H
+#endif  // SN_MEMINTERNAL_H
