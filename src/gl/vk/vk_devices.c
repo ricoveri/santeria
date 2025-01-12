@@ -38,25 +38,25 @@
 /**
  * @brief Structure to hold details about Vulkan queue family support.
  */
-typedef struct apVkQueueFamilySupportDetails {
+typedef struct {
     snBool hasGraphicsQueueFamily;  // does the physical device have a graphics
                                     // queue family?
     snBool hasPresentQueueFamily;   // does the physical device have a
                                     // presentation queue family?
     snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
     snUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
-} apVkQueueFamilySupportDetails;
+} snVkQueueFamilySupportDetails;
 
 /**
  * @brief Parameters for checking Vulkan queue family support.
  * @see ap_vk_dev_checkQueueFamilySupport
  */
-typedef struct apVkCheckQueFamilySupportParams {
+typedef struct {
     VkPhysicalDevice device;                      // Vulkan physical device
     VkPhysicalDeviceProperties deviceProperties;  // device properties
     VkSurfaceKHR surface;                         // Vulkan surface
-    apVkQueueFamilySupportDetails* details;  // queue family support details
-} apVkCheckQueFamilySupportParams;  // check queue family support parameters
+    snVkQueueFamilySupportDetails* details;  // queue family support details
+} snVkCheckQueFamilySupportParams;  // check queue family support parameters
 
 static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
 static VkPhysicalDevice g_vk_dev_pdev =
@@ -86,12 +86,12 @@ static struct {
  * includes only the VK_KHR_SWAPCHAIN_EXTENSION_NAME, which is necessary
  * for creating and managing swapchains.
  */
-const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
+const char* SN_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 };
 // The number of required device extensions
-#define AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT \
-    (sizeof(AP_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
+#define SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT \
+    (sizeof(SN_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
 
 // ---------------------------------------------------------
 snError sn_vk_dev_init(snMemoryAllocator* allocator) {
@@ -118,7 +118,7 @@ snError sn_vk_dev_init(snMemoryAllocator* allocator) {
  * @return snBool True if the physical device supports swap chains, false
  * otherwise.
  */
-static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
+static snBool sn_vk_dev_checkPhysicalDeviceSwapChainSupport(
     VkPhysicalDevice device, VkSurfaceKHR surface) {
     // query the swapchain support details
     // -----------------------------------
@@ -152,7 +152,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
  * @return snBool True if all required extensions are supported, false
  * otherwise.
  */
-static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
+static snBool sn_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkPhysicalDevice device, const char** requiredExtensions,
     snUInt32 requiredExtensionCount) {
     SN_ASSERT(device != VK_NULL_HANDLE);
@@ -227,8 +227,8 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
  *               required to check queue family support.
  * @return An error code of type snError indicating the result of the check.
  */
-static snError ap_vk_dev_checkQueueFamilySupport(
-    apVkCheckQueFamilySupportParams* params) {
+static snError sn_vk_dev_checkQueueFamilySupport(
+    snVkCheckQueFamilySupportParams* params) {
     // sanity checks
     SN_ASSERT(params->details);
     SN_ASSERT(params->device);
@@ -237,7 +237,7 @@ static snError ap_vk_dev_checkQueueFamilySupport(
     SN_ASSERT(g_vk_dev_allocator);
 
     // just in case, we set an clean state for the details
-    SN_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
+    SN_MEM_ZERO(params->details, sizeof(snVkQueueFamilySupportDetails));
 
     // First of all, we need to get the number of queue families
     // present in the physical device
@@ -334,7 +334,7 @@ static snError ap_vk_dev_checkQueueFamilySupport(
  * @param surface The Vulkan window surface to check.
  * @return snBool True if the device is suitable, false otherwise.
  */
-static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
+static snBool sn_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                                                  VkSurfaceKHR surface) {
     VkPhysicalDeviceProperties deviceProperties;  // device properties
 
@@ -369,7 +369,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     //////////////////////////////////////////////////////////////////////
 
     // queue family feature support details are stored here
-    apVkQueueFamilySupportDetails queueFamilySupport = {0};
+    snVkQueueFamilySupportDetails queueFamilySupport = {0};
 
     // flags indicating whether the physical device has the required
     // features for queue families.
@@ -379,7 +379,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // First of all, we query support for queue families we need
     // to be present in the physical device
     snError err =
-        ap_vk_dev_checkQueueFamilySupport(&(apVkCheckQueFamilySupportParams){
+        sn_vk_dev_checkQueueFamilySupport(&(snVkCheckQueFamilySupportParams){
             .device = device,
             .deviceProperties = deviceProperties,
             .surface = surface,
@@ -425,9 +425,9 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // AP_VK_REQUIRED_DEVICE_EXTENSIONS
     // ----------------------------------------------------------------
     snBool hasRequiredExtensions =
-        ap_vk_dev_checkPhysicalDeviceExtensionSupport(
-            device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
-            AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
+        sn_vk_dev_checkPhysicalDeviceExtensionSupport(
+            device, SN_VK_REQUIRED_DEVICE_EXTENSIONS,
+            SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
     if (!hasRequiredExtensions) {
         SN_LOG_ERROR(
             "vk: %s: physical device does not support required "
@@ -443,7 +443,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // (see: ap_vk_dev_querySwapChainSupport)
     // ----------------------------------------------------------------
     snBool hasSwapChainSupport =
-        ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
+        sn_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
     if (!hasSwapChainSupport) {
         SN_LOG_WARN(
             "vk: %s: physical device does not have adequate swapchain "
@@ -525,7 +525,7 @@ snError sn_vk_dev_pickPhysicalDevice(VkInstance instance,
 
     // Pick the first suitable physical device from the list
     for (snUInt32 i = 0; i < deviceCount; i++) {
-        if (ap_vk_dev_isPhysicalDeviceSuitable(devices[i], surface)) {
+        if (sn_vk_dev_isPhysicalDeviceSuitable(devices[i], surface)) {
             // set the physical device
             g_vk_dev_pdev = devices[i];
             break;
@@ -582,7 +582,7 @@ void sn_vk_dev_shutDown(void) {
  * @return snError Error code indicating success or failure of the
  * operation.
  */
-static snError ap_vk_dev_createQueueCreateInfo(
+static snError sn_vk_dev_createQueueCreateInfo(
     VkDeviceQueueCreateInfo** queueCreateInfo, snUInt32* queueCreateInfoCount) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_allocator);
@@ -678,7 +678,7 @@ static snError ap_vk_dev_createQueueCreateInfo(
  * @param queueCreateInfoCount The number of elements in the queueCreateInfo
  * array.
  */
-static void ap_vk_dev_destroyQueueCreateInfo(
+static void sn_vk_dev_destroyQueueCreateInfo(
     VkDeviceQueueCreateInfo* queueCreateInfo, snUInt32 queueCreateInfoCount) {
     for (snUInt32 i = 0; i < queueCreateInfoCount; i++) {
         float* queuePriority = (float*)queueCreateInfo[i].pQueuePriorities;
@@ -703,7 +703,7 @@ snError sn_vk_dev_createLogicalDevice(void) {
     // -----------------------------------
     snUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
     VkDeviceQueueCreateInfo* queueCreateInfos = NULL;  // queue creation infos
-    snError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
+    snError err = sn_vk_dev_createQueueCreateInfo(&queueCreateInfos,
                                                   &queueCreateInfoCount);
     if (err != SN_OK) {
         return err;
@@ -746,8 +746,8 @@ snError sn_vk_dev_createLogicalDevice(void) {
     }
 
     // add the required device extensions
-    createInfo.enabledExtensionCount = AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
-    createInfo.ppEnabledExtensionNames = AP_VK_REQUIRED_DEVICE_EXTENSIONS;
+    createInfo.enabledExtensionCount = SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
+    createInfo.ppEnabledExtensionNames = SN_VK_REQUIRED_DEVICE_EXTENSIONS;
 
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
@@ -759,7 +759,7 @@ snError sn_vk_dev_createLogicalDevice(void) {
     // free the queue creation info structures used to create the logical
     // device these were allocated in ap_vk_dev_createQueueCreateInfo (see:
     // ap_vk_dev_createQueueCreateInfo)
-    ap_vk_dev_destroyQueueCreateInfo(queueCreateInfos, queueCreateInfoCount);
+    sn_vk_dev_destroyQueueCreateInfo(queueCreateInfos, queueCreateInfoCount);
 
     // log the creation of the logical device
     SN_LOG_DEBUG("vk: logical device created successfully");
