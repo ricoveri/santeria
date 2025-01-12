@@ -483,7 +483,7 @@ snError sn_vk_init(snVkInitParams* params) {
     // Step #9: Create the framebuffers
     // --------------------------
     err =
-        ap_vk_swap_createFramebuffers(&(snVkSwapChainCreateFramebuffersParams){
+        sn_vk_swap_createFramebuffers(&(snVkSwapChainCreateFramebuffersParams){
             .device = device,
             .renderPass = renderPass,
         });

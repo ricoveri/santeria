@@ -225,7 +225,7 @@ VkImageView* sn_vk_swap_getImageViews(void);
  *
  * @return VkSwapchainKHR The handle to the Vulkan swapchain.
  */
-VkSwapchainKHR ap_vk_swap_getSwapChain(void);
+VkSwapchainKHR sn_vk_swap_getSwapChain(void);
 
 /**
  * @brief Retrieves the framebuffers associated with the Vulkan pipeline.
@@ -239,7 +239,7 @@ VkSwapchainKHR ap_vk_swap_getSwapChain(void);
  *
  * @return VkFramebuffer* Pointer to the array of framebuffers.
  */
-VkFramebuffer* ap_vk_swap_getFramebuffers(void);
+VkFramebuffer* sn_vk_swap_getFramebuffers(void);
 
 /**
  * @brief Creates Vulkan framebuffers for the given pipeline.
@@ -252,7 +252,7 @@ VkFramebuffer* ap_vk_swap_getFramebuffers(void);
  * @return Returns an error code of type snError indicating the success or
  *         failure of the framebuffer creation process.
  */
-snError ap_vk_swap_createFramebuffers(
+snError sn_vk_swap_createFramebuffers(
     snVkSwapChainCreateFramebuffersParams* params);
 
 /**
@@ -268,6 +268,6 @@ snError ap_vk_swap_createFramebuffers(
  * @return Returns an error code of type snError indicating the success or
  *         failure of the swap chain recreation.
  */
-snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params);
+snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params);
 
 #endif  // !SN_VK_SWAP_H

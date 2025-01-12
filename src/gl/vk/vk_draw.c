@@ -378,7 +378,7 @@ static snError ap_vk_draw_acquireNextImageFromSwapChain(
 
         // Recreate the swap chain
         snError err =
-            ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
+            sn_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
         if (err != SN_OK) {
             SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                           "vk: draw: failed to recreate swap chain");

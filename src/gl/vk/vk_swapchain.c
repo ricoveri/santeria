@@ -312,7 +312,7 @@ static snError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
+snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(params->device != VK_NULL_HANDLE);
@@ -361,7 +361,7 @@ snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
     // recreate framebuffers
     // ---------------------
     err =
-        ap_vk_swap_createFramebuffers(&(snVkSwapChainCreateFramebuffersParams){
+        sn_vk_swap_createFramebuffers(&(snVkSwapChainCreateFramebuffersParams){
             .device = params->device,
             .renderPass = params->renderPass,
         });
@@ -644,7 +644,7 @@ VkImageView* sn_vk_swap_getImageViews(void) {
 }
 
 // ---------------------------------------------------------
-VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
+VkSwapchainKHR sn_vk_swap_getSwapChain(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
@@ -652,7 +652,7 @@ VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_createFramebuffers(
+snError sn_vk_swap_createFramebuffers(
     snVkSwapChainCreateFramebuffersParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_swap_init);
@@ -699,7 +699,7 @@ snError ap_vk_swap_createFramebuffers(
 }
 
 // // ---------------------------------------------------------
-VkFramebuffer* ap_vk_swap_getFramebuffers(void) {
+VkFramebuffer* sn_vk_swap_getFramebuffers(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swapChainInfo.framebuffers);
     return g_vk_swapChainInfo.framebuffers;
