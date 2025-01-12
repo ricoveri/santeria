@@ -111,7 +111,7 @@ snUInt16 sn_cl_listGetSize(snList* list);
  * @param list A pointer to the list to be checked.
  * @return snBool Returns true if the list is empty, false otherwise.
  */
-snBool ap_cl_listIsEmpty(snList* list);
+snBool sn_cl_listIsEmpty(snList* list);
 
 /**
  * @brief Retrieves an item from the list at the specified index.

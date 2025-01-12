@@ -267,7 +267,7 @@ snUInt16 sn_cl_listGetSize(snList* list) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_listIsEmpty(snList* list) {
+snBool sn_cl_listIsEmpty(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 

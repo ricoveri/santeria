@@ -35,7 +35,7 @@ void test_cl_list(void) {
     TEST_ASSERT_EQUAL(SN_OK, err);
     TEST_ASSERT_NOT_NULL(list);
     TEST_ASSERT_EQUAL(0, sn_cl_listGetSize(list));
-    TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
+    TEST_ASSERT_TRUE(sn_cl_listIsEmpty(list));
     sn_cl_listDestroy(list);
 }
 
@@ -80,7 +80,7 @@ void test_cl_crud_operations(void) {
     TEST_ASSERT_EQUAL(SN_OK, err);
 
     // test list is empty
-    TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
+    TEST_ASSERT_TRUE(sn_cl_listIsEmpty(list));
 }
 
 // ---------------------------------------------------------
