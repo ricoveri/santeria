@@ -89,7 +89,7 @@ void sn_cl_hmapDestroy(snHashMap* hmap);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value);
+snError sn_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value);
 
 /**
  * @brief Removes an entry from the hash map.
@@ -102,7 +102,7 @@ snError ap_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value);
  * @return Returns an error code indicating the success or failure of the
  * operation.
  */
-snError ap_cl_hmapRemove(snHashMap* hmap, const char* key);
+snError sn_cl_hmapRemove(snHashMap* hmap, const char* key);
 
 /**
  * @brief Retrieves the value associated with the specified key from the hash

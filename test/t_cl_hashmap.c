@@ -36,14 +36,14 @@ void test_cl_hashmap(void) {
 
     // test ap_cl_hmapInsert
     int value = 42;
-    ap_cl_hmapUpsert(g_hmap, "key", &value);
+    sn_cl_hmapUpsert(g_hmap, "key", &value);
     int *result;
     ap_cl_hmapGet(g_hmap, "key", (void **)&result);
     TEST_ASSERT_EQUAL(42, *result);
 
-    // test ap_cl_hmapRemove
+    // test sn_cl_hmapRemove
     int res;
-    ap_cl_hmapRemove(g_hmap, "key");
+    sn_cl_hmapRemove(g_hmap, "key");
     snError err = ap_cl_hmapGet(g_hmap, "key", (void *)&res);
     TEST_ASSERT_EQUAL(SN_ERR_CL_HMAP_GET, err);
 }
@@ -53,11 +53,11 @@ void test_cl_hashmap_iterations(void) {
     // test iterations over the hashmap
 
     int value = 42;
-    ap_cl_hmapUpsert(g_hmap, "key1", &value);
-    ap_cl_hmapUpsert(g_hmap, "key2", &value);
-    ap_cl_hmapUpsert(g_hmap, "key3", &value);
-    ap_cl_hmapUpsert(g_hmap, "key4", &value);
-    ap_cl_hmapUpsert(g_hmap, "key5", &value);
+    sn_cl_hmapUpsert(g_hmap, "key1", &value);
+    sn_cl_hmapUpsert(g_hmap, "key2", &value);
+    sn_cl_hmapUpsert(g_hmap, "key3", &value);
+    sn_cl_hmapUpsert(g_hmap, "key4", &value);
+    sn_cl_hmapUpsert(g_hmap, "key5", &value);
 
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;

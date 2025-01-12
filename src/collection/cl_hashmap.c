@@ -213,7 +213,7 @@ static inline snError ap_cl_hmapNewNode(snHashMap* hmap,
 }
 
 // ---------------------------------------------------------
-snError ap_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value) {
+snError sn_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value) {
     snError err;
 
     SN_ASSERT(hmap != NULL);
@@ -271,7 +271,7 @@ snError ap_cl_hmapUpsert(snHashMap* hmap, const char* key, void* value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_hmapRemove(snHashMap* hmap, const char* key) {
+snError sn_cl_hmapRemove(snHashMap* hmap, const char* key) {
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(key != NULL);
 

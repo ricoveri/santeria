@@ -228,7 +228,7 @@ snError sn_cvar_register(snConfigVariableRegisterParams *params) {
     }
 
     // Insert the cvar into the hashmap
-    err = ap_cl_hmapUpsert(g_cvar_map, params->name, new_cvar);
+    err = sn_cl_hmapUpsert(g_cvar_map, params->name, new_cvar);
     if (err != SN_OK) {
         // deallocate the cvar
         SN_MEM_FREE(g_cvar_malloc, new_cvar);
