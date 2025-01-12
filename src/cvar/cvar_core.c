@@ -74,7 +74,7 @@ snError ap_cvar_init(apConfigInitParams *params) {
     SN_ASSERT(params->mem_allocator != NULL);
 
     snError err;
-    apConfigOptions options = {0};  // argument parsing options
+    snConfigOptions options = {0};  // argument parsing options
 
     // parse arguments
     if (params->parse_cmd_line) {
@@ -82,7 +82,7 @@ snError ap_cvar_init(apConfigInitParams *params) {
         SN_ASSERT(params->argv != NULL);
 
         // parse arguments
-        err = ap_cvar_parseArgs(params->argc, params->argv, &options);
+        err = sn_cvar_parseArgs(params->argc, params->argv, &options);
         if (err != SN_OK) {
             // let the caller know if the help flag was set
             if (options.help) {

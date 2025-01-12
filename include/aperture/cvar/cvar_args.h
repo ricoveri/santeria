@@ -25,8 +25,8 @@
  * Configuration variables (argument parsing)
  */
 
-#ifndef AP_CVAR_ARGS_H
-#define AP_CVAR_ARGS_H
+#ifndef SN_CVAR_ARGS_H
+#define SN_CVAR_ARGS_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -34,13 +34,13 @@
 // clang-format on
 
 /**
- * @struct apConfigOptions
+ * @struct snConfigOptions
  * @brief A structure to hold configuration options for the application.
  */
-typedef struct apConfigOptions {
+typedef struct snConfigOptions {
     char *config_file;  // configuration file
     snBool help;        // help flag
-} apConfigOptions;
+} snConfigOptions;
 
 /**
  * @brief Parses command-line arguments and populates the configuration options.
@@ -56,6 +56,6 @@ typedef struct apConfigOptions {
  * @return An error code indicating the success or failure of the parsing
  * operation.
  */
-snError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options);
+snError sn_cvar_parseArgs(int argc, char **argv, snConfigOptions *options);
 
-#endif  // AP_CVAR_ARGS_H
+#endif  // SN_CVAR_ARGS_H
