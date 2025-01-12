@@ -85,7 +85,7 @@ void sn_vk_dev_shutDown(void);
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_dev_createLogicalDevice(void);
+snError sn_vk_dev_createLogicalDevice(void);
 
 /**
  * @brief Retrieves the Vulkan graphics queue.
@@ -95,7 +95,7 @@ snError ap_vk_dev_createLogicalDevice(void);
  *
  * @return VkQueue The Vulkan graphics queue handle.
  */
-VkQueue ap_vk_dev_getGraphicsQueue(void);
+VkQueue sn_vk_dev_getGraphicsQueue(void);
 
 /**
  * @brief Retrieves the Vulkan presentation queue.
@@ -106,7 +106,7 @@ VkQueue ap_vk_dev_getGraphicsQueue(void);
  *
  * @return VkQueue The Vulkan presentation queue.
  */
-VkQueue ap_vk_dev_getPresentationQueue(void);
+VkQueue sn_vk_dev_getPresentationQueue(void);
 
 /**
  * @brief Retrieves the physical device used by the Vulkan application.
@@ -133,13 +133,13 @@ VkDevice ap_vk_dev_getLogicalDevice(void);
  *
  * @return snUInt32 The index of the graphics queue family.
  */
-snUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void);
+snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void);
 
 /**
  * @brief Retrieves the index of the presentation queue family.
  *
  * @return snUInt32 The index of the presentation queue family.
  */
-snUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void);
+snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void);
 
 #endif  // !SN_VK_DEV_H

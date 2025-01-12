@@ -423,7 +423,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step #5: Create the logical device
     // --------------------------
-    err = ap_vk_dev_createLogicalDevice();
+    err = sn_vk_dev_createLogicalDevice();
     if (err != SN_OK) {
         return err;
     }
@@ -435,9 +435,9 @@ snError sn_vk_init(snVkInitParams* params) {
         ap_vk_dev_getPhysicalDevice();               // physical device
     VkDevice device = ap_vk_dev_getLogicalDevice();  // logical device
     snUInt32 graphicsQueueFamilyIndex =
-        ap_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
+        sn_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
     snUInt32 presentationQueueFamilyIndex =
-        ap_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
+        sn_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
                                                       // family index
 
     // Step #6: Create the swapchain

@@ -572,7 +572,7 @@ void sn_vk_dev_shutDown(void) {
  * families for graphics and presentation, it creates two queue creation
  * info structures, one for each queue family. Otherwise, it creates a
  * single queue creation info structure. These structures are used to create
- * the logical device. (see: ap_vk_dev_createLogicalDevice)
+ * the logical device. (see: sn_vk_dev_createLogicalDevice)
  *
  * @param[out] queueCreateInfo Pointer to an array of
  * VkDeviceQueueCreateInfo structures that will be allocated and populated
@@ -688,7 +688,7 @@ static void ap_vk_dev_destroyQueueCreateInfo(
 }
 
 // ---------------------------------------------------------
-snError ap_vk_dev_createLogicalDevice(void) {
+snError sn_vk_dev_createLogicalDevice(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_allocator);
 
@@ -768,7 +768,7 @@ snError ap_vk_dev_createLogicalDevice(void) {
 }
 
 // ---------------------------------------------------------
-VkQueue ap_vk_dev_getGraphicsQueue(void) {
+VkQueue sn_vk_dev_getGraphicsQueue(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
@@ -781,7 +781,7 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 }
 
 // ---------------------------------------------------------
-VkQueue ap_vk_dev_getPresentationQueue(void) {
+VkQueue sn_vk_dev_getPresentationQueue(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
@@ -811,7 +811,7 @@ VkDevice ap_vk_dev_getLogicalDevice(void) {
 }
 
 // ---------------------------------------------------------
-snUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
+snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
@@ -819,7 +819,7 @@ snUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
 }
 
 // ---------------------------------------------------------
-snUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void) {
+snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
