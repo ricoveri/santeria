@@ -38,7 +38,7 @@ endif()
 #
 # Parameters:
 # target - The name of the target for which to set the compiler flags.
-function(Aperture_SetCompilerFlags target)
+function(S_CC_SetFlags target)
     # using Clang
     # see: https://clang.llvm.org/docs/UsersManual.html
     # -Weverythin gives all warnings, but it's been problematic
@@ -54,7 +54,7 @@ function(Aperture_SetCompilerFlags target)
 
     # address sanitizer
     if(SANTERIA_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
-        set(S_SANITIZERS_ENABLED 1)
+        set(SANTERIA_SANITIZERS_ENABLED 1)
         list(APPEND S_CC_FLAGS ${S_CC_FLAGS}
             -fsanitize=address # AddressSanitizer
         )
@@ -62,13 +62,13 @@ function(Aperture_SetCompilerFlags target)
 
     # thread sanitizer
     if(SANTERIA_CLANG_ENABLE_SANITIZER_THREAD STREQUAL "ON")
-        set(S_SANITIZERS_ENABLED 1)
+        set(SANTERIA_SANITIZERS_ENABLED 1)
         list(APPEND S_CC_FLAGS ${S_CC_FLAGS}
             -fsanitize=thread # ThreadSanitizer
         )
     endif()
 
-    if(S_SANITIZERS_ENABLED)
+    if(SANTERIA_SANITIZERS_ENABLED)
         LIST(APPEND S_CC_FLAGS
 
             # To get nicer stack traces in error messages add -fno-omit-frame-pointer
@@ -80,7 +80,7 @@ function(Aperture_SetCompilerFlags target)
     target_compile_options(${target} PRIVATE ${S_CC_FLAGS})
 endfunction()
 
-# Function: Aperture_SetLinkerFlags
+# Function: S_LD_SetFlags
 # Sets linker flags for the specified target based on the build type.
 #
 # Parameters:
@@ -92,7 +92,7 @@ endfunction()
 #
 # References:
 # - Clang Users Manual: https://clang.llvm.org/docs/UsersManual.html
-function(Aperture_SetLinkerFlags target)
+function(S_LD_SetFlags target)
     SET(S_LD_FLAGS)
 
     # Sanitizers
@@ -125,7 +125,7 @@ endfunction() #
 #
 # Parameters:
 # func_name - The name of the function to check for availability.
-function(Santeria_CheckCAvailability func_name)
+function(S_CC_CheckAvailability func_name)
     try_compile(
         SN_HAS_${func_name}
         ${CMAKE_BINARY_DIR}
@@ -136,5 +136,5 @@ function(Santeria_CheckCAvailability func_name)
     )
 endfunction()
 
-Santeria_CheckCAvailability(strncpy_s) # Check for strncpy_s
-Santeria_CheckCAvailability(fopen_s) # Check for fopen_s
+S_CC_CheckAvailability(strncpy_s) # Check for strncpy_s
+S_CC_CheckAvailability(fopen_s) # Check for fopen_s

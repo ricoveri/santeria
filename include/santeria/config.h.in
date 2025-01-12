@@ -55,9 +55,9 @@
 // Version information
 // --------------------
 // clang-format off
-#define SN_VER_MAJOR @aperture_VERSION_MAJOR@
-#define SN_VER_MINOR @aperture_VERSION_MINOR@
-#define SN_VER_PATCH @aperture_VERSION_PATCH@
+#define SN_VER_MAJOR @santeria_VERSION_MAJOR@
+#define SN_VER_MINOR @santeria_VERSION_MINOR@
+#define SN_VER_PATCH @santeria_VERSION_PATCH@
 // clang-format on
 
 // Git information

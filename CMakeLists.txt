@@ -6,7 +6,7 @@
 # Essentials
 # -------------------------------------------------------
 cmake_minimum_required(VERSION 3.24)
-set(S_PROJ aperture)
+set(S_PROJ santeria)
 set(S_LIB "${S_PROJ}_core")
 set(S_EXE "${S_PROJ}")
 
@@ -43,8 +43,8 @@ add_library(${S_LIB} STATIC
 )
 
 # Compiler and linker flags
-Aperture_SetCompilerFlags(${S_LIB})
-Aperture_SetLinkerFlags(${S_LIB})
+S_CC_SetFlags(${S_LIB})
+S_LD_SetFlags(${S_LIB})
 
 # Include directories
 target_include_directories(${S_LIB} PRIVATE src include)
@@ -73,8 +73,8 @@ else()
 endif()
 
 # Compiler and linker flags
-Aperture_SetCompilerFlags(${S_EXE})
-Aperture_SetLinkerFlags(${S_EXE})
+S_CC_SetFlags(${S_EXE})
+S_LD_SetFlags(${S_EXE})
 
 # Include directories
 target_include_directories(${S_EXE} PRIVATE src include)

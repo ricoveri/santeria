@@ -28,7 +28,7 @@ set(examples
 # exampleExeName     - The name of the executable to be created.
 # exampleSourceFile  - The source file for the example executable.
 #
-function(Aperture_CreateExample exampleName exampleExeName exampleSourceFile)
+function(S_EX_CreateExample exampleName exampleExeName exampleSourceFile)
     # 1. Adds an executable target with the specified name and source file.
     add_executable(${exampleExeName} ${exampleSourceFile})
 
@@ -36,7 +36,7 @@ function(Aperture_CreateExample exampleName exampleExeName exampleSourceFile)
     target_include_directories(${exampleExeName} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
 
     # 3. Sets the compiler flags for the executable target.
-    Aperture_SetCompilerFlags(${exampleExeName})
+    S_CC_SetFlags(${exampleExeName})
 
     # 4. Links the target with the Aperture library.
     target_link_libraries(${exampleExeName} ${S_LIB})
@@ -47,5 +47,5 @@ endfunction()
 foreach(exampleName IN LISTS examples)
     set(exampleExeName "ex_${exampleName}")
     set(exampleSourceFile "ex_${exampleName}.c")
-    Aperture_CreateExample(${exampleName} ${exampleExeName} ${exampleSourceFile})
+    S_EX_CreateExample(${exampleName} ${exampleExeName} ${exampleSourceFile})
 endforeach()

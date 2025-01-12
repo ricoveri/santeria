@@ -35,7 +35,7 @@ file(COPY ${CMAKE_SOURCE_DIR}/test/files DESTINATION ${CMAKE_BINARY_DIR}/test)
 # testCaseExeName     - The name of the executable to be created for the test case.
 # testCaseSourceFile  - The source file for the test case.
 #
-function(Aperture_CreateTest testCaseName testCaseExeName testCaseSourceFile)
+function(S_TEST_CreateTest testCaseName testCaseExeName testCaseSourceFile)
     # 1. Adds an executable target with the specified executable name and source file.
     add_executable(${testCaseExeName} ${testCaseSourceFile} unity/unity.c)
 
@@ -61,5 +61,5 @@ endfunction()
 foreach(testCaseName IN LISTS testCases)
     set(testCaseExeName "t_${testCaseName}")
     set(testCaseSourceFile "t_${testCaseName}.c")
-    Aperture_CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
+    S_TEST_CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
 endforeach()
