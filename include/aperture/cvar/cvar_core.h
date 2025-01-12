@@ -227,7 +227,7 @@ snError sn_cvar_setFloat(const char *name, snConfigVariableFloat value);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cvar_setString(const char *name, const char *value);
+snError sn_cvar_setString(const char *name, const char *value);
 
 /**
  * @brief Sets the value of a boolean configuration variable.

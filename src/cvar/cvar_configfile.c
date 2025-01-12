@@ -73,7 +73,7 @@ static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
         case SN_CVAR_TYPE_STRING: {
             snError err;
             toml_value = toml_string_in(config_table, key);
-            err = toml_value.ok ? ap_cvar_setString(key, toml_value.u.s)
+            err = toml_value.ok ? sn_cvar_setString(key, toml_value.u.s)
                                 : SN_ERR_CVAR_CONFIG_TOML_VALUE;
             free(toml_value.u.s);  // only applicable to strings
             return err;

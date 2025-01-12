@@ -427,7 +427,7 @@ snError sn_cvar_setFloat(const char *name, snConfigVariableFloat value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_setString(const char *name, const char *value) {
+snError sn_cvar_setString(const char *name, const char *value) {
     return ap_cvar_set(name, (void *)value, SN_CVAR_TYPE_STRING);
 }
 

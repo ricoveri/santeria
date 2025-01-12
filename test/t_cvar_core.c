@@ -84,14 +84,14 @@ void test_cvar_string(void) {
 
     // test setting variables without registering them
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND,
-                      ap_cvar_setString("test_string", s));
+                      sn_cvar_setString("test_string", s));
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK, SN_CVAR_REG_STR("test_string", "test_string",
                                              "sn_cvar_register", SN_CVAR_NONE));
 
     // test setting variables after registering them
-    TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setString("test_string", s));
+    TEST_ASSERT_EQUAL(SN_OK, sn_cvar_setString("test_string", s));
 
     // test getting variables after setting them
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_getString("test_string", s2));
@@ -103,7 +103,7 @@ void test_cvar_string(void) {
     memset(s3, 'a', SN_CVAR_MAX_STR_SIZE);
     s3[SN_CVAR_MAX_STR_SIZE] = '\0';
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,
-                      ap_cvar_setString("test_string", s3));
+                      sn_cvar_setString("test_string", s3));
 
     // NOLINTEND(readability-identifier-length)
 }
