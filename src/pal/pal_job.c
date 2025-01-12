@@ -43,7 +43,7 @@ static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
 static apMutex *g_jobqueue_mutex = NULL;        // job mutex
 
 // ---------------------------------------------------------
-snError ap_job_init(apJobInitParams *params) {
+snError ap_job_init(snJobInitParams *params) {
     snError err;
 
     // sanity checks

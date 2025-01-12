@@ -91,36 +91,28 @@ typedef struct snJobScheduleParams {
 } snJobScheduleParams;
 
 /**
- * @struct apJobInitParams
+ * @struct snJobInitParams
  * @brief Structure to hold initialization parameters for job system.
  *
  * This structure contains the necessary parameters to initialize the job
  * system, including the number of worker threads and memory allocators for jobs
  * and thread pool.
  *
- * @var apJobInitParams::num_workers
- * Number of worker threads to be created.
- *
- * @var apJobInitParams::job_malloc
- * Pointer to the memory allocator for job allocations.
- *
- * @var apJobInitParams::threadpool_malloc
- * Pointer to the memory allocator for thread pool allocations.
  */
-typedef struct apJobInitParams {
+typedef struct snJobInitParams {
     snUInt8 num_workers;                   // number of worker threads
     apMemoryAllocator *job_malloc;         // job memory allocator
     apMemoryAllocator *threadpool_malloc;  // thread pool memory allocator
-} apJobInitParams;
+} snJobInitParams;
 
 /**
  * @brief Initializes the job subsystem with the given parameters.
  *
- * @param params A pointer to an apJobInitParams structure containing the
+ * @param params A pointer to an snJobInitParams structure containing the
  * initialization parameters.
  * @return An snError indicating the success or failure of the initialization.
  */
-snError ap_job_init(apJobInitParams *params);
+snError ap_job_init(snJobInitParams *params);
 
 /**
  * @brief Checks if the job system was initialized.

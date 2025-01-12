@@ -94,7 +94,7 @@ int main(void) {
 
     // initialize the job system
     err = ap_job_init(
-        &(apJobInitParams){.num_workers = NUM_WORKER_THREADS,
+        &(snJobInitParams){.num_workers = NUM_WORKER_THREADS,
                            .job_malloc = job_allocator,
                            .threadpool_malloc = threadpool_allocator});
     if (err != SN_OK) {

@@ -195,7 +195,7 @@ static snError ap_fe_init(int argc, char *argv[]) {
 
     // Initialize job system
     SN_LOG_INFO("Initializing job system...");
-    err = ap_job_init(&(apJobInitParams){
+    err = ap_job_init(&(snJobInitParams){
         .job_malloc = g_malloc_job,
         .threadpool_malloc = g_malloc_threadpool,
         .num_workers = sn_cpu_getNumCores(),
