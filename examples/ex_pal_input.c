@@ -27,7 +27,7 @@ static void shutDown(void) {
     printf("err: %s\n", sn_err_getLastError());
 
     // Shutdown the input system.
-    ap_input_shutDown();
+    sn_input_shutDown();
 
     // Destroy the graphics context.
     sn_gfx_contextDestroy(ctx);

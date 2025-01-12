@@ -205,10 +205,10 @@ snError sn_input_init(apMemoryAllocator *allocator) {
 }
 
 // ---------------------------------------------------------
-snBool ap_input_wasInit(void) { return g_input_init; }
+snBool sn_input_wasInit(void) { return g_input_init; }
 
 // ---------------------------------------------------------
-void ap_input_shutDown(void) {
+void sn_input_shutDown(void) {
     SN_LOG_DEBUG("PAL: input: shutting down");
     // Reset the global variables.
     g_input_allocator = NULL;

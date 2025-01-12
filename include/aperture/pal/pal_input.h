@@ -284,7 +284,7 @@ snError sn_input_init(apMemoryAllocator* allocator);
  *
  * @return snBool True if the input system was initialized, false otherwise.
  */
-snBool ap_input_wasInit(void);
+snBool sn_input_wasInit(void);
 
 /**
  * @brief Shuts down the input system.
@@ -294,7 +294,7 @@ snBool ap_input_wasInit(void);
  * when the input system is no longer needed, typically during the
  * application's shutdown process.
  */
-void ap_input_shutDown(void);
+void sn_input_shutDown(void);
 
 /**
  * @brief Binds an action to an input.
