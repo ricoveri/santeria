@@ -322,7 +322,7 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
  *         the trigger is not supported or invalid.
  */
 static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
-    snInputActionType type, apInputActionTrigger *trigger) {
+    snInputActionType type, snInputActionTrigger *trigger) {
     SN_ASSERT(trigger != NULL);
 
     if (type == SN_IN_ACTION_TYPE_BUTTON) {
@@ -465,7 +465,7 @@ typedef struct {
     apInputContext *context;
     snInputActionId action_id;
     snInputActionType action_type;
-    apInputActionTrigger *action_trigger;
+    snInputActionTrigger *action_trigger;
 } apInputContextBindInsertParams;
 
 /**
@@ -550,7 +550,7 @@ snError ap_input_bindAction(apInputBindActionParams *params) {
 
     // insert binding(s) into the context for the action
     for (snUInt32 i = 0; i < params->num_action_triggers; i++) {
-        apInputActionTrigger *action_trigger = &params->action_triggers[i];
+        snInputActionTrigger *action_trigger = &params->action_triggers[i];
         err = ap_input_contextBindingInsert(&(apInputContextBindInsertParams){
             .context = context,
             .action_id = params->action_id,

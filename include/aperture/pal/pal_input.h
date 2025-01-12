@@ -198,7 +198,7 @@ typedef enum {
 } snInputSourceAxis;
 
 /**
- * @union apInputActionTrigger
+ * @union snInputActionTrigger
  * @brief Represents an input action trigger, an abstraction which can be either
  * a button or an axis.
  *
@@ -208,7 +208,7 @@ typedef enum {
 typedef union {
     snInputSourceButton button;
     snInputSourceAxis axis;
-} apInputActionTrigger;
+} snInputActionTrigger;
 
 /**
  * @brief an input context represents a set of input bindings and actions
@@ -232,7 +232,7 @@ typedef struct apInputContext apInputContext;
 typedef struct {
     snInputActionId action_id;              // action ID
     snInputActionType action_type;          // action type
-    apInputActionTrigger* action_triggers;  // action triggers
+    snInputActionTrigger* action_triggers;  // action triggers
     snUInt32 num_action_triggers;           // number of action triggers
     apInputContext* context;  // input context to bind the action to
 } apInputBindActionParams;

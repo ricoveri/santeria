@@ -98,7 +98,7 @@ int main(void) {
         .action_id = EX_IN_ACTION_QUIT,
         .action_type = SN_IN_ACTION_TYPE_BUTTON,
         .action_triggers =
-            (apInputActionTrigger[]){
+            (snInputActionTrigger[]){
                 {.button = SN_IN_KEY_ESCAPE},
                 {.button = SN_IN_KEY_X},
             },
@@ -115,7 +115,7 @@ int main(void) {
         .action_id = EX_IN_ACTION_LOG,
         .action_type = SN_IN_ACTION_TYPE_BUTTON,
         .action_triggers =
-            (apInputActionTrigger[]){
+            (snInputActionTrigger[]){
                 {.button = SN_IN_KEY_F},
             },
         .num_action_triggers = 1,
