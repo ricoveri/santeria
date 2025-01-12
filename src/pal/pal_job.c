@@ -88,7 +88,7 @@ snError sn_job_init(snJobInitParams *params) {
 }
 
 // ---------------------------------------------------------
-snJob *ap_job_dequeue(void) {
+snJob *sn_job_dequeue(void) {
     snJob *job = NULL;
 
     // sanity checks
@@ -114,7 +114,7 @@ snJob *ap_job_dequeue(void) {
 }
 
 // ---------------------------------------------------------
-void ap_job_destroy(snJob *job) {
+void sn_job_destroy(snJob *job) {
     // sanity checks
     SN_ASSERT(g_job_init == true);
     SN_ASSERT(g_job_queue != NULL);

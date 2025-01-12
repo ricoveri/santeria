@@ -141,7 +141,7 @@ snError sn_job_schedule(snJobScheduleParams *params);
  *
  * @param job A pointer to the job to be destroyed.
  */
-void ap_job_destroy(snJob *job);
+void sn_job_destroy(snJob *job);
 
 /**
  * @brief Dequeues a job from the job queue.
@@ -150,7 +150,7 @@ void ap_job_destroy(snJob *job);
  *
  * @return A pointer to the dequeued job, or NULL if the queue is empty.
  */
-snJob *ap_job_dequeue(void);
+snJob *sn_job_dequeue(void);
 
 /**
  * @brief Waits for all jobs to complete.

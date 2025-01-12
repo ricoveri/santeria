@@ -158,7 +158,7 @@ static int ap_threadpool_worker_fn(void *data) {
     // worker loop
     while (g_threadpool_isActive) {
         // get a job from the queue
-        new_job = ap_job_dequeue();
+        new_job = sn_job_dequeue();
 
         if (new_job) {
             SN_LOG_DEBUG(
@@ -174,7 +174,7 @@ static int ap_threadpool_worker_fn(void *data) {
             new_job->func(&job_ctx);
 
             // free the job
-            ap_job_destroy(new_job);
+            sn_job_destroy(new_job);
         }
     }
 
