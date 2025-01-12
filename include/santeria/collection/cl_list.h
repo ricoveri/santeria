@@ -58,7 +58,7 @@ typedef struct snListIterator snListIterator;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator);
+snError sn_cl_listNew(snList** list, snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given list and frees associated memory.
@@ -68,7 +68,7 @@ snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator);
  *
  * @param list A pointer to the list to be destroyed.
  */
-void ap_cl_listDestroy(snList* list);
+void sn_cl_listDestroy(snList* list);
 
 /**
  * @brief Inserts an item into the specified list.

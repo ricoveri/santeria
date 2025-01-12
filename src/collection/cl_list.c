@@ -98,7 +98,7 @@ typedef struct snListIterator {
 } snListIterator;
 
 // ---------------------------------------------------------
-snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator) {
+snError sn_cl_listNew(snList** list, snMemoryAllocator* allocator) {
     snList* new_list;
 
     // check for NULL pointers
@@ -131,7 +131,7 @@ snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_cl_listDestroy(snList* list) {
+void sn_cl_listDestroy(snList* list) {
     apListNode* current = list->head;
     apListNode* next;
 
