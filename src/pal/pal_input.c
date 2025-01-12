@@ -91,15 +91,15 @@ typedef struct {
  *
  * @var apInputContext::bindings
  * Array of input bindings. The size of the array is defined by
- * AP_ACTION_INPUT_BINDING_MAX.
+ * SN_ACTION_INPUT_BINDING_MAX.
  *
  * @var apInputContext::action_map
  * Array of pointers to action map records. The size of the array is defined by
- * AP_IN_ACTION_ID_MAX + 1.
+ * SN_IN_ACTION_ID_MAX + 1.
  */
 typedef struct apInputContext {
-    apInputBinding bindings[AP_ACTION_INPUT_BINDING_MAX];
-    apInputActionMapRecord *action_map[AP_IN_ACTION_ID_MAX + 1];
+    apInputBinding bindings[SN_ACTION_INPUT_BINDING_MAX];
+    apInputActionMapRecord *action_map[SN_IN_ACTION_ID_MAX + 1];
 } apInputContext;
 
 // Currently active input context.
@@ -156,7 +156,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
             // check if the input event is bound to an action
             apInputActionId action_id =
                 context->bindings[binding_index].action_id;
-            if (action_id == AP_IN_ACTION_ID_NOOP) {
+            if (action_id == SN_IN_ACTION_ID_NOOP) {
                 break;
             }
 
@@ -263,7 +263,7 @@ apError ap_input_contextNew(apInputContext **context) {
 // ---------------------------------------------------------
 void ap_input_contextDestroy(apInputContext *context) {
     // Clear the action map.
-    for (apInputActionId i = 0; i != AP_IN_ACTION_ID_MAX; i++) {
+    for (apInputActionId i = 0; i != SN_IN_ACTION_ID_MAX; i++) {
         AP_MEM_FREE(g_input_allocator, context->action_map[i]);
     }
 
@@ -503,7 +503,7 @@ static apError ap_input_contextBindingInsert(
 
     // check if an action is already bound to this input event
     if (params->context->bindings[binding_index].action_id !=
-        AP_IN_ACTION_ID_NOOP) {
+        SN_IN_ACTION_ID_NOOP) {
         SN_RETURN_ERR(SN_ERR_IN_BIND_ACTION,
                       "PAL: input: failed to bind action ID %d: input event "
                       "already bound",
@@ -527,14 +527,14 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
     SN_ASSERT(params != NULL);
 
     // Check if the action ID is within the valid range.
-    if (params->action_id <= AP_IN_ACTION_ID_MIN ||
-        params->action_id == AP_IN_ACTION_ID_MAX) {
+    if (params->action_id <= SN_IN_ACTION_ID_MIN ||
+        params->action_id == SN_IN_ACTION_ID_MAX) {
         SN_RETURN_ERR(
             SN_ERR_IN_BIND_ACTION,
             "PAL: input: invalid action ID: %d: action IDs must be specified "
             "between %d and %d",
-            params->action_id, AP_IN_ACTION_ID_MIN + 1,
-            AP_IN_ACTION_ID_MAX - 1);
+            params->action_id, SN_IN_ACTION_ID_MIN + 1,
+            SN_IN_ACTION_ID_MAX - 1);
     }
 
     apInputContext *context = params->context;

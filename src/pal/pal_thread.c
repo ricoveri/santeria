@@ -60,11 +60,11 @@ typedef struct apWorkerThread {
     SDL_Thread *thread;                        // thread implementation
     SDL_ThreadID thread_id;                    // thread id
     snUInt64 id;                               // worker id
-    char name[AP_THREAD_WORKER_NAME_MAX_LEN];  // thread name
+    char name[SN_THREAD_WORKER_NAME_MAX_LEN];  // thread name
 } apWorkerThread;
 
 // worker pool
-static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
+static apWorkerThread *g_worker_pool[SN_THREAD_MAX_WORKERS] = {0};
 
 static snUInt8 g_threadpool_num_workers = 0;           // number of workers
 static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
@@ -230,10 +230,10 @@ apError ap_threadpool_init(apThreadInitParams *params) {
     SN_ASSERT(ap_pal_wasInit());
 
     // check if the number of workers exceeds the maximum allowed
-    if (params->num_workers > AP_THREAD_MAX_WORKERS) {
+    if (params->num_workers > SN_THREAD_MAX_WORKERS) {
         SN_RETURN_ERR(SN_ERR_PAL_THREAD_INIT,
                       "number of workers exceeds maximum allowed: max is %d",
-                      AP_THREAD_MAX_WORKERS);
+                      SN_THREAD_MAX_WORKERS);
     }
 
     // set the memory allocator

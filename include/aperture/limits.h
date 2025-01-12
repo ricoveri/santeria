@@ -44,17 +44,17 @@
 #define SN_ERR_MAX_LEN 512
 
 // thread pool limits
-#define AP_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
-#define AP_THREAD_MAX_WORKERS 32          // maximum number of worker threads
+#define SN_THREAD_WORKER_NAME_MAX_LEN 32  // max length of a worker thread name
+#define SN_THREAD_MAX_WORKERS 32          // maximum number of worker threads
 
 // input system limits
-#define AP_ACTION_INPUT_BINDING_MAX \
+#define SN_ACTION_INPUT_BINDING_MAX \
     512U                         // maximum number of input bindings per context
-#define AP_IN_ACTION_ID_NOOP 0U  // no-op action ID
-#define AP_IN_ACTION_ID_MIN 15U  // minimum action ID
-#define AP_IN_ACTION_ID_MAX 255U  // maximum action ID
+#define SN_IN_ACTION_ID_NOOP 0U  // no-op action ID
+#define SN_IN_ACTION_ID_MIN 15U  // minimum action ID
+#define SN_IN_ACTION_ID_MAX 255U  // maximum action ID
 
 // renderer limits
-#define AP_GL_MAX_FRAMES_IN_FLIGHT 2  // maximum number of frames in flight
+#define SN_GL_MAX_FRAMES_IN_FLIGHT 2  // maximum number of frames in flight
 
 #endif  // SN_LIMITS_H

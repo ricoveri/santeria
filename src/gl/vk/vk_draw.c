@@ -66,23 +66,23 @@ static snBool g_vk_draw_windowMinimized = false;
 // these semaphores is signaled when an image has been acquired from the
 // swapchain
 static VkSemaphore
-    g_vk_draw_imageAvailableSemaphores[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+    g_vk_draw_imageAvailableSemaphores[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
         VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // these semaphores is signaled when rendering has finished and presentation can
 // happen
 static VkSemaphore
-    g_vk_draw_renderFinishedSemaphores[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+    g_vk_draw_renderFinishedSemaphores[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
         VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // these fences is used to make sure only one frame is rendering at a time
-static VkFence g_vk_draw_inFlightFences[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+static VkFence g_vk_draw_inFlightFences[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
     VK_NULL_HANDLE, VK_NULL_HANDLE};
 
 // Command buffer used for drawing
 // NOTE: I'm not entirely sure if this is going to be the
 // way rendering is going to be in this engine, we'll see about it
-static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
+static VkCommandBuffer g_vk_draw_commandBuffers[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
     VK_NULL_HANDLE, VK_NULL_HANDLE};
 /**
  * @brief Creates synchronization primitives for Vulkan drawing operations.
@@ -117,7 +117,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     VkSemaphoreCreateInfo semaphoreInfo = {0};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-    for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
+    for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
         if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_imageAvailableSemaphores[i]) !=
                 VK_SUCCESS ||
@@ -138,7 +138,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     // see: ap_vk_drawOneFrame
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-    for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+    for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; i++) {
         if (vkCreateFence(device, &fenceInfo, NULL,
                           &g_vk_draw_inFlightFences[i]) != VK_SUCCESS) {
             SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
@@ -160,7 +160,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
  */
 static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
     if (device) {
-        for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+        for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; i++) {
             // Destroy semaphores
             if (g_vk_draw_imageAvailableSemaphores[i] != VK_NULL_HANDLE) {
                 vkDestroySemaphore(device,
@@ -520,7 +520,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     }
 
     // Move to the next frame
-    currentFrame = (currentFrame + 1) % AP_GL_MAX_FRAMES_IN_FLIGHT;
+    currentFrame = (currentFrame + 1) % SN_GL_MAX_FRAMES_IN_FLIGHT;
 }
 
 // ---------------------------------------------------------
@@ -536,7 +536,7 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     allocInfo.commandPool = commandPool;
     allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocInfo.commandBufferCount = AP_GL_MAX_FRAMES_IN_FLIGHT;
+    allocInfo.commandBufferCount = SN_GL_MAX_FRAMES_IN_FLIGHT;
 
     // The command buffers is allocated from the command pool
     if (vkAllocateCommandBuffers(device, &allocInfo,
