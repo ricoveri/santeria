@@ -70,7 +70,7 @@
  */
 #define SN_MEM_FREE(alloc, ptr)  \
     if (ptr) {                   \
-        ap_mem_free(alloc, ptr); \
+        sn_mem_free(alloc, ptr); \
         ptr = NULL;              \
     }
 
@@ -171,6 +171,6 @@ snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
  * memory.
  * @param ptr A pointer to the memory block to be freed.
  */
-void ap_mem_free(snMemoryAllocator *mem_allocator, void *ptr);
+void sn_mem_free(snMemoryAllocator *mem_allocator, void *ptr);
 
 #endif  // AP_MEMORY_H

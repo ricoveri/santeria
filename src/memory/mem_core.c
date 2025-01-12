@@ -144,7 +144,7 @@ snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
 }
 
 // ---------------------------------------------------------
-void ap_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
+void sn_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
     // sanity checks
     SN_ASSERT(mem_allocator != NULL);
     SN_ASSERT(mem_allocator->free != NULL);

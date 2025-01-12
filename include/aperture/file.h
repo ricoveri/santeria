@@ -59,7 +59,7 @@ typedef struct snFileBuffer {
  * using the specified memory allocator.
  *
  * @note: The buffer must be freed by the caller using the memory allocator.
- * @see: ap_mem_free
+ * @see: sn_mem_free
  *
  * @param path The path to the file to be read.
  * @param buffer A pointer to an snFileBuffer structure where the file contents
