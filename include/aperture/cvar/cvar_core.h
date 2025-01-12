@@ -165,7 +165,7 @@ snError sn_cvar_init(snConfigInitParams *params);
  * associated with the cvar system. It should be called during the shutdown
  * process of the application to ensure proper cleanup.
  */
-void ap_cvar_shutDown(void);
+void sn_cvar_shutDown(void);
 
 /**
  * @brief Registers a configuration variable with the given parameters.

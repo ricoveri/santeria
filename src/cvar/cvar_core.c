@@ -152,7 +152,7 @@ static inline void ap_cvar_purge(void) {
 }
 
 // ---------------------------------------------------------
-void ap_cvar_shutDown(void) {
+void sn_cvar_shutDown(void) {
     if (g_cvar_map) {
         ap_cvar_purge();                // purge all cvars
         ap_cl_hmapDestroy(g_cvar_map);  // destroy the hashmap

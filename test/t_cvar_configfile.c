@@ -43,7 +43,7 @@ void setUp(void) {
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_cvar_shutDown();                 // shut down cvar system
+    sn_cvar_shutDown();                 // shut down cvar system
     sn_mem_allocatorDestroy(g_malloc);  // delete memory allocator
 }
 

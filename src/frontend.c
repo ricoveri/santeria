@@ -283,7 +283,7 @@ static void ap_fe_shutDown() {
 
     // shutdown configuration
     SN_LOG_INFO("Shutting down configuration...");
-    ap_cvar_shutDown();
+    sn_cvar_shutDown();
 
     // shutdown memory allocators
     SN_LOG_INFO("Shutting down memory allocators...");
