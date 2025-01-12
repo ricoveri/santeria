@@ -14,13 +14,13 @@
 
 #define NUM_WORKER_THREADS 16  // number of worker threads
 
-void f_job1(apJobContext *ctx) {
+void f_job1(snJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     SN_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
                 ctx->job_name, ctx->job_id, msg);
 }
 
-void f_job2(apJobContext *ctx) {
+void f_job2(snJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     SN_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
                 ctx->job_name, ctx->job_id, msg);

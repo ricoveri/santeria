@@ -144,7 +144,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
  */
 static int ap_threadpool_worker_fn(void *data) {
     apJob *new_job = NULL;  // new job to be executed
-    apJobContext job_ctx;   // context to be passed to the job function
+    snJobContext job_ctx;   // context to be passed to the job function
 
     // sanity checks
     SN_ASSERT(data != NULL);

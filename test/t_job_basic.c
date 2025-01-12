@@ -33,13 +33,13 @@ void tearDown(void) {
     sn_pal_shutDown();
 }
 
-void f_job1(apJobContext *ctx) {
+void f_job1(snJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     printf("hello world from job1: job id is %d: data contains message: %s\n",
            ctx->job_id, msg);
 }
 
-void f_job2(apJobContext *ctx) {
+void f_job2(snJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
     printf("hello world from job2: job id is %d: data contains message: %s\n",
            ctx->job_id, msg);

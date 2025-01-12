@@ -25,8 +25,8 @@
  * PAL: Job subsystem
  */
 
-#ifndef AP_PAL_JOB_H
-#define AP_PAL_JOB_H
+#ifndef SN_PAL_JOB_H
+#define SN_PAL_JOB_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -35,7 +35,7 @@
 // clang-format on
 
 // Forward declarations
-struct apJobContext;
+struct snJobContext;
 struct apJob;
 
 /**
@@ -43,11 +43,11 @@ struct apJob;
  * @brief A function pointer type for job functions.
  *
  * This type defines a function pointer for job functions that take a pointer
- * to an apJobContext structure as an argument.
+ * to an snJobContext structure as an argument.
  *
- * @param apJobContext* A pointer to the job context structure.
+ * @param snJobContext* A pointer to the job context structure.
  */
-typedef void (*apJobFunc)(struct apJobContext *);
+typedef void (*apJobFunc)(struct snJobContext *);
 
 /**
  * @typedef apJobID
@@ -73,11 +73,11 @@ typedef struct apJob {
  * It includes the job id associated with it and a pointer to the data
  * that the job function will use.
  */
-typedef struct apJobContext {
+typedef struct snJobContext {
     apJobID job_id;  // job id
     char *job_name;  // job name
     void *data;      // data to be passed to the job function (see: apJobFunc)
-} apJobContext;
+} snJobContext;
 
 /**
  * @struct apJobScheduleParams
@@ -195,4 +195,4 @@ void ap_job_shutDown(void);
  */
 snError ap_job_start(void);
 
-#endif  // AP_PAL_JOB_H
+#endif  // SN_PAL_JOB_H
