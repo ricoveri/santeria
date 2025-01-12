@@ -96,7 +96,7 @@ typedef snInt64 apConfigVariableInt;
  * @typedef apConfigVariableFloat
  * @brief A type definition for a 64-bit floating-point configuration variable.
  */
-typedef apFloat64 apConfigVariableFloat;
+typedef snFloat64 apConfigVariableFloat;
 
 /**
  * @typedef apConfigVariableString

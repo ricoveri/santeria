@@ -43,8 +43,8 @@ typedef uint64_t snUInt64;
 
 // Floating point types
 typedef float snFloat32;
-typedef double apFloat64;
-typedef long double apFloat128;
+typedef double snFloat64;
+typedef long double snFloat128;
 
 // Boolean type
 typedef bool apBool;
