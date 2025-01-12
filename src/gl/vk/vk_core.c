@@ -254,7 +254,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     ap_vk_draw_shutDown(device);
 
     // Shutdown Vulkan command
-    ap_vk_command_shutDown(device);
+    sn_vk_command_shutDown(device);
 
     // Shutdown Vulkan shader submodule
     ap_vk_shader_shutDown();
@@ -493,7 +493,7 @@ snError ap_vk_init(apVkInitParams* params) {
 
     // Step #10: Create a command pool for the graphics queue family
     // --------------------------
-    err = ap_vk_command_createCommandPool(device, graphicsQueueFamilyIndex);
+    err = sn_vk_command_createCommandPool(device, graphicsQueueFamilyIndex);
     if (err != SN_OK) {
         return err;
     }
@@ -501,7 +501,7 @@ snError ap_vk_init(apVkInitParams* params) {
     // Step 11: Create the command buffers
     // --------------------------
     err =
-        ap_vk_draw_createCommandBuffers(device, ap_vk_command_getCommandPool());
+        ap_vk_draw_createCommandBuffers(device, sn_vk_command_getCommandPool());
     if (err != SN_OK) {
         return err;
     }

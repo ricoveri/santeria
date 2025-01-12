@@ -51,7 +51,7 @@ snError sn_vk_command_init(snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_command_createCommandPool(VkDevice device,
+snError sn_vk_command_createCommandPool(VkDevice device,
                                         snUInt32 queueFamilyIndex) {
     SN_ASSERT(g_vk_command_init);
     SN_ASSERT(g_vk_command_allocator);
@@ -82,7 +82,7 @@ snError ap_vk_command_createCommandPool(VkDevice device,
 }
 
 // ---------------------------------------------------------
-void ap_vk_command_shutDown(VkDevice device) {
+void sn_vk_command_shutDown(VkDevice device) {
     // Shutdown Vulkan command buffer submodule
     SN_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
 
@@ -100,7 +100,7 @@ void ap_vk_command_shutDown(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-VkCommandPool ap_vk_command_getCommandPool() {
+VkCommandPool sn_vk_command_getCommandPool() {
     SN_ASSERT(g_vk_command_init);
     SN_ASSERT(g_vk_command_allocator);
     SN_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
