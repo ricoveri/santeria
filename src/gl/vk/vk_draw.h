@@ -29,8 +29,8 @@
  * - Draw command buffer (FIXME: subject to change)
  */
 
-#ifndef AP_VK_DRAW_H
-#define AP_VK_DRAW_H
+#ifndef SN_VK_DRAW_H
+#define SN_VK_DRAW_H
 
 #include <vulkan/vulkan.h>
 
@@ -40,14 +40,14 @@
 // clang-format on
 
 /**
- * @struct apVkDrawFrameParams
+ * @struct snVkDrawFrameParams
  * @brief Parameters for rendering a frame using Vulkan.
  *
  * This structure holds various parameters required for rendering a frame using
  * Vulkan. It includes the swapchain, the command buffer, and the
  * synchronization primitives.
  */
-typedef struct apVkDrawFrameParams {
+typedef struct snVkDrawFrameParams {
     VkDevice device;                       // Vulkan logical device
     VkPhysicalDevice physicalDevice;       // Vulkan physical device
     VkQueue graphicsQueue;                 // Vulkan graphics queue
@@ -61,10 +61,10 @@ typedef struct apVkDrawFrameParams {
     VkSwapchainKHR swapchain;              // Vulkan swapchain
     VkSurfaceKHR surface;                  // Vulkan surface
     snPALGraphicsContext* ctx;             // Graphics context
-} apVkDrawFrameParams;
+} snVkDrawFrameParams;
 
 /**
- * @struct apVkRecordCommandBufferParams
+ * @struct snVkRecordCommandBufferParams
  * @brief Parameters for recording a Vulkan command buffer.
  *
  * This structure holds the necessary parameters for recording commands
@@ -78,7 +78,7 @@ typedef struct {
     VkFramebuffer* swapChainFramebuffers;  // The swap chain framebuffers
     VkPipeline graphicsPipeline;           // The graphics pipeline to use
     VkCommandBuffer commandBuffer;         // The command buffer to record into
-} apVkRecordCommandBufferParams;
+} snVkRecordCommandBufferParams;
 
 /**
  * @brief Initializes the Vulkan drawing context.
@@ -122,7 +122,7 @@ snError ap_vk_draw_createSyncPrimitives(VkDevice device);
  * @param params A pointer to a structure containing the parameters required for
  * rendering the frame.
  */
-void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params);
+void ap_vk_draw_renderOneFrame(snVkDrawFrameParams* params);
 
 /**
  * @brief Creates command buffers for Vulkan drawing operations.
@@ -148,13 +148,13 @@ snError ap_vk_draw_createCommandBuffers(VkDevice device,
  * @brief Records a command buffer with the specified parameters.
  *
  * This function records a Vulkan command buffer using the parameters provided
- * in the `apVkRecordCommandBufferParams` structure.
+ * in the `snVkRecordCommandBufferParams` structure.
  *
- * @param params A pointer to an `apVkRecordCommandBufferParams` structure that
+ * @param params A pointer to an `snVkRecordCommandBufferParams` structure that
  *               contains the parameters for recording the command buffer.
  *
  * @return An `snError` code indicating the success or failure of the operation.
  */
-snError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params);
+snError ap_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params);
 
-#endif  // !AP_VK_DRAW_H
+#endif  // !SN_VK_DRAW_H

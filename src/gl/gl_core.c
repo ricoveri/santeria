@@ -156,7 +156,7 @@ void sn_gl_shutDown(void) {
 // ---------------------------------------------------------
 void sn_gl_renderOneFrame(void) {
     // Compile all parameters for drawing a frame
-    apVkDrawFrameParams drawParams = {0};
+    snVkDrawFrameParams drawParams = {0};
     drawParams.device = sn_vk_dev_getLogicalDevice();
     drawParams.physicalDevice = sn_vk_dev_getPhysicalDevice();
     drawParams.graphicsQueue = sn_vk_dev_getGraphicsQueue();

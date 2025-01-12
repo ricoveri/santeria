@@ -399,7 +399,7 @@ static snError ap_vk_draw_acquireNextImageFromSwapChain(
 }
 
 // ---------------------------------------------------------
-void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
+void ap_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
@@ -481,7 +481,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
 
     // Record the command buffer
-    err = ap_vk_draw_recordCommandBuffer(&(apVkRecordCommandBufferParams){
+    err = ap_vk_draw_recordCommandBuffer(&(snVkRecordCommandBufferParams){
         .imageIndex = imageIndex,
         .renderPass = params->renderPass,
         .swapChainExtent = params->swapchainExtent,
@@ -606,7 +606,7 @@ void ap_vk_draw_shutDown(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
+snError ap_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(params);
