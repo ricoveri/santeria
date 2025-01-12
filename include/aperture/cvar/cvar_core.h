@@ -156,7 +156,7 @@ typedef struct snConfigVariableRegisterParams {
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_cvar_init(snConfigInitParams *params);
+snError sn_cvar_init(snConfigInitParams *params);
 
 /**
  * @brief Shuts down the cvar (configuration variable) system.

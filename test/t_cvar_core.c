@@ -26,7 +26,7 @@ void setUp(void) {
         .argv = NULL,
         .argc = 0,
     };
-    ap_cvar_init(&params);
+    sn_cvar_init(&params);
 }
 
 // ---------------------------------------------------------

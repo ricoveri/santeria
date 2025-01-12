@@ -68,7 +68,7 @@ static apHashMap *g_cvar_map = NULL;  // hashmap for configuration variables
 static snBool g_cvar_init = false;    // initialization flag
 
 // ---------------------------------------------------------
-snError ap_cvar_init(snConfigInitParams *params) {
+snError sn_cvar_init(snConfigInitParams *params) {
     // sanity checks
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->mem_allocator != NULL);
