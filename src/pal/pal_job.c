@@ -60,7 +60,7 @@ snError sn_job_init(snJobInitParams *params) {
                  params->num_workers);
 
     // initialize the worker thread pool
-    err = ap_threadpool_init(
+    err = sn_threadpool_init(
         &(snThreadInitParams){.num_workers = params->num_workers,
                               .malloc = params->threadpool_malloc});
     if (err != SN_OK) {
@@ -247,7 +247,7 @@ void sn_job_halt(void) {
     SN_ASSERT(g_jobqueue_mutex != NULL);
     SN_ASSERT(sn_pal_wasInit());
 
-    ap_threadpool_halt();
+    sn_threadpool_halt();
 }
 
 // ---------------------------------------------------------
@@ -268,7 +268,7 @@ snError sn_job_start() {
                  ap_cl_queueSize(g_job_queue));
 
     // verify the worker thread subsystem is pumping jobs from the job queue
-    if (ap_threadpool_hasHalted()) {
+    if (sn_threadpool_hasHalted()) {
         err = ap_threadpool_start();
         if (err != SN_OK) {
             return err;

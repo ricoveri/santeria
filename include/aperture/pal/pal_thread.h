@@ -119,7 +119,7 @@ void sn_thread_mutexUnlock(snMutex *mutex);
  * @return Returns an `snError` code indicating the success or failure of the
  *         initialization process.
  */
-snError ap_threadpool_init(snThreadInitParams *params);
+snError sn_threadpool_init(snThreadInitParams *params);
 
 /**
  * @brief Checks if the worker thread pool has halted.
@@ -130,7 +130,7 @@ snError ap_threadpool_init(snThreadInitParams *params);
  *
  * @return snBool True if the worker thread pool has halted, false otherwise.
  */
-snBool ap_threadpool_hasHalted(void);
+snBool sn_threadpool_hasHalted(void);
 
 /**
  * @brief Halts the entire worker thread pool.
@@ -139,7 +139,7 @@ snBool ap_threadpool_hasHalted(void);
  * It is typically used to pause or terminate the operation of the entire pool.
  * The exact behavior may depend on the underlying platform and implementation.
  */
-void ap_threadpool_halt();
+void sn_threadpool_halt(void);
 
 /**
  * @brief Starts all worker threads.
@@ -157,7 +157,7 @@ snError ap_threadpool_start(void);
  * @brief Waits for all worker threads to complete their tasks.
  *
  * This function blocks the calling thread until all worker threads have
- * been halted (see: ap_threadpool_halt). It ensures that all parallel
+ * been halted (see: sn_threadpool_halt). It ensures that all parallel
  * operations are completed before proceeding. This function will get rid
  * of the worker threads but it will not free the worker pool, as it is done by
  * ap_threadpool_shutDown.

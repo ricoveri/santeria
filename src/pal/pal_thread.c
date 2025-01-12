@@ -220,7 +220,7 @@ static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-snError ap_threadpool_init(snThreadInitParams *params) {
+snError sn_threadpool_init(snThreadInitParams *params) {
     snError err;
 
     // sanity checks
@@ -293,10 +293,10 @@ snError ap_threadpool_start(void) {
 }
 
 // ---------------------------------------------------------
-snBool ap_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
+snBool sn_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
 
 // ---------------------------------------------------------
-void ap_threadpool_halt(void) {
+void sn_threadpool_halt(void) {
     SN_LOG_WARN("worker thread pool has been halted!");
     g_threadpool_isActive = false;
 }
