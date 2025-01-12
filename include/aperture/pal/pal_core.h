@@ -116,6 +116,6 @@ typedef enum {
  * @param event A pointer to an `snPALEvent` structure that will be filled with
  *              the details of the event if one is found.
  */
-void ap_pal_pollEvents(snPALEvent *event);
+void sn_pal_pollEvents(snPALEvent *event);
 
 #endif  // SN_PAL_CORE_H

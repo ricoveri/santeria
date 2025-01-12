@@ -86,7 +86,7 @@ typedef struct {
  * This is meant to be contantly updated by the input events callback function
  * set on PAL_core by calling ap_pal_setInputEventsCallback.
  * see: ap_pal_setInputEventsCallback
- * see: ap_pal_pollEvents see:
+ * see: sn_pal_pollEvents see:
  * see: ap_input_SDLInputEventsCallback
  *
  * @var apInputContext::bindings
