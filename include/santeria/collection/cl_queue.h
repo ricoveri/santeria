@@ -50,7 +50,7 @@ typedef struct snQueue snQueue;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator);
+snError sn_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given queue and frees associated resources.
@@ -61,7 +61,7 @@ snError ap_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator);
  *
  * @param queue A pointer to the queue to be destroyed.
  */
-void ap_cl_queueDestroy(snQueue* queue);
+void sn_cl_queueDestroy(snQueue* queue);
 
 /**
  * @brief Enqueues an item into the specified queue.

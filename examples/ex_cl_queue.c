@@ -16,7 +16,7 @@ static snMemoryAllocator* allocator = NULL;  // allocator
 static void shutDown(void) {
     // Destroy the queue
     if (queue != NULL) {
-        ap_cl_queueDestroy(queue);
+        sn_cl_queueDestroy(queue);
     }
 
     // Destroy the memory allocator
@@ -39,7 +39,7 @@ int main(void) {
     }
 
     // Create a new queue
-    err = ap_cl_queueNew(&queue, allocator);
+    err = sn_cl_queueNew(&queue, allocator);
     if (err != SN_OK) {
         shutDown();
         return -1;

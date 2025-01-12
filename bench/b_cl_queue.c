@@ -11,7 +11,6 @@
 #include "santeria/pal/pal_time.h"
 #include "santeria/types.h"
 
-
 static int pushitem = 0;
 static int *popitem = NULL;
 static snMemoryAllocator *queue_malloc = NULL;
@@ -29,14 +28,14 @@ static void b_cl_queue_setUp(void) {
                                    .gfx_allocator = pal_malloc});
 
     // Initialize the queue
-    ap_cl_queueNew(&queue, queue_malloc);
+    sn_cl_queueNew(&queue, queue_malloc);
 }
 
 // ---------------------------------------------------------
 static void b_cl_queue_tearDown(void) {
     // Destroy the queue
     if (queue) {
-        ap_cl_queueDestroy(queue);
+        sn_cl_queueDestroy(queue);
     }
 
     // Destroy PAL

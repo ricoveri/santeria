@@ -44,7 +44,7 @@ typedef struct snQueue {
 } snQueue;
 
 // ---------------------------------------------------------
-snError ap_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator) {
+snError sn_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator) {
     snQueue* new_queue;  // new queue
 
     // check for NULL pointers
@@ -77,7 +77,7 @@ snError ap_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_cl_queueDestroy(snQueue* queue) {
+void sn_cl_queueDestroy(snQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 

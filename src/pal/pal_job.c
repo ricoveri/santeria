@@ -74,7 +74,7 @@ snError sn_job_init(snJobInitParams *params) {
     }
 
     // create the job queue
-    err = ap_cl_queueNew(&g_job_queue, g_job_malloc);
+    err = sn_cl_queueNew(&g_job_queue, g_job_malloc);
     if (err != SN_OK) {
         return err;
     }
@@ -154,7 +154,7 @@ static void ap_job_purgeJobQueue(void) {
     }
 
     // destroy the job queue
-    ap_cl_queueDestroy(g_job_queue);
+    sn_cl_queueDestroy(g_job_queue);
     SN_LOG_DEBUG("job: job queue purged");
 }
 

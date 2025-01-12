@@ -33,7 +33,7 @@ void test_cl_queueNew(void) {
 
     // test creating a queue with a NULL allocator
     sn_mem_allocatorNew(&nullAllocator, SN_MALLOC_TYPE_NULL);
-    snError err = ap_cl_queueNew(&queue, nullAllocator);
+    snError err = sn_cl_queueNew(&queue, nullAllocator);
     TEST_ASSERT_EQUAL(SN_ERR_CL_QUEUE_NEW, err);
 }
 
@@ -44,7 +44,7 @@ void test_cl_queueConsistency(void) {
     int* i = NULL;
 
     // create a new queue
-    ap_cl_queueNew(&queue, allocator);
+    sn_cl_queueNew(&queue, allocator);
 
     // enqueue many items
     for (int j = 0; j < 100; j++) {
@@ -65,7 +65,7 @@ void test_cl_queueConsistency(void) {
     TEST_ASSERT_EQUAL(ap_cl_queueSize(queue), 0);
 
     // destroy the queue
-    ap_cl_queueDestroy(queue);
+    sn_cl_queueDestroy(queue);
 }
 
 // ---------------------------------------------------------
