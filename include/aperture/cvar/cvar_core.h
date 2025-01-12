@@ -289,7 +289,7 @@ snError sn_cvar_getString(const char *name, snConfigVariableString value);
  * @param value A pointer to an snBool where the retrieved value will be stored.
  * @return An snError indicating the success or failure of the operation.
  */
-snError ap_cvar_getBool(const char *name, snBool *value);
+snError sn_cvar_getBool(const char *name, snBool *value);
 
 /**
  * @brief Registers and sets the default values for all configuration variables.
@@ -297,7 +297,7 @@ snError ap_cvar_getBool(const char *name, snBool *value);
  * This function initializes all configuration variables to their default
  * values.
  */
-void ap_cvar_setDefaults(void);
+void sn_cvar_setDefaults(void);
 
 /**
  * @brief Retrieves the type of a configuration variable.

@@ -109,7 +109,7 @@ snError sn_cvar_init(snConfigInitParams *params) {
 
     // and now, we proceed to setup all the configuration variables
     if (params->setup_defaults) {
-        ap_cvar_setDefaults();
+        sn_cvar_setDefaults();
     }
 
     // set up cvars from config file
@@ -452,6 +452,6 @@ snError sn_cvar_getString(const char *name, snConfigVariableString value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getBool(const char *name, snBool *value) {
+snError sn_cvar_getBool(const char *name, snBool *value) {
     return ap_cvar_get(name, value, SN_CVAR_TYPE_BOOL);
 }

@@ -33,7 +33,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-void ap_cvar_setDefaults(void) {
+void sn_cvar_setDefaults(void) {
     SN_LOG_DEBUG("cvar: setting default values");
     // Basics
     // ---------------------------------------------------------

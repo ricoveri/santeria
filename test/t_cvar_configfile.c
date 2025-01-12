@@ -61,7 +61,7 @@ void test_cvar_setFromConfigFile(void) {
     TEST_ASSERT_EQUAL_INT(SN_OK,
                           sn_cvar_setFromConfigFile("files/config_ideal.toml"));
     sn_cvar_getInt("test_int", &test_int);
-    ap_cvar_getBool("test_bool", &test_bool);
+    sn_cvar_getBool("test_bool", &test_bool);
     TEST_ASSERT_EQUAL_INT(42, test_int);
     TEST_ASSERT_EQUAL_INT(true, test_bool);
 

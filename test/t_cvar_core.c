@@ -68,7 +68,7 @@ void test_cvar_core(void) {
     // test getting variables after setting them
     TEST_ASSERT_EQUAL(SN_OK, sn_cvar_getInt("test_int", &i2));
     TEST_ASSERT_EQUAL(SN_OK, sn_cvar_getFloat("test_float", &f2));
-    TEST_ASSERT_EQUAL(SN_OK, ap_cvar_getBool("test_bool", &b2));
+    TEST_ASSERT_EQUAL(SN_OK, sn_cvar_getBool("test_bool", &b2));
 
     TEST_ASSERT_EQUAL(i, i2);
     TEST_ASSERT_EQUAL_FLOAT(f, f2);
