@@ -234,7 +234,7 @@ static VkPresentModeKHR ap_vk_swap_chooseSwapPresentMode(
  * extents specified in the surface capabilities.
  */
 static snError ap_vk_swap_chooseSwapExtent(
-    apGfxCtx* ctx, const VkSurfaceCapabilitiesKHR* capabilities,
+    snPALGraphicsContext* ctx, const VkSurfaceCapabilitiesKHR* capabilities,
     VkExtent2D* extent) {
     if (capabilities->currentExtent.width !=
         UINT32_MAX) {  // if the current extent is already set

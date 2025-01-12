@@ -76,7 +76,7 @@ typedef struct apVkSwapChainSupportDetails {
  * @brief Parameters for creating a Vulkan swap chain.
  */
 typedef struct apVkCreateSwapChainParams {
-    apGfxCtx* ctx;                      // graphics context
+    snPALGraphicsContext* ctx;          // graphics context
     VkPhysicalDevice physicalDevice;    // Vulkan physical device
     VkDevice logicalDevice;             // Vulkan logical device
     VkSurfaceKHR surface;               // Vulkan surface
@@ -90,7 +90,7 @@ typedef struct apVkCreateSwapChainParams {
 typedef struct apVkSwapChainRecreateParams {
     VkDevice device;                   /**< Vulkan logical device */
     VkPhysicalDevice physicalDevice;   /**< Vulkan physical device */
-    apGfxCtx* ctx;                     /**< Graphics context */
+    snPALGraphicsContext* ctx;         /**< Graphics context */
     VkSurfaceKHR surface;              /**< Vulkan surface */
     snUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
     snUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */

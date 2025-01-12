@@ -39,10 +39,10 @@
 // Core subsystem
 //////////////////////////
 
-// apGfxCtx structure implementation
-typedef struct apGfxCtx {
+// snPALGraphicsContext structure implementation
+typedef struct snPALGraphicsContext {
     SDL_Window *window;  // SDL window
-} apGfxCtx;
+} snPALGraphicsContext;
 
 /**
  * @brief Sets the memory allocator for the graphics low level subsystem.

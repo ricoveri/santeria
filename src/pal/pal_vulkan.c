@@ -55,7 +55,7 @@ snError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
 }
 
 // ---------------------------------------------------------
-snError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
+snError ap_pal_VkCreateSurface(snPALGraphicsContext *ctx, VkInstance instance,
                                VkSurfaceKHR *surface) {
     // sanity checks
     SN_ASSERT(sn_pal_wasInit());

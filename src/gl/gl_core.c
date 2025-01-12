@@ -40,7 +40,7 @@
 #include "gl/vk/vk_window_surface.h"
 // clang-format on
 
-static apGfxCtx* g_gl_ctx = NULL;                 // graphics context
+static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
 static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
 
 /**
@@ -59,7 +59,7 @@ static snError ap_gl_initGraphicsContext(void) {
     SN_LOG_INFO("gl: initializing the graphics context");
 
     // FIXME: this must be done in a more flexible way
-    snError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
+    snError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(snPALGraphicsContextOpts){
                                                   .width = 800,
                                                   .height = 600,
                                                   .title = "Example Window",

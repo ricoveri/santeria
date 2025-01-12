@@ -59,8 +59,9 @@ void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
 }
 
 // ---------------------------------------------------------
-snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
-    apGfxCtx *new_ctx;  // new graphics context
+snError ap_pal_gfxCtxNew(snPALGraphicsContext **ctx,
+                         snPALGraphicsContextOpts *opts) {
+    snPALGraphicsContext *new_ctx;  // new graphics context
 
     // Sanity checks
     SN_ASSERT(ctx != NULL);
@@ -69,7 +70,8 @@ snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     SN_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
-    ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
+    ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx,
+                  sizeof(snPALGraphicsContext));
 
     // check for allocation errors
     if (new_ctx == NULL) {
@@ -80,7 +82,7 @@ snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     }
 
     // zero out the memory
-    AP_MEM_ZERO(new_ctx, sizeof(apGfxCtx));
+    AP_MEM_ZERO(new_ctx, sizeof(snPALGraphicsContext));
 
     // create the SDL window
     new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,
@@ -101,7 +103,7 @@ snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
+void ap_pal_gfxCtxDestroy(snPALGraphicsContext *ctx) {
     SN_LOG_DEBUG("PAL: Destroying graphics context ...");
 
     // destroy the window and the renderer
@@ -118,7 +120,7 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
+void ap_pal_gfxCtxShow(snPALGraphicsContext *ctx) {
     // sanity checks
     SN_ASSERT(ctx != NULL);
     SN_ASSERT(sn_pal_wasInit());
@@ -130,7 +132,8 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
 }
 
 // ---------------------------------------------------------
-snError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height) {
+snError ap_pal_gfxGetCtxSize(snPALGraphicsContext *ctx, snInt32 *width,
+                             snInt32 *height) {
     // sanity checks
     SN_ASSERT(sn_pal_wasInit());
     SN_ASSERT(ctx != NULL);

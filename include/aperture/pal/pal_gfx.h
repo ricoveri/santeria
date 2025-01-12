@@ -25,8 +25,8 @@
  * PAL: Graphics platform
  */
 
-#ifndef AP_PAL_GFX_H
-#define AP_PAL_GFX_H
+#ifndef SN_PAL_GFX_H
+#define SN_PAL_GFX_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -34,32 +34,32 @@
 // clang-format on
 
 /**
- * @typedef apGfxCtx
+ * @typedef snPALGraphicsContext
  * @brief A structure representing the graphics context in the Aperture library.
  */
-typedef struct apGfxCtx apGfxCtx;
+typedef struct snPALGraphicsContext snPALGraphicsContext;
 
 /**
- * @struct apGfxCtxOpts
+ * @struct snPALGraphicsContextOpts
  * @brief Structure to hold graphics context options.
  *
  * This structure contains options for configuring a graphics context,
  * including the width, height, and title of the context.
  *
- * @var apGfxCtxOpts::width
+ * @var snPALGraphicsContextOpts::width
  * Width of the graphics context.
  *
- * @var apGfxCtxOpts::height
+ * @var snPALGraphicsContextOpts::height
  * Height of the graphics context.
  *
- * @var apGfxCtxOpts::title
+ * @var snPALGraphicsContextOpts::title
  * Title of the graphics context window.
  */
 typedef struct {
     snUInt16 width;     // context width
     snUInt16 height;    // context height
     const char *title;  // context title (window title)
-} apGfxCtxOpts;
+} snPALGraphicsContextOpts;
 
 /**
  * @brief Creates a new graphics context.
@@ -73,7 +73,8 @@ typedef struct {
  *
  * @return An snError indicating the success or failure of the operation.
  */
-snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
+snError ap_pal_gfxCtxNew(snPALGraphicsContext **ctx,
+                         snPALGraphicsContextOpts *opts);
 
 /**
  * @brief Destroys the given graphics context.
@@ -83,7 +84,7 @@ snError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts);
  *
  * @param ctx A pointer to the graphics context to be destroyed.
  */
-void ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
+void ap_pal_gfxCtxDestroy(snPALGraphicsContext *ctx);
 
 /**
  * @brief Displays the given graphics context.
@@ -93,7 +94,7 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx);
  *
  * @param ctx A pointer to the graphics context to be displayed.
  */
-void ap_pal_gfxCtxShow(apGfxCtx *ctx);
+void ap_pal_gfxCtxShow(snPALGraphicsContext *ctx);
 
 /**
  * @brief Retrieves the width and height of the given graphics context.
@@ -110,6 +111,7 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height);
+snError ap_pal_gfxGetCtxSize(snPALGraphicsContext *ctx, snInt32 *width,
+                             snInt32 *height);
 
-#endif  // AP_PAL_GFX_H
+#endif  // SN_PAL_GFX_H

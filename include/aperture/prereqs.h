@@ -79,7 +79,7 @@ typedef struct apCVar apCVar;
 typedef struct apMemoryAllocator apMemoryAllocator;
 
 // PAL
-typedef struct apGfxCtx apGfxCtx;
+typedef struct snPALGraphicsContext snPALGraphicsContext;
 
 // File
 typedef struct snFileBuffer snFileBuffer;

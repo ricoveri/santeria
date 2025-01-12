@@ -60,7 +60,7 @@ typedef struct apVkDrawFrameParams {
     VkFramebuffer* swapchainFramebuffers;  // Vulkan swapchain framebuffers
     VkSwapchainKHR swapchain;              // Vulkan swapchain
     VkSurfaceKHR surface;                  // Vulkan surface
-    apGfxCtx* ctx;                         // Graphics context
+    snPALGraphicsContext* ctx;             // Graphics context
 } apVkDrawFrameParams;
 
 /**

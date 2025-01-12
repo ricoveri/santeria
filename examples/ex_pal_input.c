@@ -18,7 +18,7 @@
 #define GCTX_HEIGHT 480      // window height
 #define GCTX_TITLE __FILE__  // window title
 
-static apGfxCtx *ctx = NULL;  // graphics context
+static snPALGraphicsContext *ctx = NULL;  // graphics context
 static apMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------
@@ -61,9 +61,10 @@ int main(void) {
     }
 
     // Create a graphics context.
-    err = ap_pal_gfxCtxNew(&ctx, &(apGfxCtxOpts){.width = GCTX_WIDTH,
-                                                 .height = GCTX_HEIGHT,
-                                                 .title = GCTX_TITLE});
+    err = ap_pal_gfxCtxNew(
+        &ctx,
+        &(snPALGraphicsContextOpts){
+            .width = GCTX_WIDTH, .height = GCTX_HEIGHT, .title = GCTX_TITLE});
     if (err != SN_OK) {
         shutDown();
         return -1;

@@ -56,7 +56,7 @@ typedef struct apVkInitParams {
         pipeline_allocator;               // pipeline submodule memory allocator
     apMemoryAllocator* shader_allocator;  // shader submodule memory allocator
     apMemoryAllocator* command_allocator;  // command submodule memory allocator
-    apGfxCtx* gfx_ctx;                     // graphics context from PAL
+    snPALGraphicsContext* gfx_ctx;         // graphics context from PAL
 } apVkInitParams;
 
 /**

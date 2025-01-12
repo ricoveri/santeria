@@ -67,7 +67,8 @@ void ap_vk_wsurf_shutDown(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
+snError ap_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
+                                        VkInstance instance) {
     SN_ASSERT(g_vk_wsurf_init);
     SN_ASSERT(instance != VK_NULL_HANDLE);
     SN_ASSERT(ctx);

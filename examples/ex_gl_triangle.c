@@ -16,7 +16,7 @@
 #define GCTX_HEIGHT 600
 #define GCTX_TITLE "Example Window"  // window title
 
-static apGfxCtx *ctx = NULL;  // graphics context
+static snPALGraphicsContext *ctx = NULL;  // graphics context
 static apMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------

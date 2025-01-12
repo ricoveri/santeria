@@ -70,7 +70,7 @@ snError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
  * @return Returns an error code of type snError indicating the success or
  * failure of the surface creation.
  */
-snError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
+snError ap_pal_VkCreateSurface(snPALGraphicsContext *ctx, VkInstance instance,
                                VkSurfaceKHR *surface);
 
 #endif  // AP_PALVULKAN_H
