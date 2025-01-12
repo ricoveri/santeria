@@ -53,7 +53,7 @@ static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
     }
 
     // if so, get its type
-    snConfigVariableType cvar_type = ap_cvar_getType(key);
+    snConfigVariableType cvar_type = sn_cvar_getType(key);
 
     // values belonging to a key will be stored here
     toml_datum_t toml_value;

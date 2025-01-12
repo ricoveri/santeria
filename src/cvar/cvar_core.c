@@ -396,7 +396,7 @@ static inline snError ap_cvar_get(const char *name, void *value,
 }
 
 // ---------------------------------------------------------
-snConfigVariableType ap_cvar_getType(const char *name) {
+snConfigVariableType sn_cvar_getType(const char *name) {
     // sanity checks
     SN_ASSERT(name != NULL);
     SN_ASSERT(g_cvar_init);

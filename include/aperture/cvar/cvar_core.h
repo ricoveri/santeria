@@ -308,6 +308,6 @@ void sn_cvar_setDefaults(void);
  * @param name The name of the configuration variable.
  * @return The type of the configuration variable as an snConfigVariableType.
  */
-snConfigVariableType ap_cvar_getType(const char *name);
+snConfigVariableType sn_cvar_getType(const char *name);
 
 #endif  // SN_CVAR_CORE_H
