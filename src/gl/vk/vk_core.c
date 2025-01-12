@@ -234,7 +234,7 @@ static snError sn_vk_createInstance(VkInstance* instance) {
  *
  * @param instance The Vulkan instance to be destroyed.
  */
-static void ap_vk_destroyInstance(VkInstance* instance) {
+static void sn_vk_destroyInstance(VkInstance* instance) {
     SN_LOG_DEBUG("vk: destroying Vulkan instance");
     vkDestroyInstance(*instance, NULL);
     *instance = VK_NULL_HANDLE;
@@ -249,7 +249,7 @@ static void ap_vk_destroyInstance(VkInstance* instance) {
  *
  * @param device The Vulkan device to clean up.
  */
-static void ap_vk_subsys_cleanup(VkDevice device) {
+static void sn_vk_subsys_cleanup(VkDevice device) {
     // Shutdown drawing submodule
     sn_vk_draw_shutDown(device);
 
@@ -293,7 +293,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
  * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
+static snError sn_vk_subsys_bootstrap(snVkInitParams* params) {
     // Initialize Vulkan window surface submodule
     sn_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
 
@@ -376,7 +376,7 @@ snError sn_vk_init(snVkInitParams* params) {
     // This is done in order to avoid having to either pass a lot of
     // parameters to each function or having to share global variables
     // --------------------------
-    err = ap_vk_subsys_bootstrap(params);
+    err = sn_vk_subsys_bootstrap(params);
     if (err != SN_OK) {
         return err;
     }
@@ -536,7 +536,7 @@ void sn_vk_shutDown(void) {
 
     // Shutdown Vulkan submodules
     // --------------------------
-    ap_vk_subsys_cleanup(device);
+    sn_vk_subsys_cleanup(device);
 
     // Destroy the debug messenger
     // --------------------------
@@ -548,7 +548,7 @@ void sn_vk_shutDown(void) {
     // --------------------------
 
     // Destroy the Vulkan instance
-    ap_vk_destroyInstance(&g_vk_instance);
+    sn_vk_destroyInstance(&g_vk_instance);
 
     // Reset memory allocator
     g_vk_allocator = NULL;
