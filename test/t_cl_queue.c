@@ -49,7 +49,7 @@ void test_cl_queueConsistency(void) {
     // enqueue many items
     for (int j = 0; j < 100; j++) {
         sn_mem_malloc(allocator, (void**)&i, sizeof(int));
-        ap_cl_queueEnqueue(queue, i);
+        sn_cl_queueEnqueue(queue, i);
     }
 
     // check the size
@@ -57,7 +57,7 @@ void test_cl_queueConsistency(void) {
 
     // dequeue all items
     for (int j = 0; j < 100; j++) {
-        ap_cl_queueDequeue(queue, (void**)&i);
+        sn_cl_queueDequeue(queue, (void**)&i);
         SN_MEM_FREE(allocator, i);
     }
 

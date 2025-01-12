@@ -74,7 +74,7 @@ void sn_cl_queueDestroy(snQueue* queue);
  * @return An error code of type snError indicating the success or failure of
  *         the operation.
  */
-snError ap_cl_queueEnqueue(snQueue* queue, void* item);
+snError sn_cl_queueEnqueue(snQueue* queue, void* item);
 
 /**
  * @brief Dequeues an item from the specified queue.
@@ -88,7 +88,7 @@ snError ap_cl_queueEnqueue(snQueue* queue, void* item);
  *
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cl_queueDequeue(snQueue* queue, void** item);
+snError sn_cl_queueDequeue(snQueue* queue, void** item);
 
 /**
  * @brief Returns the number of elements in the queue.

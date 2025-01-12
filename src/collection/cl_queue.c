@@ -110,7 +110,7 @@ snBool ap_cl_queueIsEmpty(snQueue* queue) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_queueEnqueue(snQueue* queue, void* item) {
+snError sn_cl_queueEnqueue(snQueue* queue, void* item) {
     apQueueNode* new_node;
 
     // check for NULL pointers
@@ -137,7 +137,7 @@ snError ap_cl_queueEnqueue(snQueue* queue, void* item) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_queueDequeue(snQueue* queue, void** item) {
+snError sn_cl_queueDequeue(snQueue* queue, void** item) {
     apQueueNode* temp;
 
     // check for NULL pointers

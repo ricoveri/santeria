@@ -49,7 +49,7 @@ int main(void) {
     for (i = 0; i < 10; i++) {
         sn_mem_malloc(allocator, (void**)&item, sizeof(int));
         *item = i;
-        err = ap_cl_queueEnqueue(queue, item);
+        err = sn_cl_queueEnqueue(queue, item);
         if (err != SN_OK) {
             shutDown();
             return -1;
@@ -60,7 +60,7 @@ int main(void) {
 
     // Dequeue some items
     for (i = 0; i < 10; i++) {
-        err = ap_cl_queueDequeue(queue, (void**)&item);
+        err = sn_cl_queueDequeue(queue, (void**)&item);
         if (err != SN_OK) {
             shutDown();
             return -1;

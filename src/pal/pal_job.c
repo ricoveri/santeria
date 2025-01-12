@@ -103,7 +103,7 @@ snJob *sn_job_dequeue(void) {
     sn_thread_mutexLock(g_jobqueue_mutex);
 
     // dequeue a job
-    ap_cl_queueDequeue(g_job_queue, (void **)&job);
+    sn_cl_queueDequeue(g_job_queue, (void **)&job);
 
     // ------------------
     // mutex unlock
@@ -143,7 +143,7 @@ static void ap_job_purgeJobQueue(void) {
         ap_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
     while (true) {
-        ap_cl_queueDequeue(g_job_queue, (void **)&job);
+        sn_cl_queueDequeue(g_job_queue, (void **)&job);
         if (job) {
             // free the job
             SN_LOG_DEBUG("job: deallocating job: id: %d", job->id);
@@ -209,7 +209,7 @@ snError sn_job_schedule(snJobScheduleParams *params) {
     sn_thread_mutexLock(g_jobqueue_mutex);
 
     // schedule the job
-    err = ap_cl_queueEnqueue(g_job_queue, (void *)job);
+    err = sn_cl_queueEnqueue(g_job_queue, (void *)job);
 
     // ------------------
     // mutex unlock

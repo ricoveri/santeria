@@ -51,7 +51,7 @@ static void b_cl_queue_tearDown(void) {
 }
 
 // ---------------------------------------------------------
-static void b_cl_queue_enqueue(void) { ap_cl_queueEnqueue(queue, &pushitem); }
+static void b_cl_queue_enqueue(void) { sn_cl_queueEnqueue(queue, &pushitem); }
 
 // ---------------------------------------------------------
 static void b_cl_queue_dequeue_setUp(void) {
@@ -59,13 +59,13 @@ static void b_cl_queue_dequeue_setUp(void) {
 
     // Enqueue some items before running the benchmark
     for (int i = 0; i < BENCH_ITERATIONS; ++i) {
-        ap_cl_queueEnqueue(queue, &pushitem);
+        sn_cl_queueEnqueue(queue, &pushitem);
     }
 }
 
 // ---------------------------------------------------------
 static void b_cl_queue_dequeue(void) {
-    ap_cl_queueDequeue(queue, (void **)&popitem);
+    sn_cl_queueDequeue(queue, (void **)&popitem);
 }
 
 int main(void) {
