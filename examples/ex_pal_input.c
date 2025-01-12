@@ -135,7 +135,7 @@ int main(void) {
     snBool quit = false;
     while (!quit) {
         sn_pal_pollEvents(&event);
-        if (event == AP_PAL_EVT_QUIT) {
+        if (event == SN_PAL_EVT_QUIT) {
             break;
         }
 

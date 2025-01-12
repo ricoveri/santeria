@@ -98,12 +98,12 @@ void sn_pal_shutDown(void);
  *
  */
 typedef enum {
-    AP_PAL_EVT_NONE = 0,          // no event
-    AP_PAL_EVT_QUIT,              // quit event
-    AP_PAL_EVT_INPUT,             // input event
-    AP_PAL_EVT_GFX_CTX_RESIZE,    // graphics context resize event
-    AP_PAL_EVT_GFX_CTX_MINIMIZE,  // graphics context minimize event
-    AP_PAL_EVT_GFX_CTX_MAXIMIZE,  // graphics context maximize event
+    SN_PAL_EVT_NONE = 0,          // no event
+    SN_PAL_EVT_QUIT,              // quit event
+    SN_PAL_EVT_INPUT,             // input event
+    SN_PAL_EVT_GFX_CTX_RESIZE,    // graphics context resize event
+    SN_PAL_EVT_GFX_CTX_MINIMIZE,  // graphics context minimize event
+    SN_PAL_EVT_GFX_CTX_MAXIMIZE,  // graphics context maximize event
 } snPALEvent;
 
 /**

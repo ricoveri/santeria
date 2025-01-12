@@ -70,7 +70,7 @@ int main(void) {
     // Poll events (this is mostly for input).
     while (true) {
         sn_pal_pollEvents(&event);
-        if (event == AP_PAL_EVT_QUIT) {
+        if (event == SN_PAL_EVT_QUIT) {
             break;
         }
 

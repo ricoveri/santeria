@@ -120,7 +120,7 @@ void sn_pal_pollEvents(snPALEvent *event) {
     while (SDL_PollEvent(&sdl_evt)) {
         switch (sdl_evt.type) {
             case SDL_EVENT_QUIT:
-                *event = AP_PAL_EVT_QUIT;
+                *event = SN_PAL_EVT_QUIT;
                 return;
             case SDL_EVENT_KEY_DOWN:
             case SDL_EVENT_KEY_UP:
@@ -129,7 +129,7 @@ void sn_pal_pollEvents(snPALEvent *event) {
                 if (g_pal_input_callback != NULL) {
                     g_pal_input_callback(&sdl_evt);
                 }
-                *event = AP_PAL_EVT_INPUT;
+                *event = SN_PAL_EVT_INPUT;
                 return;
             case SDL_EVENT_WINDOW_MAXIMIZED:
             case SDL_EVENT_WINDOW_RESIZED:
@@ -138,7 +138,7 @@ void sn_pal_pollEvents(snPALEvent *event) {
                 if (g_pal_window_resize_callback != NULL) {
                     g_pal_window_resize_callback();
                 }
-                *event = AP_PAL_EVT_GFX_CTX_RESIZE;
+                *event = SN_PAL_EVT_GFX_CTX_RESIZE;
                 return;
             case SDL_EVENT_WINDOW_MINIMIZED:
                 // window minimized event
@@ -146,7 +146,7 @@ void sn_pal_pollEvents(snPALEvent *event) {
                 if (g_pal_window_minimize_callback != NULL) {
                     g_pal_window_minimize_callback(true);
                 }
-                *event = AP_PAL_EVT_GFX_CTX_MINIMIZE;
+                *event = SN_PAL_EVT_GFX_CTX_MINIMIZE;
                 return;
 
             case SDL_EVENT_WINDOW_RESTORED:
@@ -155,7 +155,7 @@ void sn_pal_pollEvents(snPALEvent *event) {
                 if (g_pal_window_minimize_callback != NULL) {
                     g_pal_window_minimize_callback(false);
                 }
-                *event = AP_PAL_EVT_GFX_CTX_MAXIMIZE;
+                *event = SN_PAL_EVT_GFX_CTX_MAXIMIZE;
                 return;
 
             default:
@@ -163,5 +163,5 @@ void sn_pal_pollEvents(snPALEvent *event) {
         }
     }
 
-    *event = AP_PAL_EVT_NONE;
+    *event = SN_PAL_EVT_NONE;
 }
