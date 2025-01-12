@@ -57,7 +57,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     // check for allocation errors
     if (new_queue == NULL) {
         *queue = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_QUEUE_NEW,
+        SN_RETURN_ERR(AP_ERR_CL_QUEUE_NEW,
                       "CL: Failed to allocate memory for the queue");
     }
 
@@ -73,7 +73,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     *queue = new_queue;
 
     // return results
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -133,7 +133,7 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     // increment the size
     queue->size++;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -166,5 +166,5 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item) {
         queue->size--;
     }
 
-    return AP_OK;
+    return SN_OK;
 }

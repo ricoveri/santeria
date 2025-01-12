@@ -74,7 +74,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     // check for allocation errors
     if (new_ctx == NULL) {
         *ctx = NULL;
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+        SN_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to allocate memory for the graphics : %s",
                       ap_err_getLastError());
     }
@@ -89,7 +89,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     if (!new_ctx->window) {
         AP_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
         *ctx = NULL;
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
+        SN_RETURN_ERR(AP_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
     }
 
@@ -97,7 +97,7 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     *ctx = new_ctx;
 
     // return results
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -139,9 +139,9 @@ apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height) {
 
     // get the window size
     if (SDL_GetWindowSizeInPixels(ctx->window, width, height) != 0) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_CTX_SIZE,
+        SN_RETURN_ERR(AP_ERR_PAL_GFX_GET_CTX_SIZE,
                       "PAL: failed to get window size: %s", SDL_GetError());
     }
 
-    return AP_OK;
+    return SN_OK;
 }

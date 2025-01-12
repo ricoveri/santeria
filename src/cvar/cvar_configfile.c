@@ -48,7 +48,7 @@ static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
                                           const char* key) {
     // Check if a cvar with the same name exists in the first place
     if (!ap_cvar_exists(key)) {
-        AP_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
+        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
                       "cvar: config: %s: unknown configuration variable", key);
     }
 
@@ -86,7 +86,7 @@ static apError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
         default:
             break;
     }
-    return AP_OK;
+    return SN_OK;
 }
 
 // NOLINTBEGIN(readability-identifier-length)
@@ -101,7 +101,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     // 1. Open the configuration file
     fp = fopen(config_file, "r");
     if (!fp) {
-        AP_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
+        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
                       "cvar: cannot open configuration file: %s", config_file);
     }
 
@@ -111,7 +111,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     (void)fclose(fp);
 
     if (!conf) {
-        AP_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
+        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE,
                       "cvar: cannot parse configuration file: %s",
                       toml_errbuff);
     }
@@ -119,7 +119,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     // 2. Traverse to the [config] table
     toml_table_t* config_table = toml_table_in(conf, "config");
     if (!config_table) {
-        AP_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE, "%s: missing [config] table",
+        SN_RETURN_ERR(AP_ERR_CVAR_CONFIG_FILE, "%s: missing [config] table",
                       config_file);
     }
 
@@ -133,7 +133,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
 
         // Set the configuration variable from the key
         apError err = ap_cvar_setCVarFromTOMLKey(config_table, key);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             // errors are logged, but we continue
             AP_LOG_WARN_CVAR_CONFIG_INVALID_VALUE(key);
         }
@@ -142,6 +142,6 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     // 4. Free memory
     toml_free(conf);
 
-    return AP_OK;
+    return SN_OK;
 }
 // NOLINTEND(readability-identifier-length)

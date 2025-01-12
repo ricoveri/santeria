@@ -75,7 +75,7 @@ void ap_vk_layer_shutDown(void);
  * @param[out] layerCount Pointer to a variable that will receive the count of
  * enabled layers.
  *
- * @return AP_OK on success, or an error code if layers are not
+ * @return SN_OK on success, or an error code if layers are not
  * available.
  */
 apError ap_vk_layer_getEnabledLayers(const char* const** layers,

@@ -127,7 +127,7 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     // check for allocation errors
     if (new_hmap == NULL) {
         *hmap = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
+        SN_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map");
     }
 
@@ -145,15 +145,15 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     // allocate memory for the hash map nodes
     err = ap_mem_calloc(allocator, (void**)&new_hmap->nodes, new_hmap->size,
                         sizeof(apHashMapNode*));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_MEM_FREE(allocator, new_hmap);
         *hmap = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
+        SN_RETURN_ERR(AP_ERR_CL_HMAP_NEW,
                       "CL: Failed to allocate memory for the hash map nodes");
     }
 
     *hmap = new_hmap;
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -199,8 +199,8 @@ static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
     apError err;
     err =
         ap_mem_malloc(hmap->allocator, (void**)new_node, sizeof(apHashMapNode));
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_INSERT,
+    if (err != SN_OK) {
+        SN_RETURN_ERR(AP_ERR_CL_HMAP_INSERT,
                       "CL: Failed to allocate memory for the hash map node");
     }
 
@@ -209,7 +209,7 @@ static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
     (*new_node)->value = value;
     (*new_node)->next = NULL;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -241,14 +241,14 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
             // if it does, update the value and return
             if (node->hash == hash) {
                 node->value = value;
-                return AP_OK;
+                return SN_OK;
             }
             node = node->next;
         }
 
         // create a new node
         err = ap_cl_hmapNewNode(hmap, &new_node, hash, value);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -260,14 +260,14 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
         // allocate memory for the new node
         // create a new node
         err = ap_cl_hmapNewNode(hmap, &new_node, hash, value);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
         hmap->nodes[index] = new_node;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -286,7 +286,7 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
     // remove the node from the hash map (if it exists)
     if (node == NULL) {
         // key not found
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+        SN_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
     }
 
     // check if the first node is the one to remove
@@ -301,16 +301,16 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
             if (node->hash == hash) {
                 prev->next = node->next;
                 AP_MEM_FREE(hmap->allocator, node);
-                return AP_OK;
+                return SN_OK;
             }
             prev = node;
             node = node->next;
         }
         // key not found
-        AP_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
+        SN_RETURN_ERR(AP_ERR_CL_HMAP_REMOVE, "CL: Key not found in hash map");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -330,12 +330,12 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
     while (node != NULL) {
         if (node->hash == hash) {
             *value = node->value;
-            return AP_OK;
+            return SN_OK;
         }
         node = node->next;
     }
 
-    AP_RETURN_ERR(AP_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
+    SN_RETURN_ERR(AP_ERR_CL_HMAP_GET, "CL: Key not found in hash map");
 }
 
 // ---------------------------------------------------------
@@ -362,7 +362,7 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
     // allocate memory for the iterator
     err =
         ap_mem_malloc(hmap->allocator, (void**)&itr, sizeof(apHashMapIterator));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return NULL;
     }
 

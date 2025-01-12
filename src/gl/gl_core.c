@@ -51,7 +51,7 @@ static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
  * initialization process and handles any errors that occur during the creation
  * of the graphics context. Finally, it shows the created window.
  *
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return apError Returns SN_OK on success, or an appropriate error code on
  * failure.
  */
 static apError ap_gl_initGraphicsContext(void) {
@@ -64,14 +64,14 @@ static apError ap_gl_initGraphicsContext(void) {
                                                   .height = 600,
                                                   .title = "Example Window",
                                               });
-    if (err != AP_OK) {
-        AP_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
+    if (err != SN_OK) {
+        SN_RETURN_ERR(err, "gl: error creating a new graphics context: %s",
                       ap_err_getLastError());
     }
 
     // finally, show the window
     ap_pal_gfxCtxShow(g_gl_ctx);
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -90,14 +90,14 @@ apError ap_gl_init(apGLInitParams* params) {
     SN_ASSERT(params->allocator != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // Initialize the renderer
     AP_LOG_INFO("gl: initializing the renderer");
 
     // Initialize the window
     err = ap_gl_initGraphicsContext();
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -131,7 +131,7 @@ apError ap_gl_init(apGLInitParams* params) {
         .command_allocator =
             params->allocator,  // command submodule memory allocator
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 

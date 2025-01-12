@@ -77,13 +77,13 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
 
     // Create the window surface
     apError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     AP_LOG_DEBUG("vk: window surface created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------

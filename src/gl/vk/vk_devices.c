@@ -103,7 +103,7 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
     // Set initialized flag
     g_vk_dev_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -124,7 +124,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     // -----------------------------------
     apVkSwapChainSupportDetails* details = NULL;
     apError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_LOG_ERROR("vk: failed to query swapchain support details: %s",
                      ap_err_getLastError());
         return false;
@@ -250,8 +250,8 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     apError err =
         ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
                       queueFamilyCount * sizeof(VkQueueFamilyProperties));
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+    if (err != SN_OK) {
+        SN_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: failed to allocate memory for queue families");
     }
 
@@ -316,7 +316,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
 
     // all good
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -385,7 +385,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             .surface = surface,
             .details = &queueFamilySupport,
         });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_LOG_ERROR("vk: failed to check queue family support");
     } else {
         // Requirement #1:
@@ -504,7 +504,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
 
     // If no physical devices are found, return an error
     if (!deviceCount) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_PHYSICAL_DEVICES,
+        SN_RETURN_ERR(AP_ERR_VK_NO_PHYSICAL_DEVICES,
                       "no physical devices found with Vulkan support");
     }
 
@@ -515,7 +515,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     VkPhysicalDevice* devices = VK_NULL_HANDLE;
     apError err = ap_mem_malloc(g_vk_dev_allocator, (void**)&devices,
                                 deviceCount * sizeof(VkPhysicalDevice));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
     AP_MEM_ZERO(devices, deviceCount * sizeof(VkPhysicalDevice));
@@ -537,11 +537,11 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
 
     // no suitable physical device found
     if (g_vk_dev_pdev == VK_NULL_HANDLE) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,
+        SN_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_PHYSICAL_DEVICE,
                       "no suitable physical device found");
     }
 
-    return AP_OK;  // all good
+    return SN_OK;  // all good
 }
 
 // ---------------------------------------------------------
@@ -593,7 +593,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
     if (!g_vk_dev_physicalDeviceInfo.hasGraphicsQueueFamily ||
         !g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily) {
-        AP_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
+        SN_RETURN_ERR(AP_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
                       "vk: no queue family indices found for physical device");
     }
 
@@ -615,7 +615,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
     apError err =
         ap_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
                       *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
     AP_MEM_ZERO(*queueCreateInfo,
@@ -654,7 +654,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
         float* queuePriority = NULL;
         err = ap_mem_malloc(g_vk_dev_allocator, (void**)&queuePriority,
                             sizeof(float));
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -663,7 +663,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
         (*queueCreateInfo)[i].pQueuePriorities = queuePriority;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -705,7 +705,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     VkDeviceQueueCreateInfo* queueCreateInfos = NULL;  // queue creation infos
     apError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
                                                   &queueCreateInfoCount);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -752,7 +752,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // FINALLY, we create the logical device
     if (vkCreateDevice(g_vk_dev_pdev, &createInfo, NULL, &g_vk_dev_ldev) !=
         VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_LOGICAL_DEVICE_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_LOGICAL_DEVICE_CREATE,
                       "vk: failed to create logical device");
     }
 
@@ -764,7 +764,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // log the creation of the logical device
     AP_LOG_DEBUG("vk: logical device created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------

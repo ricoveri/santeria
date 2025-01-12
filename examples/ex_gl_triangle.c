@@ -36,7 +36,7 @@ static void shutDown(apError err) {
     }
 
     // Print the error message.
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         printf("Error: %s\n", ap_err_getLastError());
     }
 }
@@ -48,21 +48,21 @@ int main(void) {
 
     // Initialize the memory allocator.
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return -1;
     }
 
     // Initialize the platform abstraction layer.
     err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
                                          .gfx_allocator = allocator});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown(err);
         return -1;
     }
 
     // Initialize the renderer
     err = ap_gl_init(&(apGLInitParams){.allocator = allocator});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown(err);
         return -1;
     }

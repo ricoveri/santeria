@@ -47,7 +47,7 @@ int main(void) {
 
     // Initialize the memory allocator.
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -55,7 +55,7 @@ int main(void) {
     // Initialize the platform abstraction layer.
     err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
                                          .gfx_allocator = allocator});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -64,7 +64,7 @@ int main(void) {
     err = ap_pal_gfxCtxNew(&ctx, &(apGfxCtxOpts){.width = GCTX_WIDTH,
                                                  .height = GCTX_HEIGHT,
                                                  .title = GCTX_TITLE});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -74,7 +74,7 @@ int main(void) {
 
     // Initialize the input system.
     err = ap_input_init(allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -87,7 +87,7 @@ int main(void) {
     // Register the input actions.
     apInputContext *context = NULL;
     err = ap_input_contextNew(&context);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -104,7 +104,7 @@ int main(void) {
         .num_action_triggers = 2,
         .context = context,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -120,7 +120,7 @@ int main(void) {
         .num_action_triggers = 1,
         .context = context,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }

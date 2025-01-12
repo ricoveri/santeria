@@ -72,7 +72,7 @@ apError ap_pal_init(apPALInitParams *params) {
 
     // initialize SDL subsystems
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_VIDEO)) {
-        AP_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
+        SN_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
                       SDL_GetError());
     }
 
@@ -87,7 +87,7 @@ apError ap_pal_init(apPALInitParams *params) {
     g_pal_malloc = params->core_allocator;
     ap_pal_gfxSetMemoryAllocator(params->gfx_allocator);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------

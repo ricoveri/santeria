@@ -88,7 +88,7 @@ apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
     // Set initialized flag
     g_vk_pipeline_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -154,7 +154,7 @@ static apError ap_vk_pipeline_loadFragmentShader(
  *               - shaderModule: A pointer to the VkShaderModule handle that
  * will be created.
  *
- * @return Returns AP_OK on success, or an appropriate error code on failure.
+ * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
 static apError ap_vk_pipeline_createShaderModule(
     apVkPipelineCreateShaderModuleParams* params) {
@@ -165,11 +165,11 @@ static apError ap_vk_pipeline_createShaderModule(
 
     if (vkCreateShaderModule(params->device, &createInfo, NULL,
                              params->shaderModule) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_SHADER_MODULE_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_SHADER_MODULE_CREATE,
                       "vk: failed to create shader module");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -286,11 +286,11 @@ static apError ap_vk_pipeline_createRenderPass(VkDevice device,
 
     if (vkCreateRenderPass(device, &renderPassInfo, NULL, renderPass) !=
         VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_PIPELINE_RENDERPASS_CREATE,
                       "vk: failed to create render pass");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -313,14 +313,14 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // load the vertex shader
     apError err =
         ap_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_output);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // load the fragment shader
     err = ap_vk_pipeline_loadFragmentShader(
         &g_vk_pipeline_shader_info.frag_output);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -337,7 +337,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
             .shaderModule = &g_vk_pipeline_shader_info.vert_module,
             .device = device,
         });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -351,7 +351,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
             .shaderModule = &g_vk_pipeline_shader_info.frag_module,
             .device = device,
         });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -560,7 +560,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, NULL,
                                &g_vk_pipeline_layout) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_PIPELINE_LAYOUT_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_PIPELINE_LAYOUT_CREATE,
                       "vk: failed to create pipeline layout");
     }
     AP_LOG_DEBUG("vk: pipeline layout created");
@@ -573,7 +573,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // that describe how the rendering will be performed.
     err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_renderPass,
                                           swapChainImageFormat);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -648,13 +648,13 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
                                   NULL, &g_vk_pipeline) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_PIPELINE_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_PIPELINE_CREATE,
                       "vk: failed to create graphics pipeline");
     }
 
     AP_LOG_DEBUG("vk: graphics pipeline created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------

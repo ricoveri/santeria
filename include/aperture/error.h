@@ -25,20 +25,20 @@
  * Error handling
  */
 
-#ifndef AP_ERROR_H
-#define AP_ERROR_H
+#ifndef SN_ERROR_H
+#define SN_ERROR_H
 
 // clang-format off
 #include "aperture/prereqs.h"
 // clang-format on
 
-#define AP_RETURN_ERR(err_code, ...)  \
+#define SN_RETURN_ERR(err_code, ...)  \
     ap_err_setLastError(__VA_ARGS__); \
     return err_code
 
 // error type
 typedef enum {
-    AP_OK = 0,
+    SN_OK = 0,
     AP_ERR_INOP,  // Inoperative (not implemented)
     // PAL errors (see: pal/pal.h)
     // ---------------------------------------------------------
@@ -165,4 +165,4 @@ of the variable arguments, similar to printf. Security: This helps catch format
 string issues at compile time, reducing the risk of format string
 vulnerabilities.*/
 
-#endif /* AP_ERROR_H */
+#endif /* SN_ERROR_H */

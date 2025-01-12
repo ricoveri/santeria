@@ -49,7 +49,7 @@ apError ap_vk_shader_init(apMemoryAllocator* allocator) {
     // Set initialized flag
     g_vk_shader_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -105,7 +105,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
             shader_kind = shaderc_glsl_fragment_shader;
             break;
         default:
-            AP_RETURN_ERR(AP_ERR_INOP, "invalid shader type");
+            SN_RETURN_ERR(AP_ERR_INOP, "invalid shader type");
     }
 
     AP_LOG_DEBUG(
@@ -138,7 +138,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     if (shaderc_result_get_compilation_status(result) !=
         shaderc_compilation_status_success) {
         // Compilation failed
-        AP_RETURN_ERR(AP_ERR_VK_SHADER_COMPILE, "failed to compile shader: %s",
+        SN_RETURN_ERR(AP_ERR_VK_SHADER_COMPILE, "failed to compile shader: %s",
                       shaderc_result_get_error_message(result));
     }
 
@@ -148,7 +148,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // Allocate memory for the compiled shader
     apError err = ap_mem_malloc(g_vk_shader_allocator, (void**)&output->buffer,
                                 output->buffer_size);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -165,5 +165,5 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     AP_LOG_DEBUG("vk: %s: shader compiled successfully (%.2f ms)",
                  input->source_name, (double)comptime_delta_ms);
 
-    return AP_OK;
+    return SN_OK;
 }

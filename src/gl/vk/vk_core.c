@@ -62,7 +62,7 @@ static apMemoryAllocator* g_vk_allocator = NULL;
  *
  * @param instance Pointer to a VkInstance where the created instance will be
  * stored.
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return apError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * @details The function performs the following steps:
@@ -86,7 +86,7 @@ static apMemoryAllocator* g_vk_allocator = NULL;
  * @see vkCreateInstance
  */
 static apError ap_vk_createInstance(VkInstance* instance) {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     AP_LOG_DEBUG("vk: creating Vulkan instance");
 
@@ -130,7 +130,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     snUInt32 enabledLayerCount = 0;           // number of layers
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
     }
@@ -144,7 +144,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     const char* const* enabledExtensionNames = NULL;
     err = ap_vk_ext_getEnabledExtensions(&enabledExtensionNames,
                                          &enabledExtensionCount);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -216,7 +216,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // Create the Vulkan instance
     VkResult res = vkCreateInstance(&createInfo, NULL, instance);
     if (res != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_INSTANCE_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_INSTANCE_CREATE,
                       "vk: error creating Vulkan instance: %s",
                       string_VkResult(res));
     }
@@ -299,53 +299,53 @@ static apError ap_vk_subsys_bootstrap(apVkInitParams* params) {
 
     // Initialize Vulkan layer submodule
     apError err = ap_vk_layer_init(params->layer_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan extension submodule
     err = ap_vk_ext_init(params->ext_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan device submodule
     err = ap_vk_dev_init(params->dev_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan swapchain
     err = ap_vk_swap_init(params->swap_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan pipeline submodule
     err = ap_vk_pipeline_init(params->pipeline_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan shader submodule
     err = ap_vk_shader_init(params->shader_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan command submodule
     err = ap_vk_command_init(params->command_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize Vulkan draw submodule
     err = ap_vk_draw_init();
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -361,7 +361,7 @@ apError ap_vk_init(apVkInitParams* params) {
     SN_ASSERT(params->shader_allocator);
     SN_ASSERT(params->command_allocator);
 
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // Initialize Vulkan
     AP_LOG_INFO("vk: initializing Vulkan");
@@ -377,7 +377,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // parameters to each function or having to share global variables
     // --------------------------
     err = ap_vk_subsys_bootstrap(params);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -393,7 +393,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // Step #1: Create the Vulkan instance
     // --------------------------
     err = ap_vk_createInstance(&g_vk_instance);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -401,7 +401,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // --------------------------
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_debug_createMessenger(&g_vk_instance);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
     }
@@ -409,7 +409,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // Step #3: Set up the window surface
     // --------------------------
     err = ap_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -417,14 +417,14 @@ apError ap_vk_init(apVkInitParams* params) {
     // --------------------------
     VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
     err = ap_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #5: Create the logical device
     // --------------------------
     err = ap_vk_dev_createLogicalDevice();
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -450,14 +450,14 @@ apError ap_vk_init(apVkInitParams* params) {
         .graphicsQueueFamilyIndex = graphicsQueueFamilyIndex,
         .presentQueueFamilyIndex = presentationQueueFamilyIndex,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #7: Create the image views
     // --------------------------
     err = ap_vk_swap_createImageViews(device);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -473,7 +473,7 @@ apError ap_vk_init(apVkInitParams* params) {
     // Create the graphics pipeline
     err = ap_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
                                                 swapChainImageFormat);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -487,14 +487,14 @@ apError ap_vk_init(apVkInitParams* params) {
             .device = device,
             .renderPass = renderPass,
         });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Step #10: Create a command pool for the graphics queue family
     // --------------------------
     err = ap_vk_command_createCommandPool(device, graphicsQueueFamilyIndex);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -502,14 +502,14 @@ apError ap_vk_init(apVkInitParams* params) {
     // --------------------------
     err =
         ap_vk_draw_createCommandBuffers(device, ap_vk_command_getCommandPool());
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Step 12: Create the semaphores and fences for drawing at this point
     // --------------------------
     err = ap_vk_draw_createSyncPrimitives(device);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 

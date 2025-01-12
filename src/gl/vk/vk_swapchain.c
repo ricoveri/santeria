@@ -92,7 +92,7 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
     apError err = ap_mem_malloc(g_vk_swap_allocator, (void**)details,
 
                                 sizeof(apVkSwapChainSupportDetails));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
     AP_MEM_ZERO(*details, sizeof(apVkSwapChainSupportDetails));
@@ -111,7 +111,7 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
         apError err =
             ap_mem_malloc(g_vk_swap_allocator, (void**)&(*details)->formats,
                           (*details)->formatCount * sizeof(VkSurfaceFormatKHR));
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             ap_vk_swap_destroySwapChainSupportDetails(*details);
             return err;
         }
@@ -132,7 +132,7 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
         apError err = ap_mem_malloc(
             g_vk_swap_allocator, (void**)&(*details)->presentModes,
             (*details)->presentModeCount * sizeof(VkPresentModeKHR));
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             ap_vk_swap_destroySwapChainSupportDetails(*details);
             return err;
         }
@@ -141,7 +141,7 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
                                                   (*details)->presentModes);
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -224,7 +224,7 @@ static VkPresentModeKHR ap_vk_swap_chooseSwapPresentMode(
  * @param capabilities Pointer to the Vulkan surface capabilities structure.
  * @param extent Pointer to the VkExtent2D structure where the chosen extent
  * will be stored.
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return apError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * The function first checks if the current extent is already set (i.e., not
@@ -245,7 +245,7 @@ static apError ap_vk_swap_chooseSwapExtent(
 
         // get the size of the context (in pixels)
         apError err = ap_pal_gfxGetCtxSize(ctx, &width, &height);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -263,7 +263,7 @@ static apError ap_vk_swap_chooseSwapExtent(
         *extent = actualExtent;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
@@ -308,7 +308,7 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
     // ---------------------------
     AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -327,7 +327,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
     // wait for the device to finish
     vkDeviceWaitIdle(params->device);
 
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // cleanup the swap chain
     // ----------------------
@@ -343,7 +343,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
         .graphicsQueueFamilyIndex = params->graphicsQueueFamilyIndex,
         .presentQueueFamilyIndex = params->presentQueueFamilyIndex,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -352,7 +352,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
     // recreate image views
     // --------------------
     err = ap_vk_swap_createImageViews(params->device);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -365,13 +365,13 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
             .device = params->device,
             .renderPass = params->renderPass,
         });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     AP_LOG_DEBUG("vk: framebuffers recreated successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -387,7 +387,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     apVkSwapChainSupportDetails* details = NULL;
     apError err = ap_vk_swap_querySwapChainSupport(
         &details, params->physicalDevice, params->surface);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -496,7 +496,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
                              &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
         AP_LOG_ERROR("vk: failed to create swap chain");
         ap_vk_swap_destroySwapChainSupportDetails(details);
-        AP_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE,
                       "vk: failed to create swap chain");
     }
 
@@ -516,7 +516,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // 2. Allocate memory for the images
     err = ap_mem_malloc(g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.images,
                         imageCount * sizeof(VkImage));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -535,7 +535,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     AP_LOG_DEBUG("vk: swap chain image count: %u",
                  g_vk_swapChainInfo.imageCount);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -552,8 +552,8 @@ apError ap_vk_swap_createImageViews(VkDevice device) {
     apError err = ap_mem_malloc(
         g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.imageViews,
         g_vk_swapChainInfo.imageCount * sizeof(VkImageView));
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_VK_IMAGE_VIEW_CREATE,
+    if (err != SN_OK) {
+        SN_RETURN_ERR(AP_ERR_VK_IMAGE_VIEW_CREATE,
                       "vk: failed to allocate memory for image views");
     }
 
@@ -590,14 +590,14 @@ apError ap_vk_swap_createImageViews(VkDevice device) {
         if (vkCreateImageView(device, &createInfo, NULL,
                               &g_vk_swapChainInfo.imageViews[i]) !=
             VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_IMAGE_VIEW_CREATE,
+            SN_RETURN_ERR(AP_ERR_VK_IMAGE_VIEW_CREATE,
                           "vk: failed to create image views");
         }
     }
 
     AP_LOG_DEBUG("vk: image views created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -610,7 +610,7 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
     // Set initialized flag
     g_vk_swap_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -665,7 +665,7 @@ apError ap_vk_swap_createFramebuffers(
     apError err = ap_mem_malloc(
         g_vk_swap_allocator, (void**)&g_vk_swapChainInfo.framebuffers,
         g_vk_swapChainInfo.imageCount * sizeof(VkFramebuffer));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -688,14 +688,14 @@ apError ap_vk_swap_createFramebuffers(
         if (vkCreateFramebuffer(params->device, &framebufferInfo, NULL,
                                 &g_vk_swapChainInfo.framebuffers[i]) !=
             VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,
+            SN_RETURN_ERR(AP_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS,
                           "vk: failed to create framebuffers");
         }
     }
 
     AP_LOG_DEBUG("vk: framebuffer(s) created successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // // ---------------------------------------------------------

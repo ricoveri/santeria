@@ -63,19 +63,19 @@ apError ap_job_init(apJobInitParams *params) {
     err = ap_threadpool_init(
         &(apThreadInitParams){.num_workers = params->num_workers,
                               .malloc = params->threadpool_malloc});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // create the job queue mutex
     err = ap_thread_mutexNew(&g_jobqueue_mutex);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // create the job queue
     err = ap_cl_queueNew(&g_job_queue, g_job_malloc);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
     AP_LOG_DEBUG("job: job queue created");
@@ -84,7 +84,7 @@ apError ap_job_init(apJobInitParams *params) {
     g_job_init = true;
 
     // success
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -192,7 +192,7 @@ apError ap_job_schedule(apJobScheduleParams *params) {
 
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
@@ -215,13 +215,13 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     // mutex unlock
     ap_thread_mutexUnlock(g_jobqueue_mutex);
 
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 
     // success
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -252,7 +252,7 @@ void ap_job_halt(void) {
 
 // ---------------------------------------------------------
 apError ap_job_start() {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // sanity checks
     SN_ASSERT(g_job_init == true);
@@ -270,7 +270,7 @@ apError ap_job_start() {
     // verify the worker thread subsystem is pumping jobs from the job queue
     if (ap_threadpool_hasHalted()) {
         err = ap_threadpool_start();
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
     }

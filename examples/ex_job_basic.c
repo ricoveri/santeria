@@ -67,19 +67,19 @@ int main(void) {
 
     // Initialize memory allocators
     err = ap_mem_allocNew(&pal_allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
 
     err = ap_mem_allocNew(&job_allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
 
     err = ap_mem_allocNew(&threadpool_allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -87,7 +87,7 @@ int main(void) {
     // Initialize PAL
     err = ap_pal_init(&(apPALInitParams){.core_allocator = pal_allocator,
                                          .gfx_allocator = pal_allocator});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return err;
     }
@@ -97,7 +97,7 @@ int main(void) {
         &(apJobInitParams){.num_workers = NUM_WORKER_THREADS,
                            .job_malloc = job_allocator,
                            .threadpool_malloc = threadpool_allocator});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return err;
     }
@@ -107,20 +107,20 @@ int main(void) {
     err = ap_job_schedule(&(apJobScheduleParams){
         .func = f_job1, .id = 1, .name = "job1", .data = "should I fail?"});
 
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return err;
     }
     err = ap_job_schedule(&(apJobScheduleParams){
         .func = f_job2, .id = 2, .name = "job2", .data = "no, you should not"});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return err;
     }
 
     // start running all jobs
     err = ap_job_start();
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return err;
     }

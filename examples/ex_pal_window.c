@@ -42,14 +42,14 @@ int main(void) {
 
     // Initialize the memory allocator.
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return -1;
     }
 
     // Initialize the platform abstraction layer.
     err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
                                          .gfx_allocator = allocator});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -57,7 +57,7 @@ int main(void) {
     err = ap_pal_gfxCtxNew(&ctx, &(apGfxCtxOpts){.width = GCTX_WIDTH,
                                                  .height = GCTX_HEIGHT,
                                                  .title = GCTX_TITLE});
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }

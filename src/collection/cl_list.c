@@ -111,7 +111,7 @@ apError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
     // check for allocation errors
     if (new_list == NULL) {
         *list = NULL;
-        AP_RETURN_ERR(AP_ERR_CL_LIST_NEW,
+        SN_RETURN_ERR(AP_ERR_CL_LIST_NEW,
                       "CL: Failed to allocate memory for the list");
     }
 
@@ -127,7 +127,7 @@ apError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
     *list = new_list;
 
     // return results
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -162,8 +162,8 @@ apError ap_cl_listInsert(apList* list, void* item) {
         ap_mem_malloc(list->malloc, (void**)&new_node, sizeof(apListNode));
 
     // check for allocation errors
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_CL_LIST_INSERT,
+    if (err != SN_OK) {
+        SN_RETURN_ERR(AP_ERR_CL_LIST_INSERT,
                       "CL: Failed to allocate memory for the new node");
     }
 
@@ -188,7 +188,7 @@ apError ap_cl_listInsert(apList* list, void* item) {
     // increment the size of the list
     list->size++;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -221,7 +221,7 @@ apError ap_cl_listRemove(apList* list, void* item) {
             // decrement the size of the list
             list->size--;
 
-            return AP_OK;
+            return SN_OK;
         }
 
         current = current->next;
@@ -255,7 +255,7 @@ apError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
     // assign the data to the item
     *item = current->data;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -286,7 +286,7 @@ apListIterator* ap_cl_listIterBegin(apList* list) {
         ap_mem_malloc(list->malloc, (void**)&iter, sizeof(apListIterator));
 
     // check for allocation errors
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return NULL;
     }
 

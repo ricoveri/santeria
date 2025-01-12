@@ -54,7 +54,7 @@ apError ap_vk_layer_init(apMemoryAllocator* allocator) {
     // Set initialization flag
     g_vk_layer_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -134,7 +134,7 @@ apError ap_vk_layer_getEnabledLayers(const char* const** layers,
     SN_ASSERT(layerCount != NULL);
 
     if (!ap_vk_layer_checkLayerSupport()) {
-        AP_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
+        SN_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
                       "vk: layers requested, but not available!");
     }
 
@@ -142,5 +142,5 @@ apError ap_vk_layer_getEnabledLayers(const char* const** layers,
     *layers = AP_VK_VALIDATION_LAYERS;
     *layerCount = AP_VK_VALIDATION_LAYER_COUNT;
 
-    return AP_OK;
+    return SN_OK;
 }

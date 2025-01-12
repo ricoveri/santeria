@@ -83,7 +83,7 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     // allocate memory for the mutex
     err = ap_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
                         sizeof(apMutex));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -91,14 +91,14 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     new_mutex->mutex = SDL_CreateMutex();
     if (new_mutex->mutex == NULL) {
         AP_MEM_FREE(g_threadpool_malloc, new_mutex);
-        AP_RETURN_ERR(AP_ERR_PAL_THREAD_MUTEX_INIT,
+        SN_RETURN_ERR(AP_ERR_PAL_THREAD_MUTEX_INIT,
                       "failed to create mutex: %s", SDL_GetError());
     }
 
     // set the mutex
     *mutex = new_mutex;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -200,7 +200,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 
     // check if the thread was created
     if (worker->thread == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
+        SN_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
                       "failed to create worker thread: %s", SDL_GetError());
     }
 
@@ -216,7 +216,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 #define AP_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%lu): worker thread created"
 #endif
     AP_LOG_DEBUG(AP_SDL_THREAD_LOG_FMT, worker->name, worker->thread_id);
-    return AP_OK;  // success
+    return SN_OK;  // success
 }
 
 // ---------------------------------------------------------
@@ -231,7 +231,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
 
     // check if the number of workers exceeds the maximum allowed
     if (params->num_workers > AP_THREAD_MAX_WORKERS) {
-        AP_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
+        SN_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
                       "number of workers exceeds maximum allowed: max is %d",
                       AP_THREAD_MAX_WORKERS);
     }
@@ -250,7 +250,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
         err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
         AP_MEM_ZERO(worker, sizeof(apWorkerThread));
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -258,7 +258,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
     }
 
     AP_LOG_DEBUG("worker thread pool initialized");
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -279,7 +279,7 @@ apError ap_threadpool_start(void) {
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         // get the worker threads to run
         err = ap_threadpool_createWorkerThread(g_worker_pool[i], i);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             // set the active flag to false
             g_threadpool_isActive = false;
 
@@ -289,7 +289,7 @@ apError ap_threadpool_start(void) {
     }
 
     AP_LOG_DEBUG("worker thread(s) started and waiting for jobs ...");
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------

@@ -63,10 +63,10 @@ apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
             options->config_file = NULL;
         }
         options->help = true;  // set help flag
-        AP_RETURN_ERR(AP_ERR_CVAR_PARSE_ARGS,
+        SN_RETURN_ERR(AP_ERR_CVAR_PARSE_ARGS,
                       "cvar: error parsing arguments: %s ",
                       parse_arguments_error_string());
     }
 
-    return AP_OK;
+    return SN_OK;
 }

@@ -50,7 +50,7 @@ apError ap_vk_ext_init(apMemoryAllocator* allocator) {
     // Set initialization flag
     g_vk_ext_init = true;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -120,7 +120,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
     // from PAL (Platform Abstraction Layer)
     apError err = ap_pal_VkGetRequiredInstanceExt(&palRequiredExtNames,
                                                   &palRequiredExtCount);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -139,7 +139,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
         err = ap_mem_malloc(g_vk_ext_allocator,
                             (void**)&g_vk_ext_enabledExtensions,
                             enabledExtensionCount * sizeof(char*));
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
 
@@ -163,7 +163,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
         *extCount = palRequiredExtCount;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -176,7 +176,7 @@ apError ap_vk_ext_getEnabledExtensions(
     // NOTE: at the moment, only required extensions are enabled.
     apError err = ap_vk_ext_getRequiredExtensions(enabledExtensionNames,
                                                   enabledExtensionCount);
-    if (err == AP_OK) {
+    if (err == SN_OK) {
         // log the enabled extensions
         ap_vk_ext_logEnabledExtensions(*enabledExtensionNames,
                                        *enabledExtensionCount);

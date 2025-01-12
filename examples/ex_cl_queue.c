@@ -9,7 +9,6 @@
 #include "aperture/collection/cl_queue.h"
 #include "aperture/memory/memory.h"
 
-
 static apQueue* queue = NULL;                // queue
 static apMemoryAllocator* allocator = NULL;  // allocator
 
@@ -34,14 +33,14 @@ int main(void) {
 
     // Create a new memory allocator
     err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
 
     // Create a new queue
     err = ap_cl_queueNew(&queue, allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         shutDown();
         return -1;
     }
@@ -51,7 +50,7 @@ int main(void) {
         ap_mem_malloc(allocator, (void**)&item, sizeof(int));
         *item = i;
         err = ap_cl_queueEnqueue(queue, item);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             shutDown();
             return -1;
         }
@@ -62,7 +61,7 @@ int main(void) {
     // Dequeue some items
     for (i = 0; i < 10; i++) {
         err = ap_cl_queueDequeue(queue, (void**)&item);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             shutDown();
             return -1;
         }

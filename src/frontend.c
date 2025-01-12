@@ -69,41 +69,41 @@ static apMemoryAllocator *g_malloc_threadpool =
  * the initialization.
  */
 static apError ap_fe_initMemory() {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // Initialize the root memory allocator
     err = ap_mem_allocNew(&g_malloc_root, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for cvars
     err = ap_mem_allocNew(&g_malloc_cvar, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for PAL
     err = ap_mem_allocNew(&g_malloc_pal_core, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for PAL (graphics)
     err = ap_mem_allocNew(&g_malloc_pal_gfx, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for jobs
     err = ap_mem_allocNew(&g_malloc_job, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for thread pool
     err = ap_mem_allocNew(&g_malloc_threadpool, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -151,7 +151,7 @@ static void ap_fe_shutDownMemory(void) {
  * the initialization.
  */
 static apError ap_fe_init(int argc, char *argv[]) {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // FIXME: init renderer
     // FIXME: init input subsystem
@@ -166,7 +166,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
     // Initialize memory allocators
     AP_LOG_DEBUG("Initializing memory allocators...");
     err = ap_fe_initMemory();
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -179,7 +179,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
         .parse_cmd_line = true,  // parse command line arguments
         .setup_defaults = true,  // set up default configration values
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -189,7 +189,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
         .core_allocator = g_malloc_pal_core,
         .gfx_allocator = g_malloc_pal_gfx,
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -200,11 +200,11 @@ static apError ap_fe_init(int argc, char *argv[]) {
         .threadpool_malloc = g_malloc_threadpool,
         .num_workers = ap_cpu_getNumCores(),
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -214,7 +214,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
  * the job start operation.
  */
 static apError ap_fe_jobStart() {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // schedule jobs
     // FIXME: implement me
@@ -234,14 +234,14 @@ static apError ap_fe_jobStart() {
  * This function is responsible for executing the frontend process
  * and returns an error code indicating the success or failure of the operation.
  *
- * @return apError Returns AP_OK on success.
+ * @return apError Returns SN_OK on success.
  */
 static apError ap_fe_run() {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // start job system
     err = ap_fe_jobStart();
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -297,7 +297,7 @@ static void ap_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
 
 // ---------------------------------------------------------
 apError ap_fe_main(int argc, char *argv[]) {
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // check for invalid arguments
     if (argc < 1 || !argv) {
@@ -307,14 +307,14 @@ apError ap_fe_main(int argc, char *argv[]) {
 
     err = ap_fe_init(argc, argv);  // initialize the engine
 
-    if (err == AP_OK) {
+    if (err == SN_OK) {
         err = ap_fe_run();  // run
     }
 
     ap_fe_shutDown();  // shutdown
 
     // log any errors
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         if (err == AP_ERR_CVAR_HELP_REQUESTED) {
             ap_fe_help();  // display help
         } else {

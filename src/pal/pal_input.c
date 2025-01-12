@@ -201,7 +201,7 @@ apError ap_input_init(apMemoryAllocator *allocator) {
     // log it
     AP_LOG_INFO("PAL: input: initialized");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -251,13 +251,13 @@ apError ap_input_contextNew(apInputContext **context) {
     // Allocate a new input context.
     apError err = ap_mem_malloc(g_input_allocator, (void **)context,
                                 sizeof(apInputContext));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
     AP_MEM_ZERO(*context, sizeof(apInputContext));
 
     // all good
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -281,7 +281,7 @@ void ap_input_contextDestroy(apInputContext *context) {
  *                    pointer will be stored.
  * @param[in] type The action type to be set in the new action map record.
  *
- * @return AP_OK on success, or an error code on failure.
+ * @return SN_OK on success, or an error code on failure.
  */
 static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
                                            apInputActionType type) {
@@ -292,7 +292,7 @@ static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
     // Allocate a new action map record.
     apError err = ap_mem_malloc(g_input_allocator, (void **)record,
                                 sizeof(apInputActionMapRecord));
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
     AP_MEM_ZERO(*record, sizeof(apInputActionMapRecord));
@@ -301,7 +301,7 @@ static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
     (*record)->type = type;
 
     // all good
-    return AP_OK;
+    return SN_OK;
 }
 
 #define AP_IN_RETURN_SDL_INPUT_EVENT(t, sdl_t) \
@@ -483,7 +483,7 @@ typedef struct {
  *               - context: The input context where the binding will be
  * inserted.
  *
- * @return apError AP_OK on success, or an error code on failure.
+ * @return apError SN_OK on success, or an error code on failure.
  *         - AP_ERR_IN_BIND_ACTION: If the action trigger is unknown or the
  * input event is already bound to another action.
  */
@@ -495,7 +495,7 @@ static apError ap_input_contextBindingInsert(
     binding_index = ap_input_translateActionTriggerToSDLInputEvent(
         params->action_type, params->action_trigger);
     if (binding_index < 0) {
-        AP_RETURN_ERR(
+        SN_RETURN_ERR(
             AP_ERR_IN_BIND_ACTION,
             "PAL: input: failed to bind action ID %d: unknown trigger",
             params->action_id);
@@ -504,7 +504,7 @@ static apError ap_input_contextBindingInsert(
     // check if an action is already bound to this input event
     if (params->context->bindings[binding_index].action_id !=
         AP_IN_ACTION_ID_NOOP) {
-        AP_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
+        SN_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
                       "PAL: input: failed to bind action ID %d: input event "
                       "already bound",
                       params->action_id);
@@ -517,7 +517,7 @@ static apError ap_input_contextBindingInsert(
             .SDL_input_event_source.key_scancode = binding_index;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -529,7 +529,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
     // Check if the action ID is within the valid range.
     if (params->action_id <= AP_IN_ACTION_ID_MIN ||
         params->action_id == AP_IN_ACTION_ID_MAX) {
-        AP_RETURN_ERR(
+        SN_RETURN_ERR(
             AP_ERR_IN_BIND_ACTION,
             "PAL: input: invalid action ID: %d: action IDs must be specified "
             "between %d and %d",
@@ -541,12 +541,12 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
 
     // Check whether the action ID has already been registered.
     if (context->action_map[params->action_id] != NULL) {
-        AP_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
+        SN_RETURN_ERR(AP_ERR_IN_BIND_ACTION,
                       "PAL: input: action ID %d has already been bound",
                       params->action_id);
     }
 
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // insert binding(s) into the context for the action
     for (snUInt32 i = 0; i < params->num_action_triggers; i++) {
@@ -557,7 +557,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
             .action_type = params->action_type,
             .action_trigger = action_trigger,
         });
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             return err;
         }
     }
@@ -565,7 +565,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
     // Allocate a new action map record.
     err = ap_input_actionMapRecordNew(&context->action_map[params->action_id],
                                       params->action_type);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -574,7 +574,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
                  ap_input_actionTypeToString(params->action_type));
 
     // all good
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -586,7 +586,7 @@ apError ap_input_getActionState(apInputContext *context, apInputActionId action,
 
     // is action even bound?
     if (context->action_map[action] == NULL) {
-        AP_RETURN_ERR(AP_ERR_IN_GET_ACTION_STATUS,
+        SN_RETURN_ERR(AP_ERR_IN_GET_ACTION_STATUS,
                       "PAL: input: action ID %d hasn't been bound to anything",
                       action);
     }
@@ -594,5 +594,5 @@ apError ap_input_getActionState(apInputContext *context, apInputActionId action,
     // copy the status
     *state = context->action_map[action]->state;
 
-    return AP_OK;
+    return SN_OK;
 }

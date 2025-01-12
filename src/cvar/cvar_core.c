@@ -83,7 +83,7 @@ apError ap_cvar_init(apConfigInitParams *params) {
 
         // parse arguments
         err = ap_cvar_parseArgs(params->argc, params->argv, &options);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             // let the caller know if the help flag was set
             if (options.help) {
                 return AP_ERR_CVAR_HELP_REQUESTED;
@@ -94,7 +94,7 @@ apError ap_cvar_init(apConfigInitParams *params) {
 
     // create hashmap
     err = ap_cl_hmapNew(&g_cvar_map, AP_CVAR_MAP_SIZE, params->mem_allocator);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         return err;
     }
 
@@ -117,7 +117,7 @@ apError ap_cvar_init(apConfigInitParams *params) {
     if (options.config_file != NULL) {
         // set up from config file
         err = ap_cvar_setFromConfigFile(options.config_file);
-        if (err != AP_OK) {
+        if (err != SN_OK) {
             // it is not a deal breaker if the config file is not found or
             // cannot be read
             AP_LOG_WARN("cvar: failed to set up from config file: %s",
@@ -131,7 +131,7 @@ apError ap_cvar_init(apConfigInitParams *params) {
     AP_LOG_DEBUG("cvar: max name length: %d", AP_CVAR_MAX_NAME_LEN);
     AP_LOG_DEBUG("cvar: max string length: %d", AP_CVAR_MAX_STR_SIZE);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -177,8 +177,8 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     apConfigVariable *new_cvar;
     err = ap_mem_malloc(g_cvar_malloc, (void **)&new_cvar,
                         sizeof(apConfigVariable));
-    if (err != AP_OK) {
-        AP_RETURN_ERR(AP_ERR_CVAR_INIT, "cvar: %s: failed to register cvar: %s",
+    if (err != SN_OK) {
+        SN_RETURN_ERR(AP_ERR_CVAR_INIT, "cvar: %s: failed to register cvar: %s",
                       params->name, ap_err_getLastError());
     }
 
@@ -229,17 +229,17 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
 
     // Insert the cvar into the hashmap
     err = ap_cl_hmapUpsert(g_cvar_map, params->name, new_cvar);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         // deallocate the cvar
         AP_MEM_FREE(g_cvar_malloc, new_cvar);
         // return error
-        AP_RETURN_ERR(err, "cvar: %s: failed to register cvar: %s",
+        SN_RETURN_ERR(err, "cvar: %s: failed to register cvar: %s",
                       params->name, ap_err_getLastError());
     }
 
     AP_LOG_INFO("cvar: %s: registered cvar", params->name);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -251,7 +251,7 @@ snBool ap_cvar_exists(const char *name) {
 
     // check if the cvar exists
     apConfigVariable *cvar;
-    return ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar) == AP_OK;
+    return ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar) == SN_OK;
 }
 
 /**
@@ -277,7 +277,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
 
     // check if the cvar exists
     if (!ap_cvar_exists(name)) {
-        AP_RETURN_ERR(AP_ERR_CVAR_NOT_FOUND, "cvar not found");
+        SN_RETURN_ERR(AP_ERR_CVAR_NOT_FOUND, "cvar not found");
     }
 
     // get the cvar (we don't purposefully check the return value since
@@ -286,12 +286,12 @@ static inline apError ap_cvar_set(const char *name, void *value,
 
     // check if the cvar is read-only
     if (cvar->flags & AP_CVAR_READONLY) {
-        AP_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "cvar is read-only");
+        SN_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "cvar is read-only");
     }
 
     // check if the cvar is of the correct type
     if (cvar->type != type) {
-        AP_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "incompatible type");
+        SN_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "incompatible type");
     }
 
     // update the cvar
@@ -305,7 +305,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
         case AP_CVAR_TYPE_STRING:
             // check if the string is too long
             if (strlen((char *)value) >= AP_CVAR_MAX_STR_SIZE) {
-                AP_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "string too long");
+                SN_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "string too long");
             }
             // set the string value: dest_size is assumed to be
             // AP_CVAR_MAX_STR_SIZE
@@ -329,7 +329,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
     // is only hosting cvar pointers
     // and not the actual cvar contents themselves
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -355,7 +355,7 @@ static inline apError ap_cvar_get(const char *name, void *value,
 
     // check if the cvar exists
     if (!ap_cvar_exists(name)) {
-        AP_RETURN_ERR(AP_ERR_CVAR_NOT_FOUND, "cvar not found");
+        SN_RETURN_ERR(AP_ERR_CVAR_NOT_FOUND, "cvar not found");
     }
 
     // get the cvar (we don't purposefully check the return value since
@@ -364,7 +364,7 @@ static inline apError ap_cvar_get(const char *name, void *value,
 
     // check if the cvar is of the correct type
     if (cvar->type != type) {
-        AP_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "incompatible type");
+        SN_RETURN_ERR(AP_ERR_CVAR_INTEGRITY, "incompatible type");
     }
 
     // get the cvar value
@@ -392,7 +392,7 @@ static inline apError ap_cvar_get(const char *name, void *value,
             break;
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------

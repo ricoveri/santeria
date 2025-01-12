@@ -44,14 +44,14 @@ apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
     // get the number of required extensions
     const char *const *vk_exts = SDL_Vulkan_GetInstanceExtensions(count);
     if (vk_exts == NULL) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_GET_VK_INST_EXT,
+        SN_RETURN_ERR(AP_ERR_PAL_GFX_GET_VK_INST_EXT,
                       "PAL: failed to get Vulkan instance extensions: %s",
                       SDL_GetError());
     }
 
     *extensions = vk_exts;
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -62,9 +62,9 @@ apError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
     SN_ASSERT(ctx != NULL);
 
     if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
-        AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
+        SN_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,
                       "PAL: failed to create Vulkan surface: %s",
                       SDL_GetError());
     }
-    return AP_OK;
+    return SN_OK;
 }

@@ -63,7 +63,7 @@ void ap_vk_debug_populateMessengerCreateInfo(
  *
  * @param instance Pointer to the Vulkan instance.
  * @param debugMessenger Pointer to the debug messenger handle to be created.
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return apError Returns SN_OK on success, or an appropriate error code on
  * failure.
  */
 apError ap_vk_debug_createMessenger(VkInstance* instance);

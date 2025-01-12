@@ -92,7 +92,7 @@ static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
  * rendered at a time and that rendering and presentation operations are
  * properly synchronized.
  *
- * @return apError Returns AP_OK on success, or an appropriate error code on
+ * @return apError Returns SN_OK on success, or an appropriate error code on
  * failure.
  *
  * @note This function asserts that the Vulkan instance and logical device are
@@ -124,7 +124,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
             vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_renderFinishedSemaphores[i]) !=
                 VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+            SN_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating semaphores");
         }
     }
@@ -141,13 +141,13 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
         if (vkCreateFence(device, &fenceInfo, NULL,
                           &g_vk_draw_inFlightFences[i]) != VK_SUCCESS) {
-            AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
+            SN_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating fences");
         }
     }
 
     AP_LOG_DEBUG("vk: draw synchronization primitives created successfully");
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -207,7 +207,7 @@ typedef struct apVkSubmitCommandBufferParams {
  *               submitting the command buffer. This includes the command buffer
  *               itself, semaphores for synchronization, and the graphics queue.
  *
- * @return Returns AP_OK on successful submission, or an error code if the
+ * @return Returns SN_OK on successful submission, or an error code if the
  *         submission fails.
  */
 static apError ap_vk_draw_submitCommandBuffer(
@@ -245,11 +245,11 @@ static apError ap_vk_draw_submitCommandBuffer(
     // buffer
     if (vkQueueSubmit(params->graphicsQueue, 1, &submitInfo,
                       params->signalFence) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
                       "vk: failed to submit draw command buffer");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -280,7 +280,7 @@ typedef struct apVkPresentImageParams {
  *               - imageIndex: The index of the image to present.
  *               - presentQueue: The queue used for presentation.
  *
- * @return Returns AP_OK on success, or an appropriate error code on failure.
+ * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
 static apError ap_vk_draw_presentSwapchainImage(
     apVkPresentImageParams* params) {
@@ -312,9 +312,9 @@ static apError ap_vk_draw_presentSwapchainImage(
     // The presentation queue is the one that is capable of presenting the image
     // !!!!!! FUCKING FINALLY !!!!!! :D
     if (vkQueuePresentKHR(params->presentQueue, &presentInfo) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
+        SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
     }
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -351,7 +351,7 @@ typedef struct apVkAcquireNextImageParams {
  *               chain, semaphore, and swap chain recreation parameters.
  * @param imageIndex A pointer to a variable where the index of the acquired
  *                   image will be stored.
- * @return Returns `AP_OK` on success, or an appropriate error code on failure.
+ * @return Returns `SN_OK` on success, or an appropriate error code on failure.
  */
 static apError ap_vk_draw_acquireNextImageFromSwapChain(
     apVkAcquireNextImageParams* params, snUInt32* imageIndex) {
@@ -379,23 +379,23 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
         // Recreate the swap chain
         apError err =
             ap_vk_swap_recreateSwapChain(params->swapchainRecreateParams);
-        if (err != AP_OK) {
-            AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        if (err != SN_OK) {
+            SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
                           "vk: draw: failed to recreate swap chain");
         }
 
         // inform that the swap chain has been recreated
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
+        SN_RETURN_ERR(AP_ERR_VK_DRAW_SWAPCHAIN_RECREATED,
                       "vk: draw: swap chain recreated");
     }
 
     if (result != VK_SUCCESS) {
         // Something went wrong
-        AP_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
+        SN_RETURN_ERR(AP_ERR_VK_DRAW_FRAME,
                       "vk: draw: failed to acquire next image from swap chain");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -430,7 +430,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     static snUInt32 currentFrame = 0;
 
     // latest error
-    apError err = AP_OK;
+    apError err = SN_OK;
 
     // 1. Wait for the previous frame to finish
     // --------------------------
@@ -465,7 +465,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
                                                    &imageIndex);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
     }
@@ -489,7 +489,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         .graphicsPipeline = params->graphicsPipeline,
         .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
     });
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         AP_LOG_ERROR("vk: failed to record command buffer");
         return;
     }
@@ -502,7 +502,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .waitSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
             .signalSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
             .signalFence = g_vk_draw_inFlightFences[currentFrame],
-        }) != AP_OK) {
+        }) != SN_OK) {
         AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
     }
@@ -514,7 +514,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .swapchain = params->swapchain,
             .imageIndex = imageIndex,
             .waitSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
-        }) != AP_OK) {
+        }) != SN_OK) {
         AP_LOG_ERROR("%s", ap_err_getLastError());
         return;
     }
@@ -541,13 +541,13 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
     // The command buffers is allocated from the command pool
     if (vkAllocateCommandBuffers(device, &allocInfo,
                                  g_vk_draw_commandBuffers) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
+        SN_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_CREATE,
                       "vk: failed to allocate command buffer");
     }
 
     AP_LOG_DEBUG("vk: command buffer allocated successfully");
 
-    return AP_OK;
+    return SN_OK;
 }
 
 /**
@@ -593,7 +593,7 @@ apError ap_vk_draw_init(void) {
     ap_pal_setWindowMinimizeEventCallback(
         ap_vk_draw_windowMinimizeEventCallback);
 
-    return AP_OK;
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
@@ -633,7 +633,7 @@ apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
     if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
+        SN_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
                       "vk: failed to begin recording command buffer");
     }
 
@@ -686,9 +686,9 @@ apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
 
     // -- End recording the command buffer
     if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
-        AP_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
+        SN_RETURN_ERR(AP_ERR_VK_COMMAND_BUFFER_REC_END,
                       "vk: failed to record command buffer");
     }
 
-    return AP_OK;
+    return SN_OK;
 }
