@@ -29,7 +29,7 @@
 static snLogLevel g_log_level = SN_LOG_LEVEL_DEFAULT;  // Log level
 
 // ---------------------------------------------------------
-void ap_log_setLevel(snLogLevel level) {
+void sn_log_setLevel(snLogLevel level) {
     // Set the log level
     g_log_level = level;
 }

@@ -10,7 +10,7 @@
 
 static void log_messages_above_level(snLogLevel level) {
     // Set the log level
-    ap_log_setLevel(level);
+    sn_log_setLevel(level);
 
     // Log some messages
     printf("---\n");

@@ -100,7 +100,7 @@ typedef enum {
  * @param level The logging level to set. This should be one of the values
  * defined in the snLogLevel enumeration.
  */
-void ap_log_setLevel(snLogLevel level);
+void sn_log_setLevel(snLogLevel level);
 
 /**
  * @brief Logs a message with a specified log level, function name, and line
