@@ -35,7 +35,7 @@
 // https://github.com/eriknyquist/parse_args
 APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wsign-compare")
 #include "parse_args.h"
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
 apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {

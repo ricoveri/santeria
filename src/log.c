@@ -80,4 +80,4 @@ void ap_log_msg(apLogLevel level, const char *func, const apInt16 line,
     }
 }
 // NOLINTEND(cert-err33-c)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP

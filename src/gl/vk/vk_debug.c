@@ -72,7 +72,7 @@ ap_vk_debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
     return VK_FALSE;
 }
 // NOLINTEND(misc-unused-parameters, bugprone-easily-swappable-parameters)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 /**
  * @brief Creates a debug utils messenger for the specified Vulkan instance.

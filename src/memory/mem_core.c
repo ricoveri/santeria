@@ -79,7 +79,7 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
             (*mem_allocator)->free = free;
             break;
     }
-    APERTURE_CLANG_SUPPRESS_WARNING_POP
+    SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
     // Return success
     return AP_OK;

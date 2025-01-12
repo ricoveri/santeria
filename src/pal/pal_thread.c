@@ -153,7 +153,7 @@ static int ap_threadpool_worker_fn(void *data) {
     APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
     apWorkerThread *this_worker =
         (apWorkerThread *)data;  // workers are self-aware
-    APERTURE_CLANG_SUPPRESS_WARNING_POP
+    SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
     // worker loop
     while (g_threadpool_isActive) {
@@ -182,7 +182,7 @@ static int ap_threadpool_worker_fn(void *data) {
     return 0;
 }
 // NOLINTEND(misc-unused-parameters)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
 static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,

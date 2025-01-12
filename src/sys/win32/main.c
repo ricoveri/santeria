@@ -118,6 +118,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     // return the error code
     return err;
 }
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP
 // NOLINTEND(misc-unused-parameters, bugprone-easily-swappable-parameters,
 // readability-inconsistent-declaration-parameter-name)

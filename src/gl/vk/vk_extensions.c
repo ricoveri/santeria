@@ -90,7 +90,7 @@ static inline void ap_vk_ext_logEnabledExtensions(
     }
 }
 // NOLINTEND(misc-unused-parameters)
-APERTURE_CLANG_SUPPRESS_WARNING_POP
+SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 /**
  * @brief Retrieves the list of required Vulkan extensions.

@@ -41,4 +41,4 @@ void *ap_mem_null_malloc(size_t size) { return NULL; }
 // NOLINTNEXTLINE(misc-unused-parameters)
 void ap_mem_null_free(void *ptr) {}
 
-APERTURE_CLANG_SUPPRESS_WARNING_POP  // -Wunused-parameter
+SANTERIA_CLANG_SUPPRESS_WARNING_POP  // -Wunused-parameter
