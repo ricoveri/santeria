@@ -98,10 +98,10 @@ snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // Get shader type
     shaderc_shader_kind shader_kind;
     switch (input->source_type) {
-        case AP_VK_SHADER_TYPE_VERTEX:
+        case SN_VK_SHADER_TYPE_VERTEX:
             shader_kind = shaderc_glsl_vertex_shader;
             break;
-        case AP_VK_SHADER_TYPE_FRAGMENT:
+        case SN_VK_SHADER_TYPE_FRAGMENT:
             shader_kind = shaderc_glsl_fragment_shader;
             break;
         default:
@@ -111,7 +111,7 @@ snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     SN_LOG_DEBUG(
         "vk: compiling shader: source_name=%s, source_size=%zu, source_type=%s",
         input->source_name, input->source_size,
-        input->source_type == AP_VK_SHADER_TYPE_VERTEX ? "vertex" : "fragment");
+        input->source_type == SN_VK_SHADER_TYPE_VERTEX ? "vertex" : "fragment");
 
     // start measuring time
     // get shader compilation time in nanoseconds

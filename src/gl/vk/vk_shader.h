@@ -69,22 +69,22 @@ void sn_vk_shader_shutDown(void);
 snError sn_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
 
 /**
- * @enum apVkShaderType
+ * @enum snVkShaderType
  * @brief Enumerates the types of Vulkan shaders.
  *
  * This enumeration defines the different types of shaders that can be used
  * in a Vulkan graphics pipeline.
  *
- * @var AP_VK_SHADER_TYPE_VERTEX
+ * @var SN_VK_SHADER_TYPE_VERTEX
  * Represents a vertex shader.
  *
- * @var AP_VK_SHADER_TYPE_FRAGMENT
+ * @var SN_VK_SHADER_TYPE_FRAGMENT
  * Represents a fragment shader.
  */
 typedef enum {
-    AP_VK_SHADER_TYPE_VERTEX,
-    AP_VK_SHADER_TYPE_FRAGMENT,
-} apVkShaderType;
+    SN_VK_SHADER_TYPE_VERTEX,
+    SN_VK_SHADER_TYPE_FRAGMENT,
+} snVkShaderType;
 
 /**
  * @struct apVkGLSLCompileInput
@@ -110,7 +110,7 @@ typedef struct {
     const char* source;          // GLSL source code
     const char* source_name;     // shader name
     size_t source_size;          // size of the source code (in bytes)
-    apVkShaderType source_type;  // shader type
+    snVkShaderType source_type;  // shader type
 } apVkGLSLCompileInput;
 
 /**

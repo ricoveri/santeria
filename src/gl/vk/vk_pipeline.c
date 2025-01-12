@@ -108,7 +108,7 @@ static snError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
         .source = AP_VK_SHADER_VERT,
         .source_name = "VK_PIPELINE_shader.vert",
         .source_size = strlen(AP_VK_SHADER_VERT),
-        .source_type = AP_VK_SHADER_TYPE_VERTEX,
+        .source_type = SN_VK_SHADER_TYPE_VERTEX,
     };
 
     // Compile the vertex shader
@@ -132,7 +132,7 @@ static snError ap_vk_pipeline_loadFragmentShader(
         .source = AP_VK_SHADER_FRAG,
         .source_name = "VK_PIPELINE_shader.frag",
         .source_size = strlen(AP_VK_SHADER_FRAG),
-        .source_type = AP_VK_SHADER_TYPE_FRAGMENT,
+        .source_type = SN_VK_SHADER_TYPE_FRAGMENT,
     };
 
     // Compile the vertex shader
