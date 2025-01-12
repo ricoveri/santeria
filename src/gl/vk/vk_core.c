@@ -468,7 +468,7 @@ snError sn_vk_init(snVkInitParams* params) {
     VkExtent2D swapChainExtent = sn_vk_swap_getExtent();
 
     // Get the image format of the swapchain
-    VkFormat swapChainImageFormat = ap_vk_swap_getImageFormat();
+    VkFormat swapChainImageFormat = sn_vk_swap_getImageFormat();
 
     // Create the graphics pipeline
     err = sn_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,

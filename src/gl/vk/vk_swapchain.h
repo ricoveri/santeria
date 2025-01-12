@@ -195,7 +195,7 @@ VkExtent2D sn_vk_swap_getExtent(void);
  *
  * @return VkFormat The format of the images in the swapchain.
  */
-VkFormat ap_vk_swap_getImageFormat(void);
+VkFormat sn_vk_swap_getImageFormat(void);
 
 /**
  * @brief Retrieves the number of images in the Vulkan swapchain.
@@ -204,7 +204,7 @@ VkFormat ap_vk_swap_getImageFormat(void);
  *
  * @return snUInt32 The number of images in the swapchain.
  */
-snUInt32 ap_vk_swap_getImageCount(void);
+snUInt32 sn_vk_swap_getImageCount(void);
 
 /**
  * @brief Retrieves the image views associated with the Vulkan swapchain.
@@ -215,7 +215,7 @@ snUInt32 ap_vk_swap_getImageCount(void);
  *
  * @return VkImage* Pointer to an array of VkImage handles.
  */
-VkImageView* ap_vk_swap_getImageViews(void);
+VkImageView* sn_vk_swap_getImageViews(void);
 
 /**
  * @brief Retrieves the Vulkan swapchain.

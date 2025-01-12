@@ -181,7 +181,7 @@ VkExtent2D sn_vk_swap_getExtent(void) {
 }
 
 // ---------------------------------------------------------
-VkFormat ap_vk_swap_getImageFormat(void) {
+VkFormat sn_vk_swap_getImageFormat(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(g_vk_swapChainInfo.imageFormat);
@@ -628,7 +628,7 @@ void sn_vk_swap_shutDown(VkDevice logicalDevice) {
 }
 
 // ---------------------------------------------------------
-snUInt32 ap_vk_swap_getImageCount(void) {
+snUInt32 sn_vk_swap_getImageCount(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(g_vk_swapChainInfo.imageCount > 0);
@@ -636,7 +636,7 @@ snUInt32 ap_vk_swap_getImageCount(void) {
 }
 
 // ---------------------------------------------------------
-VkImageView* ap_vk_swap_getImageViews(void) {
+VkImageView* sn_vk_swap_getImageViews(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(g_vk_swapChainInfo.imageViews != VK_NULL_HANDLE);
