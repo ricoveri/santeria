@@ -46,7 +46,7 @@ static void (*g_pal_window_resize_callback)(void) = NULL;
 static void (*g_pal_window_minimize_callback)(snBool minimized) = NULL;
 
 // ---------------------------------------------------------
-void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
+void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
     g_pal_input_callback = callback;
 }
 

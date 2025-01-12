@@ -66,7 +66,7 @@ void sn_gfx_setMemoryAllocator(snMemoryAllocator *allocator);
  * pointer as an argument. This function will be called with the event data
  * whenever an input event is detected.
  */
-void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
+void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
 
 /**
  * @brief Sets the callback function to be called when the window is resized.

@@ -84,8 +84,8 @@ typedef struct {
  * An input context carries a set of input bindings and actions associated with
  * them as well as the current state of the input actions.
  * This is meant to be contantly updated by the input events callback function
- * set on PAL_core by calling ap_pal_setInputEventsCallback.
- * see: ap_pal_setInputEventsCallback
+ * set on PAL_core by calling sn_pal_setInputEventsCallback.
+ * see: sn_pal_setInputEventsCallback
  * see: sn_pal_pollEvents see:
  * see: ap_input_SDLInputEventsCallback
  *
@@ -196,7 +196,7 @@ snError sn_input_init(snMemoryAllocator *allocator) {
     g_input_init = true;
 
     // set the input callback on PAL_core
-    ap_pal_setInputEventsCallback(ap_input_SDLInputEventsCallback);
+    sn_pal_setInputEventsCallback(ap_input_SDLInputEventsCallback);
 
     // log it
     SN_LOG_INFO("PAL: input: initialized");
