@@ -252,11 +252,11 @@ static snError ap_vk_swap_chooseSwapExtent(
         VkExtent2D actualExtent = {(snUInt32)(width), (snUInt32)(height)};
 
         // clamp the width and height to the min and max extents
-        actualExtent.width = AP_MATH_CLAMP(actualExtent.width,
+        actualExtent.width = SN_MATH_CLAMP(actualExtent.width,
                                            capabilities->minImageExtent.width,
                                            capabilities->maxImageExtent.width);
 
-        actualExtent.height = AP_MATH_CLAMP(
+        actualExtent.height = SN_MATH_CLAMP(
             actualExtent.height, capabilities->minImageExtent.height,
             capabilities->maxImageExtent.height);
 

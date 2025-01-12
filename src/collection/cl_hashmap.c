@@ -137,7 +137,7 @@ snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
      * "clustering" of nodes colliding into the same index.
      */
     new_hmap->size =
-        ap_math_getClosestPrime(size);  // set the size of the hash map
+        sn_math_getClosestPrime(size);  // set the size of the hash map
 
     new_hmap->original_size = size;   // set the original size of the hash map
     new_hmap->allocator = allocator;  // set the allocator

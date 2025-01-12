@@ -48,7 +48,7 @@
  * @param y The second value.
  * @return The maximum of x and y.
  */
-#define AP_MATH_MAX(x, y) ((x) > (y) ? (x) : (y))
+#define SN_MATH_MAX(x, y) ((x) > (y) ? (x) : (y))
 
 /**
  * @brief Clamps a value between an upper and lower bound.
@@ -58,8 +58,8 @@
  * @param lower The lower bound.
  * @return The clamped value.
  */
-#define AP_MATH_CLAMP(x, upper, lower) \
-    (SN_MATH_MIN(upper, AP_MATH_MAX(x, lower)))
+#define SN_MATH_CLAMP(x, upper, lower) \
+    (SN_MATH_MIN(upper, SN_MATH_MAX(x, lower)))
 
 /**
  * @brief Finds the closest prime number to the given integer.
@@ -70,6 +70,6 @@
  * @param n The integer for which to find the closest prime number.
  * @return The closest prime number to `n`.
  */
-snUInt64 ap_math_getClosestPrime(snUInt64 n);
+snUInt64 sn_math_getClosestPrime(snUInt64 n);
 
 #endif  // SN_MATH_NUM_H

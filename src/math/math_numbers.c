@@ -32,7 +32,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-snUInt64 ap_math_getClosestPrime(snUInt64 n) {
+snUInt64 sn_math_getClosestPrime(snUInt64 n) {
     // If the number is negative, return 2 (the first prime number)
     if (n < 0) {
         return 2;
