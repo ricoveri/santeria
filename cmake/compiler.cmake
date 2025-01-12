@@ -125,16 +125,16 @@ endfunction() #
 #
 # Parameters:
 # func_name - The name of the function to check for availability.
-function(Aperture_CheckCAvailability func_name)
+function(Santeria_CheckCAvailability func_name)
     try_compile(
-        AP_HAS_${func_name}
+        SN_HAS_${func_name}
         ${CMAKE_BINARY_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/cmake/checks/has_${func_name}.c
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
-        OUTPUT_VARIABLE AP_HAS_${func_name}
+        OUTPUT_VARIABLE SN_HAS_${func_name}
     )
 endfunction()
 
-Aperture_CheckCAvailability(strncpy_s) # Check for strncpy_s
-Aperture_CheckCAvailability(fopen_s) # Check for fopen_s
+Santeria_CheckCAvailability(strncpy_s) # Check for strncpy_s
+Santeria_CheckCAvailability(fopen_s) # Check for fopen_s
