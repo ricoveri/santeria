@@ -116,7 +116,7 @@ void test_cvar_readonly(void) {
 
     // register the variable
     TEST_ASSERT_EQUAL(SN_OK, AP_CVAR_REG_INT("test_readonly", "test_readonly",
-                                             i, AP_CVAR_READONLY));
+                                             i, SN_CVAR_READONLY));
 
     // test setting a read-only variable
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,

@@ -36,8 +36,8 @@
 
 // cvar flags
 #define SN_CVAR_NONE 0x00      // no flags
-#define AP_CVAR_READONLY 0x01  // read-only cvar
-#define AP_CVAR_ARCHIVE 0x02   // archive cvar (save to config file)
+#define SN_CVAR_READONLY 0x01  // read-only cvar
+#define SN_CVAR_ARCHIVE 0x02   // archive cvar (save to config file)
 
 // Cvar useful macros
 // -------------------

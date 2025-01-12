@@ -285,7 +285,7 @@ static inline snError ap_cvar_set(const char *name, void *value,
     ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     // check if the cvar is read-only
-    if (cvar->flags & AP_CVAR_READONLY) {
+    if (cvar->flags & SN_CVAR_READONLY) {
         SN_RETURN_ERR(SN_ERR_CVAR_INTEGRITY, "cvar is read-only");
     }
 
