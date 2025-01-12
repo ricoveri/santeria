@@ -221,7 +221,7 @@ typedef union {
 typedef struct snInputContext snInputContext;
 
 /**
- * @struct apInputBindActionParams
+ * @struct snInputBindActionParams
  * @brief Structure to hold parameters for binding an input action.
  *
  * This structure contains the necessary parameters to bind an input action,
@@ -235,7 +235,7 @@ typedef struct {
     snInputActionTrigger* action_triggers;  // action triggers
     snUInt32 num_action_triggers;           // number of action triggers
     snInputContext* context;  // input context to bind the action to
-} apInputBindActionParams;
+} snInputBindActionParams;
 
 /**
  * @union apInputActionState
@@ -302,12 +302,12 @@ void ap_input_shutDown(void);
  * This function binds a specified action to one or more input triggers.
  *
  * @param params A pointer to a structure containing the parameters for the
- * action binding. This structure should be of type `apInputBindActionParams`.
+ * action binding. This structure should be of type `snInputBindActionParams`.
  *
  * @return Returns an `snError` code indicating the success or failure of the
  * binding operation.
  */
-snError ap_input_bindAction(apInputBindActionParams* params);
+snError ap_input_bindAction(snInputBindActionParams* params);
 
 /**
  * @brief Retrieves the state of a specified input action.
