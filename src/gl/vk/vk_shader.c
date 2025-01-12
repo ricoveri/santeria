@@ -74,7 +74,7 @@ apError ap_vk_shader_loadSpvFromFile(const char* path,
     SN_ASSERT(file_buffer);
 
     // Load a SPIR-V shader from a file
-    return ap_file_read(path, file_buffer, g_vk_shader_allocator);
+    return sn_file_read(path, file_buffer, g_vk_shader_allocator);
 }
 
 // ---------------------------------------------------------

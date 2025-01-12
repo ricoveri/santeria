@@ -35,7 +35,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-apError ap_file_read(const char* path, snFileBuffer* buffer,
+apError sn_file_read(const char* path, snFileBuffer* buffer,
                      apMemoryAllocator* allocator) {
     // sanity checks
     SN_ASSERT(path);

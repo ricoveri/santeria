@@ -68,7 +68,7 @@ typedef struct snFileBuffer {
  *                  memory for the buffer.
  * @return An apError code indicating the success or failure of the operation.
  */
-apError ap_file_read(const char* path, snFileBuffer* buffer,
+apError sn_file_read(const char* path, snFileBuffer* buffer,
                      apMemoryAllocator* allocator);
 
 #endif  // SN_FILE_H
