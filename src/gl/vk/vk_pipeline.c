@@ -689,9 +689,9 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
     }
 
     // Free the shader buffers
-    AP_MEM_FREE(g_vk_pipeline_allocator,
+    SN_MEM_FREE(g_vk_pipeline_allocator,
                 g_vk_pipeline_shader_info.vert_output.buffer);
-    AP_MEM_FREE(g_vk_pipeline_allocator,
+    SN_MEM_FREE(g_vk_pipeline_allocator,
                 g_vk_pipeline_shader_info.frag_output.buffer);
 
     // Reset memory allocator

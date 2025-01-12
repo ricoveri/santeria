@@ -85,12 +85,12 @@ void ap_cl_queueDestroy(apQueue* queue) {
     while (queue->front != NULL) {
         apQueueNode* temp = queue->front;
         queue->front = queue->front->previous;
-        AP_MEM_FREE(queue->malloc, temp);
+        SN_MEM_FREE(queue->malloc, temp);
     }
 
     // free the queue
     apMemoryAllocator* tmp = queue->malloc;
-    AP_MEM_FREE(tmp, queue);
+    SN_MEM_FREE(tmp, queue);
 }
 
 // ---------------------------------------------------------
@@ -160,7 +160,7 @@ snError ap_cl_queueDequeue(apQueue* queue, void** item) {
         }
 
         // free the node
-        AP_MEM_FREE(queue->malloc, temp);
+        SN_MEM_FREE(queue->malloc, temp);
 
         // decrement the size
         queue->size--;

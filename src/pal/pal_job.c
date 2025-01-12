@@ -123,7 +123,7 @@ void sn_job_destroy(snJob *job) {
     SN_ASSERT(sn_pal_wasInit());
 
     // free the job
-    AP_MEM_FREE(g_job_malloc, job);
+    SN_MEM_FREE(g_job_malloc, job);
 }
 
 // ---------------------------------------------------------
@@ -147,7 +147,7 @@ static void ap_job_purgeJobQueue(void) {
         if (job) {
             // free the job
             SN_LOG_DEBUG("job: deallocating job: id: %d", job->id);
-            AP_MEM_FREE(g_job_malloc, job);
+            SN_MEM_FREE(g_job_malloc, job);
             continue;
         }
         break;
@@ -193,7 +193,7 @@ snError sn_job_schedule(snJobScheduleParams *params) {
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(snJob));
     if (err != SN_OK) {
-        AP_MEM_FREE(g_job_malloc, job);  // free the job
+        SN_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 
@@ -216,7 +216,7 @@ snError sn_job_schedule(snJobScheduleParams *params) {
     sn_thread_mutexUnlock(g_jobqueue_mutex);
 
     if (err != SN_OK) {
-        AP_MEM_FREE(g_job_malloc, job);  // free the job
+        SN_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
     }
 

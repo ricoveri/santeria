@@ -264,11 +264,11 @@ snError sn_input_contextNew(snInputContext **context) {
 void sn_input_contextDestroy(snInputContext *context) {
     // Clear the action map.
     for (snInputActionId i = 0; i != SN_IN_ACTION_ID_MAX; i++) {
-        AP_MEM_FREE(g_input_allocator, context->action_map[i]);
+        SN_MEM_FREE(g_input_allocator, context->action_map[i]);
     }
 
     // Free the context.
-    AP_MEM_FREE(g_input_allocator, context);
+    SN_MEM_FREE(g_input_allocator, context);
 }
 
 /**

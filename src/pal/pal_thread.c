@@ -90,7 +90,7 @@ snError sn_thread_mutexNew(snMutex **mutex) {
     // create the mutex
     new_mutex->mutex = SDL_CreateMutex();
     if (new_mutex->mutex == NULL) {
-        AP_MEM_FREE(g_threadpool_malloc, new_mutex);
+        SN_MEM_FREE(g_threadpool_malloc, new_mutex);
         SN_RETURN_ERR(SN_ERR_PAL_THREAD_MUTEX_INIT,
                       "failed to create mutex: %s", SDL_GetError());
     }
@@ -113,7 +113,7 @@ void sn_thread_mutexFree(snMutex *mutex) {
     SDL_DestroyMutex(mutex->mutex);
 
     // free the mutex
-    AP_MEM_FREE(g_threadpool_malloc, mutex);
+    SN_MEM_FREE(g_threadpool_malloc, mutex);
 }
 
 // ---------------------------------------------------------
@@ -314,7 +314,7 @@ void sn_threadpool_shutDown(void) {
             }
 
             // free the worker thread
-            AP_MEM_FREE(g_threadpool_malloc, g_worker_pool[i]);
+            SN_MEM_FREE(g_threadpool_malloc, g_worker_pool[i]);
         }
 
         // set the worker thread pointer to NULL

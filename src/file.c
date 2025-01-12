@@ -83,7 +83,7 @@ snError sn_file_read(const char* path, snFileBuffer* buffer,
     size_t bytes_read = fread(buffer->data, 1, file_size, file);
     if (bytes_read != (size_t)file_size) {
         (void)fclose(file);
-        AP_MEM_FREE(allocator, buffer->data);
+        SN_MEM_FREE(allocator, buffer->data);
         SN_RETURN_ERR(SN_ERR_FILE_READ, "failed to read file");
     }
 

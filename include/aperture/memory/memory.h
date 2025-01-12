@@ -68,7 +68,7 @@
  * @param ptr The pointer to the memory block to be freed.
  * @param alloc The allocator to be used for freeing the memory block.
  */
-#define AP_MEM_FREE(alloc, ptr)  \
+#define SN_MEM_FREE(alloc, ptr)  \
     if (ptr) {                   \
         ap_mem_free(alloc, ptr); \
         ptr = NULL;              \

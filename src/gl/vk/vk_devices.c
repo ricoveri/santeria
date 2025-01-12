@@ -209,7 +209,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     }
 
     // free the list of available extensions
-    AP_MEM_FREE(g_vk_dev_allocator, availableExtensions);
+    SN_MEM_FREE(g_vk_dev_allocator, availableExtensions);
 
     // return true if all required extensions are supported
     return requiredExtensionMatchCount == requiredExtensionCount;
@@ -313,7 +313,7 @@ static snError ap_vk_dev_checkQueueFamilySupport(
     }
 
     // free the list of queue families
-    AP_MEM_FREE(g_vk_dev_allocator, queueFamilies);
+    SN_MEM_FREE(g_vk_dev_allocator, queueFamilies);
 
     // all good
     return SN_OK;
@@ -533,7 +533,7 @@ snError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     }
 
     // free the list of physical devices
-    AP_MEM_FREE(g_vk_dev_allocator, devices);
+    SN_MEM_FREE(g_vk_dev_allocator, devices);
 
     // no suitable physical device found
     if (g_vk_dev_pdev == VK_NULL_HANDLE) {
@@ -682,9 +682,9 @@ static void ap_vk_dev_destroyQueueCreateInfo(
     VkDeviceQueueCreateInfo* queueCreateInfo, snUInt32 queueCreateInfoCount) {
     for (snUInt32 i = 0; i < queueCreateInfoCount; i++) {
         float* queuePriority = (float*)queueCreateInfo[i].pQueuePriorities;
-        AP_MEM_FREE(g_vk_dev_allocator, queuePriority);
+        SN_MEM_FREE(g_vk_dev_allocator, queuePriority);
     }
-    AP_MEM_FREE(g_vk_dev_allocator, queueCreateInfo);
+    SN_MEM_FREE(g_vk_dev_allocator, queueCreateInfo);
 }
 
 // ---------------------------------------------------------

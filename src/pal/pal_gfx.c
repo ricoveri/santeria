@@ -89,7 +89,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
                                        AP_SDL_WINDOW_FLAGS);
 
     if (!new_ctx->window) {
-        AP_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
+        SN_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
         *ctx = NULL;
         SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_NEW,
                       "PAL: Failed to create SDL window: %s", SDL_GetError());
@@ -113,7 +113,7 @@ void sn_gfx_contextDestroy(snPALGraphicsContext *ctx) {
     }
 
     // free the context
-    AP_MEM_FREE(g_gfx_malloc, ctx);  // free the context
+    SN_MEM_FREE(g_gfx_malloc, ctx);  // free the context
 
     // reset global variables
     g_gfx_malloc = NULL;  // reset the memory allocator

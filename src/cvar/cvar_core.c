@@ -147,7 +147,7 @@ static inline void ap_cvar_purge(void) {
         apConfigVariable *cvar = (apConfigVariable *)ap_cl_hmapIterGet(itr);
 
         // deallocate the cvar
-        AP_MEM_FREE(g_cvar_malloc, cvar);
+        SN_MEM_FREE(g_cvar_malloc, cvar);
     }
 }
 
@@ -231,7 +231,7 @@ snError ap_cvar_register(apConfigVariableRegisterParams *params) {
     err = ap_cl_hmapUpsert(g_cvar_map, params->name, new_cvar);
     if (err != SN_OK) {
         // deallocate the cvar
-        AP_MEM_FREE(g_cvar_malloc, new_cvar);
+        SN_MEM_FREE(g_cvar_malloc, new_cvar);
         // return error
         SN_RETURN_ERR(err, "cvar: %s: failed to register cvar: %s",
                       params->name, sn_err_getLastError());

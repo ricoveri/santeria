@@ -141,12 +141,12 @@ void ap_cl_listDestroy(apList* list) {
     // free all nodes
     while (current != NULL) {
         next = current->next;
-        AP_MEM_FREE(list->malloc, current);
+        SN_MEM_FREE(list->malloc, current);
         current = next;
     }
 
     // free the list
-    AP_MEM_FREE(list->malloc, list);
+    SN_MEM_FREE(list->malloc, list);
 }
 
 // ---------------------------------------------------------
@@ -216,7 +216,7 @@ snError ap_cl_listRemove(apList* list, void* item) {
             }
 
             // free the node
-            AP_MEM_FREE(list->malloc, current);
+            SN_MEM_FREE(list->malloc, current);
 
             // decrement the size of the list
             list->size--;

@@ -75,9 +75,9 @@ static struct {
 // ---------------------------------------------------------
 void ap_vk_swap_destroySwapChainSupportDetails(
     apVkSwapChainSupportDetails* details) {
-    AP_MEM_FREE(g_vk_swap_allocator, details->formats);
-    AP_MEM_FREE(g_vk_swap_allocator, details->presentModes);
-    AP_MEM_FREE(g_vk_swap_allocator, details);
+    SN_MEM_FREE(g_vk_swap_allocator, details->formats);
+    SN_MEM_FREE(g_vk_swap_allocator, details->presentModes);
+    SN_MEM_FREE(g_vk_swap_allocator, details);
 }
 
 // ---------------------------------------------------------
@@ -275,7 +275,7 @@ static snError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
             vkDestroyFramebuffer(logicalDevice,
                                  g_vk_swapChainInfo.framebuffers[i], NULL);
         }
-        AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
+        SN_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
     }
     SN_LOG_DEBUG("vk: framebuffers destroyed successfully");
 
@@ -298,11 +298,11 @@ static snError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
 
     // Free swap chain image views
     // ---------------------------
-    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
+    SN_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
 
     // Free swap chain images
     // ----------------------
-    AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
+    SN_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.images);
 
     // Reset swap chain info
     // ---------------------------

@@ -59,7 +59,7 @@ void ap_vk_ext_shutDown(void) {
     SN_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
 
     // Free global extension list
-    AP_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
+    SN_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
 
     // Reset memory allocator
     g_vk_ext_allocator = NULL;
@@ -133,7 +133,7 @@ static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
         snUInt32 enabledExtensionCount = palRequiredExtCount + 1;
 
         // free previously allocated memory (if any)
-        AP_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
+        SN_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
 
         // allocate memory for enabled extensions
         err = ap_mem_malloc(g_vk_ext_allocator,
