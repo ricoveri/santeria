@@ -32,7 +32,7 @@ int main(void) {
     int* item;  // item
 
     // Create a new memory allocator
-    err = ap_mem_allocNew(&allocator, SN_MALLOC_TYPE_STDC);
+    err = sn_mem_allocatorNew(&allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         shutDown();
         return -1;

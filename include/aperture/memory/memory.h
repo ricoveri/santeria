@@ -109,8 +109,8 @@ typedef enum {
  *
  * @return An error code indicating the success or failure of the allocation.
  */
-snError ap_mem_allocNew(snMemoryAllocator **mem_allocator,
-                        snMemoryAllocatorType type);
+snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
+                            snMemoryAllocatorType type);
 
 /**
  * @brief Destroys the specified memory allocator and releases any associated

@@ -18,7 +18,7 @@ apHashMap *g_hmap;
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_mem_allocNew(&g_malloc, SN_MALLOC_TYPE_STDC);
+    sn_mem_allocatorNew(&g_malloc, SN_MALLOC_TYPE_STDC);
     ap_cl_hmapNew(&g_hmap, HMAP_SIZE, g_malloc);
 }
 

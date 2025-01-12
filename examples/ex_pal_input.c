@@ -46,7 +46,7 @@ int main(void) {
     snError err;  // err
 
     // Initialize the memory allocator.
-    err = ap_mem_allocNew(&allocator, SN_MALLOC_TYPE_STDC);
+    err = sn_mem_allocatorNew(&allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         shutDown();
         return -1;

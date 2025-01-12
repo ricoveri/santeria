@@ -19,7 +19,7 @@ snMemoryAllocator *mem_allocator = NULL;
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_mem_allocNew(&mem_allocator, SN_MALLOC_TYPE_STDC);
+    sn_mem_allocatorNew(&mem_allocator, SN_MALLOC_TYPE_STDC);
     sn_pal_init(&(snPALInitParams){
         .core_allocator = mem_allocator,
         .gfx_allocator = mem_allocator,

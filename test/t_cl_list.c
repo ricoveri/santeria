@@ -16,7 +16,7 @@ snMemoryAllocator* g_malloc = NULL;
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    snError err = ap_mem_allocNew(&g_malloc, SN_MALLOC_TYPE_STDC);
+    snError err = sn_mem_allocatorNew(&g_malloc, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         TEST_FAIL_MESSAGE("Failed to create memory allocator");
     }
