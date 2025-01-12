@@ -8,7 +8,7 @@
 
 #include "aperture/log.h"
 
-static void log_messages_above_level(apLogLevel level) {
+static void log_messages_above_level(snLogLevel level) {
     // Set the log level
     ap_log_setLevel(level);
 

@@ -54,10 +54,10 @@
 #endif  // SN_LOG_LEVEL_DEFAULT
 
 // Log message size
-#define AP_LOG_MSG_SIZE 1024
+#define SN_LOG_MSG_SIZE 1024
 
 /**
- * @enum apLogLevel
+ * @enum snLogLevel
  * @brief Defines the log levels used in the Aperture logging system.
  *
  * This enumeration represents the different levels of logging severity.
@@ -88,7 +88,7 @@ typedef enum {
     AP_LOG_LEVEL_ERROR,
     AP_LOG_LEVEL_FATAL,
     AP_LOG_LEVEL_TEST,  // for unit tests only (it suppresses all log messages)
-} apLogLevel;
+} snLogLevel;
 
 /**
  * @brief Sets the logging level for the application.
@@ -98,9 +98,9 @@ typedef enum {
  * logged.
  *
  * @param level The logging level to set. This should be one of the values
- * defined in the apLogLevel enumeration.
+ * defined in the snLogLevel enumeration.
  */
-void ap_log_setLevel(apLogLevel level);
+void ap_log_setLevel(snLogLevel level);
 
 /**
  * @brief Logs a message with a specified log level, function name, and line
@@ -119,7 +119,7 @@ void ap_log_setLevel(apLogLevel level);
  * @note The function uses the GCC format attribute to ensure that the format
  * string and arguments are checked at compile time.
  */
-void ap_log_msg(apLogLevel level, const char *func, snInt16 line,
+void ap_log_msg(snLogLevel level, const char *func, snInt16 line,
                 const char *fmt, ...) __attribute__((format(printf, 4, 5)));
 
 /* Attribute Declaration: The __attribute__((format(printf, 4, 5))) attribute is

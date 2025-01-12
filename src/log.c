@@ -26,10 +26,10 @@
 #include "aperture/log.h"
 // clang-format on
 
-static apLogLevel g_log_level = SN_LOG_LEVEL_DEFAULT;  // Log level
+static snLogLevel g_log_level = SN_LOG_LEVEL_DEFAULT;  // Log level
 
 // ---------------------------------------------------------
-void ap_log_setLevel(apLogLevel level) {
+void ap_log_setLevel(snLogLevel level) {
     // Set the log level
     g_log_level = level;
 }
@@ -37,10 +37,10 @@ void ap_log_setLevel(apLogLevel level) {
 // ---------------------------------------------------------
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
 // NOLINTBEGIN(cert-err33-c)
-void ap_log_msg(apLogLevel level, const char *func, const snInt16 line,
+void ap_log_msg(snLogLevel level, const char *func, const snInt16 line,
                 const char *fmt, ...) {
     va_list args;               // Variable argument list
-    char msg[AP_LOG_MSG_SIZE];  // Message buffer
+    char msg[SN_LOG_MSG_SIZE];  // Message buffer
     int ret;                    // Return value of vsnprintf
 
     // Check if the log level is less than the current log level
@@ -50,7 +50,7 @@ void ap_log_msg(apLogLevel level, const char *func, const snInt16 line,
 
     // Format the message
     va_start(args, fmt);
-    ret = vsnprintf(msg, AP_LOG_MSG_SIZE, fmt, args);
+    ret = vsnprintf(msg, SN_LOG_MSG_SIZE, fmt, args);
     if (ret < 0) {
         fprintf(stderr, "[ERROR] Failed to format log message\n");
         return;
