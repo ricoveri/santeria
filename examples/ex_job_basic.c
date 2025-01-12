@@ -104,14 +104,14 @@ int main(void) {
 
     // schedule two jobs
     // err = ap_job_schedule(&f_job1, "should I fail?");
-    err = ap_job_schedule(&(apJobScheduleParams){
+    err = ap_job_schedule(&(snJobScheduleParams){
         .func = f_job1, .id = 1, .name = "job1", .data = "should I fail?"});
 
     if (err != SN_OK) {
         shutDown();
         return err;
     }
-    err = ap_job_schedule(&(apJobScheduleParams){
+    err = ap_job_schedule(&(snJobScheduleParams){
         .func = f_job2, .id = 2, .name = "job2", .data = "no, you should not"});
     if (err != SN_OK) {
         shutDown();

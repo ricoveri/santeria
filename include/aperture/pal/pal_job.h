@@ -80,15 +80,15 @@ typedef struct snJobContext {
 } snJobContext;
 
 /**
- * @struct apJobScheduleParams
+ * @struct snJobScheduleParams
  * @brief Structure to hold parameters for job scheduling.
  */
-typedef struct apJobScheduleParams {
+typedef struct snJobScheduleParams {
     snJobFunc func;  // job function
     snJobID id;      // job id
     char *name;      // job name
     void *data;      // data to be passed to the job function
-} apJobScheduleParams;
+} snJobScheduleParams;
 
 /**
  * @struct apJobInitParams
@@ -135,12 +135,12 @@ snBool ap_job_wasInit(void);
 /**
  * @brief Schedules a job with the given parameters.
  *
- * @param params A pointer to an apJobScheduleParams structure containing
+ * @param params A pointer to an snJobScheduleParams structure containing
  *               the parameters for the job to be scheduled.
  *
  * @return An snError code indicating the success or failure of the operation.
  */
-snError ap_job_schedule(apJobScheduleParams *params);
+snError ap_job_schedule(snJobScheduleParams *params);
 
 /**
  * @brief Destroys the specified job.

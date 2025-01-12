@@ -179,7 +179,7 @@ void ap_job_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_job_schedule(apJobScheduleParams *params) {
+snError ap_job_schedule(snJobScheduleParams *params) {
     snError err;  // error code
     snJob *job;   // job
 
