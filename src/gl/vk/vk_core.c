@@ -287,13 +287,13 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
  * This function sets up the necessary components and configurations to
  * bootstrap the Vulkan subsystem.
  *
- * @param params A pointer to an apVkInitParams structure containing the
+ * @param params A pointer to an snVkInitParams structure containing the
  *               initialization parameters for the Vulkan subsystem.
  *
  * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-static snError ap_vk_subsys_bootstrap(apVkInitParams* params) {
+static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     // Initialize Vulkan window surface submodule
     ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
 
@@ -349,7 +349,7 @@ static snError ap_vk_subsys_bootstrap(apVkInitParams* params) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_init(apVkInitParams* params) {
+snError ap_vk_init(snVkInitParams* params) {
     SN_ASSERT(params->core_allocator);
     SN_ASSERT(params->gfx_ctx);
     SN_ASSERT(params->ext_allocator);

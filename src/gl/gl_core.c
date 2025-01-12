@@ -111,7 +111,7 @@ snError sn_gl_init(snGLInitParams* params) {
     // to track memory leaks to a specific submodule, and besides,
     // I don't think it's a bad idea to have a memory allocator for
     // each submodule anyway
-    err = ap_vk_init(&(apVkInitParams){
+    err = ap_vk_init(&(snVkInitParams){
         .core_allocator = params->allocator,  // core memory module allocator
         .wsurf_allocator =
             params->allocator,  // window surface submodule memory allocator
