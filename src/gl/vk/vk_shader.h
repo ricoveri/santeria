@@ -28,8 +28,8 @@
  * - None
  */
 
-#ifndef AP_VK_SHADER_H
-#define AP_VK_SHADER_H
+#ifndef SN_VK_SHADER_H
+#define SN_VK_SHADER_H
 
 // clang-format off
 #include "santeria/prereqs.h"
@@ -45,7 +45,7 @@
  * @param allocator The memory allocator to use for the shader submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_vk_shader_init(snMemoryAllocator* allocator);
+snError sn_vk_shader_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan shader submodule.
@@ -53,7 +53,7 @@ snError ap_vk_shader_init(snMemoryAllocator* allocator);
  * This function shuts down the Vulkan shader submodule, releasing any
  * resources associated with the submodule.
  */
-void ap_vk_shader_shutDown(void);
+void sn_vk_shader_shutDown(void);
 
 /**
  * @brief Loads a SPIR-V Vulkan shader from a file.
@@ -66,7 +66,7 @@ void ap_vk_shader_shutDown(void);
  * will be stored.
  * @return An snError code indicating the success or failure of the operation.
  */
-snError ap_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
+snError sn_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
 
 /**
  * @enum apVkShaderType
@@ -149,4 +149,4 @@ typedef struct {
 snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
                              apVkGLSLCompileOutput* output);
 
-#endif  // !AP_VK_SHADER_H
+#endif  // !SN_VK_SHADER_H

@@ -39,7 +39,7 @@ static snMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
 static snBool g_vk_shader_init = false;  // submodule initialized flag
 
 // ---------------------------------------------------------
-snError ap_vk_shader_init(snMemoryAllocator* allocator) {
+snError sn_vk_shader_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan shader submodule
     SN_LOG_DEBUG("vk: initializing Vulkan shader submodule");
 
@@ -53,7 +53,7 @@ snError ap_vk_shader_init(snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_shader_shutDown(void) {
+void sn_vk_shader_shutDown(void) {
     // Shutdown Vulkan shader submodule
     SN_LOG_DEBUG("vk: shutting down Vulkan shader submodule");
 
@@ -65,7 +65,7 @@ void ap_vk_shader_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_shader_loadSpvFromFile(const char* path,
+snError sn_vk_shader_loadSpvFromFile(const char* path,
                                      snFileBuffer* file_buffer) {
     // sanity checks
     SN_ASSERT(g_vk_shader_init);

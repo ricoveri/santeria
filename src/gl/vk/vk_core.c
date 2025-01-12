@@ -257,7 +257,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     sn_vk_command_shutDown(device);
 
     // Shutdown Vulkan shader submodule
-    ap_vk_shader_shutDown();
+    sn_vk_shader_shutDown();
 
     // Shutdown Vulkan pipeline submodule
     sn_vk_pipeline_shutDown(device);
@@ -328,7 +328,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     }
 
     // Initialize Vulkan shader submodule
-    err = ap_vk_shader_init(params->shader_allocator);
+    err = sn_vk_shader_init(params->shader_allocator);
     if (err != SN_OK) {
         return err;
     }
