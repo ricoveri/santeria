@@ -263,7 +263,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     sn_vk_pipeline_shutDown(device);
 
     // Shutdown Vulkan swapchain submodule
-    ap_vk_swap_shutDown(device);
+    sn_vk_swap_shutDown(device);
 
     // Foundation
     // --------------------------
@@ -316,7 +316,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     }
 
     // Initialize Vulkan swapchain
-    err = ap_vk_swap_init(params->swap_allocator);
+    err = sn_vk_swap_init(params->swap_allocator);
     if (err != SN_OK) {
         return err;
     }

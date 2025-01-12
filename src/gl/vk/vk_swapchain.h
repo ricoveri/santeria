@@ -108,7 +108,7 @@ typedef struct snVkSwapChainRecreateParams {
  * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_vk_swap_init(snMemoryAllocator* allocator);
+snError sn_vk_swap_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan swapchain.
@@ -118,7 +118,7 @@ snError ap_vk_swap_init(snMemoryAllocator* allocator);
  *
  * @param logicalDevice The Vulkan logical device associated with the swapchain.
  */
-void ap_vk_swap_shutDown(VkDevice logicalDevice);
+void sn_vk_swap_shutDown(VkDevice logicalDevice);
 
 /**
  * @brief Destroys the swap chain support details by freeing allocated memory.

@@ -601,7 +601,7 @@ snError ap_vk_swap_createImageViews(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_init(snMemoryAllocator* allocator) {
+snError sn_vk_swap_init(snMemoryAllocator* allocator) {
     SN_ASSERT(allocator);
 
     // Set up the memory allocator
@@ -614,7 +614,7 @@ snError ap_vk_swap_init(snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_swap_shutDown(VkDevice logicalDevice) {
+void sn_vk_swap_shutDown(VkDevice logicalDevice) {
     SN_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
     // Cleanup swap chain
