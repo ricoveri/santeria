@@ -40,10 +40,10 @@
 typedef struct snList snList;
 
 /**
- * @typedef apListIterator
+ * @typedef snListIterator
  * @brief A typedef for the iterator used in the list collection.
  */
-typedef struct apListIterator apListIterator;
+typedef struct snListIterator snListIterator;
 
 /**
  * @brief Creates a new list.
@@ -131,7 +131,7 @@ snError ap_cl_listGet(snList* list, snUInt16 index, void** item);
  * @param list A pointer to the list for which the iterator is to be created.
  * @return A pointer to an iterator positioned at the first element of the list.
  */
-apListIterator* ap_cl_listIterBegin(snList* list);
+snListIterator* ap_cl_listIterBegin(snList* list);
 
 /**
  * @brief Advances the list iterator to the next element in the list.
@@ -141,7 +141,7 @@ apListIterator* ap_cl_listIterBegin(snList* list);
  *
  * @param iter A pointer to the list iterator to be advanced.
  */
-void ap_cl_listIterNext(apListIterator* iter);
+void ap_cl_listIterNext(snListIterator* iter);
 
 /**
  * @brief Checks if the list iterator has reached the end of the list.
@@ -153,7 +153,7 @@ void ap_cl_listIterNext(apListIterator* iter);
  * @return snBool Returns a boolean value indicating whether the iterator is at
  * the end of the list.
  */
-snBool ap_cl_listIterEnd(apListIterator* iter);
+snBool ap_cl_listIterEnd(snListIterator* iter);
 
 /**
  * @brief Retrieves the current element from the list iterator.
@@ -165,6 +165,6 @@ snBool ap_cl_listIterEnd(apListIterator* iter);
  * @param iter A pointer to the list iterator.
  * @return A pointer to the current element in the list.
  */
-void* ap_cl_listIterGet(apListIterator* iter);
+void* ap_cl_listIterGet(snListIterator* iter);
 
 #endif  // SN_CL_LIST_H

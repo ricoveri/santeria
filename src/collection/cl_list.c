@@ -81,21 +81,21 @@ typedef struct snList {
 } snList;
 
 /**
- * @struct apListIterator
+ * @struct snListIterator
  * @brief Iterator for traversing an snList.
  *
  * This structure is used to iterate over the elements of an snList.
  *
- * @var apListIterator::list
+ * @var snListIterator::list
  * Pointer to the snList being iterated.
  *
- * @var apListIterator::node
+ * @var snListIterator::node
  * Pointer to the current node in the snList.
  */
-typedef struct apListIterator {
+typedef struct snListIterator {
     snList* list;
     apListNode* node;
-} apListIterator;
+} snListIterator;
 
 // ---------------------------------------------------------
 snError ap_cl_listNew(snList** list, snMemoryAllocator* allocator) {
@@ -275,15 +275,15 @@ snBool ap_cl_listIsEmpty(snList* list) {
 }
 
 // ---------------------------------------------------------
-apListIterator* ap_cl_listIterBegin(snList* list) {
+snListIterator* ap_cl_listIterBegin(snList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 
-    apListIterator* iter;
+    snListIterator* iter;
 
     // allocate memory for the iterator
     snError err =
-        sn_mem_malloc(list->malloc, (void**)&iter, sizeof(apListIterator));
+        sn_mem_malloc(list->malloc, (void**)&iter, sizeof(snListIterator));
 
     // check for allocation errors
     if (err != SN_OK) {
@@ -298,7 +298,7 @@ apListIterator* ap_cl_listIterBegin(snList* list) {
 }
 
 // ---------------------------------------------------------
-void ap_cl_listIterNext(apListIterator* iter) {
+void ap_cl_listIterNext(snListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
@@ -307,7 +307,7 @@ void ap_cl_listIterNext(apListIterator* iter) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_listIterEnd(apListIterator* iter) {
+snBool ap_cl_listIterEnd(snListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
@@ -315,7 +315,7 @@ snBool ap_cl_listIterEnd(apListIterator* iter) {
 }
 
 // ---------------------------------------------------------
-void* ap_cl_listIterGet(apListIterator* iter) {
+void* ap_cl_listIterGet(snListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
