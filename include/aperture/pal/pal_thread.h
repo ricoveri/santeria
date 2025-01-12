@@ -72,7 +72,7 @@ typedef struct snMutex snMutex;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_thread_mutexNew(snMutex **mutex);
+snError sn_thread_mutexNew(snMutex **mutex);
 
 /**
  * @brief Frees the resources associated with the specified mutex.
@@ -82,7 +82,7 @@ snError ap_thread_mutexNew(snMutex **mutex);
  *
  * @param mutex A pointer to the mutex to be freed.
  */
-void ap_thread_mutexFree(snMutex *mutex);
+void sn_thread_mutexFree(snMutex *mutex);
 
 /**
  * @brief Locks the specified mutex.
@@ -94,7 +94,7 @@ void ap_thread_mutexFree(snMutex *mutex);
  *
  * @param mutex A pointer to the mutex to be locked.
  */
-void ap_thread_mutexLock(snMutex *mutex);
+void sn_thread_mutexLock(snMutex *mutex);
 
 /**
  * @brief Unlocks the specified mutex.
@@ -104,7 +104,7 @@ void ap_thread_mutexLock(snMutex *mutex);
  *
  * @param mutex A pointer to the mutex to be unlocked.
  */
-void ap_thread_mutexUnlock(snMutex *mutex);
+void sn_thread_mutexUnlock(snMutex *mutex);
 
 /**
  * @brief Initializes the thread pool subsystem with the specified parameters.

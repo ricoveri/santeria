@@ -68,7 +68,7 @@ snError sn_job_init(snJobInitParams *params) {
     }
 
     // create the job queue mutex
-    err = ap_thread_mutexNew(&g_jobqueue_mutex);
+    err = sn_thread_mutexNew(&g_jobqueue_mutex);
     if (err != SN_OK) {
         return err;
     }
@@ -100,14 +100,14 @@ snJob *sn_job_dequeue(void) {
 
     // mutex lock
     // ------------------
-    ap_thread_mutexLock(g_jobqueue_mutex);
+    sn_thread_mutexLock(g_jobqueue_mutex);
 
     // dequeue a job
     ap_cl_queueDequeue(g_job_queue, (void **)&job);
 
     // ------------------
     // mutex unlock
-    ap_thread_mutexUnlock(g_jobqueue_mutex);
+    sn_thread_mutexUnlock(g_jobqueue_mutex);
 
     // return the job
     return job;
@@ -169,7 +169,7 @@ void sn_job_shutDown(void) {
     ap_job_purgeJobQueue();
 
     // destroy the job queue mutex
-    ap_thread_mutexFree(g_jobqueue_mutex);
+    sn_thread_mutexFree(g_jobqueue_mutex);
 
     // reset all global variables
     g_job_init = false;       // reset the job initialization flag
@@ -206,14 +206,14 @@ snError sn_job_schedule(snJobScheduleParams *params) {
 
     // mutex lock
     // ------------------
-    ap_thread_mutexLock(g_jobqueue_mutex);
+    sn_thread_mutexLock(g_jobqueue_mutex);
 
     // schedule the job
     err = ap_cl_queueEnqueue(g_job_queue, (void *)job);
 
     // ------------------
     // mutex unlock
-    ap_thread_mutexUnlock(g_jobqueue_mutex);
+    sn_thread_mutexUnlock(g_jobqueue_mutex);
 
     if (err != SN_OK) {
         AP_MEM_FREE(g_job_malloc, job);  // free the job

@@ -72,7 +72,7 @@ static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 static snBool g_threadpool_isActive = false;  // active flag
 
 // ---------------------------------------------------------
-snError ap_thread_mutexNew(snMutex **mutex) {
+snError sn_thread_mutexNew(snMutex **mutex) {
     snError err;
     snMutex *new_mutex = NULL;
 
@@ -102,7 +102,7 @@ snError ap_thread_mutexNew(snMutex **mutex) {
 }
 
 // ---------------------------------------------------------
-void ap_thread_mutexFree(snMutex *mutex) {
+void sn_thread_mutexFree(snMutex *mutex) {
     // sanity checks
     if (!mutex || !mutex->mutex || !g_threadpool_malloc) {
         SN_LOG_DEBUG("thread: mutex is NULL, nothing to free");
@@ -117,7 +117,7 @@ void ap_thread_mutexFree(snMutex *mutex) {
 }
 
 // ---------------------------------------------------------
-void ap_thread_mutexLock(snMutex *mutex) {
+void sn_thread_mutexLock(snMutex *mutex) {
     // sanity checks
     SN_ASSERT(mutex != NULL);
 
@@ -125,7 +125,7 @@ void ap_thread_mutexLock(snMutex *mutex) {
 }
 
 // ---------------------------------------------------------
-void ap_thread_mutexUnlock(snMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
+void sn_thread_mutexUnlock(snMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
 
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
