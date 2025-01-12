@@ -105,7 +105,7 @@ typedef snFloat64 snConfigVariableFloat;
 typedef char snConfigVariableString[SN_CVAR_MAX_STR_SIZE];
 
 /**
- * @brief Structure representing a configuration variable in the Aperture
+ * @brief Structure representing a configuration variable in the Santería
  * project.
  */
 typedef struct snConfigInitParams {
@@ -117,7 +117,7 @@ typedef struct snConfigInitParams {
 } snConfigInitParams;
 
 /**
- * @brief Structure representing a configuration variable in the Aperture
+ * @brief Structure representing a configuration variable in the Santería
  * project.
  */
 typedef enum snConfigVariableType {
@@ -129,7 +129,7 @@ typedef enum snConfigVariableType {
 } snConfigVariableType;
 
 /**
- * @brief Structure representing a configuration variable in the Aperture
+ * @brief Structure representing a configuration variable in the Santería
  * project.
  */
 typedef struct snConfigVariableRegisterParams {

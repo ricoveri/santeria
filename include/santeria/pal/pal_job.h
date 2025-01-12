@@ -53,7 +53,7 @@ typedef void (*snJobFunc)(struct snJobContext *);
  * @typedef snJobID
  * @brief A type definition for job identifiers.
  *
- * This type is used to represent job IDs within the aperture system.
+ * This type is used to represent job IDs
  * It is defined as an unsigned 16-bit integer (snUInt16).
  */
 typedef snUInt16 snJobID;

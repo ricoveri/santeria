@@ -23,7 +23,7 @@
  * WARNING: HERE BE DRAGONS
  * -------------------------
  * This API is mostly for the benefit of the job subsystem and must not be used
- * directly. Use the job subsystem API instead (see: aperture/pal/pal_job.h)
+ * directly. Use the job subsystem API instead (see: santeria/pal/pal_job.h)
  */
 
 /*
@@ -58,7 +58,7 @@ typedef struct snThreadInitParams {
 
 /**
  * @typedef snMutex
- * @brief A type definition for a mutex structure used in the aperture library.
+ * @brief A type definition for a mutex structure
  */
 typedef struct snMutex snMutex;
 

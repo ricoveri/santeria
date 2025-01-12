@@ -58,7 +58,7 @@
 
 /**
  * @enum snLogLevel
- * @brief Defines the log levels used in the Aperture logging system.
+ * @brief Defines the log levels used in the Santería logging system.
  *
  * This enumeration represents the different levels of logging severity.
  *

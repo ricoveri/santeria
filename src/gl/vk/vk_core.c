@@ -110,11 +110,11 @@ static snError sn_vk_createInstance(VkInstance* instance) {
 
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 
-    appInfo.pApplicationName = "Aperture";  // FIXME: get the name from the app
+    appInfo.pApplicationName = "Santería";  // FIXME: get the name from the app
     appInfo.applicationVersion =
         VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the app
 
-    appInfo.pEngineName = "Aperture";  // FIXME: get the name from the engine
+    appInfo.pEngineName = "Santería";  // FIXME: get the name from the engine
     appInfo.engineVersion =
         VK_MAKE_VERSION(1, 0, 0);  // FIXME: get the version from the engine
 

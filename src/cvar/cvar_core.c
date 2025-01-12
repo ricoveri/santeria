@@ -52,7 +52,7 @@ typedef union apConfigVariableValue {
 } apConfigVariableValue;
 
 /**
- * @brief Structure representing a configuration variable in the Aperture
+ * @brief Structure representing a configuration variable in the Santería
  * project.
  */
 typedef struct apConfigVariable {

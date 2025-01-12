@@ -79,7 +79,7 @@
  * @brief A type definition for the memory allocator structure.
  *
  * This typedef defines snMemoryAllocator as an alias for the ap_malloc
- * structure, which is used for memory allocation purposes within the Aperture
+ * structure, which is used for memory allocation purposes within the Santería
  * project.
  */
 typedef struct snMemoryAllocator snMemoryAllocator;
@@ -89,7 +89,6 @@ typedef struct snMemoryAllocator snMemoryAllocator;
  * @brief Defines the types of memory allocators available.
  *
  * This enumeration specifies the different types of memory allocators
- * that can be used within the aperture library.
  */
 typedef enum {
     SN_MALLOC_TYPE_NULL,  // a memory allocator that does not allocate shit (and

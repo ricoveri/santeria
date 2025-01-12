@@ -54,7 +54,7 @@ typedef struct snMutex {
 
 /**
  * @typedef apWorkerThread
- * @brief A structure representing a worker thread in the Aperture library.
+ * @brief A structure representing a worker thread in the Santería library.
  */
 typedef struct {
     SDL_Thread *thread;                        // thread implementation

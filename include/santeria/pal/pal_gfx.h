@@ -35,7 +35,7 @@
 
 /**
  * @typedef snPALGraphicsContext
- * @brief A structure representing the graphics context in the Aperture library.
+ * @brief A structure representing the graphics context in the Santería library.
  */
 typedef struct snPALGraphicsContext snPALGraphicsContext;
 

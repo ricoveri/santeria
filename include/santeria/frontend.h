@@ -34,9 +34,9 @@
 // clang-format on
 
 /**
- * @brief Entry point for the Aperture engine.
+ * @brief Entry point for the Santería engine.
  *
- * This function serves as the main entry point for the Aperture engine.
+ * This function serves as the main entry point for the Santería engine.
  *
  * @param argc The number of command-line arguments.
  * @param argv An array of command-line arguments.
