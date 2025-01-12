@@ -251,7 +251,7 @@ static void ap_vk_destroyInstance(VkInstance* instance) {
  */
 static void ap_vk_subsys_cleanup(VkDevice device) {
     // Shutdown drawing submodule
-    ap_vk_draw_shutDown(device);
+    sn_vk_draw_shutDown(device);
 
     // Shutdown Vulkan command
     sn_vk_command_shutDown(device);
@@ -340,7 +340,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     }
 
     // Initialize Vulkan draw submodule
-    err = ap_vk_draw_init();
+    err = sn_vk_draw_init();
     if (err != SN_OK) {
         return err;
     }

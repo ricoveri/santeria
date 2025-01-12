@@ -89,7 +89,7 @@ typedef struct {
  * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_vk_draw_init(void);
+snError sn_vk_draw_init(void);
 
 /**
  * @brief Shuts down the Vulkan drawing operations.
@@ -99,7 +99,7 @@ snError ap_vk_draw_init(void);
  *
  * @param device The Vulkan device to shut down drawing operations for.
  */
-void ap_vk_draw_shutDown(VkDevice device);
+void sn_vk_draw_shutDown(VkDevice device);
 
 /**
  * @brief Creates synchronization primitives for Vulkan drawing operations.

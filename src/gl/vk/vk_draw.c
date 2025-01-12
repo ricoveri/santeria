@@ -583,7 +583,7 @@ static void ap_vk_draw_windowMinimizeEventCallback(snBool minimized) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_draw_init(void) {
+snError sn_vk_draw_init(void) {
     g_vk_draw_init = true;
 
     // Set up the window resize callback
@@ -597,7 +597,7 @@ snError ap_vk_draw_init(void) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_draw_shutDown(VkDevice device) {
+void sn_vk_draw_shutDown(VkDevice device) {
     if (g_vk_draw_init && device != VK_NULL_HANDLE) {
         ap_vk_draw_destroySyncPrimitives(device);
     }
