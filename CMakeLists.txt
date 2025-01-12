@@ -1,6 +1,6 @@
 # CMakeLists.txt
 # ~~~
-# aperture: root build file
+# Santería: root build file
 
 # -------------------------------------------------------
 # Essentials

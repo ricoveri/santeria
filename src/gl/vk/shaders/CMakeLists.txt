@@ -1,6 +1,6 @@
 # CMakeLists.txt
 # ~~~
-# aperture: shaders build file
+# Santería: shaders build file
 
 set(GENHEADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/glsl_header.py)
 

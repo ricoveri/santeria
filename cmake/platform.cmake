@@ -1,6 +1,6 @@
 # platform.cmake
 # ~~~
-# aperture: platform configuration
+# Santería: platform configuration
 
 # -------------------------------------------------------
 # Platform (OS)

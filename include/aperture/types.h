@@ -21,7 +21,7 @@
 
 /* types.h
  * ---------------
- * Aperture: Basic types
+ * Santería: Basic types
  */
 
 #ifndef SN_TYPES_H

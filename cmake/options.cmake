@@ -1,6 +1,6 @@
 # options.cmake
 # ~~~
-# aperture: project general configuration
+# Santería: project general configuration
 
 # -------------------------------------------------------
 # Options

@@ -1,6 +1,6 @@
 # compiler.cmake
 # ~~~
-# aperture: compiler configuration
+# Santería: compiler configuration
 
 # C17 as the standard
 set(CMAKE_C_STANDARD 17)

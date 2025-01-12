@@ -1,6 +1,6 @@
 # deps.cmake
 # ~~~
-# aperture: dependencies
+# Santería: dependencies
 
 # -------------------------------------------------------
 # Dependencies
