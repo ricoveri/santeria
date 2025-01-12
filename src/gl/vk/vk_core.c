@@ -260,7 +260,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     ap_vk_shader_shutDown();
 
     // Shutdown Vulkan pipeline submodule
-    ap_vk_pipeline_shutDown(device);
+    sn_vk_pipeline_shutDown(device);
 
     // Shutdown Vulkan swapchain submodule
     ap_vk_swap_shutDown(device);
@@ -322,7 +322,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     }
 
     // Initialize Vulkan pipeline submodule
-    err = ap_vk_pipeline_init(params->pipeline_allocator);
+    err = sn_vk_pipeline_init(params->pipeline_allocator);
     if (err != SN_OK) {
         return err;
     }
@@ -471,7 +471,7 @@ snError sn_vk_init(snVkInitParams* params) {
     VkFormat swapChainImageFormat = ap_vk_swap_getImageFormat();
 
     // Create the graphics pipeline
-    err = ap_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
+    err = sn_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
                                                 swapChainImageFormat);
     if (err != SN_OK) {
         return err;

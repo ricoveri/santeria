@@ -78,7 +78,7 @@ typedef struct apVkPipelineCreateShaderModuleParams {
 } apVkPipelineCreateShaderModuleParams;
 
 // ---------------------------------------------------------
-snError ap_vk_pipeline_init(snMemoryAllocator* allocator) {
+snError sn_vk_pipeline_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan pipeline submodule
     SN_LOG_DEBUG("vk: initializing Vulkan pipeline submodule");
 
@@ -294,7 +294,7 @@ static snError ap_vk_pipeline_createRenderPass(VkDevice device,
 }
 
 // ---------------------------------------------------------
-snError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat) {
     SN_ASSERT(g_vk_pipeline_init);
@@ -658,7 +658,7 @@ snError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 }
 
 // ---------------------------------------------------------
-void ap_vk_pipeline_shutDown(VkDevice device) {
+void sn_vk_pipeline_shutDown(VkDevice device) {
     // Shutdown Vulkan pipeline submodule
     SN_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
 

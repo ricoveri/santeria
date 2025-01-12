@@ -32,8 +32,8 @@
  * - Shader modules (vertex and fragment)
  */
 
-#ifndef AP_VK_PIPELINE_H
-#define AP_VK_PIPELINE_H
+#ifndef SN_VK_PIPELINE_H
+#define SN_VK_PIPELINE_H
 
 #include <vulkan/vulkan.h>
 
@@ -51,7 +51,7 @@
  * @param allocator The memory allocator to use for the pipeline submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_vk_pipeline_init(snMemoryAllocator* allocator);
+snError sn_vk_pipeline_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Creates a Vulkan graphics pipeline.
@@ -67,7 +67,7 @@ snError ap_vk_pipeline_init(snMemoryAllocator* allocator);
  * @return An error code of type snError indicating the success or failure of
  * the pipeline creation.
  */
-snError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
+snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat);
 
@@ -79,7 +79,7 @@ snError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
  *
  * @param device The Vulkan device whose pipeline is to be shut down.
  */
-void ap_vk_pipeline_shutDown(VkDevice device);
+void sn_vk_pipeline_shutDown(VkDevice device);
 
 /**
  * @brief Retrieves the Vulkan render pass.
@@ -101,4 +101,4 @@ VkRenderPass ap_vk_pipeline_getRenderPass(void);
  */
 VkPipeline ap_vk_pipeline_getGraphicsPipeline(void);
 
-#endif  // !AP_VK_PIPELINE_H
+#endif  // !SN_VK_PIPELINE_H
