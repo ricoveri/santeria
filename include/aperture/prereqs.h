@@ -19,8 +19,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef AP_PREREQS_H
-#define AP_PREREQS_H
+#ifndef SN_PREREQS_H
+#define SN_PREREQS_H
 
 // Include the configuration file
 #include "aperture/config.h"
@@ -30,12 +30,12 @@
 //////////////////////////////////////////////
 #ifdef SANTERIA_COMPILER_CLANG
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define APERTURE_PRAGMA_TO_STR(x) _Pragma(#x)
+#define SANTERIA_PRAGMA_TO_STR(x) _Pragma(#x)
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define APERTURE_CLANG_SUPPRESS_WARNING_PUSH _Pragma("clang diagnostic push")
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define APERTURE_CLANG_SUPPRESS_WARNING(w) \
-    APERTURE_PRAGMA_TO_STR(clang diagnostic ignored w)
+    SANTERIA_PRAGMA_TO_STR(clang diagnostic ignored w)
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define APERTURE_CLANG_SUPPRESS_WARNING_POP _Pragma("clang diagnostic pop")
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -84,4 +84,4 @@ typedef struct apGfxCtx apGfxCtx;
 // File
 typedef struct apFileBuffer apFileBuffer;
 
-#endif  // AP_PREREQS_H
+#endif  // SN_PREREQS_H
