@@ -41,7 +41,7 @@
 #define AP_FE_HELP_MSG                                      \
     "--------------------------------------------------\n"  \
     "Santeria - A game engine in C\n"                       \
-    "Usage: aperture [options]\n"                           \
+    "Usage: santeria [options]\n"                           \
     "Options:\n"                                            \
     "  -h, --help  Display this help message\n"             \
     "  -c, --config <file>  Specify a configuration file\n" \
