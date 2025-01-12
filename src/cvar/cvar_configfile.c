@@ -91,7 +91,7 @@ static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
 
 // NOLINTBEGIN(readability-identifier-length)
 // ---------------------------------------------------------
-snError ap_cvar_setFromConfigFile(const char* config_file) {
+snError sn_cvar_setFromConfigFile(const char* config_file) {
     FILE* fp;                // file pointer
     char toml_errbuff[200];  // error buffer (for TOML library)
 

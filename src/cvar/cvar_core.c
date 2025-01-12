@@ -116,7 +116,7 @@ snError ap_cvar_init(apConfigInitParams *params) {
     // ---------------------------------------------------------
     if (options.config_file != NULL) {
         // set up from config file
-        err = ap_cvar_setFromConfigFile(options.config_file);
+        err = sn_cvar_setFromConfigFile(options.config_file);
         if (err != SN_OK) {
             // it is not a deal breaker if the config file is not found or
             // cannot be read

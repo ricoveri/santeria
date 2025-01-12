@@ -25,8 +25,8 @@
  * Configuration variables (configuration file parsing)
  */
 
-#ifndef AP_CVAR_CFGFILE_H
-#define AP_CVAR_CFGFILE_H
+#ifndef SN_CVAR_CFILE_H
+#define SN_CVAR_CFILE_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -42,6 +42,6 @@
  * @param config_file The path to the configuration file.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cvar_setFromConfigFile(const char *config_file);
+snError sn_cvar_setFromConfigFile(const char *config_file);
 
-#endif  // AP_CVAR_CFGFILE_H
+#endif  // SN_CVAR_CFILE_H
