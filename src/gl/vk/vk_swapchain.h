@@ -55,7 +55,7 @@ typedef struct snVkSwapChainCreateFramebuffersParams {
 } snVkSwapChainCreateFramebuffersParams;
 
 /**
- * @struct apVkSwapChainSupportDetails
+ * @struct snVkSwapChainSupportDetails
  * @brief Structure that holds details about swap chain support.
  *
  * This structure contains information about the swap chain support details
@@ -63,13 +63,13 @@ typedef struct snVkSwapChainCreateFramebuffersParams {
  * formats, and present modes.
  *
  */
-typedef struct apVkSwapChainSupportDetails {
+typedef struct snVkSwapChainSupportDetails {
     VkSurfaceCapabilitiesKHR capabilities;  // surface capabilities
     VkSurfaceFormatKHR* formats;            // available surface formats
     snUInt32 formatCount;            // number of available surface formats
     VkPresentModeKHR* presentModes;  // available present modes
     snUInt32 presentModeCount;       // number of available present modes
-} apVkSwapChainSupportDetails;       // swap chain support details
+} snVkSwapChainSupportDetails;       // swap chain support details
 
 /**
  * @struct apVkCreateSwapChainParams
@@ -126,11 +126,11 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice);
  * This function releases the memory allocated for the formats, present modes,
  * and the details structure itself using the specified allocator.
  *
- * @param details Pointer to the apVkSwapChainSupportDetails structure to be
+ * @param details Pointer to the snVkSwapChainSupportDetails structure to be
  * destroyed.
  */
 void ap_vk_swap_destroySwapChainSupportDetails(
-    apVkSwapChainSupportDetails* details);
+    snVkSwapChainSupportDetails* details);
 
 /**
  * @brief Queries the swap chain support details for a given Vulkan physical
@@ -144,7 +144,7 @@ void ap_vk_swap_destroySwapChainSupportDetails(
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
+snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface);
 

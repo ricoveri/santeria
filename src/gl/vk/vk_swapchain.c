@@ -74,14 +74,14 @@ static struct {
 
 // ---------------------------------------------------------
 void ap_vk_swap_destroySwapChainSupportDetails(
-    apVkSwapChainSupportDetails* details) {
+    snVkSwapChainSupportDetails* details) {
     SN_MEM_FREE(g_vk_swap_allocator, details->formats);
     SN_MEM_FREE(g_vk_swap_allocator, details->presentModes);
     SN_MEM_FREE(g_vk_swap_allocator, details);
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
+snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface) {
     SN_ASSERT(g_vk_swap_init);
@@ -91,11 +91,11 @@ snError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
     // ----------------------------
     snError err = sn_mem_malloc(g_vk_swap_allocator, (void**)details,
 
-                                sizeof(apVkSwapChainSupportDetails));
+                                sizeof(snVkSwapChainSupportDetails));
     if (err != SN_OK) {
         return err;
     }
-    SN_MEM_ZERO(*details, sizeof(apVkSwapChainSupportDetails));
+    SN_MEM_ZERO(*details, sizeof(snVkSwapChainSupportDetails));
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface,
                                               &(*details)->capabilities);
 
@@ -384,7 +384,7 @@ snError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     SN_ASSERT(params->surface);
 
     // query the swapchain support details
-    apVkSwapChainSupportDetails* details = NULL;
+    snVkSwapChainSupportDetails* details = NULL;
     snError err = ap_vk_swap_querySwapChainSupport(
         &details, params->physicalDevice, params->surface);
     if (err != SN_OK) {
