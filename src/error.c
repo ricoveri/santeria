@@ -41,7 +41,7 @@ static char g_last_error[SN_ERR_MAX_LEN] = {0};  // last error message
 const char *sn_err_getLastError(void) { return g_last_error; }
 
 // ---------------------------------------------------------
-void ap_err_setLastError(const char *fmt, ...) {
+void sn_err_setLastError(const char *fmt, ...) {
     int ret;
     va_list args;
 

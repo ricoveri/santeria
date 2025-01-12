@@ -33,7 +33,7 @@
 // clang-format on
 
 #define SN_RETURN_ERR(err_code, ...)  \
-    ap_err_setLastError(__VA_ARGS__); \
+    sn_err_setLastError(__VA_ARGS__); \
     return err_code
 
 // error type
@@ -149,11 +149,11 @@ const char *sn_err_getLastError(void);
  *
  * @param fmt The format string for the error message.
  */
-void ap_err_setLastError(const char *fmt, ...)
+void sn_err_setLastError(const char *fmt, ...)
     __attribute__((format(printf, 1, 2)));
 
 /* Attribute Declaration: The __attribute__((format(printf, 1, 2))) attribute is
-added to the declaration of ap_err_setLastError. This tells the compiler that
+added to the declaration of sn_err_setLastError. This tells the compiler that
 the first argument (fmt) is a format string and the second argument is the start
 of the variable arguments, similar to printf. Security: This helps catch format
 string issues at compile time, reducing the risk of format string

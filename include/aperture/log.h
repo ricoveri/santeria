@@ -123,7 +123,7 @@ void ap_log_msg(apLogLevel level, const char *func, snInt16 line,
                 const char *fmt, ...) __attribute__((format(printf, 4, 5)));
 
 /* Attribute Declaration: The __attribute__((format(printf, 4, 5))) attribute is
-added to the declaration of ap_err_setLastError. This tells the compiler that
+added to the declaration of sn_err_setLastError. This tells the compiler that
 the first argument (fmt) is a format string and the second argument is the start
 of the variable arguments, similar to printf. Security: This helps catch format
 string issues at compile time, reducing the risk of format string
