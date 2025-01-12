@@ -81,7 +81,7 @@ void sn_vk_ext_shutDown(void) {
  */
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
-static inline void ap_vk_ext_logEnabledExtensions(
+static inline void sn_vk_ext_logEnabledExtensions(
     const char* const* enabledExtensionNames, snUInt32 enableExtensionCount) {
     SN_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
     SN_LOG_DEBUG("vk: enabled extension(s):");
@@ -106,7 +106,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
+static snError sn_vk_ext_getRequiredExtensions(const char* const** exts,
                                                snUInt32* extCount) {
     SN_ASSERT(g_vk_ext_init);
     SN_ASSERT(g_vk_ext_allocator);
@@ -174,11 +174,11 @@ snError sn_vk_ext_getEnabledExtensions(
     SN_ASSERT(g_vk_ext_allocator);
 
     // NOTE: at the moment, only required extensions are enabled.
-    snError err = ap_vk_ext_getRequiredExtensions(enabledExtensionNames,
+    snError err = sn_vk_ext_getRequiredExtensions(enabledExtensionNames,
                                                   enabledExtensionCount);
     if (err == SN_OK) {
         // log the enabled extensions
-        ap_vk_ext_logEnabledExtensions(*enabledExtensionNames,
+        sn_vk_ext_logEnabledExtensions(*enabledExtensionNames,
                                        *enabledExtensionCount);
     }
 
