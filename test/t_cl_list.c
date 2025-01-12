@@ -25,7 +25,7 @@ void setUp(void) {
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_mem_allocDestroy(g_malloc);
+    sn_mem_allocatorDestroy(g_malloc);
 }
 
 // ---------------------------------------------------------

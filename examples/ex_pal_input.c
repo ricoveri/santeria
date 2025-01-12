@@ -37,7 +37,7 @@ static void shutDown(void) {
 
     // Destroy the memory allocator.
     if (allocator != NULL) {
-        ap_mem_allocDestroy(allocator);
+        sn_mem_allocatorDestroy(allocator);
     }
 }
 

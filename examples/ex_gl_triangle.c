@@ -32,7 +32,7 @@ static void shutDown(snError err) {
 
     // Destroy the memory allocator.
     if (allocator != NULL) {
-        ap_mem_allocDestroy(allocator);
+        sn_mem_allocatorDestroy(allocator);
     }
 
     // Print the error message.

@@ -29,7 +29,7 @@ void setUp(void) {
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_mem_allocDestroy(mem_allocator);
+    sn_mem_allocatorDestroy(mem_allocator);
     sn_pal_shutDown();
 }
 

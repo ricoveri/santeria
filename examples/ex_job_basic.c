@@ -52,13 +52,13 @@ static void shutDown(void) {
 
     // destroy memory allocators
     if (pal_allocator != NULL) {
-        ap_mem_allocDestroy(pal_allocator);
+        sn_mem_allocatorDestroy(pal_allocator);
     }
     if (job_allocator != NULL) {
-        ap_mem_allocDestroy(job_allocator);
+        sn_mem_allocatorDestroy(job_allocator);
     }
     if (threadpool_allocator != NULL) {
-        ap_mem_allocDestroy(threadpool_allocator);
+        sn_mem_allocatorDestroy(threadpool_allocator);
     }
 }
 

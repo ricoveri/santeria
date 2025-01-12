@@ -122,7 +122,7 @@ snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
  *
  * @param mem_allocator A pointer to the memory allocator to be destroyed.
  */
-void ap_mem_allocDestroy(snMemoryAllocator *mem_allocator);
+void sn_mem_allocatorDestroy(snMemoryAllocator *mem_allocator);
 
 /**
  * @brief Allocates a block of memory of the specified size.

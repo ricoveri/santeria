@@ -160,7 +160,7 @@ void ap_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
 }
 
 // ---------------------------------------------------------
-void ap_mem_allocDestroy(snMemoryAllocator *mem_allocator) {
+void sn_mem_allocatorDestroy(snMemoryAllocator *mem_allocator) {
     if (mem_allocator) {
         free(mem_allocator);
     }

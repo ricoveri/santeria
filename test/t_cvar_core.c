@@ -33,7 +33,7 @@ void setUp(void) {
 void tearDown(void) {
     // This is run after EACH test
     ap_cvar_shutDown();
-    ap_mem_allocDestroy(g_cvar_malloc);
+    sn_mem_allocatorDestroy(g_cvar_malloc);
 }
 
 // ---------------------------------------------------------

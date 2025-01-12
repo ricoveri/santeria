@@ -120,22 +120,22 @@ static snError ap_fe_initMemory() {
  */
 static void ap_fe_shutDownMemory(void) {
     // Shutdown the thread pool memory allocator
-    ap_mem_allocDestroy(g_malloc_threadpool);
+    sn_mem_allocatorDestroy(g_malloc_threadpool);
 
     // Shutdown the job memory allocator
-    ap_mem_allocDestroy(g_malloc_job);
+    sn_mem_allocatorDestroy(g_malloc_job);
 
     // Shutdown the PAL (graphics) memory allocator
-    ap_mem_allocDestroy(g_malloc_pal_gfx);
+    sn_mem_allocatorDestroy(g_malloc_pal_gfx);
 
     // Shutdown the PAL memory allocator
-    ap_mem_allocDestroy(g_malloc_pal_core);
+    sn_mem_allocatorDestroy(g_malloc_pal_core);
 
     // Shutdown the cvar memory allocator
-    ap_mem_allocDestroy(g_malloc_cvar);
+    sn_mem_allocatorDestroy(g_malloc_cvar);
 
     // Shutdown the root memory allocator
-    ap_mem_allocDestroy(g_malloc_root);
+    sn_mem_allocatorDestroy(g_malloc_root);
 }
 
 /**

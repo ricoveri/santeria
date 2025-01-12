@@ -23,7 +23,7 @@ void setUp(void) {
 // ---------------------------------------------------------
 void tearDown(void) {
     // This is run after EACH test
-    ap_mem_allocDestroy(allocator);
+    sn_mem_allocatorDestroy(allocator);
 }
 
 // ---------------------------------------------------------

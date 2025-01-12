@@ -43,10 +43,10 @@ static void b_cl_queue_tearDown(void) {
 
     // Destroy memory allocators
     if (queue_malloc) {
-        ap_mem_allocDestroy(queue_malloc);
+        sn_mem_allocatorDestroy(queue_malloc);
     }
     if (pal_malloc) {
-        ap_mem_allocDestroy(pal_malloc);
+        sn_mem_allocatorDestroy(pal_malloc);
     }
 }
 
