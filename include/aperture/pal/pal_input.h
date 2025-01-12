@@ -218,7 +218,7 @@ typedef union {
  * see: ap_input contextDestroy
  * see: ap_input_setActiveContext
  */
-typedef struct apInputContext apInputContext;
+typedef struct snInputContext snInputContext;
 
 /**
  * @struct apInputBindActionParams
@@ -234,7 +234,7 @@ typedef struct {
     snInputActionType action_type;          // action type
     snInputActionTrigger* action_triggers;  // action triggers
     snUInt32 num_action_triggers;           // number of action triggers
-    apInputContext* context;  // input context to bind the action to
+    snInputContext* context;  // input context to bind the action to
 } apInputBindActionParams;
 
 /**
@@ -318,7 +318,7 @@ snError ap_input_bindAction(apInputBindActionParams* params);
  * be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_input_getActionState(apInputContext* context, snInputActionId action,
+snError ap_input_getActionState(snInputContext* context, snInputActionId action,
                                 apInputActionState* state);
 /**
  * @brief Creates a new input context.
@@ -329,7 +329,7 @@ snError ap_input_getActionState(apInputContext* context, snInputActionId action,
  * created input context.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_input_contextNew(apInputContext** context);
+snError ap_input_contextNew(snInputContext** context);
 
 /**
  * @brief Destroys the given input context.
@@ -340,7 +340,7 @@ snError ap_input_contextNew(apInputContext** context);
  *
  * @param context A pointer to the input context to be destroyed.
  */
-void ap_input_contextDestroy(apInputContext* context);
+void ap_input_contextDestroy(snInputContext* context);
 
 /**
  * @brief Sets the active input context.
@@ -350,5 +350,5 @@ void ap_input_contextDestroy(apInputContext* context);
  *
  * @param context A pointer to the input context to be set as active.
  */
-void ap_input_setActiveContext(apInputContext* context);
+void ap_input_setActiveContext(snInputContext* context);
 #endif  // SN_PAL_INPUT_H

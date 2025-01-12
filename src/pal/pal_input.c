@@ -78,7 +78,7 @@ typedef struct {
 } apInputBinding;
 
 /**
- * @struct apInputContext
+ * @struct snInputContext
  * @brief Represents the input context for the application.
  *
  * An input context carries a set of input bindings and actions associated with
@@ -89,21 +89,21 @@ typedef struct {
  * see: sn_pal_pollEvents see:
  * see: ap_input_SDLInputEventsCallback
  *
- * @var apInputContext::bindings
+ * @var snInputContext::bindings
  * Array of input bindings. The size of the array is defined by
  * SN_ACTION_INPUT_BINDING_MAX.
  *
- * @var apInputContext::action_map
+ * @var snInputContext::action_map
  * Array of pointers to action map records. The size of the array is defined by
  * SN_IN_ACTION_ID_MAX + 1.
  */
-typedef struct apInputContext {
+typedef struct snInputContext {
     apInputBinding bindings[SN_ACTION_INPUT_BINDING_MAX];
     apInputActionMapRecord *action_map[SN_IN_ACTION_ID_MAX + 1];
-} apInputContext;
+} snInputContext;
 
 // Currently active input context.
-static apInputContext *g_input_context_active = NULL;
+static snInputContext *g_input_context_active = NULL;
 
 // Memory allocator for the input system.
 static apMemoryAllocator *g_input_allocator = NULL;
@@ -133,7 +133,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
     SN_ASSERT(g_input_context_active);
     SN_ASSERT(evt != NULL);
 
-    apInputContext *context = g_input_context_active;
+    snInputContext *context = g_input_context_active;
     if (!context) {
         SN_LOG_ERROR("PAL: input: no active input context set");
         return;
@@ -177,7 +177,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
 }
 
 // ---------------------------------------------------------
-void ap_input_setActiveContext(apInputContext *context) {
+void ap_input_setActiveContext(snInputContext *context) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(context != NULL);
 
@@ -243,25 +243,25 @@ static const char *ap_input_actionTypeToString(snInputActionType type) {
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-snError ap_input_contextNew(apInputContext **context) {
+snError ap_input_contextNew(snInputContext **context) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(context != NULL);
 
     // Allocate a new input context.
     snError err = ap_mem_malloc(g_input_allocator, (void **)context,
-                                sizeof(apInputContext));
+                                sizeof(snInputContext));
     if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(*context, sizeof(apInputContext));
+    AP_MEM_ZERO(*context, sizeof(snInputContext));
 
     // all good
     return SN_OK;
 }
 
 // ---------------------------------------------------------
-void ap_input_contextDestroy(apInputContext *context) {
+void ap_input_contextDestroy(snInputContext *context) {
     // Clear the action map.
     for (snInputActionId i = 0; i != SN_IN_ACTION_ID_MAX; i++) {
         AP_MEM_FREE(g_input_allocator, context->action_map[i]);
@@ -442,31 +442,31 @@ static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
 }
 
 /**
- * @struct apInputContextBindInsertParams
+ * @struct snInputContextBindInsertParams
  * @brief Structure to hold parameters for inserting a binding into an input
  * context.
  *
  * This structure contains the necessary parameters to insert a new binding into
  * an input context.
  *
- * @var apInputContextBindInsertParams::context
+ * @var snInputContextBindInsertParams::context
  * Pointer to the input context where the binding will be inserted.
  *
- * @var apInputContextBindInsertParams::action_id
+ * @var snInputContextBindInsertParams::action_id
  * Identifier for the input action to be bound.
  *
- * @var apInputContextBindInsertParams::action_type
+ * @var snInputContextBindInsertParams::action_type
  * Type of the input action to be bound.
  *
- * @var apInputContextBindInsertParams::action_trigger
+ * @var snInputContextBindInsertParams::action_trigger
  * Pointer to the trigger associated with the input action.
  */
 typedef struct {
-    apInputContext *context;
+    snInputContext *context;
     snInputActionId action_id;
     snInputActionType action_type;
     snInputActionTrigger *action_trigger;
-} apInputContextBindInsertParams;
+} snInputContextBindInsertParams;
 
 /**
  * @brief Inserts a binding into the input context.
@@ -488,7 +488,7 @@ typedef struct {
  * input event is already bound to another action.
  */
 static snError ap_input_contextBindingInsert(
-    apInputContextBindInsertParams *params) {
+    snInputContextBindInsertParams *params) {
     // get the binding index
     // this will translate the action trigger to an SDL input event
     snInt32 binding_index = 0;
@@ -537,7 +537,7 @@ snError ap_input_bindAction(apInputBindActionParams *params) {
             SN_IN_ACTION_ID_MAX - 1);
     }
 
-    apInputContext *context = params->context;
+    snInputContext *context = params->context;
 
     // Check whether the action ID has already been registered.
     if (context->action_map[params->action_id] != NULL) {
@@ -551,7 +551,7 @@ snError ap_input_bindAction(apInputBindActionParams *params) {
     // insert binding(s) into the context for the action
     for (snUInt32 i = 0; i < params->num_action_triggers; i++) {
         snInputActionTrigger *action_trigger = &params->action_triggers[i];
-        err = ap_input_contextBindingInsert(&(apInputContextBindInsertParams){
+        err = ap_input_contextBindingInsert(&(snInputContextBindInsertParams){
             .context = context,
             .action_id = params->action_id,
             .action_type = params->action_type,
@@ -578,7 +578,7 @@ snError ap_input_bindAction(apInputBindActionParams *params) {
 }
 
 // ---------------------------------------------------------
-snError ap_input_getActionState(apInputContext *context, snInputActionId action,
+snError ap_input_getActionState(snInputContext *context, snInputActionId action,
                                 apInputActionState *state) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);

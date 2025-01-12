@@ -86,7 +86,7 @@ int main(void) {
 #define EX_IN_ACTION_LOG (SN_IN_ACTION_ID_MIN + 2)
 
     // Register the input actions.
-    apInputContext *context = NULL;
+    snInputContext *context = NULL;
     err = ap_input_contextNew(&context);
     if (err != SN_OK) {
         shutDown();
