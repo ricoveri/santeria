@@ -39,18 +39,18 @@
 // clang-format on
 
 /**
- * @struct apMutex
+ * @struct snMutex
  * @brief A structure that encapsulates an SDL_Mutex.
  *
  * This structure is used to represent a mutex in the application.
  * It contains a single member, which is a pointer to an SDL_Mutex.
  *
- * @var apMutex::mutex
+ * @var snMutex::mutex
  * A pointer to an SDL_Mutex that is used for mutual exclusion.
  */
-typedef struct apMutex {
+typedef struct snMutex {
     SDL_Mutex *mutex;
-} apMutex;
+} snMutex;
 
 /**
  * @typedef apWorkerThread
@@ -72,9 +72,9 @@ static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 static snBool g_threadpool_isActive = false;  // active flag
 
 // ---------------------------------------------------------
-snError ap_thread_mutexNew(apMutex **mutex) {
+snError ap_thread_mutexNew(snMutex **mutex) {
     snError err;
-    apMutex *new_mutex = NULL;
+    snMutex *new_mutex = NULL;
 
     // sanity checks
     SN_ASSERT(mutex != NULL);
@@ -82,7 +82,7 @@ snError ap_thread_mutexNew(apMutex **mutex) {
 
     // allocate memory for the mutex
     err = ap_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
-                        sizeof(apMutex));
+                        sizeof(snMutex));
     if (err != SN_OK) {
         return err;
     }
@@ -102,7 +102,7 @@ snError ap_thread_mutexNew(apMutex **mutex) {
 }
 
 // ---------------------------------------------------------
-void ap_thread_mutexFree(apMutex *mutex) {
+void ap_thread_mutexFree(snMutex *mutex) {
     // sanity checks
     if (!mutex || !mutex->mutex || !g_threadpool_malloc) {
         SN_LOG_DEBUG("thread: mutex is NULL, nothing to free");
@@ -117,7 +117,7 @@ void ap_thread_mutexFree(apMutex *mutex) {
 }
 
 // ---------------------------------------------------------
-void ap_thread_mutexLock(apMutex *mutex) {
+void ap_thread_mutexLock(snMutex *mutex) {
     // sanity checks
     SN_ASSERT(mutex != NULL);
 
@@ -125,7 +125,7 @@ void ap_thread_mutexLock(apMutex *mutex) {
 }
 
 // ---------------------------------------------------------
-void ap_thread_mutexUnlock(apMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
+void ap_thread_mutexUnlock(snMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
 
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
