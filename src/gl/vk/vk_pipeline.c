@@ -70,12 +70,12 @@ static struct {
  * @param shaderModule Pointer to the VkShaderModule that will be created.
  * @param device The Vulkan device to be used for creating the shader module.
  */
-typedef struct apVkPipelineCreateShaderModuleParams {
+typedef struct {
     const char* code;              // shader code
     size_t code_size;              // shader code size
     VkShaderModule* shaderModule;  // shader module
     VkDevice device;               // Vulkan device
-} apVkPipelineCreateShaderModuleParams;
+} snVkPipelineCreateShaderModuleParams;
 
 // ---------------------------------------------------------
 snError sn_vk_pipeline_init(snMemoryAllocator* allocator) {
@@ -102,7 +102,7 @@ snError sn_vk_pipeline_init(snMemoryAllocator* allocator) {
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-static snError ap_vk_pipeline_loadVertexShader(snVkGLSLCompileOutput* output) {
+static snError sn_vk_pipeline_loadVertexShader(snVkGLSLCompileOutput* output) {
     // Generate input
     snVkGLSLCompileInput input = {
         .source = AP_VK_SHADER_VERT,
@@ -125,7 +125,7 @@ static snError ap_vk_pipeline_loadVertexShader(snVkGLSLCompileOutput* output) {
  * @return snError Returns an error code indicating the success or failure of
  * the operation.
  */
-static snError ap_vk_pipeline_loadFragmentShader(
+static snError sn_vk_pipeline_loadFragmentShader(
     snVkGLSLCompileOutput* output) {
     // Generate input
     snVkGLSLCompileInput input = {
@@ -156,8 +156,8 @@ static snError ap_vk_pipeline_loadFragmentShader(
  *
  * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
-static snError ap_vk_pipeline_createShaderModule(
-    apVkPipelineCreateShaderModuleParams* params) {
+static snError sn_vk_pipeline_createShaderModule(
+    snVkPipelineCreateShaderModuleParams* params) {
     VkShaderModuleCreateInfo createInfo = {0};
     createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     createInfo.codeSize = params->code_size;
@@ -185,7 +185,7 @@ static snError ap_vk_pipeline_createShaderModule(
  * @return snError An error code indicating the success or failure of the render
  * pass creation.
  */
-static snError ap_vk_pipeline_createRenderPass(VkDevice device,
+static snError sn_vk_pipeline_createRenderPass(VkDevice device,
                                                VkRenderPass* renderPass,
                                                VkFormat swapChainImageFormat) {
     // 1. set up framebuffer attachments
@@ -312,13 +312,13 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     // load the vertex shader
     snError err =
-        ap_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_output);
+        sn_vk_pipeline_loadVertexShader(&g_vk_pipeline_shader_info.vert_output);
     if (err != SN_OK) {
         return err;
     }
 
     // load the fragment shader
-    err = ap_vk_pipeline_loadFragmentShader(
+    err = sn_vk_pipeline_loadFragmentShader(
         &g_vk_pipeline_shader_info.frag_output);
     if (err != SN_OK) {
         return err;
@@ -330,8 +330,8 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // VkShaderModule objects.
 
     // create the vertex shader module
-    err = ap_vk_pipeline_createShaderModule(
-        &(apVkPipelineCreateShaderModuleParams){
+    err = sn_vk_pipeline_createShaderModule(
+        &(snVkPipelineCreateShaderModuleParams){
             .code = g_vk_pipeline_shader_info.vert_output.buffer,
             .code_size = g_vk_pipeline_shader_info.vert_output.buffer_size,
             .shaderModule = &g_vk_pipeline_shader_info.vert_module,
@@ -344,8 +344,8 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     SN_LOG_DEBUG("vk: vertex shader module created");
 
     // create the fragment shader module
-    err = ap_vk_pipeline_createShaderModule(
-        &(apVkPipelineCreateShaderModuleParams){
+    err = sn_vk_pipeline_createShaderModule(
+        &(snVkPipelineCreateShaderModuleParams){
             .code = g_vk_pipeline_shader_info.frag_output.buffer,
             .code_size = g_vk_pipeline_shader_info.frag_output.buffer_size,
             .shaderModule = &g_vk_pipeline_shader_info.frag_module,
@@ -571,7 +571,7 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // VkRenderPassCreateInfo structure.
     // A render pass is a collection of attachments, subpasses, and dependencies
     // that describe how the rendering will be performed.
-    err = ap_vk_pipeline_createRenderPass(device, &g_vk_pipeline_renderPass,
+    err = sn_vk_pipeline_createRenderPass(device, &g_vk_pipeline_renderPass,
                                           swapChainImageFormat);
     if (err != SN_OK) {
         return err;
