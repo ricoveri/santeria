@@ -198,7 +198,7 @@ static snError ap_fe_init(int argc, char *argv[]) {
     err = ap_job_init(&(apJobInitParams){
         .job_malloc = g_malloc_job,
         .threadpool_malloc = g_malloc_threadpool,
-        .num_workers = ap_cpu_getNumCores(),
+        .num_workers = sn_cpu_getNumCores(),
     });
     if (err != SN_OK) {
         return err;
