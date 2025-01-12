@@ -223,7 +223,7 @@ static snError ap_fe_jobStart() {
     // implementations to schedule
 
     // start running jobs
-    err = ap_job_start();
+    err = sn_job_start();
 
     return err;
 }

@@ -185,6 +185,6 @@ void sn_job_shutDown(void);
  * @return snError Returns an error code indicating the success or failure of
  * the job start operation.
  */
-snError ap_job_start(void);
+snError sn_job_start(void);
 
 #endif  // SN_PAL_JOB_H

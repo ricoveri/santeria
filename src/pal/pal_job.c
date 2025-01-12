@@ -251,7 +251,7 @@ void sn_job_halt(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_job_start() {
+snError sn_job_start() {
     snError err = SN_OK;
 
     // sanity checks

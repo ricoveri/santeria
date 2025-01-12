@@ -119,7 +119,7 @@ int main(void) {
     }
 
     // start running all jobs
-    err = ap_job_start();
+    err = sn_job_start();
     if (err != SN_OK) {
         shutDown();
         return err;
