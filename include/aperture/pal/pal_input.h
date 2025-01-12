@@ -238,20 +238,20 @@ typedef struct {
 } snInputBindActionParams;
 
 /**
- * @union apInputActionState
+ * @union snInputActionState
  * @brief Represents the state of an input action.
  *
  * This union can represent different types of input actions, such as button
  * presses or axis movements.
  *
- * @var apInputActionState::button_pressed
+ * @var snInputActionState::button_pressed
  * Indicates whether a button is pressed.
  *
- * @var apInputActionState::axis_position
+ * @var snInputActionState::axis_position
  * Represents the position of an axis (e.g., joystick or mouse).
  * Note: Mouse support is not implemented at the time of writing.
  *
- * @var apInputActionState::axis_value
+ * @var snInputActionState::axis_value
  * Represents the value of an axis (e.g., joystick or analog stick).
  */
 typedef union {
@@ -261,7 +261,7 @@ typedef union {
     // FIXME: at the time of writing, mouse support is not implemented
     apVector2u axis_position;
     apVector2f axis_value;
-} apInputActionState;
+} snInputActionState;
 
 /**
  * @brief Initializes the input system.
@@ -319,7 +319,7 @@ snError ap_input_bindAction(snInputBindActionParams* params);
  * @return An error code indicating the success or failure of the operation.
  */
 snError ap_input_getActionState(snInputContext* context, snInputActionId action,
-                                apInputActionState* state);
+                                snInputActionState* state);
 /**
  * @brief Creates a new input context.
  *

@@ -144,12 +144,12 @@ int main(void) {
         // --------------------------
 
         // check if the quit action is pressed
-        apInputActionState state_quit = {0};
+        snInputActionState state_quit = {0};
         ap_input_getActionState(context, EX_IN_ACTION_QUIT, &state_quit);
         quit = state_quit.button_pressed;
 
         // check if the log action is pressed
-        apInputActionState state_log = {0};
+        snInputActionState state_log = {0};
         ap_input_getActionState(context, EX_IN_ACTION_LOG, &state_log);
         if (state_log.button_pressed) {
             SN_LOG_DEBUG(
