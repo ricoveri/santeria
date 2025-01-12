@@ -157,7 +157,7 @@ static void ap_vk_debug_destroyDebugUtilsMessengerEXT(
         func(instance, debugMessenger, pAllocator);
         SN_LOG_DEBUG("vk: debug messenger destroyed successfully");
     } else {
-        AP_LOG_WARN(
+        SN_LOG_WARN(
             "vk: debug messenger not destroyed, "
             "vkDestroyDebugUtilsMessengerEXT "
             "function not found");

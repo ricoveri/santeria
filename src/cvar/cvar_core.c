@@ -120,11 +120,11 @@ apError ap_cvar_init(apConfigInitParams *params) {
         if (err != SN_OK) {
             // it is not a deal breaker if the config file is not found or
             // cannot be read
-            AP_LOG_WARN("cvar: failed to set up from config file: %s",
+            SN_LOG_WARN("cvar: failed to set up from config file: %s",
                         options.config_file);
         }
     } else {
-        AP_LOG_WARN("cvar: no configuration file specified");
+        SN_LOG_WARN("cvar: no configuration file specified");
     }
 
     SN_LOG_DEBUG("cvar: initialized: max capacity: %d", SN_CVAR_MAP_SIZE);
@@ -237,7 +237,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
                       params->name, sn_err_getLastError());
     }
 
-    AP_LOG_INFO("cvar: %s: registered cvar", params->name);
+    SN_LOG_INFO("cvar: %s: registered cvar", params->name);
 
     return SN_OK;
 }

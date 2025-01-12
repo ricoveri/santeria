@@ -135,7 +135,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
 
     apInputContext *context = g_input_context_active;
     if (!context) {
-        AP_LOG_ERROR("PAL: input: no active input context set");
+        SN_LOG_ERROR("PAL: input: no active input context set");
         return;
     }
 
@@ -199,7 +199,7 @@ apError ap_input_init(apMemoryAllocator *allocator) {
     ap_pal_setInputEventsCallback(ap_input_SDLInputEventsCallback);
 
     // log it
-    AP_LOG_INFO("PAL: input: initialized");
+    SN_LOG_INFO("PAL: input: initialized");
 
     return SN_OK;
 }

@@ -79,7 +79,7 @@ int main(void) {
         return -1;
     }
 
-    AP_LOG_INFO("Hello, press 'ESC' or 'X' to quit, or 'F' to pay respects");
+    SN_LOG_INFO("Hello, press 'ESC' or 'X' to quit, or 'F' to pay respects");
 
 #define EX_IN_ACTION_QUIT (SN_IN_ACTION_ID_MIN + 1)
 #define EX_IN_ACTION_LOG (SN_IN_ACTION_ID_MIN + 2)

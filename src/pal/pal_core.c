@@ -68,7 +68,7 @@ apError ap_pal_init(apPALInitParams *params) {
     SN_ASSERT(params->gfx_allocator != NULL);
     SN_ASSERT(g_pal_init == false);
 
-    AP_LOG_INFO("PAL: initializing subsystem");
+    SN_LOG_INFO("PAL: initializing subsystem");
 
     // initialize SDL subsystems
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_VIDEO)) {
@@ -81,7 +81,7 @@ apError ap_pal_init(apPALInitParams *params) {
     SN_LOG_DEBUG("SDL_GetVersion() => %d", SDL_GetVersion());
 
     g_pal_init = true;  // set PAL initialization flag
-    AP_LOG_INFO("PAL: subsystem initialized");
+    SN_LOG_INFO("PAL: subsystem initialized");
 
     // set up memory allocators
     g_pal_malloc = params->core_allocator;
@@ -95,7 +95,7 @@ snBool ap_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
 void ap_pal_shutDown(void) {
-    AP_LOG_INFO("PAL: shutting down subsystem");
+    SN_LOG_INFO("PAL: shutting down subsystem");
     if (SDL_WasInit(0)) {
         SDL_Quit();  // shut down SDL subsystems
     }

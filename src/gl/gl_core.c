@@ -56,7 +56,7 @@ static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
  */
 static apError ap_gl_initGraphicsContext(void) {
     // Initialize the graphics context
-    AP_LOG_INFO("gl: initializing the graphics context");
+    SN_LOG_INFO("gl: initializing the graphics context");
 
     // FIXME: this must be done in a more flexible way
     apError err = ap_pal_gfxCtxNew(&g_gl_ctx, &(apGfxCtxOpts){
@@ -93,7 +93,7 @@ apError ap_gl_init(apGLInitParams* params) {
     apError err = SN_OK;
 
     // Initialize the renderer
-    AP_LOG_INFO("gl: initializing the renderer");
+    SN_LOG_INFO("gl: initializing the renderer");
 
     // Initialize the window
     err = ap_gl_initGraphicsContext();

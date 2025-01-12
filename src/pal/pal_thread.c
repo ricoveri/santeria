@@ -297,7 +297,7 @@ snBool ap_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
 
 // ---------------------------------------------------------
 void ap_threadpool_halt(void) {
-    AP_LOG_WARN("worker thread pool has been halted!");
+    SN_LOG_WARN("worker thread pool has been halted!");
     g_threadpool_isActive = false;
 }
 

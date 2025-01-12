@@ -207,7 +207,7 @@ static VkPresentModeKHR ap_vk_swap_chooseSwapPresentMode(
             return availableModes[i];
         }
     }
-    AP_LOG_WARN(
+    SN_LOG_WARN(
         "vk: preferred swapchain present mode not found, using "
         "VK_PRESENT_MODE_FIFO_KHR");
     return VK_PRESENT_MODE_FIFO_KHR;
@@ -494,7 +494,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // -------------------------------
     if (vkCreateSwapchainKHR(params->logicalDevice, &createInfo, NULL,
                              &g_vk_swapChainInfo.swapChain) != VK_SUCCESS) {
-        AP_LOG_ERROR("vk: failed to create swap chain");
+        SN_LOG_ERROR("vk: failed to create swap chain");
         ap_vk_swap_destroySwapChainSupportDetails(details);
         SN_RETURN_ERR(SN_ERR_VK_SWAPCHAIN_CREATE,
                       "vk: failed to create swap chain");

@@ -364,13 +364,13 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
         // longer be used for rendering. Usually happens after a window resize.
 
         if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-            AP_LOG_WARN("vk: swap chain out of date (%s), recreating...",
+            SN_LOG_WARN("vk: swap chain out of date (%s), recreating...",
                         string_VkResult(result));
         } else if (result == VK_SUBOPTIMAL_KHR) {
-            AP_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
+            SN_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
                         string_VkResult(result));
         } else {
-            AP_LOG_WARN("vk: window resized, recreating swap chain...");
+            SN_LOG_WARN("vk: window resized, recreating swap chain...");
         }
 
         // Reset the flag
@@ -466,7 +466,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
                                                    &imageIndex);
     if (err != SN_OK) {
-        AP_LOG_ERROR("%s", sn_err_getLastError());
+        SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
@@ -490,7 +490,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
         .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
     });
     if (err != SN_OK) {
-        AP_LOG_ERROR("vk: failed to record command buffer");
+        SN_LOG_ERROR("vk: failed to record command buffer");
         return;
     }
 
@@ -503,7 +503,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .signalSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
             .signalFence = g_vk_draw_inFlightFences[currentFrame],
         }) != SN_OK) {
-        AP_LOG_ERROR("%s", sn_err_getLastError());
+        SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 
@@ -515,7 +515,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
             .imageIndex = imageIndex,
             .waitSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
         }) != SN_OK) {
-        AP_LOG_ERROR("%s", sn_err_getLastError());
+        SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
     }
 

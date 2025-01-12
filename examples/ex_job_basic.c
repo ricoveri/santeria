@@ -16,19 +16,19 @@
 
 void f_job1(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
-    AP_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
+    SN_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
                 ctx->job_name, ctx->job_id, msg);
 }
 
 void f_job2(apJobContext *ctx) {
     const char *msg = (const char *)ctx->data;
-    AP_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
+    SN_LOG_INFO("%s: hello world: job id is %d: data contains message: %s",
                 ctx->job_name, ctx->job_id, msg);
-    AP_LOG_INFO(
+    SN_LOG_INFO(
         "%s: %d: I'll wait for a bit and then I'll stop the entire job machine",
         ctx->job_name, ctx->job_id);
     for (int i = 0; i < 100; i++) {
-        AP_LOG_INFO("%s: %d: I'm still waiting ... %d", ctx->job_name,
+        SN_LOG_INFO("%s: %d: I'm still waiting ... %d", ctx->job_name,
                     ctx->job_id, i);
     }
 

@@ -34,7 +34,7 @@
 // clang-format on
 
 #define AP_LOG_WARN_CVAR_CONFIG_INVALID_VALUE(key)                 \
-    AP_LOG_WARN(                                                   \
+    SN_LOG_WARN(                                                   \
         "cvar: config: %s: failed to set configuration variable: " \
         "invalid value",                                           \
         key)

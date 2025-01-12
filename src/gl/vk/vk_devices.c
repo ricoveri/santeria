@@ -125,7 +125,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     apVkSwapChainSupportDetails* details = NULL;
     apError err = ap_vk_swap_querySwapChainSupport(&details, device, surface);
     if (err != SN_OK) {
-        AP_LOG_ERROR("vk: failed to query swapchain support details: %s",
+        SN_LOG_ERROR("vk: failed to query swapchain support details: %s",
                      sn_err_getLastError());
         return false;
     }
@@ -342,7 +342,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     vkGetPhysicalDeviceProperties(device, &deviceProperties);
 
     // log device properties
-    AP_LOG_INFO("vk: found physical device: %s", deviceProperties.deviceName);
+    SN_LOG_INFO("vk: found physical device: %s", deviceProperties.deviceName);
     SN_LOG_DEBUG("vk: device properties:");
     SN_LOG_DEBUG("\t>> API version: %u.%u.%u",
                  VK_VERSION_MAJOR(deviceProperties.apiVersion),
@@ -386,7 +386,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             .details = &queueFamilySupport,
         });
     if (err != SN_OK) {
-        AP_LOG_ERROR("vk: failed to check queue family support");
+        SN_LOG_ERROR("vk: failed to check queue family support");
     } else {
         // Requirement #1:
         // now, we check if the device has at least one queue family that
@@ -394,7 +394,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // ----------------------------------------------------------------
         hasGraphicsQueueFamily = queueFamilySupport.hasGraphicsQueueFamily;
         if (!hasGraphicsQueueFamily) {
-            AP_LOG_ERROR("vk: %s: no graphics queue family support",
+            SN_LOG_ERROR("vk: %s: no graphics queue family support",
                          deviceProperties.deviceName);
         } else {
             SN_LOG_DEBUG("vk: %s: device has graphics queue family support",
@@ -407,7 +407,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // ----------------------------------------------------------------
         hasPresentQueueFamily = queueFamilySupport.hasPresentQueueFamily;
         if (!hasPresentQueueFamily) {
-            AP_LOG_ERROR("vk: %s: no present queue family support",
+            SN_LOG_ERROR("vk: %s: no present queue family support",
                          deviceProperties.deviceName);
         } else {
             SN_LOG_DEBUG("vk: %s: has present queue family support",
@@ -429,7 +429,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
             AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
     if (!hasRequiredExtensions) {
-        AP_LOG_ERROR(
+        SN_LOG_ERROR(
             "vk: %s: physical device does not support required "
             "extensions",
             deviceProperties.deviceName);
@@ -445,7 +445,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     snBool hasSwapChainSupport =
         ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
     if (!hasSwapChainSupport) {
-        AP_LOG_WARN(
+        SN_LOG_WARN(
             "vk: %s: physical device does not have adequate swapchain "
             "support",
             deviceProperties.deviceName);
@@ -458,7 +458,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     snBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
                               hasRequiredExtensions && hasSwapChainSupport;
 
-    AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
+    SN_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,
                 isDeviceSuitable ? "SUITABLE" : "NOT SUITABLE");
     if (isDeviceSuitable) {
         // wrap up
@@ -480,10 +480,10 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
         // that supports presentation
         g_vk_dev_physicalDeviceInfo.hasPresentationQueueFamily = true;
 
-        AP_LOG_INFO("vk: %s: queue family index [graphics]: %d",
+        SN_LOG_INFO("vk: %s: queue family index [graphics]: %d",
                     deviceProperties.deviceName,
                     g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex);
-        AP_LOG_INFO("vk: %s: queue family index [presentation]: %d",
+        SN_LOG_INFO("vk: %s: queue family index [presentation]: %d",
                     deviceProperties.deviceName,
                     g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex);
     }

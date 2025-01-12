@@ -364,7 +364,7 @@ apError ap_vk_init(apVkInitParams* params) {
     apError err = SN_OK;
 
     // Initialize Vulkan
-    AP_LOG_INFO("vk: initializing Vulkan");
+    SN_LOG_INFO("vk: initializing Vulkan");
 
     // Set up the memory allocator
     g_vk_allocator = params->core_allocator;
@@ -513,7 +513,7 @@ apError ap_vk_init(apVkInitParams* params) {
         return err;
     }
 
-    AP_LOG_INFO("vk: Vulkan initialized successfully");
+    SN_LOG_INFO("vk: Vulkan initialized successfully");
     return err;
 }
 
@@ -522,7 +522,7 @@ void ap_vk_shutDown(void) {
     VkDevice device = ap_vk_dev_getLogicalDevice();
 
     // Shutdown Vulkan
-    AP_LOG_INFO("vk: shutting down Vulkan");
+    SN_LOG_INFO("vk: shutting down Vulkan");
 
     // Wait for the device to finish
     // --------------------------

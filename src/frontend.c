@@ -157,8 +157,8 @@ static apError ap_fe_init(int argc, char *argv[]) {
     // FIXME: init input subsystem
     // FIXME: init audio subsystem
 
-    AP_LOG_WARN("Initializing engine ...");
-    AP_LOG_WARN("----------------------");
+    SN_LOG_WARN("Initializing engine ...");
+    SN_LOG_WARN("----------------------");
 
     // Initialize the logger
     ap_log_setLevel(SN_LOG_LEVEL_DEFAULT);
@@ -171,7 +171,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
     }
 
     // Set up configuration
-    AP_LOG_INFO("Setting up configuration...");
+    SN_LOG_INFO("Setting up configuration...");
     err = ap_cvar_init(&(apConfigInitParams){
         .mem_allocator = g_malloc_cvar,
         .argc = argc,
@@ -184,7 +184,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
     }
 
     // Initialize PAL
-    AP_LOG_INFO("Initializing PAL...");
+    SN_LOG_INFO("Initializing PAL...");
     err = ap_pal_init(&(apPALInitParams){
         .core_allocator = g_malloc_pal_core,
         .gfx_allocator = g_malloc_pal_gfx,
@@ -194,7 +194,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
     }
 
     // Initialize job system
-    AP_LOG_INFO("Initializing job system...");
+    SN_LOG_INFO("Initializing job system...");
     err = ap_job_init(&(apJobInitParams){
         .job_malloc = g_malloc_job,
         .threadpool_malloc = g_malloc_threadpool,
@@ -271,22 +271,22 @@ static apError ap_fe_run() {
  * frontend is no longer needed or before the application exits.
  */
 static void ap_fe_shutDown() {
-    AP_LOG_WARN("Shutting down...");
+    SN_LOG_WARN("Shutting down...");
 
     // shutdown job system
-    AP_LOG_INFO("Shutting down job system...");
+    SN_LOG_INFO("Shutting down job system...");
     ap_job_shutDown();
 
     // shutdown PAL
-    AP_LOG_INFO("Shutting down PAL...");
+    SN_LOG_INFO("Shutting down PAL...");
     ap_pal_shutDown();
 
     // shutdown configuration
-    AP_LOG_INFO("Shutting down configuration...");
+    SN_LOG_INFO("Shutting down configuration...");
     ap_cvar_shutDown();
 
     // shutdown memory allocators
-    AP_LOG_INFO("Shutting down memory allocators...");
+    SN_LOG_INFO("Shutting down memory allocators...");
     ap_fe_shutDownMemory();
 }
 
@@ -301,7 +301,7 @@ apError sn_fe_main(int argc, char *argv[]) {
 
     // check for invalid arguments
     if (argc < 1 || !argv) {
-        AP_LOG_ERROR("ERROR: No command-line arguments provided.");
+        SN_LOG_ERROR("ERROR: No command-line arguments provided.");
         return SN_ERR_FE_INVALID_ARGV;
     }
 
@@ -318,7 +318,7 @@ apError sn_fe_main(int argc, char *argv[]) {
         if (err == SN_ERR_CVAR_HELP_REQUESTED) {
             ap_fe_help();  // display help
         } else {
-            AP_LOG_ERROR("ERROR: %s", sn_err_getLastError());
+            SN_LOG_ERROR("ERROR: %s", sn_err_getLastError());
         }
     }
 

@@ -38,15 +38,15 @@
 #define SN_LOG_DEBUG(...)
 #endif
 
-#define AP_LOG_INFO(...) \
+#define SN_LOG_INFO(...) \
     ap_log_msg(AP_LOG_LEVEL_INFO, __func__, __LINE__, __VA_ARGS__)
-#define AP_LOG_WARN(...) \
+#define SN_LOG_WARN(...) \
     ap_log_msg(AP_LOG_LEVEL_WARN, __func__, __LINE__, __VA_ARGS__)
-#define AP_LOG_ERROR(...) \
+#define SN_LOG_ERROR(...) \
     ap_log_msg(AP_LOG_LEVEL_ERROR, __func__, __LINE__, __VA_ARGS__)
-#define AP_LOG_FATAL(...) \
+#define SN_LOG_FATAL(...) \
     ap_log_msg(AP_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
-#define AP_LOG_TEST(...)  // noop
+#define SN_LOG_TEST(...)  // noop
 
 // Default log level
 #ifndef SN_LOG_LEVEL_DEFAULT
