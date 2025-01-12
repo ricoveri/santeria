@@ -28,7 +28,7 @@ static void shutDown(snError err) {
     ap_pal_gfxCtxDestroy(ctx);
 
     // Shutdown the platform abstraction layer.
-    ap_pal_shutDown();
+    sn_pal_shutDown();
 
     // Destroy the memory allocator.
     if (allocator != NULL) {

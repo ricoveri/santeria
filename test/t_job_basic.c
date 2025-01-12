@@ -30,7 +30,7 @@ void setUp(void) {
 void tearDown(void) {
     // This is run after EACH test
     ap_mem_allocDestroy(mem_allocator);
-    ap_pal_shutDown();
+    sn_pal_shutDown();
 }
 
 void f_job1(apJobContext *ctx) {

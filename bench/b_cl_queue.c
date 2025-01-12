@@ -39,7 +39,7 @@ static void b_cl_queue_tearDown(void) {
     }
 
     // Destroy PAL
-    ap_pal_shutDown();
+    sn_pal_shutDown();
 
     // Destroy memory allocators
     if (queue_malloc) {

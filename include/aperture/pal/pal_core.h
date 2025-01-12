@@ -88,7 +88,7 @@ snBool sn_pal_wasInit(void);
  * @return snError Returns an error code indicating the success or failure
  *                 of the shutdown operation.
  */
-void ap_pal_shutDown(void);
+void sn_pal_shutDown(void);
 
 /**
  * @enum apPALEvent

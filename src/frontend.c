@@ -279,7 +279,7 @@ static void ap_fe_shutDown() {
 
     // shutdown PAL
     SN_LOG_INFO("Shutting down PAL...");
-    ap_pal_shutDown();
+    sn_pal_shutDown();
 
     // shutdown configuration
     SN_LOG_INFO("Shutting down configuration...");

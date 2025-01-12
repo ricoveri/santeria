@@ -48,7 +48,7 @@ static void shutDown(void) {
     ap_job_shutDown();
 
     // shut down the PAL system
-    ap_pal_shutDown();
+    sn_pal_shutDown();
 
     // destroy memory allocators
     if (pal_allocator != NULL) {

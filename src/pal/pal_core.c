@@ -94,7 +94,7 @@ snError sn_pal_init(snPALInitParams *params) {
 snBool sn_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
-void ap_pal_shutDown(void) {
+void sn_pal_shutDown(void) {
     SN_LOG_INFO("PAL: shutting down subsystem");
     if (SDL_WasInit(0)) {
         SDL_Quit();  // shut down SDL subsystems
