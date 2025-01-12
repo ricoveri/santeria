@@ -46,8 +46,8 @@
  */
 typedef union apConfigVariableValue {
     snConfigVariableInt i;
-    apConfigVariableFloat f;
-    apConfigVariableString s;
+    snConfigVariableFloat f;
+    snConfigVariableString s;
     snBool b;
 } apConfigVariableValue;
 
@@ -59,7 +59,7 @@ typedef struct apConfigVariable {
     char name[SN_CVAR_MAX_NAME_LEN];  // name of the cvar
     apConfigVariableValue value;      // value of the cvar
     apConfigVariableType type;        // type of the cvar
-    apConfigVariableString info;      // information about the cvar
+    snConfigVariableString info;      // information about the cvar
     snUInt32 flags;                   // flags
 } apConfigVariable;
 
@@ -300,7 +300,7 @@ static inline snError ap_cvar_set(const char *name, void *value,
             cvar->value.i = *(snConfigVariableInt *)value;
             break;
         case AP_CVAR_TYPE_FLOAT:
-            cvar->value.f = *(apConfigVariableFloat *)value;
+            cvar->value.f = *(snConfigVariableFloat *)value;
             break;
         case AP_CVAR_TYPE_STRING:
             // check if the string is too long
@@ -373,7 +373,7 @@ static inline snError ap_cvar_get(const char *name, void *value,
             *(snConfigVariableInt *)value = cvar->value.i;
             break;
         case AP_CVAR_TYPE_FLOAT:
-            *(apConfigVariableFloat *)value = cvar->value.f;
+            *(snConfigVariableFloat *)value = cvar->value.f;
             break;
         case AP_CVAR_TYPE_STRING:
             // retrieve the string value: dest_size is assumed to be
@@ -422,7 +422,7 @@ snError ap_cvar_setInt(const char *name, snConfigVariableInt value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_setFloat(const char *name, apConfigVariableFloat value) {
+snError ap_cvar_setFloat(const char *name, snConfigVariableFloat value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_FLOAT);
 }
 
@@ -442,12 +442,12 @@ snError ap_cvar_getInt(const char *name, snConfigVariableInt *value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value) {
+snError ap_cvar_getFloat(const char *name, snConfigVariableFloat *value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getString(const char *name, apConfigVariableString value) {
+snError ap_cvar_getString(const char *name, snConfigVariableString value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_STRING);
 }
 

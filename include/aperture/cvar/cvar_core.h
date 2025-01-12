@@ -93,16 +93,16 @@
 typedef snInt64 snConfigVariableInt;
 
 /**
- * @typedef apConfigVariableFloat
+ * @typedef snConfigVariableFloat
  * @brief A type definition for a 64-bit floating-point configuration variable.
  */
-typedef snFloat64 apConfigVariableFloat;
+typedef snFloat64 snConfigVariableFloat;
 
 /**
- * @typedef apConfigVariableString
+ * @typedef snConfigVariableString
  * @brief A type definition for a string configuration variable.
  */
-typedef char apConfigVariableString[SN_CVAR_MAX_STR_SIZE];
+typedef char snConfigVariableString[SN_CVAR_MAX_STR_SIZE];
 
 /**
  * @brief Structure representing a configuration variable in the Aperture
@@ -139,7 +139,7 @@ typedef struct apConfigVariableRegisterParams {
     snUInt32 flags;             // flags
     union {
         snConfigVariableInt i;
-        apConfigVariableFloat f;
+        snConfigVariableFloat f;
         char *s;
         snBool b;
     } value;
@@ -214,7 +214,7 @@ snError ap_cvar_setInt(const char *name, snConfigVariableInt value);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cvar_setFloat(const char *name, apConfigVariableFloat value);
+snError ap_cvar_setFloat(const char *name, snConfigVariableFloat value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) as a string.
@@ -270,7 +270,7 @@ snError ap_cvar_getInt(const char *name, snConfigVariableInt *value);
  * @return An error code of type `snError` indicating the success or failure of
  * the operation.
  */
-snError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value);
+snError ap_cvar_getFloat(const char *name, snConfigVariableFloat *value);
 
 /**
  * @brief Retrieves the value of a configuration variable as a string.
@@ -279,7 +279,7 @@ snError ap_cvar_getFloat(const char *name, apConfigVariableFloat *value);
  * @param value A structure to store the retrieved string value.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cvar_getString(const char *name, apConfigVariableString value);
+snError ap_cvar_getString(const char *name, snConfigVariableString value);
 
 /**
  * @brief Retrieves the boolean value of a configuration variable (cvar) by its

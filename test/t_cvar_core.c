@@ -40,11 +40,11 @@ void tearDown(void) {
 void test_cvar_core(void) {
     // NOLINTBEGIN(readability-identifier-length)
     snConfigVariableInt i = 1;
-    apConfigVariableFloat f = 1.0F;
+    snConfigVariableFloat f = 1.0F;
     snBool b = true;
 
     snConfigVariableInt i2;
-    apConfigVariableFloat f2;
+    snConfigVariableFloat f2;
     snBool b2;
 
     // test setting variables without registering them
@@ -80,7 +80,7 @@ void test_cvar_core(void) {
 void test_cvar_string(void) {
     // NOLINTBEGIN(readability-identifier-length)
     char s[] = "hello";
-    apConfigVariableString s2;
+    snConfigVariableString s2;
 
     // test setting variables without registering them
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND,
@@ -129,7 +129,7 @@ void test_cvar_readonly(void) {
 void test_cvar_incompatible_type(void) {
     // NOLINTBEGIN(readability-identifier-length)
     snConfigVariableInt i = 1;
-    apConfigVariableFloat f = 1.0F;
+    snConfigVariableFloat f = 1.0F;
 
     // register the variable
     TEST_ASSERT_EQUAL(

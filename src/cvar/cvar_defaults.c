@@ -39,7 +39,7 @@ void ap_cvar_setDefaults(void) {
     // ---------------------------------------------------------
 
     // Engine version
-    apConfigVariableString engine_version;
+    snConfigVariableString engine_version;
     (void)sprintf(engine_version, "%d.%d.%d-%s", SN_VER_MAJOR, SN_VER_MINOR,
                   SN_VER_PATCH, SN_VER_GIT_COMMIT_HASH);
     SN_CVAR_REG_STR("core.version", "Engine version", engine_version,
