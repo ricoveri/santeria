@@ -112,7 +112,7 @@ void sn_vk_draw_shutDown(VkDevice device);
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_draw_createSyncPrimitives(VkDevice device);
+snError sn_vk_draw_createSyncPrimitives(VkDevice device);
 
 /**
  * @brief Renders a single frame using Vulkan.
@@ -122,7 +122,7 @@ snError ap_vk_draw_createSyncPrimitives(VkDevice device);
  * @param params A pointer to a structure containing the parameters required for
  * rendering the frame.
  */
-void ap_vk_draw_renderOneFrame(snVkDrawFrameParams* params);
+void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params);
 
 /**
  * @brief Creates command buffers for Vulkan drawing operations.

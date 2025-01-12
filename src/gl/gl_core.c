@@ -174,5 +174,5 @@ void sn_gl_renderOneFrame(void) {
     drawParams.ctx = g_gl_ctx;
 
     // actually draw the frame
-    ap_vk_draw_renderOneFrame(&drawParams);
+    sn_vk_draw_renderOneFrame(&drawParams);
 }

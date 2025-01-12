@@ -43,7 +43,7 @@ static snBool g_vk_draw_init = false;
 // This is used to recreate the swap chain when the window is resized
 // see: ap_vk_draw_windowResizeCallback
 // see: ap_vk_draw_acquireNextImageFromSwapChain
-// see: ap_vk_draw_renderOneFrame
+// see: sn_vk_draw_renderOneFrame
 // see: sn_vk_init
 static snBool g_vk_draw_framebufferResized = false;
 
@@ -103,14 +103,14 @@ static VkCommandBuffer g_vk_draw_commandBuffers[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
  * https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
  * @see ap_vk_drawOneFrame
  */
-snError ap_vk_draw_createSyncPrimitives(VkDevice device) {
+snError sn_vk_draw_createSyncPrimitives(VkDevice device) {
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(device != VK_NULL_HANDLE);
 
     // Create semaphores for drawing synchronization
     // see:
     // https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
-    // see: ap_vk_draw_renderOneFrame
+    // see: sn_vk_draw_renderOneFrame
 
     // Create semaphores for drawing synchronization
     // These are used to synchronize rendering and presentation
@@ -399,7 +399,7 @@ static snError ap_vk_draw_acquireNextImageFromSwapChain(
 }
 
 // ---------------------------------------------------------
-void ap_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
+void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);

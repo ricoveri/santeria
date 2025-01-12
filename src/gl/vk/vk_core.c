@@ -508,7 +508,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step 12: Create the semaphores and fences for drawing at this point
     // --------------------------
-    err = ap_vk_draw_createSyncPrimitives(device);
+    err = sn_vk_draw_createSyncPrimitives(device);
     if (err != SN_OK) {
         return err;
     }
