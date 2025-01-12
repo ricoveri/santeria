@@ -259,8 +259,8 @@ typedef union {
 
     // FIXME: implement this when the time comes
     // FIXME: at the time of writing, mouse support is not implemented
-    apVector2u axis_position;
-    apVector2f axis_value;
+    snVector2u axis_position;
+    snVector2f axis_value;
 } snInputActionState;
 
 /**

@@ -25,15 +25,15 @@
  * Error handling
  */
 
-#ifndef APERTURE_MATH_VECTOR_H
-#define APERTURE_MATH_VECTOR_H
+#ifndef SN_MATH_VECTOR_H
+#define SN_MATH_VECTOR_H
 
 // clang-format off
 #include "aperture/prereqs.h"
 // clang-format on
 
 /**
- * @struct apVector2f
+ * @struct snVector2f
  * @brief A structure representing a 2D vector with floating-point components.
  *
  * This structure is used to represent a 2-dimensional vector with
@@ -43,10 +43,10 @@
 typedef struct {
     snFloat32 x;
     snFloat32 y;
-} apVector2f;
+} snVector2f;
 
 /**
- * @struct apVector2u
+ * @struct snVector2u
  * @brief A structure representing a 2D vector with unsigned integer components.
  *
  * This structure is used to represent a 2-dimensional vector with
@@ -56,6 +56,6 @@ typedef struct {
 typedef struct {
     snUInt32 x;
     snUInt32 y;
-} apVector2u;
+} snVector2u;
 
-#endif  // APERTURE_MATH_VECTOR_H
+#endif  // SN_MATH_VECTOR_H
