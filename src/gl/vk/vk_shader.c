@@ -119,7 +119,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // in release builds, this will become unused since
     // AP_LOG_DEBUG will translate to nothing
     // and the compiler will complain about unused variables
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
     apUInt64 comptime_start = ap_time_getTicksNS();
 #endif
 
@@ -129,7 +129,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
         input->source_name, "main", options);
 
     // get shader compilation time in milliseconds
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
     apFloat32 comptime_delta_ms =
         (ap_time_getTicksNS() - comptime_start) / 1000000.0F;
 #endif

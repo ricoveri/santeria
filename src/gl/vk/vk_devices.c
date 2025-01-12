@@ -163,7 +163,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     // the macro might be overkill, but I wanna make sure that
     // the required extensions are logged only in debug mode
     // (especially that for loop)
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
     AP_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
     AP_LOG_DEBUG("vk: required extensions from physical device:");
     for (apUInt32 i = 0; i < requiredExtensionCount; i++) {
@@ -187,7 +187,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
                                          availableExtensions);
 
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
     AP_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
     AP_LOG_DEBUG("vk: available extensions from physical device:");
     for (apUInt32 i = 0; i < availableExtensionCount; i++) {

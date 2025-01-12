@@ -102,7 +102,7 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
         const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
         apBool requiredLayerFound = false;
 
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
         AP_LOG_DEBUG("vk: available layer(s):");
         for (apUInt32 j = 0; j < availableLayerCount; j++) {
             AP_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);

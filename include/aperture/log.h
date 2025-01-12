@@ -31,7 +31,7 @@
 #include "aperture/prereqs.h"
 // clang-format on
 
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
 #define AP_LOG_DEBUG(...) \
     ap_log_msg(AP_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
 #else

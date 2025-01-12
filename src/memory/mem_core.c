@@ -32,7 +32,7 @@
 #include "mem_internal.h"
 // clang-format on
 
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
 #define AP_MEM_DEBUG_MALLOC  // debug malloc
 #endif
 

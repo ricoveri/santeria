@@ -37,16 +37,16 @@
 // Enable debug mode
 // --------------------
 #ifndef NDEBUG
-#define AP_CONFIG_DEBUG
+#define SN_CONFIG_DEBUG
 #else
-#define AP_CONFIG_RELEASE
+#define SN_CONFIG_RELEASE
 #endif
 
 // Logging level
 // --------------------
 #ifdef AP_TEST
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
-#elif defined AP_CONFIG_DEBUG
+#elif defined SN_CONFIG_DEBUG
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
 #else
 #define AP_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO

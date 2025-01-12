@@ -219,6 +219,7 @@ void ap_input_shutDown(void) {
     case t:                 \
         return #t
 
+APERTURE_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-function")
 /**
  * @brief Converts an apInputActionType enum value to its corresponding string
  * representation.
@@ -239,6 +240,7 @@ static const char *ap_input_actionTypeToString(apInputActionType type) {
     }
     return "AP_IN_ACTION_TYPE_UNKNOWN";
 }
+APERTURE_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
 apError ap_input_contextNew(apInputContext **context) {

@@ -37,7 +37,7 @@
 // clang-format on
 
 // Enable validation layers only in debug mode
-#ifdef AP_CONFIG_DEBUG
+#ifdef SN_CONFIG_DEBUG
 #define AP_VK_ENABLE_VALIDATION_LAYERS true
 #else
 #define AP_VK_ENABLE_VALIDATION_LAYERS false
