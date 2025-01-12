@@ -37,8 +37,8 @@
 // clang-format on
 
 // Swap chain preferred format and color space
-#define AP_VK_SWAPCHAIN_SURF_FORMAT VK_FORMAT_B8G8R8A8_SRGB
-#define AP_VK_SWAPCHAIN_SURF_COLOR_SPACE VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+#define SN_VK_SWAPCHAIN_SURF_FORMAT VK_FORMAT_B8G8R8A8_SRGB
+#define SN_VK_SWAPCHAIN_SURF_COLOR_SPACE VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
 
 // According to Vulkan tutorial:
 // ------------------------------
@@ -48,7 +48,7 @@
 // while still avoiding tearing, resulting in fewer latency issues than standard
 // vertical sync. If it's like this, that makes it the best present mode for
 // games and other applications where low latency is important.
-#define AP_VK_SWAPCHAIN_PRESENT_MODE VK_PRESENT_MODE_MAILBOX_KHR
+#define SN_VK_SWAPCHAIN_PRESENT_MODE VK_PRESENT_MODE_MAILBOX_KHR
 
 // Memory allocator
 static snMemoryAllocator* g_vk_swap_allocator = NULL;
@@ -157,15 +157,15 @@ snError sn_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
  * @param formatCount The number of available formats in the array.
  * @return The chosen VkSurfaceFormatKHR structure.
  */
-static VkSurfaceFormatKHR ap_vk_swap_chooseSwapSurfaceFormat(
+static VkSurfaceFormatKHR sn_vk_swap_chooseSwapSurfaceFormat(
     const VkSurfaceFormatKHR* availableFormats, const snUInt32 formatCount) {
     // go through the available formats and choose the one that suits us best
     // we prefer a format that has a 32-bit BGRA color format with sRGB
     // otherwise, we just choose the first one if we can't find a suitable one
     for (snUInt32 i = 0; i < formatCount; i++) {
-        if (availableFormats[i].format == AP_VK_SWAPCHAIN_SURF_FORMAT &&
+        if (availableFormats[i].format == SN_VK_SWAPCHAIN_SURF_FORMAT &&
             availableFormats[i].colorSpace ==
-                AP_VK_SWAPCHAIN_SURF_COLOR_SPACE) {
+                SN_VK_SWAPCHAIN_SURF_COLOR_SPACE) {
             return availableFormats[i];
         }
     }
@@ -192,7 +192,7 @@ VkFormat sn_vk_swap_getImageFormat(void) {
  * @brief Chooses the swapchain present mode from the available modes.
  *
  * This function iterates through the list of available present modes and
- * selects the preferred present mode defined by AP_VK_SWAPCHAIN_PRESENT_MODE.
+ * selects the preferred present mode defined by SN_VK_SWAPCHAIN_PRESENT_MODE.
  * If the preferred mode is not found, it defaults to VK_PRESENT_MODE_FIFO_KHR.
  *
  * @param availableModes A pointer to an array of available VkPresentModeKHR
@@ -200,10 +200,10 @@ VkFormat sn_vk_swap_getImageFormat(void) {
  * @param modeCount The number of available present modes.
  * @return The chosen VkPresentModeKHR.
  */
-static VkPresentModeKHR ap_vk_swap_chooseSwapPresentMode(
+static VkPresentModeKHR sn_vk_swap_chooseSwapPresentMode(
     const VkPresentModeKHR* availableModes, const snUInt32 modeCount) {
     for (snUInt32 i = 0; i < modeCount; i++) {
-        if (availableModes[i] == AP_VK_SWAPCHAIN_PRESENT_MODE) {
+        if (availableModes[i] == SN_VK_SWAPCHAIN_PRESENT_MODE) {
             return availableModes[i];
         }
     }
@@ -233,7 +233,7 @@ static VkPresentModeKHR ap_vk_swap_chooseSwapPresentMode(
  * (in pixels) and clamps the width and height to the minimum and maximum
  * extents specified in the surface capabilities.
  */
-static snError ap_vk_swap_chooseSwapExtent(
+static snError sn_vk_swap_chooseSwapExtent(
     snPALGraphicsContext* ctx, const VkSurfaceCapabilitiesKHR* capabilities,
     VkExtent2D* extent) {
     if (capabilities->currentExtent.width !=
@@ -266,7 +266,7 @@ static snError ap_vk_swap_chooseSwapExtent(
     return SN_OK;
 }
 
-static snError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
+static snError sn_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
     SN_LOG_DEBUG("vk: cleaning up swap chain");
     // Free framebuffers
     // -----------------
@@ -331,7 +331,7 @@ snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
 
     // cleanup the swap chain
     // ----------------------
-    ap_vk_swap_cleanupSwapChain(params->device);
+    sn_vk_swap_cleanupSwapChain(params->device);
 
     // recreate swap chain
     // -------------------
@@ -395,7 +395,7 @@ snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
     // ---------------------------------------------------------
 
     // surface format
-    VkSurfaceFormatKHR surfaceFormat = ap_vk_swap_chooseSwapSurfaceFormat(
+    VkSurfaceFormatKHR surfaceFormat = sn_vk_swap_chooseSwapSurfaceFormat(
         details->formats, details->formatCount);
     SN_LOG_DEBUG("vk: swap chain image format: %s",
                  string_VkFormat(surfaceFormat.format));
@@ -403,14 +403,14 @@ snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
                  string_VkColorSpaceKHR(surfaceFormat.colorSpace));
 
     // present mode
-    VkPresentModeKHR presentMode = ap_vk_swap_chooseSwapPresentMode(
+    VkPresentModeKHR presentMode = sn_vk_swap_chooseSwapPresentMode(
         details->presentModes, details->presentModeCount);
     SN_LOG_DEBUG("vk: swap chain present mode: %s",
                  string_VkPresentModeKHR(presentMode));
 
     // extent (resolution)
     VkExtent2D extent;
-    err = ap_vk_swap_chooseSwapExtent(params->ctx, &details->capabilities,
+    err = sn_vk_swap_chooseSwapExtent(params->ctx, &details->capabilities,
                                       &extent);
     SN_LOG_DEBUG("vk: swap chain extent: %ux%u", extent.width, extent.height);
 
@@ -618,7 +618,7 @@ void sn_vk_swap_shutDown(VkDevice logicalDevice) {
     SN_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
     // Cleanup swap chain
-    ap_vk_swap_cleanupSwapChain(logicalDevice);
+    sn_vk_swap_cleanupSwapChain(logicalDevice);
 
     // Reset memory allocator
     g_vk_swap_allocator = NULL;
