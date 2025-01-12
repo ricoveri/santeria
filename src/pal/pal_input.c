@@ -521,7 +521,7 @@ static snError ap_input_contextBindingInsert(
 }
 
 // ---------------------------------------------------------
-snError ap_input_bindAction(snInputBindActionParams *params) {
+snError sn_input_bindAction(snInputBindActionParams *params) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(params != NULL);

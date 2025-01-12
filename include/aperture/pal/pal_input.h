@@ -227,7 +227,7 @@ typedef struct snInputContext snInputContext;
  * This structure contains the necessary parameters to bind an input action,
  * including the action ID, type, triggers, number of triggers, and the context
  * to be bound to.
- * see: ap_input_bindAction
+ * see: sn_input_bindAction
  */
 typedef struct {
     snInputActionId action_id;              // action ID
@@ -307,7 +307,7 @@ void sn_input_shutDown(void);
  * @return Returns an `snError` code indicating the success or failure of the
  * binding operation.
  */
-snError ap_input_bindAction(snInputBindActionParams* params);
+snError sn_input_bindAction(snInputBindActionParams* params);
 
 /**
  * @brief Retrieves the state of a specified input action.
