@@ -185,7 +185,7 @@ void ap_input_setActiveContext(snInputContext *context) {
 }
 
 // ---------------------------------------------------------
-snError ap_input_init(apMemoryAllocator *allocator) {
+snError sn_input_init(apMemoryAllocator *allocator) {
     SN_ASSERT(allocator != NULL);
     SN_ASSERT(sn_pal_wasInit());
 

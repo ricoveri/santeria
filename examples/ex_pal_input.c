@@ -74,7 +74,7 @@ int main(void) {
     sn_gfx_contextShow(ctx);
 
     // Initialize the input system.
-    err = ap_input_init(allocator);
+    err = sn_input_init(allocator);
     if (err != SN_OK) {
         shutDown();
         return -1;

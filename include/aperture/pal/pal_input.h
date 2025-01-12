@@ -274,7 +274,7 @@ typedef union {
  * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_input_init(apMemoryAllocator* allocator);
+snError sn_input_init(apMemoryAllocator* allocator);
 
 /**
  * @brief Checks if the input system was initialized.
