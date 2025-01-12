@@ -164,7 +164,7 @@ static apError ap_fe_init(int argc, char *argv[]) {
     ap_log_setLevel(SN_LOG_LEVEL_DEFAULT);
 
     // Initialize memory allocators
-    AP_LOG_DEBUG("Initializing memory allocators...");
+    SN_LOG_DEBUG("Initializing memory allocators...");
     err = ap_fe_initMemory();
     if (err != SN_OK) {
         return err;

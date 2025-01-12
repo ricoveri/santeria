@@ -145,7 +145,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
         // ----------------
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "PAL: input: keyboard event received: %s: scancode: %03d",
                 evt->type == SDL_EVENT_KEY_DOWN ? "SDL_EVENT_KEY_DOWN"
                                                 : "SDL_EVENT_KEY_UP",
@@ -209,7 +209,7 @@ snBool ap_input_wasInit(void) { return g_input_init; }
 
 // ---------------------------------------------------------
 void ap_input_shutDown(void) {
-    AP_LOG_DEBUG("PAL: input: shutting down");
+    SN_LOG_DEBUG("PAL: input: shutting down");
     // Reset the global variables.
     g_input_allocator = NULL;
     g_input_init = false;
@@ -569,7 +569,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
         return err;
     }
 
-    AP_LOG_DEBUG("PAL: input: bound action, id: %d: type: %s",
+    SN_LOG_DEBUG("PAL: input: bound action, id: %d: type: %s",
                  params->action_id,
                  ap_input_actionTypeToString(params->action_type));
 

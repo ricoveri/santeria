@@ -14,7 +14,7 @@ static void log_messages_above_level(apLogLevel level) {
 
     // Log some messages
     printf("---\n");
-    AP_LOG_DEBUG("This is a debug message");
+    SN_LOG_DEBUG("This is a debug message");
     AP_LOG_INFO("This is an info message");
     AP_LOG_WARN("This is a warning message");
     AP_LOG_ERROR("This is an error message");

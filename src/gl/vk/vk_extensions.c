@@ -42,7 +42,7 @@ static char** g_vk_ext_enabledExtensions = NULL;  // enabled extensions
 // ---------------------------------------------------------
 apError ap_vk_ext_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan extension submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 
     // Set up the memory allocator
     g_vk_ext_allocator = allocator;
@@ -56,7 +56,7 @@ apError ap_vk_ext_init(apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 void ap_vk_ext_shutDown(void) {
     // Shutdown Vulkan extension submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan extension submodule");
 
     // Free global extension list
     AP_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
@@ -83,10 +83,10 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
 static inline void ap_vk_ext_logEnabledExtensions(
     const char* const* enabledExtensionNames, snUInt32 enableExtensionCount) {
-    AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
-    AP_LOG_DEBUG("vk: enabled extension(s):");
+    SN_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
+    SN_LOG_DEBUG("vk: enabled extension(s):");
     for (snUInt32 i = 0; i < enableExtensionCount; i++) {
-        AP_LOG_DEBUG("\t>> %s", enabledExtensionNames[i]);
+        SN_LOG_DEBUG("\t>> %s", enabledExtensionNames[i]);
     }
 }
 // NOLINTEND(misc-unused-parameters)

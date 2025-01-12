@@ -80,7 +80,7 @@ typedef struct apVkPipelineCreateShaderModuleParams {
 // ---------------------------------------------------------
 apError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan pipeline submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan pipeline submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan pipeline submodule");
 
     // Set up the memory allocator
     g_vk_pipeline_allocator = allocator;
@@ -304,7 +304,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     SN_ASSERT(swapChainExtent.height > 0);
     SN_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
 
-    AP_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
+    SN_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
     // 1. Load the shader code
     // --------------------------------
@@ -341,7 +341,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
         return err;
     }
 
-    AP_LOG_DEBUG("vk: vertex shader module created");
+    SN_LOG_DEBUG("vk: vertex shader module created");
 
     // create the fragment shader module
     err = ap_vk_pipeline_createShaderModule(
@@ -355,7 +355,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
         return err;
     }
 
-    AP_LOG_DEBUG("vk: fragment shader module created");
+    SN_LOG_DEBUG("vk: fragment shader module created");
 
     // 3. Shader stage creation
     // --------------------------------
@@ -549,7 +549,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // A pipeline layout is a collection of resources that are used in a
     // pipeline.
 
-    AP_LOG_DEBUG("vk: creating pipeline layout");
+    SN_LOG_DEBUG("vk: creating pipeline layout");
 
     VkPipelineLayoutCreateInfo pipelineLayoutInfo = {0};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
@@ -563,7 +563,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
         SN_RETURN_ERR(SN_ERR_VK_PIPELINE_LAYOUT_CREATE,
                       "vk: failed to create pipeline layout");
     }
-    AP_LOG_DEBUG("vk: pipeline layout created");
+    SN_LOG_DEBUG("vk: pipeline layout created");
 
     // 12. Create a render pass
     // --------------------------------
@@ -577,7 +577,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
         return err;
     }
 
-    AP_LOG_DEBUG("vk: pipeline render pass created");
+    SN_LOG_DEBUG("vk: pipeline render pass created");
 
     // 13. Graphics pipeline creation
     // --------------------------------
@@ -652,7 +652,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                       "vk: failed to create graphics pipeline");
     }
 
-    AP_LOG_DEBUG("vk: graphics pipeline created successfully");
+    SN_LOG_DEBUG("vk: graphics pipeline created successfully");
 
     return SN_OK;
 }
@@ -660,7 +660,7 @@ apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
 // ---------------------------------------------------------
 void ap_vk_pipeline_shutDown(VkDevice device) {
     // Shutdown Vulkan pipeline submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan pipeline submodule");
 
     // Destroy the graphics pipeline
     if (g_vk_pipeline != VK_NULL_HANDLE) {

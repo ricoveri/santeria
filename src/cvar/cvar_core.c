@@ -127,9 +127,9 @@ apError ap_cvar_init(apConfigInitParams *params) {
         AP_LOG_WARN("cvar: no configuration file specified");
     }
 
-    AP_LOG_DEBUG("cvar: initialized: max capacity: %d", SN_CVAR_MAP_SIZE);
-    AP_LOG_DEBUG("cvar: max name length: %d", SN_CVAR_MAX_NAME_LEN);
-    AP_LOG_DEBUG("cvar: max string length: %d", SN_CVAR_MAX_STR_SIZE);
+    SN_LOG_DEBUG("cvar: initialized: max capacity: %d", SN_CVAR_MAP_SIZE);
+    SN_LOG_DEBUG("cvar: max name length: %d", SN_CVAR_MAX_NAME_LEN);
+    SN_LOG_DEBUG("cvar: max string length: %d", SN_CVAR_MAX_STR_SIZE);
 
     return SN_OK;
 }
@@ -323,7 +323,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
             break;
     }
 
-    AP_LOG_DEBUG("cvar: %s => %p", name, value);
+    SN_LOG_DEBUG("cvar: %s => %p", name, value);
 
     // NOTE: we don't need to update the cvar hashmap (g_cvar_map) since it
     // is only hosting cvar pointers

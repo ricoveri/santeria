@@ -88,7 +88,7 @@ static apMemoryAllocator* g_vk_allocator = NULL;
 static apError ap_vk_createInstance(VkInstance* instance) {
     apError err = SN_OK;
 
-    AP_LOG_DEBUG("vk: creating Vulkan instance");
+    SN_LOG_DEBUG("vk: creating Vulkan instance");
 
     /**
      * @brief Initializes the VkApplicationInfo structure with application and
@@ -221,7 +221,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
                       string_VkResult(res));
     }
 
-    AP_LOG_DEBUG("vk: Vulkan instance created successfully");
+    SN_LOG_DEBUG("vk: Vulkan instance created successfully");
     return err;
 }
 
@@ -235,7 +235,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
  * @param instance The Vulkan instance to be destroyed.
  */
 static void ap_vk_destroyInstance(VkInstance* instance) {
-    AP_LOG_DEBUG("vk: destroying Vulkan instance");
+    SN_LOG_DEBUG("vk: destroying Vulkan instance");
     vkDestroyInstance(*instance, NULL);
     *instance = VK_NULL_HANDLE;
 }
@@ -530,9 +530,9 @@ void ap_vk_shutDown(void) {
     // because they are used in the drawOneFrame function
     // Also, this is a good practice to ensure that the device is not in use
     // before proceeding with tearing down all Vulkan subsystems
-    AP_LOG_DEBUG("vk: waiting for logical device to finish");
+    SN_LOG_DEBUG("vk: waiting for logical device to finish");
     vkDeviceWaitIdle(device);
-    AP_LOG_DEBUG("vk: logical device done");
+    SN_LOG_DEBUG("vk: logical device done");
 
     // Shutdown Vulkan submodules
     // --------------------------

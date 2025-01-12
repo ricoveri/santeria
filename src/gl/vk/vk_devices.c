@@ -164,10 +164,10 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     // the required extensions are logged only in debug mode
     // (especially that for loop)
 #ifdef SN_CONFIG_DEBUG
-    AP_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
-    AP_LOG_DEBUG("vk: required extensions from physical device:");
+    SN_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
+    SN_LOG_DEBUG("vk: required extensions from physical device:");
     for (snUInt32 i = 0; i < requiredExtensionCount; i++) {
-        AP_LOG_DEBUG("\t>> %s", requiredExtensions[i]);
+        SN_LOG_DEBUG("\t>> %s", requiredExtensions[i]);
     }
 #endif
 
@@ -188,10 +188,10 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
                                          availableExtensions);
 
 #ifdef SN_CONFIG_DEBUG
-    AP_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
-    AP_LOG_DEBUG("vk: available extensions from physical device:");
+    SN_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
+    SN_LOG_DEBUG("vk: available extensions from physical device:");
     for (snUInt32 i = 0; i < availableExtensionCount; i++) {
-        AP_LOG_DEBUG("\t>> %s", availableExtensions[i].extensionName);
+        SN_LOG_DEBUG("\t>> %s", availableExtensions[i].extensionName);
     }
 #endif
 
@@ -201,7 +201,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
         for (snUInt32 j = 0; j < requiredExtensionCount; j++) {
             if (strcmp(availableExtensions[i].extensionName,
                        requiredExtensions[j]) == 0) {
-                AP_LOG_DEBUG("vk: found required extension: %s",
+                SN_LOG_DEBUG("vk: found required extension: %s",
                              requiredExtensions[j]);
                 requiredExtensionMatchCount++;
             }
@@ -263,7 +263,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
         if (params->details->hasGraphicsQueueFamily &&
             params->details->hasPresentQueueFamily) {
             // no need to continue if we have already found the queue families
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "vk: both graphics and presentation queue families found, "
                 "moving on ...");
             break;
@@ -274,7 +274,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
         if (queueFamilies[qfam_index].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
             // good, at this point we have found a queue family in
             // the physical device that supports graphics
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "vk: %s: physical device queue family %d supports graphics",
                 params->deviceProperties.deviceName, qfam_index);
 
@@ -295,7 +295,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
         vkGetPhysicalDeviceSurfaceSupportKHR(
             params->device, qfam_index, params->surface, &hasPresentSupport);
         if (hasPresentSupport) {
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "vk: %s: physical device queue family %d supports "
                 "presentation "
                 "to the window "
@@ -343,16 +343,16 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 
     // log device properties
     AP_LOG_INFO("vk: found physical device: %s", deviceProperties.deviceName);
-    AP_LOG_DEBUG("vk: device properties:");
-    AP_LOG_DEBUG("\t>> API version: %u.%u.%u",
+    SN_LOG_DEBUG("vk: device properties:");
+    SN_LOG_DEBUG("\t>> API version: %u.%u.%u",
                  VK_VERSION_MAJOR(deviceProperties.apiVersion),
                  VK_VERSION_MINOR(deviceProperties.apiVersion),
                  VK_VERSION_PATCH(deviceProperties.apiVersion));
-    AP_LOG_DEBUG("\t>> driver version: %u", deviceProperties.driverVersion);
-    AP_LOG_DEBUG("\t>> vendor ID: %u", deviceProperties.vendorID);
-    AP_LOG_DEBUG("\t>> device ID: %u", deviceProperties.deviceID);
-    AP_LOG_DEBUG("\t>> device name: %s", deviceProperties.deviceName);
-    AP_LOG_DEBUG("\t>> device type: %s",
+    SN_LOG_DEBUG("\t>> driver version: %u", deviceProperties.driverVersion);
+    SN_LOG_DEBUG("\t>> vendor ID: %u", deviceProperties.vendorID);
+    SN_LOG_DEBUG("\t>> device ID: %u", deviceProperties.deviceID);
+    SN_LOG_DEBUG("\t>> device name: %s", deviceProperties.deviceName);
+    SN_LOG_DEBUG("\t>> device type: %s",
                  string_VkPhysicalDeviceType(deviceProperties.deviceType));
 
     //////////////////////////////////////////////////////////////////////
@@ -397,7 +397,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             AP_LOG_ERROR("vk: %s: no graphics queue family support",
                          deviceProperties.deviceName);
         } else {
-            AP_LOG_DEBUG("vk: %s: device has graphics queue family support",
+            SN_LOG_DEBUG("vk: %s: device has graphics queue family support",
                          deviceProperties.deviceName);
         }
 
@@ -410,7 +410,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             AP_LOG_ERROR("vk: %s: no present queue family support",
                          deviceProperties.deviceName);
         } else {
-            AP_LOG_DEBUG("vk: %s: has present queue family support",
+            SN_LOG_DEBUG("vk: %s: has present queue family support",
                          deviceProperties.deviceName);
         }
     }
@@ -434,7 +434,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             "extensions",
             deviceProperties.deviceName);
     } else {
-        AP_LOG_DEBUG("vk: %s: physical device supports required extensions",
+        SN_LOG_DEBUG("vk: %s: physical device supports required extensions",
                      deviceProperties.deviceName);
     }
 
@@ -450,7 +450,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
             "support",
             deviceProperties.deviceName);
     } else {
-        AP_LOG_DEBUG("vk: %s: physical device has adequate swapchain support",
+        SN_LOG_DEBUG("vk: %s: physical device has adequate swapchain support",
                      deviceProperties.deviceName);
     }
 
@@ -508,7 +508,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
                       "no physical devices found with Vulkan support");
     }
 
-    AP_LOG_DEBUG("vk: found %d physical device(s)", deviceCount);
+    SN_LOG_DEBUG("vk: found %d physical device(s)", deviceCount);
 
     // create a list to hold all physical devices
     // found in the Vulkan instance
@@ -546,7 +546,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
 
 // ---------------------------------------------------------
 void ap_vk_dev_shutDown(void) {
-    AP_LOG_DEBUG("vk: shutting down Vulkan device submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan device submodule");
 
     // Cleanup Vulkan logical device
     if (g_vk_dev_ldev != VK_NULL_HANDLE) {
@@ -604,10 +604,10 @@ static apError ap_vk_dev_createQueueCreateInfo(
     // structures, one for each queue family
     if (g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex !=
         g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex) {
-        AP_LOG_DEBUG(
+        SN_LOG_DEBUG(
             "vk: physical device has separate graphics and presentation "
             "queue families");
-        AP_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
+        SN_LOG_DEBUG("vk: creating two VkDeviceQueueCreateInfo structures");
         *queueCreateInfoCount = 2;
     }
 
@@ -762,7 +762,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     ap_vk_dev_destroyQueueCreateInfo(queueCreateInfos, queueCreateInfoCount);
 
     // log the creation of the logical device
-    AP_LOG_DEBUG("vk: logical device created successfully");
+    SN_LOG_DEBUG("vk: logical device created successfully");
 
     return SN_OK;
 }

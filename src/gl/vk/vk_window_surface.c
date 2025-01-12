@@ -53,7 +53,7 @@ void ap_vk_wsurf_init(apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 void ap_vk_wsurf_shutDown(VkInstance instance) {
     // Cleanup window surface
-    AP_LOG_DEBUG("vk: destroying window surface ...");
+    SN_LOG_DEBUG("vk: destroying window surface ...");
     if (g_vk_wsurf_surface != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(instance, g_vk_wsurf_surface, NULL);
         g_vk_wsurf_surface = VK_NULL_HANDLE;
@@ -73,7 +73,7 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
     SN_ASSERT(ctx);
 
     // Create the window surface
-    AP_LOG_DEBUG("vk: creating window surface from PAL ...");
+    SN_LOG_DEBUG("vk: creating window surface from PAL ...");
 
     // Create the window surface
     apError err = ap_pal_VkCreateSurface(ctx, instance, &g_vk_wsurf_surface);
@@ -81,7 +81,7 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
         return err;
     }
 
-    AP_LOG_DEBUG("vk: window surface created successfully");
+    SN_LOG_DEBUG("vk: window surface created successfully");
 
     return SN_OK;
 }

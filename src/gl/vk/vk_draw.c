@@ -146,7 +146,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
         }
     }
 
-    AP_LOG_DEBUG("vk: draw synchronization primitives created successfully");
+    SN_LOG_DEBUG("vk: draw synchronization primitives created successfully");
     return SN_OK;
 }
 
@@ -178,7 +178,7 @@ static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
         }
     }
 
-    AP_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
+    SN_LOG_DEBUG("vk: draw synchronization primitives destroyed successfully");
 }
 
 /**
@@ -545,7 +545,7 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
                       "vk: failed to allocate command buffer");
     }
 
-    AP_LOG_DEBUG("vk: command buffer allocated successfully");
+    SN_LOG_DEBUG("vk: command buffer allocated successfully");
 
     return SN_OK;
 }
@@ -560,7 +560,7 @@ apError ap_vk_draw_createCommandBuffers(VkDevice device,
  * @param height The new height of the window.
  */
 static void ap_vk_draw_windowResizeEventCallback(void) {
-    AP_LOG_DEBUG("vk: draw: window resized");
+    SN_LOG_DEBUG("vk: draw: window resized");
     g_vk_draw_framebufferResized = true;
 }
 
@@ -575,9 +575,9 @@ static void ap_vk_draw_windowResizeEventCallback(void) {
  */
 static void ap_vk_draw_windowMinimizeEventCallback(snBool minimized) {
     if (minimized) {
-        AP_LOG_DEBUG("vk: draw: window minimized");
+        SN_LOG_DEBUG("vk: draw: window minimized");
     } else {
-        AP_LOG_DEBUG("vk: draw: window restored");
+        SN_LOG_DEBUG("vk: draw: window restored");
     }
     g_vk_draw_windowMinimized = minimized;
 }
@@ -602,7 +602,7 @@ void ap_vk_draw_shutDown(VkDevice device) {
         ap_vk_draw_destroySyncPrimitives(device);
     }
     g_vk_draw_init = false;
-    AP_LOG_DEBUG("vk: drawing submodule shut down");
+    SN_LOG_DEBUG("vk: drawing submodule shut down");
 }
 
 // ---------------------------------------------------------

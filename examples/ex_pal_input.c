@@ -151,7 +151,7 @@ int main(void) {
         apInputActionState state_log = {0};
         ap_input_getActionState(context, EX_IN_ACTION_LOG, &state_log);
         if (state_log.button_pressed) {
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "PAL: input: log action pressed: congrats, you have paid "
                 "respects!");
         }

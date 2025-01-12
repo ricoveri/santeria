@@ -39,7 +39,7 @@ static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 // ---------------------------------------------------------
 apError ap_vk_command_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan command buffer submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
 
     // Set up the memory allocator
     g_vk_command_allocator = allocator;
@@ -66,7 +66,7 @@ apError ap_vk_command_createCommandPool(VkDevice device,
     poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
     poolInfo.queueFamilyIndex = queueFamilyIndex;
 
-    AP_LOG_DEBUG("vk: creating command pool, queue family index: %d",
+    SN_LOG_DEBUG("vk: creating command pool, queue family index: %d",
                  queueFamilyIndex);
 
     // Create the command pool
@@ -76,7 +76,7 @@ apError ap_vk_command_createCommandPool(VkDevice device,
                       "vk: failed to create command pool");
     }
 
-    AP_LOG_DEBUG("vk: command pool created successfully");
+    SN_LOG_DEBUG("vk: command pool created successfully");
 
     return SN_OK;
 }
@@ -84,7 +84,7 @@ apError ap_vk_command_createCommandPool(VkDevice device,
 // ---------------------------------------------------------
 void ap_vk_command_shutDown(VkDevice device) {
     // Shutdown Vulkan command buffer submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan command buffer submodule");
 
     // Destroy the command pool
     if (g_vk_command_pool != VK_NULL_HANDLE) {

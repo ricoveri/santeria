@@ -102,12 +102,12 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
 
 // ---------------------------------------------------------
 void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
-    AP_LOG_DEBUG("PAL: Destroying graphics context ...");
+    SN_LOG_DEBUG("PAL: Destroying graphics context ...");
 
     // destroy the window and the renderer
     if (ctx && ctx->window) {
         SDL_DestroyWindow(ctx->window);
-        AP_LOG_DEBUG("PAL: SDL window destroyed ...");
+        SN_LOG_DEBUG("PAL: SDL window destroyed ...");
     }
 
     // free the context

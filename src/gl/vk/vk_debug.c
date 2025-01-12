@@ -65,7 +65,7 @@ ap_vk_debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
                      const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
                      void* pUserData) {
     if (messageSeverity >= VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
-        AP_LOG_DEBUG("validation layer: [%s]: %s",
+        SN_LOG_DEBUG("validation layer: [%s]: %s",
                      string_VkDebugUtilsMessageTypeFlagBitsEXT(messageType),
                      pCallbackData->pMessage);
     }
@@ -131,7 +131,7 @@ static VkResult ap_vk_debug_createDebugUtilsMessengerEXT(
 static void ap_vk_debug_destroyDebugUtilsMessengerEXT(
     VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger,
     const VkAllocationCallbacks* pAllocator) {
-    AP_LOG_DEBUG("vk: destroying debug messenger");
+    SN_LOG_DEBUG("vk: destroying debug messenger");
     // get the function pointer to the destroy function
     PFN_vkDestroyDebugUtilsMessengerEXT func =
         (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
@@ -155,7 +155,7 @@ static void ap_vk_debug_destroyDebugUtilsMessengerEXT(
     // if found, call the function
     if (func != NULL) {
         func(instance, debugMessenger, pAllocator);
-        AP_LOG_DEBUG("vk: debug messenger destroyed successfully");
+        SN_LOG_DEBUG("vk: debug messenger destroyed successfully");
     } else {
         AP_LOG_WARN(
             "vk: debug messenger not destroyed, "
@@ -191,7 +191,7 @@ void ap_vk_debug_populateMessengerCreateInfo(
 
 // ---------------------------------------------------------
 apError ap_vk_debug_createMessenger(VkInstance* instance) {
-    AP_LOG_DEBUG("vk: setting up debug messenger");
+    SN_LOG_DEBUG("vk: setting up debug messenger");
 
     VkDebugUtilsMessengerCreateInfoEXT createInfo = {0};
 
@@ -208,7 +208,7 @@ apError ap_vk_debug_createMessenger(VkInstance* instance) {
                       "vk: error setting up debug messenger");
     }
 
-    AP_LOG_DEBUG("vk: debug messenger set up successfully");
+    SN_LOG_DEBUG("vk: debug messenger set up successfully");
     return SN_OK;
 }
 
@@ -222,5 +222,5 @@ void ap_vk_debug_destroyMessenger(VkInstance instance) {
         g_vk_debug_messenger = VK_NULL_HANDLE;
     }
 
-    AP_LOG_DEBUG("vk: debug messenger destroyed");
+    SN_LOG_DEBUG("vk: debug messenger destroyed");
 }

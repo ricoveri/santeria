@@ -267,7 +267,7 @@ static apError ap_vk_swap_chooseSwapExtent(
 }
 
 static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
-    AP_LOG_DEBUG("vk: cleaning up swap chain");
+    SN_LOG_DEBUG("vk: cleaning up swap chain");
     // Free framebuffers
     // -----------------
     if (g_vk_swapChainInfo.framebuffers) {
@@ -277,7 +277,7 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
         }
         AP_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
     }
-    AP_LOG_DEBUG("vk: framebuffers destroyed successfully");
+    SN_LOG_DEBUG("vk: framebuffers destroyed successfully");
 
     // Cleanup Vulkan swap chain
     // -------------------------
@@ -286,7 +286,7 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
                               NULL);
         g_vk_swapChainInfo.swapChain = VK_NULL_HANDLE;
     }
-    AP_LOG_DEBUG("vk: swap chain destroyed successfully");
+    SN_LOG_DEBUG("vk: swap chain destroyed successfully");
 
     // Free image views
     // ----------------
@@ -294,7 +294,7 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
         vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
                            NULL);
     }
-    AP_LOG_DEBUG("vk: image views destroyed successfully");
+    SN_LOG_DEBUG("vk: image views destroyed successfully");
 
     // Free swap chain image views
     // ---------------------------
@@ -322,7 +322,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
     SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
     SN_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
 
-    AP_LOG_DEBUG("vk: recreating swap chain");
+    SN_LOG_DEBUG("vk: recreating swap chain");
 
     // wait for the device to finish
     vkDeviceWaitIdle(params->device);
@@ -347,7 +347,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
         return err;
     }
 
-    AP_LOG_DEBUG("vk: swap chain recreated successfully");
+    SN_LOG_DEBUG("vk: swap chain recreated successfully");
 
     // recreate image views
     // --------------------
@@ -356,7 +356,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
         return err;
     }
 
-    AP_LOG_DEBUG("vk: image views recreated successfully");
+    SN_LOG_DEBUG("vk: image views recreated successfully");
 
     // recreate framebuffers
     // ---------------------
@@ -369,7 +369,7 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
         return err;
     }
 
-    AP_LOG_DEBUG("vk: framebuffers recreated successfully");
+    SN_LOG_DEBUG("vk: framebuffers recreated successfully");
 
     return SN_OK;
 }
@@ -397,22 +397,22 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // surface format
     VkSurfaceFormatKHR surfaceFormat = ap_vk_swap_chooseSwapSurfaceFormat(
         details->formats, details->formatCount);
-    AP_LOG_DEBUG("vk: swap chain image format: %s",
+    SN_LOG_DEBUG("vk: swap chain image format: %s",
                  string_VkFormat(surfaceFormat.format));
-    AP_LOG_DEBUG("vk: swap chain color space: %s",
+    SN_LOG_DEBUG("vk: swap chain color space: %s",
                  string_VkColorSpaceKHR(surfaceFormat.colorSpace));
 
     // present mode
     VkPresentModeKHR presentMode = ap_vk_swap_chooseSwapPresentMode(
         details->presentModes, details->presentModeCount);
-    AP_LOG_DEBUG("vk: swap chain present mode: %s",
+    SN_LOG_DEBUG("vk: swap chain present mode: %s",
                  string_VkPresentModeKHR(presentMode));
 
     // extent (resolution)
     VkExtent2D extent;
     err = ap_vk_swap_chooseSwapExtent(params->ctx, &details->capabilities,
                                       &extent);
-    AP_LOG_DEBUG("vk: swap chain extent: %ux%u", extent.width, extent.height);
+    SN_LOG_DEBUG("vk: swap chain extent: %ux%u", extent.width, extent.height);
 
     // get the number of images in the swap chain
     // ------------------------------------------
@@ -465,7 +465,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
         createInfo.queueFamilyIndexCount = 0;   // Optional
         createInfo.pQueueFamilyIndices = NULL;  // Optional
     }
-    AP_LOG_DEBUG("vk: swap chain image sharing mode: %s",
+    SN_LOG_DEBUG("vk: swap chain image sharing mode: %s",
                  string_VkSharingMode(createInfo.imageSharingMode));
 
     // Handle the transformation of the images in the swap chain
@@ -531,8 +531,8 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     g_vk_swapChainInfo.imageCount = imageCount;
 
     // log it
-    AP_LOG_DEBUG("vk: swap chain created successfully");
-    AP_LOG_DEBUG("vk: swap chain image count: %u",
+    SN_LOG_DEBUG("vk: swap chain created successfully");
+    SN_LOG_DEBUG("vk: swap chain image count: %u",
                  g_vk_swapChainInfo.imageCount);
 
     return SN_OK;
@@ -595,7 +595,7 @@ apError ap_vk_swap_createImageViews(VkDevice device) {
         }
     }
 
-    AP_LOG_DEBUG("vk: image views created successfully");
+    SN_LOG_DEBUG("vk: image views created successfully");
 
     return SN_OK;
 }
@@ -615,7 +615,7 @@ apError ap_vk_swap_init(apMemoryAllocator* allocator) {
 
 // ---------------------------------------------------------
 void ap_vk_swap_shutDown(VkDevice logicalDevice) {
-    AP_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
     // Cleanup swap chain
     ap_vk_swap_cleanupSwapChain(logicalDevice);
@@ -693,7 +693,7 @@ apError ap_vk_swap_createFramebuffers(
         }
     }
 
-    AP_LOG_DEBUG("vk: framebuffer(s) created successfully");
+    SN_LOG_DEBUG("vk: framebuffer(s) created successfully");
 
     return SN_OK;
 }

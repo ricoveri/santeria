@@ -105,7 +105,7 @@ apError ap_thread_mutexNew(apMutex **mutex) {
 void ap_thread_mutexFree(apMutex *mutex) {
     // sanity checks
     if (!mutex || !mutex->mutex || !g_threadpool_malloc) {
-        AP_LOG_DEBUG("thread: mutex is NULL, nothing to free");
+        SN_LOG_DEBUG("thread: mutex is NULL, nothing to free");
         return;
     }
 
@@ -161,7 +161,7 @@ static int ap_threadpool_worker_fn(void *data) {
         new_job = ap_job_dequeue();
 
         if (new_job) {
-            AP_LOG_DEBUG(
+            SN_LOG_DEBUG(
                 "worker_id=%s: job_id=%d: job_name=%s: executing job ...",
                 this_worker->name, new_job->id, new_job->name);
 
@@ -178,7 +178,7 @@ static int ap_threadpool_worker_fn(void *data) {
         }
     }
 
-    AP_LOG_DEBUG("%s: worker thread finished", this_worker->name);
+    SN_LOG_DEBUG("%s: worker thread finished", this_worker->name);
     return 0;
 }
 // NOLINTEND(misc-unused-parameters)
@@ -215,7 +215,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 #else
 #define AP_SDL_THREAD_LOG_FMT "%s: SDL_ThreadID(%lu): worker thread created"
 #endif
-    AP_LOG_DEBUG(AP_SDL_THREAD_LOG_FMT, worker->name, worker->thread_id);
+    SN_LOG_DEBUG(AP_SDL_THREAD_LOG_FMT, worker->name, worker->thread_id);
     return SN_OK;  // success
 }
 
@@ -243,7 +243,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
     g_threadpool_num_workers = params->num_workers;
 
     // initialize the worker pool
-    AP_LOG_DEBUG("initializing worker thread pool with %d workers",
+    SN_LOG_DEBUG("initializing worker thread pool with %d workers",
                  g_threadpool_num_workers);
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         apWorkerThread *worker = NULL;
@@ -257,7 +257,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
         g_worker_pool[i] = worker;
     }
 
-    AP_LOG_DEBUG("worker thread pool initialized");
+    SN_LOG_DEBUG("worker thread pool initialized");
     return SN_OK;
 }
 
@@ -270,7 +270,7 @@ apError ap_threadpool_start(void) {
     SN_ASSERT(g_threadpool_malloc != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
-    AP_LOG_DEBUG("starting worker thread(s) ...");
+    SN_LOG_DEBUG("starting worker thread(s) ...");
 
     // set the active flag
     g_threadpool_isActive = true;
@@ -288,7 +288,7 @@ apError ap_threadpool_start(void) {
         }
     }
 
-    AP_LOG_DEBUG("worker thread(s) started and waiting for jobs ...");
+    SN_LOG_DEBUG("worker thread(s) started and waiting for jobs ...");
     return SN_OK;
 }
 
@@ -303,7 +303,7 @@ void ap_threadpool_halt(void) {
 
 // ---------------------------------------------------------
 void ap_threadpool_shutDown(void) {
-    AP_LOG_DEBUG("shutting down worker thread pool");
+    SN_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
@@ -339,7 +339,7 @@ void ap_threadpool_join(void) {
     SN_ASSERT(g_threadpool_malloc != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
-    AP_LOG_DEBUG("waiting for worker thread(s) to finish ...");
+    SN_LOG_DEBUG("waiting for worker thread(s) to finish ...");
 
     // wait for all worker threads to finish
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
@@ -355,5 +355,5 @@ void ap_threadpool_join(void) {
         }
     }
 
-    AP_LOG_DEBUG("worker thread(s) have finished");
+    SN_LOG_DEBUG("worker thread(s) have finished");
 }

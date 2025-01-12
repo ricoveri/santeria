@@ -41,7 +41,7 @@ static snBool g_vk_shader_init = false;  // submodule initialized flag
 // ---------------------------------------------------------
 apError ap_vk_shader_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan shader submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan shader submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan shader submodule");
 
     // Set up the memory allocator
     g_vk_shader_allocator = allocator;
@@ -55,7 +55,7 @@ apError ap_vk_shader_init(apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 void ap_vk_shader_shutDown(void) {
     // Shutdown Vulkan shader submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan shader submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan shader submodule");
 
     // Reset memory allocator
     g_vk_shader_allocator = NULL;
@@ -108,7 +108,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
             SN_RETURN_ERR(SN_ERR_INOP, "invalid shader type");
     }
 
-    AP_LOG_DEBUG(
+    SN_LOG_DEBUG(
         "vk: compiling shader: source_name=%s, source_size=%zu, source_type=%s",
         input->source_name, input->source_size,
         input->source_type == AP_VK_SHADER_TYPE_VERTEX ? "vertex" : "fragment");
@@ -117,7 +117,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // get shader compilation time in nanoseconds
     // this is only relevant in debug builds
     // in release builds, this will become unused since
-    // AP_LOG_DEBUG will translate to nothing
+    // SN_LOG_DEBUG will translate to nothing
     // and the compiler will complain about unused variables
 #ifdef SN_CONFIG_DEBUG
     snUInt64 comptime_start = ap_time_getTicksNS();
@@ -162,7 +162,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     shaderc_compile_options_release(options);
     shaderc_compiler_release(compiler);
 
-    AP_LOG_DEBUG("vk: %s: shader compiled successfully (%.2f ms)",
+    SN_LOG_DEBUG("vk: %s: shader compiled successfully (%.2f ms)",
                  input->source_name, (double)comptime_delta_ms);
 
     return SN_OK;

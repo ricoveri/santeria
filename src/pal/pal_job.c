@@ -56,7 +56,7 @@ apError ap_job_init(apJobInitParams *params) {
     // set the memory allocator
     g_job_malloc = params->job_malloc;
 
-    AP_LOG_DEBUG("job: initializing job subsystem: num_workers=%d",
+    SN_LOG_DEBUG("job: initializing job subsystem: num_workers=%d",
                  params->num_workers);
 
     // initialize the worker thread pool
@@ -78,7 +78,7 @@ apError ap_job_init(apJobInitParams *params) {
     if (err != SN_OK) {
         return err;
     }
-    AP_LOG_DEBUG("job: job queue created");
+    SN_LOG_DEBUG("job: job queue created");
 
     // set the job subsystem initialization flag
     g_job_init = true;
@@ -134,11 +134,11 @@ static void ap_job_purgeJobQueue(void) {
     apJob *job = NULL;
 
     if (!g_job_queue || !g_job_malloc) {
-        AP_LOG_DEBUG("job: job queue not initialized, nothing to purge ...");
+        SN_LOG_DEBUG("job: job queue not initialized, nothing to purge ...");
         return;
     }
 
-    AP_LOG_DEBUG(
+    SN_LOG_DEBUG(
         "job: purging job queue: current number of outstanding jobs: %d",
         ap_cl_queueSize(g_job_queue));
     // dequeue and delete all pending jobs
@@ -146,7 +146,7 @@ static void ap_job_purgeJobQueue(void) {
         ap_cl_queueDequeue(g_job_queue, (void **)&job);
         if (job) {
             // free the job
-            AP_LOG_DEBUG("job: deallocating job: id: %d", job->id);
+            SN_LOG_DEBUG("job: deallocating job: id: %d", job->id);
             AP_MEM_FREE(g_job_malloc, job);
             continue;
         }
@@ -155,7 +155,7 @@ static void ap_job_purgeJobQueue(void) {
 
     // destroy the job queue
     ap_cl_queueDestroy(g_job_queue);
-    AP_LOG_DEBUG("job: job queue purged");
+    SN_LOG_DEBUG("job: job queue purged");
 }
 
 // ---------------------------------------------------------
@@ -233,7 +233,7 @@ void ap_job_join(void) {
     SN_ASSERT(g_jobqueue_mutex != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
-    AP_LOG_DEBUG("job: waiting for all jobs to finish ...");
+    SN_LOG_DEBUG("job: waiting for all jobs to finish ...");
 
     ap_threadpool_join();
 }
@@ -261,10 +261,10 @@ apError ap_job_start() {
     SN_ASSERT(g_jobqueue_mutex != NULL);
     SN_ASSERT(ap_pal_wasInit());
 
-    AP_LOG_DEBUG(
+    SN_LOG_DEBUG(
         "job: starting job subsystem: all previouly scheduled jobs "
         "will be executed");
-    AP_LOG_DEBUG("job: number of scheduled jobs: %d",
+    SN_LOG_DEBUG("job: number of scheduled jobs: %d",
                  ap_cl_queueSize(g_job_queue));
 
     // verify the worker thread subsystem is pumping jobs from the job queue

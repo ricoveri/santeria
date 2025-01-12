@@ -34,7 +34,7 @@
 
 // ---------------------------------------------------------
 void ap_cvar_setDefaults(void) {
-    AP_LOG_DEBUG("cvar: setting default values");
+    SN_LOG_DEBUG("cvar: setting default values");
     // Basics
     // ---------------------------------------------------------
 
@@ -45,5 +45,5 @@ void ap_cvar_setDefaults(void) {
     AP_CVAR_REG_STR("core.version", "Engine version", engine_version,
                     AP_CVAR_READONLY);
 
-    AP_LOG_DEBUG("cvar: done setting default values");
+    SN_LOG_DEBUG("cvar: done setting default values");
 }

@@ -46,7 +46,7 @@ static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
 // ---------------------------------------------------------
 apError ap_vk_layer_init(apMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
-    AP_LOG_DEBUG("vk: initializing Vulkan extension submodule");
+    SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 
     // Set up the memory allocator
     g_vk_layer_allocator = allocator;
@@ -60,7 +60,7 @@ apError ap_vk_layer_init(apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 void ap_vk_layer_shutDown(void) {
     // Shutdown Vulkan extension submodule
-    AP_LOG_DEBUG("vk: shutting down Vulkan layer submodule");
+    SN_LOG_DEBUG("vk: shutting down Vulkan layer submodule");
 
     // Reset memory allocator
     g_vk_layer_allocator = NULL;
@@ -96,22 +96,22 @@ static snBool ap_vk_layer_checkLayerSupport(void) {
 
     // Next, check if all of the layers in AP_VK_VALIDATION_LAYERS exist in
     // availableLayers
-    AP_LOG_DEBUG("vk: checking layers support");
-    AP_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
+    SN_LOG_DEBUG("vk: checking layers support");
+    SN_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
     for (snUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
         const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
         snBool requiredLayerFound = false;
 
 #ifdef SN_CONFIG_DEBUG
-        AP_LOG_DEBUG("vk: available layer(s):");
+        SN_LOG_DEBUG("vk: available layer(s):");
         for (snUInt32 j = 0; j < availableLayerCount; j++) {
-            AP_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
+            SN_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
         }
 #endif
         // check if the required layer is in the available layers
         for (snUInt32 j = 0; j < availableLayerCount; j++) {
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
-                AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
+                SN_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
                 requiredLayerFound = true;
                 break;
             }

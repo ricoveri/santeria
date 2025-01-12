@@ -32,10 +32,10 @@
 // clang-format on
 
 #ifdef SN_CONFIG_DEBUG
-#define AP_LOG_DEBUG(...) \
+#define SN_LOG_DEBUG(...) \
     ap_log_msg(AP_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
 #else
-#define AP_LOG_DEBUG(...)
+#define SN_LOG_DEBUG(...)
 #endif
 
 #define AP_LOG_INFO(...) \

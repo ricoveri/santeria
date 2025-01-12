@@ -77,8 +77,8 @@ apError ap_pal_init(apPALInitParams *params) {
     }
 
     // print SDL version
-    AP_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
-    AP_LOG_DEBUG("SDL_GetVersion() => %d", SDL_GetVersion());
+    SN_LOG_DEBUG("SDL_VERSION = %d", SDL_VERSION);
+    SN_LOG_DEBUG("SDL_GetVersion() => %d", SDL_GetVersion());
 
     g_pal_init = true;  // set PAL initialization flag
     AP_LOG_INFO("PAL: subsystem initialized");
