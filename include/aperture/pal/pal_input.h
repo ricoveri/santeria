@@ -28,8 +28,8 @@
 // FIXME: implement gamepad support
 // FIXME: implement mouse support
 
-#ifndef APERTURE_PAL_INPUT_H
-#define APERTURE_PAL_INPUT_H
+#ifndef SN_PAL_INPUT_H
+#define SN_PAL_INPUT_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -38,13 +38,13 @@
 // clang-format on
 
 /**
- * @typedef apInputActionId
+ * @typedef snInputActionId
  * @brief A type definition for input action identifiers.
  *
  * This type is used to represent unique identifiers for input actions
  * within the application. It is defined as an unsigned 8-bit integer.
  */
-typedef snUInt8 apInputActionId;
+typedef snUInt8 snInputActionId;
 
 /**
  * @enum apInputActionType
@@ -230,7 +230,7 @@ typedef struct apInputContext apInputContext;
  * see: ap_input_bindAction
  */
 typedef struct {
-    apInputActionId action_id;              // action ID
+    snInputActionId action_id;              // action ID
     apInputActionType action_type;          // action type
     apInputActionTrigger* action_triggers;  // action triggers
     snUInt32 num_action_triggers;           // number of action triggers
@@ -318,7 +318,7 @@ snError ap_input_bindAction(apInputBindActionParams* params);
  * be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_input_getActionState(apInputContext* context, apInputActionId action,
+snError ap_input_getActionState(apInputContext* context, snInputActionId action,
                                 apInputActionState* state);
 /**
  * @brief Creates a new input context.
@@ -351,4 +351,4 @@ void ap_input_contextDestroy(apInputContext* context);
  * @param context A pointer to the input context to be set as active.
  */
 void ap_input_setActiveContext(apInputContext* context);
-#endif  // APERTURE_PAL_INPUT_H
+#endif  // SN_PAL_INPUT_H

@@ -71,7 +71,7 @@ typedef struct {
  * The scancode of the key if the input event source is a keyboard.
  */
 typedef struct {
-    apInputActionId action_id;
+    snInputActionId action_id;
     union {
         SDL_Scancode key_scancode;
     } SDL_input_event_source;
@@ -154,7 +154,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
             snUInt32 binding_index = evt->key.scancode;
 
             // check if the input event is bound to an action
-            apInputActionId action_id =
+            snInputActionId action_id =
                 context->bindings[binding_index].action_id;
             if (action_id == SN_IN_ACTION_ID_NOOP) {
                 break;
@@ -263,7 +263,7 @@ snError ap_input_contextNew(apInputContext **context) {
 // ---------------------------------------------------------
 void ap_input_contextDestroy(apInputContext *context) {
     // Clear the action map.
-    for (apInputActionId i = 0; i != SN_IN_ACTION_ID_MAX; i++) {
+    for (snInputActionId i = 0; i != SN_IN_ACTION_ID_MAX; i++) {
         AP_MEM_FREE(g_input_allocator, context->action_map[i]);
     }
 
@@ -463,7 +463,7 @@ static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
  */
 typedef struct {
     apInputContext *context;
-    apInputActionId action_id;
+    snInputActionId action_id;
     apInputActionType action_type;
     apInputActionTrigger *action_trigger;
 } apInputContextBindInsertParams;
@@ -578,7 +578,7 @@ snError ap_input_bindAction(apInputBindActionParams *params) {
 }
 
 // ---------------------------------------------------------
-snError ap_input_getActionState(apInputContext *context, apInputActionId action,
+snError ap_input_getActionState(apInputContext *context, snInputActionId action,
                                 apInputActionState *state) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
