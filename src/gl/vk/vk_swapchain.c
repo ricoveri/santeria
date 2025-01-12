@@ -244,7 +244,7 @@ static snError ap_vk_swap_chooseSwapExtent(
         snInt32 height;
 
         // get the size of the context (in pixels)
-        snError err = ap_pal_gfxGetCtxSize(ctx, &width, &height);
+        snError err = sn_gfx_contextGetSize(ctx, &width, &height);
         if (err != SN_OK) {
             return err;
         }

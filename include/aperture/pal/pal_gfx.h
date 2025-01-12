@@ -111,7 +111,7 @@ void sn_gfx_contextShow(snPALGraphicsContext *ctx);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_pal_gfxGetCtxSize(snPALGraphicsContext *ctx, snInt32 *width,
-                             snInt32 *height);
+snError sn_gfx_contextGetSize(snPALGraphicsContext *ctx, snInt32 *width,
+                              snInt32 *height);
 
 #endif  // SN_PAL_GFX_H
