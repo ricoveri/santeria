@@ -50,7 +50,7 @@
  * The state of the input action.
  */
 typedef struct {
-    apInputActionType type;
+    snInputActionType type;
     apInputActionState state;
 } apInputActionMapRecord;
 
@@ -221,24 +221,24 @@ void ap_input_shutDown(void) {
 
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-function")
 /**
- * @brief Converts an apInputActionType enum value to its corresponding string
+ * @brief Converts an snInputActionType enum value to its corresponding string
  * representation.
  *
- * This function takes an apInputActionType enum value and returns a string that
+ * This function takes an snInputActionType enum value and returns a string that
  * represents the type of input action. If the input action type is not
- * recognized, it returns "AP_IN_ACTION_TYPE_UNKNOWN".
+ * recognized, it returns "SN_IN_ACTION_TYPE_UNKNOWN".
  *
- * @param type The apInputActionType enum value to be converted to a string.
+ * @param type The snInputActionType enum value to be converted to a string.
  * @return A constant character pointer to the string representation of the
  * input action type.
  */
-static const char *ap_input_actionTypeToString(apInputActionType type) {
+static const char *ap_input_actionTypeToString(snInputActionType type) {
     switch (type) {
-        AP_IN_ACTION_STR(AP_IN_ACTION_TYPE_NONE);
-        AP_IN_ACTION_STR(AP_IN_ACTION_TYPE_BUTTON);
-        AP_IN_ACTION_STR(AP_IN_ACTION_TYPE_AXIS);
+        AP_IN_ACTION_STR(SN_IN_ACTION_TYPE_NONE);
+        AP_IN_ACTION_STR(SN_IN_ACTION_TYPE_BUTTON);
+        AP_IN_ACTION_STR(SN_IN_ACTION_TYPE_AXIS);
     }
-    return "AP_IN_ACTION_TYPE_UNKNOWN";
+    return "SN_IN_ACTION_TYPE_UNKNOWN";
 }
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
@@ -284,7 +284,7 @@ void ap_input_contextDestroy(apInputContext *context) {
  * @return SN_OK on success, or an error code on failure.
  */
 static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
-                                           apInputActionType type) {
+                                           snInputActionType type) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(record != NULL);
@@ -322,10 +322,10 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
  *         the trigger is not supported or invalid.
  */
 static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
-    apInputActionType type, apInputActionTrigger *trigger) {
+    snInputActionType type, apInputActionTrigger *trigger) {
     SN_ASSERT(trigger != NULL);
 
-    if (type == AP_IN_ACTION_TYPE_BUTTON) {
+    if (type == SN_IN_ACTION_TYPE_BUTTON) {
         switch (trigger->button) {
             // -- Escape key
             AP_IN_RETURN_SDL_INPUT_EVENT(AP_IN_KEY_ESCAPE, SDL_SCANCODE_ESCAPE);
@@ -431,7 +431,7 @@ static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
     }
 
     // FIXME: no support for axis triggers yet
-    if (type == AP_IN_ACTION_TYPE_AXIS) {
+    if (type == SN_IN_ACTION_TYPE_AXIS) {
         switch (trigger->axis) {
             default:
                 break;
@@ -464,7 +464,7 @@ static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
 typedef struct {
     apInputContext *context;
     snInputActionId action_id;
-    apInputActionType action_type;
+    snInputActionType action_type;
     apInputActionTrigger *action_trigger;
 } apInputContextBindInsertParams;
 
@@ -512,7 +512,7 @@ static snError ap_input_contextBindingInsert(
 
     // proceed with the binding
     params->context->bindings[binding_index].action_id = params->action_id;
-    if (params->action_type == AP_IN_ACTION_TYPE_BUTTON) {
+    if (params->action_type == SN_IN_ACTION_TYPE_BUTTON) {
         params->context->bindings[binding_index]
             .SDL_input_event_source.key_scancode = binding_index;
     }

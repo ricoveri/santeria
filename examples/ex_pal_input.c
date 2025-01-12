@@ -96,7 +96,7 @@ int main(void) {
     // Bind the quit action to the 'ESC' key and the 'X' key.
     err = ap_input_bindAction(&(apInputBindActionParams){
         .action_id = EX_IN_ACTION_QUIT,
-        .action_type = AP_IN_ACTION_TYPE_BUTTON,
+        .action_type = SN_IN_ACTION_TYPE_BUTTON,
         .action_triggers =
             (apInputActionTrigger[]){
                 {.button = AP_IN_KEY_ESCAPE},
@@ -113,7 +113,7 @@ int main(void) {
     // Bind the log action to the 'F' key.
     err = ap_input_bindAction(&(apInputBindActionParams){
         .action_id = EX_IN_ACTION_LOG,
-        .action_type = AP_IN_ACTION_TYPE_BUTTON,
+        .action_type = SN_IN_ACTION_TYPE_BUTTON,
         .action_triggers =
             (apInputActionTrigger[]){
                 {.button = AP_IN_KEY_F},

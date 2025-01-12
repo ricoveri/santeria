@@ -47,20 +47,20 @@
 typedef snUInt8 snInputActionId;
 
 /**
- * @enum apInputActionType
+ * @enum snInputActionType
  * @brief Enumeration for different types of input actions.
  *
  * This enumeration defines the types of input actions that can be
  * recognized by the system. It includes:
- * - AP_IN_ACTION_TYPE_NONE: No action.
- * - AP_IN_ACTION_TYPE_BUTTON: Button press action.
- * - AP_IN_ACTION_TYPE_AXIS: Axis movement action.
+ * - SN_IN_ACTION_TYPE_NONE: No action.
+ * - SN_IN_ACTION_TYPE_BUTTON: Button press action.
+ * - SN_IN_ACTION_TYPE_AXIS: Axis movement action.
  */
 typedef enum {
-    AP_IN_ACTION_TYPE_NONE = 0,
-    AP_IN_ACTION_TYPE_BUTTON,
-    AP_IN_ACTION_TYPE_AXIS
-} apInputActionType;
+    SN_IN_ACTION_TYPE_NONE = 0,
+    SN_IN_ACTION_TYPE_BUTTON,
+    SN_IN_ACTION_TYPE_AXIS
+} snInputActionType;
 
 // NOLINTBEGIN(misc-confusable-identifiers)
 /**
@@ -231,7 +231,7 @@ typedef struct apInputContext apInputContext;
  */
 typedef struct {
     snInputActionId action_id;              // action ID
-    apInputActionType action_type;          // action type
+    snInputActionType action_type;          // action type
     apInputActionTrigger* action_triggers;  // action triggers
     snUInt32 num_action_triggers;           // number of action triggers
     apInputContext* context;  // input context to bind the action to
