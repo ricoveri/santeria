@@ -26,6 +26,9 @@
  * PAL: CPU subsystem
  */
 
+#ifndef SN_PAL_CPU_H
+#define SN_PAL_CPU_H
+
 // clang-format off
 #include "aperture/prereqs.h"
 // clang-format on
@@ -38,3 +41,5 @@
  * @return The number of CPU cores as an unsigned 8-bit integer.
  */
 snUInt8 sn_cpu_getNumCores(void);
+
+#endif  // SN_PAL_CPU_H
