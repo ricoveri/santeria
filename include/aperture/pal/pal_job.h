@@ -101,8 +101,8 @@ typedef struct snJobScheduleParams {
  */
 typedef struct snJobInitParams {
     snUInt8 num_workers;                   // number of worker threads
-    apMemoryAllocator *job_malloc;         // job memory allocator
-    apMemoryAllocator *threadpool_malloc;  // thread pool memory allocator
+    snMemoryAllocator *job_malloc;         // job memory allocator
+    snMemoryAllocator *threadpool_malloc;  // thread pool memory allocator
 } snJobInitParams;
 
 /**

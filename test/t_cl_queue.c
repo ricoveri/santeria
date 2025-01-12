@@ -12,7 +12,7 @@
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
-static apMemoryAllocator* allocator;
+static snMemoryAllocator* allocator;
 
 // ---------------------------------------------------------
 void setUp(void) {
@@ -29,7 +29,7 @@ void tearDown(void) {
 // ---------------------------------------------------------
 void test_cl_queueNew(void) {
     apQueue* queue;
-    apMemoryAllocator* nullAllocator = NULL;
+    snMemoryAllocator* nullAllocator = NULL;
 
     // test creating a queue with a NULL allocator
     ap_mem_allocNew(&nullAllocator, AP_MALLOC_NULL);

@@ -58,7 +58,7 @@ typedef struct apListIterator apListIterator;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_listNew(apList** list, apMemoryAllocator* allocator);
+snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given list and frees associated memory.

@@ -106,7 +106,7 @@ typedef struct snInputContext {
 static snInputContext *g_input_context_active = NULL;
 
 // Memory allocator for the input system.
-static apMemoryAllocator *g_input_allocator = NULL;
+static snMemoryAllocator *g_input_allocator = NULL;
 
 // Initialization flag for the input system.
 static snBool g_input_init = false;
@@ -185,7 +185,7 @@ void sn_input_setActiveContext(snInputContext *context) {
 }
 
 // ---------------------------------------------------------
-snError sn_input_init(apMemoryAllocator *allocator) {
+snError sn_input_init(snMemoryAllocator *allocator) {
     SN_ASSERT(allocator != NULL);
     SN_ASSERT(sn_pal_wasInit());
 

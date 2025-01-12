@@ -49,8 +49,8 @@
  * operations within the PAL.
  */
 typedef struct snPALInitParams {
-    apMemoryAllocator *core_allocator;  // core memory allocator
-    apMemoryAllocator *gfx_allocator;   // graphics core memory allocator
+    snMemoryAllocator *core_allocator;  // core memory allocator
+    snMemoryAllocator *gfx_allocator;   // graphics core memory allocator
 } snPALInitParams;
 
 /**

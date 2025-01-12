@@ -67,7 +67,7 @@ typedef struct apWorkerThread {
 static apWorkerThread *g_worker_pool[SN_THREAD_MAX_WORKERS] = {0};
 
 static snUInt8 g_threadpool_num_workers = 0;           // number of workers
-static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
+static snMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 
 static snBool g_threadpool_isActive = false;  // active flag
 

@@ -39,9 +39,9 @@ void f_job2(snJobContext *ctx) {
     sn_job_halt();
 }
 
-static apMemoryAllocator *pal_allocator = NULL;
-static apMemoryAllocator *job_allocator = NULL;
-static apMemoryAllocator *threadpool_allocator = NULL;
+static snMemoryAllocator *pal_allocator = NULL;
+static snMemoryAllocator *job_allocator = NULL;
+static snMemoryAllocator *threadpool_allocator = NULL;
 
 static void shutDown(void) {
     // shut down the job system

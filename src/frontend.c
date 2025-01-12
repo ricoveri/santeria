@@ -50,13 +50,13 @@
 // FIXME: This will change for a better allocator hierarchy
 // including a stack allocator as the root one and subsequent
 // "child" object pool allocators for each subsystem (e.g. rendering,)
-static apMemoryAllocator *g_malloc_root = NULL;  // root memory allocator
-static apMemoryAllocator *g_malloc_cvar = NULL;  // memory allocator for cvars
-static apMemoryAllocator *g_malloc_pal_core = NULL;  // memory allocator for PAL
-static apMemoryAllocator *g_malloc_pal_gfx =
+static snMemoryAllocator *g_malloc_root = NULL;  // root memory allocator
+static snMemoryAllocator *g_malloc_cvar = NULL;  // memory allocator for cvars
+static snMemoryAllocator *g_malloc_pal_core = NULL;  // memory allocator for PAL
+static snMemoryAllocator *g_malloc_pal_gfx =
     NULL;  // memory allocator for PAL (graphics)
-static apMemoryAllocator *g_malloc_job = NULL;  // memory allocator for jobs
-static apMemoryAllocator *g_malloc_threadpool =
+static snMemoryAllocator *g_malloc_job = NULL;  // memory allocator for jobs
+static snMemoryAllocator *g_malloc_threadpool =
     NULL;  // memory allocator for thread pool
 
 /**

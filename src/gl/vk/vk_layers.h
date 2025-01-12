@@ -54,7 +54,7 @@
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_layer_init(apMemoryAllocator* allocator);
+snError ap_vk_layer_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan layer submodule.

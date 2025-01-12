@@ -81,7 +81,7 @@ typedef struct apHashMap {
     size_t size;  // current size of the hash map (it is normally resized to the
                   // closest prime number)
     size_t original_size;
-    apMemoryAllocator* allocator;
+    snMemoryAllocator* allocator;
 } apHashMap;
 
 /**
@@ -113,7 +113,7 @@ static XXH64_hash_t ap_cl_hmapHash(const char* key) {
 
 // ---------------------------------------------------------
 snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
-                      apMemoryAllocator* allocator) {
+                      snMemoryAllocator* allocator) {
     apHashMap* new_hmap;
     snError err;
 

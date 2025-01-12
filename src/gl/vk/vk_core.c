@@ -50,7 +50,7 @@
 static VkInstance g_vk_instance = VK_NULL_HANDLE;
 
 // Memory allocator
-static apMemoryAllocator* g_vk_allocator = NULL;
+static snMemoryAllocator* g_vk_allocator = NULL;
 
 /**
  * @brief Creates a Vulkan instance.

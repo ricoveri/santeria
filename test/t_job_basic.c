@@ -14,7 +14,7 @@
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
-apMemoryAllocator *mem_allocator = NULL;
+snMemoryAllocator *mem_allocator = NULL;
 
 // ---------------------------------------------------------
 void setUp(void) {

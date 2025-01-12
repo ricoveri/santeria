@@ -62,7 +62,7 @@ static VkDevice g_vk_dev_ldev = VK_NULL_HANDLE;  // Vulkan logical device
 static VkPhysicalDevice g_vk_dev_pdev =
     VK_NULL_HANDLE;  // Vulkan physical device
 
-static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
 static snBool g_vk_dev_init = false;  // submodule initialized flag
 
 /**
@@ -94,7 +94,7 @@ const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
     (sizeof(AP_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
 
 // ---------------------------------------------------------
-snError ap_vk_dev_init(apMemoryAllocator* allocator) {
+snError ap_vk_dev_init(snMemoryAllocator* allocator) {
     SN_ASSERT(allocator);
 
     // Set up the memory allocator

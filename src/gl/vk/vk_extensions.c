@@ -35,12 +35,12 @@
 #include "gl/vk/vk_layers.h"
 // clang-format on
 
-static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator
 static snBool g_vk_ext_init = false;  // Vulkan extension initialization flag
 static char** g_vk_ext_enabledExtensions = NULL;  // enabled extensions
 
 // ---------------------------------------------------------
-snError ap_vk_ext_init(apMemoryAllocator* allocator) {
+snError ap_vk_ext_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
     SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 

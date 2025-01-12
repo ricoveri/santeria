@@ -13,8 +13,8 @@
 
 static int pushitem = 0;
 static int *popitem = NULL;
-static apMemoryAllocator *queue_malloc = NULL;
-static apMemoryAllocator *pal_malloc = NULL;
+static snMemoryAllocator *queue_malloc = NULL;
+static snMemoryAllocator *pal_malloc = NULL;
 static apQueue *queue = NULL;
 
 // ---------------------------------------------------------

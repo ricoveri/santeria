@@ -53,7 +53,7 @@
  */
 typedef struct snThreadInitParams {
     snUInt8 num_workers;        // number of worker threads
-    apMemoryAllocator *malloc;  // thread pool memory allocator
+    snMemoryAllocator *malloc;  // thread pool memory allocator
 } snThreadInitParams;
 
 /**

@@ -40,11 +40,11 @@ typedef struct apQueueNode {
 typedef struct apQueue {
     apQueueNode *front, *rear;  // pointers to the front and rear nodes
     snUInt16 size;              // size of the queue
-    apMemoryAllocator* malloc;  // memory allocator
+    snMemoryAllocator* malloc;  // memory allocator
 } apQueue;
 
 // ---------------------------------------------------------
-snError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
+snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator) {
     apQueue* new_queue;  // new queue
 
     // check for NULL pointers
@@ -89,7 +89,7 @@ void ap_cl_queueDestroy(apQueue* queue) {
     }
 
     // free the queue
-    apMemoryAllocator* tmp = queue->malloc;
+    snMemoryAllocator* tmp = queue->malloc;
     SN_MEM_FREE(tmp, queue);
 }
 

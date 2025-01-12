@@ -63,7 +63,7 @@ typedef struct apConfigVariable {
     snUInt32 flags;                   // flags
 } apConfigVariable;
 
-static apMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator
+static snMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator
 static apHashMap *g_cvar_map = NULL;  // hashmap for configuration variables
 static snBool g_cvar_init = false;    // initialization flag
 

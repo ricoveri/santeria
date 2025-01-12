@@ -45,7 +45,7 @@
  * @param allocator The memory allocator to use for the shader submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_vk_shader_init(apMemoryAllocator* allocator);
+snError ap_vk_shader_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan shader submodule.

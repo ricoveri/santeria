@@ -75,14 +75,14 @@
     }
 
 /**
- * @typedef apMemoryAllocator
+ * @typedef snMemoryAllocator
  * @brief A type definition for the memory allocator structure.
  *
- * This typedef defines apMemoryAllocator as an alias for the ap_malloc
+ * This typedef defines snMemoryAllocator as an alias for the ap_malloc
  * structure, which is used for memory allocation purposes within the Aperture
  * project.
  */
-typedef struct apMemoryAllocator apMemoryAllocator;
+typedef struct snMemoryAllocator snMemoryAllocator;
 
 /**
  * @enum apMemoryAllocatorType
@@ -115,7 +115,7 @@ typedef enum {
  *
  * @return An error code indicating the success or failure of the allocation.
  */
-snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
+snError ap_mem_allocNew(snMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type);
 
 /**
@@ -128,7 +128,7 @@ snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
  *
  * @param mem_allocator A pointer to the memory allocator to be destroyed.
  */
-void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator);
+void ap_mem_allocDestroy(snMemoryAllocator *mem_allocator);
 
 /**
  * @brief Allocates a block of memory of the specified size.
@@ -145,7 +145,7 @@ void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator);
  *
  * @return An error code indicating the success or failure of the allocation.
  */
-snError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
+snError ap_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
                       size_t size);
 
 /**
@@ -164,7 +164,7 @@ snError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
  * @return An error code of type `snError` indicating the success or failure of
  * the allocation.
  */
-snError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError ap_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size);
 
 /**
@@ -177,6 +177,6 @@ snError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
  * memory.
  * @param ptr A pointer to the memory block to be freed.
  */
-void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr);
+void ap_mem_free(snMemoryAllocator *mem_allocator, void *ptr);
 
 #endif  // AP_MEMORY_H

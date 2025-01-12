@@ -35,11 +35,11 @@
 #include "gl/vk/vk_shader.h"
 // clang-format on
 
-static apMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
 static snBool g_vk_shader_init = false;  // submodule initialized flag
 
 // ---------------------------------------------------------
-snError ap_vk_shader_init(apMemoryAllocator* allocator) {
+snError ap_vk_shader_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan shader submodule
     SN_LOG_DEBUG("vk: initializing Vulkan shader submodule");
 

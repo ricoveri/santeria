@@ -47,7 +47,7 @@
  * @param allocator A pointer to the memory allocator to be used for
  *                  allocating resources.
  */
-void ap_vk_wsurf_init(apMemoryAllocator* allocator);
+void ap_vk_wsurf_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan surface.

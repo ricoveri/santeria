@@ -19,7 +19,7 @@
 #define GCTX_TITLE __FILE__  // window title
 
 static snPALGraphicsContext *ctx = NULL;  // graphics context
-static apMemoryAllocator *allocator = NULL;
+static snMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(void) {

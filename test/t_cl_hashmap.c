@@ -12,7 +12,7 @@
 // NOTE: these are mandatory functions for the test framework
 
 #define HMAP_SIZE 10
-apMemoryAllocator *g_malloc;
+snMemoryAllocator *g_malloc;
 apHashMap *g_hmap;
 
 // ---------------------------------------------------------

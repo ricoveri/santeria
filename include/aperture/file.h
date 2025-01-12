@@ -64,11 +64,11 @@ typedef struct snFileBuffer {
  * @param path The path to the file to be read.
  * @param buffer A pointer to an snFileBuffer structure where the file contents
  *               will be stored.
- * @param allocator A pointer to an apMemoryAllocator structure used to allocate
+ * @param allocator A pointer to an snMemoryAllocator structure used to allocate
  *                  memory for the buffer.
  * @return An snError code indicating the success or failure of the operation.
  */
 snError sn_file_read(const char* path, snFileBuffer* buffer,
-                     apMemoryAllocator* allocator);
+                     snMemoryAllocator* allocator);
 
 #endif  // SN_FILE_H

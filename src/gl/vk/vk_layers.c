@@ -40,11 +40,11 @@ const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
 #define AP_VK_VALIDATION_LAYER_COUNT \
     (sizeof(AP_VK_VALIDATION_LAYERS) / sizeof(AP_VK_VALIDATION_LAYERS[0]))
 
-static apMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
 static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
 
 // ---------------------------------------------------------
-snError ap_vk_layer_init(apMemoryAllocator* allocator) {
+snError ap_vk_layer_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan extension submodule
     SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
 

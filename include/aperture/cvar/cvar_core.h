@@ -109,7 +109,7 @@ typedef char apConfigVariableString[SN_CVAR_MAX_STR_SIZE];
  * project.
  */
 typedef struct apConfigInitParams {
-    apMemoryAllocator *mem_allocator;  // memory allocator
+    snMemoryAllocator *mem_allocator;  // memory allocator
     char **argv;                       // command line arguments
     int argc;                          // number of command line arguments
     snBool parse_cmd_line;             // parse command line arguments

@@ -49,7 +49,7 @@
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_command_init(apMemoryAllocator* allocator);
+snError ap_vk_command_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan command buffer submodule.

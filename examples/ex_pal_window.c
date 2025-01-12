@@ -16,7 +16,7 @@
 #define GCTX_TITLE "Example Window"  // window title
 
 static snPALGraphicsContext *ctx = NULL;  // graphics context
-static apMemoryAllocator *allocator = NULL;
+static snMemoryAllocator *allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(void) {

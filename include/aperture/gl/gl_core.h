@@ -43,7 +43,7 @@
  * Pointer to a memory allocator used for managing memory allocations.
  */
 typedef struct apGLInitParams {
-    apMemoryAllocator* allocator;
+    snMemoryAllocator* allocator;
 } apGLInitParams;
 
 /**

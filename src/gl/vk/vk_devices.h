@@ -60,13 +60,13 @@ snError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
  *
  * This function sets up the Vulkan device using the provided memory allocator.
  *
- * @param allocator A pointer to an apMemoryAllocator structure that will be
+ * @param allocator A pointer to an snMemoryAllocator structure that will be
  * used for memory allocation during the initialization process.
  *
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_vk_dev_init(apMemoryAllocator* allocator);
+snError ap_vk_dev_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan device.

@@ -51,7 +51,7 @@
 #define AP_VK_SWAPCHAIN_PRESENT_MODE VK_PRESENT_MODE_MAILBOX_KHR
 
 // Memory allocator
-static apMemoryAllocator* g_vk_swap_allocator = NULL;
+static snMemoryAllocator* g_vk_swap_allocator = NULL;
 
 // submodule initialization flag
 static snBool g_vk_swap_init = false;
@@ -601,7 +601,7 @@ snError ap_vk_swap_createImageViews(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_init(apMemoryAllocator* allocator) {
+snError ap_vk_swap_init(snMemoryAllocator* allocator) {
     SN_ASSERT(allocator);
 
     // Set up the memory allocator

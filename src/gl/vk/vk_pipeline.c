@@ -39,7 +39,7 @@
 #include "gl/vk/shaders/vk_shader_frag.h"
 #include "gl/vk/shaders/vk_shader_vert.h"
 
-static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static snBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
     VK_NULL_HANDLE;                                // pipeline layout
@@ -78,7 +78,7 @@ typedef struct apVkPipelineCreateShaderModuleParams {
 } apVkPipelineCreateShaderModuleParams;
 
 // ---------------------------------------------------------
-snError ap_vk_pipeline_init(apMemoryAllocator* allocator) {
+snError ap_vk_pipeline_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan pipeline submodule
     SN_LOG_DEBUG("vk: initializing Vulkan pipeline submodule");
 

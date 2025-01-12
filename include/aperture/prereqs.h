@@ -76,7 +76,7 @@ typedef struct apQueue apQueue;
 typedef struct apCVar apCVar;
 
 // Memory
-typedef struct apMemoryAllocator apMemoryAllocator;
+typedef struct snMemoryAllocator snMemoryAllocator;
 
 // PAL
 typedef struct snPALGraphicsContext snPALGraphicsContext;

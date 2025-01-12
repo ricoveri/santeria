@@ -54,7 +54,7 @@ typedef struct snPALGraphicsContext {
  *
  * @param allocator A pointer to the memory allocator to be used.
  */
-void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator);
+void ap_pal_gfxSetMemoryAllocator(snMemoryAllocator *allocator);
 
 /**
  * @brief Sets the callback function to handle input events.

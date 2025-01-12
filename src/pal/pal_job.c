@@ -39,7 +39,7 @@
 
 static apQueue *g_job_queue = NULL;  // job queue
 static snBool g_job_init = false;    // job subsystem initialization flag
-static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
+static snMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
 static snMutex *g_jobqueue_mutex = NULL;        // job mutex
 
 // ---------------------------------------------------------

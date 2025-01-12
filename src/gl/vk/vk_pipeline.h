@@ -51,7 +51,7 @@
  * @param allocator The memory allocator to use for the pipeline submodule.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_vk_pipeline_init(apMemoryAllocator* allocator);
+snError ap_vk_pipeline_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Creates a Vulkan graphics pipeline.

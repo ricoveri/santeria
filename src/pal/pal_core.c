@@ -34,7 +34,7 @@
 // clang-format on
 
 static snBool g_pal_init = false;               // PAL initialization flag
-static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
+static snMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 
 // input callback
 static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;

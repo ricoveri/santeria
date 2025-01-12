@@ -41,7 +41,7 @@
 // clang-format on
 
 static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
-static apMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
 
 /**
  * @brief Initializes the graphics context for the application.

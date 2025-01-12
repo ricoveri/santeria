@@ -45,17 +45,17 @@
  * required for initializing Vulkan components.
  */
 typedef struct apVkInitParams {
-    apMemoryAllocator* core_allocator;  // core memory module allocator
-    apMemoryAllocator*
+    snMemoryAllocator* core_allocator;  // core memory module allocator
+    snMemoryAllocator*
         wsurf_allocator;  // window surface submodule memory allocator
-    apMemoryAllocator* layer_allocator;  // layer submodule memory allocator
-    apMemoryAllocator* ext_allocator;    // extension submodule memory allocator
-    apMemoryAllocator* dev_allocator;    // device submodule memory allocator
-    apMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
-    apMemoryAllocator*
+    snMemoryAllocator* layer_allocator;  // layer submodule memory allocator
+    snMemoryAllocator* ext_allocator;    // extension submodule memory allocator
+    snMemoryAllocator* dev_allocator;    // device submodule memory allocator
+    snMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
+    snMemoryAllocator*
         pipeline_allocator;               // pipeline submodule memory allocator
-    apMemoryAllocator* shader_allocator;  // shader submodule memory allocator
-    apMemoryAllocator* command_allocator;  // command submodule memory allocator
+    snMemoryAllocator* shader_allocator;  // shader submodule memory allocator
+    snMemoryAllocator* command_allocator;  // command submodule memory allocator
     snPALGraphicsContext* gfx_ctx;         // graphics context from PAL
 } apVkInitParams;
 

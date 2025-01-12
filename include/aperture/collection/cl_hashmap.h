@@ -63,7 +63,7 @@ typedef struct apHashMapIterator apHashMapIterator;
  * failure of the operation.
  */
 snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
-                      apMemoryAllocator* allocator);
+                      snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given hash map and frees associated memory.

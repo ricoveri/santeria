@@ -50,7 +50,7 @@ typedef struct apQueue apQueue;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator);
+snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given queue and frees associated resources.

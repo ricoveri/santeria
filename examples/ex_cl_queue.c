@@ -10,7 +10,7 @@
 #include "aperture/memory/memory.h"
 
 static apQueue* queue = NULL;                // queue
-static apMemoryAllocator* allocator = NULL;  // allocator
+static snMemoryAllocator* allocator = NULL;  // allocator
 
 // ---------------------------------------------------------
 static void shutDown(void) {

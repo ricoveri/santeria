@@ -32,12 +32,12 @@
 #include "gl/vk/vk_command.h"
 // clang-format on
 
-static apMemoryAllocator* g_vk_command_allocator = NULL;  // memory allocator
+static snMemoryAllocator* g_vk_command_allocator = NULL;  // memory allocator
 static snBool g_vk_command_init = false;  // submodule initialized flag
 static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 
 // ---------------------------------------------------------
-snError ap_vk_command_init(apMemoryAllocator* allocator) {
+snError ap_vk_command_init(snMemoryAllocator* allocator) {
     // Initialize Vulkan command buffer submodule
     SN_LOG_DEBUG("vk: initializing Vulkan command buffer submodule");
 

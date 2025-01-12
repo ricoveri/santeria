@@ -77,7 +77,7 @@ typedef struct apList {
     apListNode* head;
     apListNode* tail;
     snUInt16 size;
-    apMemoryAllocator* malloc;
+    snMemoryAllocator* malloc;
 } apList;
 
 /**
@@ -98,7 +98,7 @@ typedef struct apListIterator {
 } apListIterator;
 
 // ---------------------------------------------------------
-snError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
+snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator) {
     apList* new_list;
 
     // check for NULL pointers

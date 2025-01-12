@@ -36,25 +36,25 @@
 #define AP_MEM_DEBUG_MALLOC  // debug malloc
 #endif
 
-// apMemoryAllocator structure implementation
+// snMemoryAllocator structure implementation
 // ---------------------------------------------------------
-typedef struct apMemoryAllocator {
+typedef struct snMemoryAllocator {
 #ifdef AP_MEM_DEBUG_MALLOC
     snInt64 malloc_count;  // number of malloc calls
 #endif
     void *buffer;                  // memory buffer
     void *(*malloc)(size_t size);  // malloc function
     void (*free)(void *ptr);       // free function
-} apMemoryAllocator;
+} snMemoryAllocator;
 
 // ---------------------------------------------------------
-snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
+snError ap_mem_allocNew(snMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
 
     // Allocate memory for the memory allocator
-    *mem_allocator = (apMemoryAllocator *)malloc(sizeof(apMemoryAllocator));
+    *mem_allocator = (snMemoryAllocator *)malloc(sizeof(snMemoryAllocator));
 
     // Check if memory allocation was successful
     if (*mem_allocator == NULL) {
@@ -63,7 +63,7 @@ snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
     }
 
     // Zero out the memory allocator
-    SN_MEM_ZERO(*mem_allocator, sizeof(apMemoryAllocator));
+    SN_MEM_ZERO(*mem_allocator, sizeof(snMemoryAllocator));
 
     // Initialize the memory allocator based on the type
     SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
@@ -86,7 +86,7 @@ snError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
 }
 
 // ---------------------------------------------------------
-snError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError ap_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
@@ -118,7 +118,7 @@ snError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
 }
 
 // ---------------------------------------------------------
-snError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
+snError ap_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
@@ -144,7 +144,7 @@ snError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
 }
 
 // ---------------------------------------------------------
-void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
+void ap_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
     // sanity checks
     SN_ASSERT(mem_allocator != NULL);
     SN_ASSERT(mem_allocator->free != NULL);
@@ -160,7 +160,7 @@ void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
 }
 
 // ---------------------------------------------------------
-void ap_mem_allocDestroy(apMemoryAllocator *mem_allocator) {
+void ap_mem_allocDestroy(snMemoryAllocator *mem_allocator) {
     if (mem_allocator) {
         free(mem_allocator);
     }

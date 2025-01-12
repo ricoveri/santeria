@@ -51,10 +51,10 @@
  * set to a valid allocator before any graphics memory allocations are
  * performed.
  */
-static apMemoryAllocator *g_gfx_malloc = NULL;
+static snMemoryAllocator *g_gfx_malloc = NULL;
 
 // ---------------------------------------------------------
-void ap_pal_gfxSetMemoryAllocator(apMemoryAllocator *allocator) {
+void ap_pal_gfxSetMemoryAllocator(snMemoryAllocator *allocator) {
     g_gfx_malloc = allocator;
 }
 

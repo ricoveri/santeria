@@ -47,7 +47,7 @@
  * @return snError Error code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_ext_init(apMemoryAllocator* allocator);
+snError ap_vk_ext_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan extension submodule.

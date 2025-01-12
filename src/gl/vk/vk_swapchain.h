@@ -108,7 +108,7 @@ typedef struct apVkSwapChainRecreateParams {
  * @return Returns an snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_vk_swap_init(apMemoryAllocator* allocator);
+snError ap_vk_swap_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan swapchain.

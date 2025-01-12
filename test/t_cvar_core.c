@@ -13,7 +13,7 @@
 // setUp and tearDown are called before and after each test
 // NOTE: these are mandatory functions for the test framework
 
-static apMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator
+static snMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator
 
 // ---------------------------------------------------------
 void setUp(void) {

@@ -36,7 +36,7 @@
 
 // ---------------------------------------------------------
 snError sn_file_read(const char* path, snFileBuffer* buffer,
-                     apMemoryAllocator* allocator) {
+                     snMemoryAllocator* allocator) {
     // sanity checks
     SN_ASSERT(path);
     SN_ASSERT(buffer);
