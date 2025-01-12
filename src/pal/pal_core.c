@@ -72,7 +72,7 @@ apError ap_pal_init(apPALInitParams *params) {
 
     // initialize SDL subsystems
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_VIDEO)) {
-        SN_RETURN_ERR(AP_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
+        SN_RETURN_ERR(SN_ERR_PAL_INIT, "PAL: failed to initialize SDL: %s",
                       SDL_GetError());
     }
 

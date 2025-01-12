@@ -91,7 +91,7 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     new_mutex->mutex = SDL_CreateMutex();
     if (new_mutex->mutex == NULL) {
         AP_MEM_FREE(g_threadpool_malloc, new_mutex);
-        SN_RETURN_ERR(AP_ERR_PAL_THREAD_MUTEX_INIT,
+        SN_RETURN_ERR(SN_ERR_PAL_THREAD_MUTEX_INIT,
                       "failed to create mutex: %s", SDL_GetError());
     }
 
@@ -200,7 +200,7 @@ static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 
     // check if the thread was created
     if (worker->thread == NULL) {
-        SN_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
+        SN_RETURN_ERR(SN_ERR_PAL_THREAD_INIT,
                       "failed to create worker thread: %s", SDL_GetError());
     }
 
@@ -231,7 +231,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
 
     // check if the number of workers exceeds the maximum allowed
     if (params->num_workers > AP_THREAD_MAX_WORKERS) {
-        SN_RETURN_ERR(AP_ERR_PAL_THREAD_INIT,
+        SN_RETURN_ERR(SN_ERR_PAL_THREAD_INIT,
                       "number of workers exceeds maximum allowed: max is %d",
                       AP_THREAD_MAX_WORKERS);
     }

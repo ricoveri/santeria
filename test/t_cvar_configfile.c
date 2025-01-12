@@ -50,7 +50,7 @@ void tearDown(void) {
 // ---------------------------------------------------------
 void test_cvar_setFromConfigFile(void) {
     apConfigVariableInt test_int;
-    apBool test_bool;
+    snBool test_bool;
 
     // test reading from files/config_ideal.toml
     // NOTE: changes in the file will break this test
@@ -58,7 +58,7 @@ void test_cvar_setFromConfigFile(void) {
     // accordingly
     // and reconfigure the project in CMake to copy the new file to the build
     // dir
-    TEST_ASSERT_EQUAL_INT(AP_OK,
+    TEST_ASSERT_EQUAL_INT(SN_OK,
                           ap_cvar_setFromConfigFile("files/config_ideal.toml"));
     ap_cvar_getInt("test_int", &test_int);
     ap_cvar_getBool("test_bool", &test_bool);
@@ -78,12 +78,12 @@ void test_cvar_setFromConfigFile(void) {
     // test reading from a file with an non-registered cvar
     // it should ignore the non-registered cvar and log a warning
     TEST_ASSERT_EQUAL_INT(
-        AP_OK, ap_cvar_setFromConfigFile("files/config_non_registered.toml"));
+        SN_OK, ap_cvar_setFromConfigFile("files/config_non_registered.toml"));
 
     // test reading from a file with an invalid cvar type
     // it should ignore the invalid cvar and log a warning
     TEST_ASSERT_EQUAL_INT(
-        AP_OK, ap_cvar_setFromConfigFile("files/config_invalid_cvar.toml"));
+        SN_OK, ap_cvar_setFromConfigFile("files/config_invalid_cvar.toml"));
 
     // test reading from an invalid TOML file
     // it should err with AP_ERR_CVAR_CONFIG_FILE

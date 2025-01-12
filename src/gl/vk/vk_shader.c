@@ -105,7 +105,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
             shader_kind = shaderc_glsl_fragment_shader;
             break;
         default:
-            SN_RETURN_ERR(AP_ERR_INOP, "invalid shader type");
+            SN_RETURN_ERR(SN_ERR_INOP, "invalid shader type");
     }
 
     AP_LOG_DEBUG(

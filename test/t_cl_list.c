@@ -17,7 +17,7 @@ apMemoryAllocator* g_malloc = NULL;
 void setUp(void) {
     // This is run before EACH test
     apError err = ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
-    if (err != AP_OK) {
+    if (err != SN_OK) {
         TEST_FAIL_MESSAGE("Failed to create memory allocator");
     }
 }
@@ -32,7 +32,7 @@ void tearDown(void) {
 void test_cl_list(void) {
     apList* list = NULL;
     apError err = ap_cl_listNew(&list, g_malloc);
-    TEST_ASSERT_EQUAL(AP_OK, err);
+    TEST_ASSERT_EQUAL(SN_OK, err);
     TEST_ASSERT_NOT_NULL(list);
     TEST_ASSERT_EQUAL(0, ap_cl_listGetSize(list));
     TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
@@ -68,7 +68,7 @@ void test_cl_crud_operations(void) {
 
     // remove an item
     err = ap_cl_listRemove(list, &item);
-    TEST_ASSERT_EQUAL(AP_OK, err);
+    TEST_ASSERT_EQUAL(SN_OK, err);
     TEST_ASSERT_EQUAL(1, ap_cl_listGetSize(list));
 
     // removing an item that does not exist
@@ -77,7 +77,7 @@ void test_cl_crud_operations(void) {
 
     // removing item2 and test list is empty
     err = ap_cl_listRemove(list, &item2);
-    TEST_ASSERT_EQUAL(AP_OK, err);
+    TEST_ASSERT_EQUAL(SN_OK, err);
 
     // test list is empty
     TEST_ASSERT_TRUE(ap_cl_listIsEmpty(list));
