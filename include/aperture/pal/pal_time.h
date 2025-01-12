@@ -25,8 +25,8 @@
  * PAL: time-related functions
  */
 
-#ifndef AP_PAL_TIME_H
-#define AP_PAL_TIME_H
+#ifndef SN_PAL_TIME_H
+#define SN_PAL_TIME_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -38,7 +38,7 @@
  *
  * @return The number of milliseconds since the PAL was initialized.
  */
-snUInt64 ap_time_getTicks(void);
+snUInt64 sn_time_getTicks(void);
 
 /**
  * @brief Retrieves the current time in nanoseconds.
@@ -48,6 +48,6 @@ snUInt64 ap_time_getTicks(void);
  *
  * @return The current time in nanoseconds as an unsigned 64-bit integer.
  */
-snUInt64 ap_time_getTicksNS(void);
+snUInt64 sn_time_getTicksNS(void);
 
-#endif  // AP_PAL_TIME_H
+#endif  // SN_PAL_TIME_H

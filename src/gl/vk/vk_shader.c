@@ -120,7 +120,7 @@ snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // SN_LOG_DEBUG will translate to nothing
     // and the compiler will complain about unused variables
 #ifdef SN_CONFIG_DEBUG
-    snUInt64 comptime_start = ap_time_getTicksNS();
+    snUInt64 comptime_start = sn_time_getTicksNS();
 #endif
 
     // Compile the shader
@@ -131,7 +131,7 @@ snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // get shader compilation time in milliseconds
 #ifdef SN_CONFIG_DEBUG
     snFloat32 comptime_delta_ms =
-        (ap_time_getTicksNS() - comptime_start) / 1000000.0F;
+        (sn_time_getTicksNS() - comptime_start) / 1000000.0F;
 #endif
 
     // Check if the compilation was successful

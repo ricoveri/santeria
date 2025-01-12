@@ -42,9 +42,9 @@ void bench_run(bench_fn fn, const char *name) {
         snUInt64 t_end;
 
         // Run the benchmark
-        t_start = ap_time_getTicksNS();
+        t_start = sn_time_getTicksNS();
         fn();
-        t_end = ap_time_getTicksNS();
+        t_end = sn_time_getTicksNS();
 
         // Calculate the time it took to run the benchmark
         dt = t_end - t_start;
