@@ -62,7 +62,7 @@
 
 // Git information
 // --------------------
-#define AP_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"
+#define SN_VER_GIT_COMMIT_HASH "@AP_GIT_COMMIT_HASH@"
 
 // Platform information
 // --------------------
