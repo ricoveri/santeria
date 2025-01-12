@@ -432,8 +432,8 @@ snError sn_vk_init(snVkInitParams* params) {
     // as well as the graphics and presentation queue family indices
     // as they will be needed by other submodules along the road
     VkPhysicalDevice physicalDevice =
-        ap_vk_dev_getPhysicalDevice();               // physical device
-    VkDevice device = ap_vk_dev_getLogicalDevice();  // logical device
+        sn_vk_dev_getPhysicalDevice();               // physical device
+    VkDevice device = sn_vk_dev_getLogicalDevice();  // logical device
     snUInt32 graphicsQueueFamilyIndex =
         sn_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
     snUInt32 presentationQueueFamilyIndex =
@@ -519,7 +519,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
 // ---------------------------------------------------------
 void sn_vk_shutDown(void) {
-    VkDevice device = ap_vk_dev_getLogicalDevice();
+    VkDevice device = sn_vk_dev_getLogicalDevice();
 
     // Shutdown Vulkan
     SN_LOG_INFO("vk: shutting down Vulkan");

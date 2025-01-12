@@ -795,7 +795,7 @@ VkQueue sn_vk_dev_getPresentationQueue(void) {
 }
 
 // ---------------------------------------------------------
-VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void) {
+VkPhysicalDevice sn_vk_dev_getPhysicalDevice(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
@@ -803,7 +803,7 @@ VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void) {
 }
 
 // ---------------------------------------------------------
-VkDevice ap_vk_dev_getLogicalDevice(void) {
+VkDevice sn_vk_dev_getLogicalDevice(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 

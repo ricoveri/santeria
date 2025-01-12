@@ -119,14 +119,14 @@ VkQueue sn_vk_dev_getPresentationQueue(void);
  *
  * @return VkPhysicalDevice The handle to the physical device.
  */
-VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void);
+VkPhysicalDevice sn_vk_dev_getPhysicalDevice(void);
 
 /**
  * @brief Retrieves the logical Vulkan device.
  *
  * @return VkDevice The logical Vulkan device.
  */
-VkDevice ap_vk_dev_getLogicalDevice(void);
+VkDevice sn_vk_dev_getLogicalDevice(void);
 
 /**
  * @brief Retrieves the index of the graphics queue family.
