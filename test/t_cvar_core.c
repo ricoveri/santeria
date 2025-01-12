@@ -48,7 +48,7 @@ void test_cvar_core(void) {
     snBool b2;
 
     // test setting variables without registering them
-    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setInt("test_int", i));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, sn_cvar_setInt("test_int", i));
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setFloat("test_float", f));
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setBool("test_bool", b));
 
@@ -61,7 +61,7 @@ void test_cvar_core(void) {
         SN_OK, SN_CVAR_REG_BOOL("test_bool", "test_bool", b, SN_CVAR_NONE));
 
     // test setting variables after registering them
-    TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setInt("test_int", i));
+    TEST_ASSERT_EQUAL(SN_OK, sn_cvar_setInt("test_int", i));
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setFloat("test_float", f));
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setBool("test_bool", b));
 
@@ -120,7 +120,7 @@ void test_cvar_readonly(void) {
 
     // test setting a read-only variable
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_INTEGRITY,
-                      ap_cvar_setInt("test_readonly", i2));
+                      sn_cvar_setInt("test_readonly", i2));
 
     // NOLINTEND(readability-identifier-length)
 }

@@ -200,7 +200,7 @@ snBool sn_cvar_exists(const char *name);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cvar_setInt(const char *name, snConfigVariableInt value);
+snError sn_cvar_setInt(const char *name, snConfigVariableInt value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) of type float.

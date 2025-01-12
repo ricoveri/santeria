@@ -417,7 +417,7 @@ snConfigVariableType ap_cvar_getType(const char *name) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_setInt(const char *name, snConfigVariableInt value) {
+snError sn_cvar_setInt(const char *name, snConfigVariableInt value) {
     return ap_cvar_set(name, &value, SN_CVAR_TYPE_INT);
 }
 
