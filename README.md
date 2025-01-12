@@ -220,12 +220,19 @@ Status: `done`
 
 # Milestone #5: go open source!
 
-# Linux
+## Input system []
 
-- Input system:
+- mouse support []
 
-  - mouse support []
-  - gamepad support []
+## Refactors
+
+- Rebrand the whole to Santeria []
+- Make sure all tests pass []
+- Make sure no warnings are thrown out by clang []
+- Proper LICENSE file []
+- Initial README file []
+
+## Linux []
 
 - Make a linux binary happen []
 
@@ -234,7 +241,7 @@ Status: `done`
       - Set up VSCode on the Linux VM [x]
   - Do all the tests pass? []
   - Do all the examples run? [x]
-  - Polishing the CMake environment and reduce all the pain points []
+  - Polishing the CMake environment and reduce all the pain points [x]
 
     - Automating requirements []
 
@@ -263,12 +270,19 @@ Status: `done`
 
 ## Renderer
 
-- Renderer API foundation []
-  - Implement main API calls []
-    - Investigate the main paradigm by which the API is to be used in the engine []
-      - Investigate how it's done in DOOM3/quake3
-      - Use the blue book
-
 ## Documentation
 
 - Implement a proper `README.md` file []
+
+# Milestone #6: ???
+
+## Input []
+
+- gamepad support []
+
+### Renderer API foundation []
+
+- Implement main API calls []
+  - Investigate the main paradigm by which the API is to be used in the engine []
+    - Investigate how it's done in DOOM3/quake3
+    - Use the blue book
