@@ -231,7 +231,7 @@ snError sn_cl_listRemove(snList* list, void* item) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_listGet(snList* list, snUInt16 index, void** item) {
+snError sn_cl_listGet(snList* list, snUInt16 index, void** item) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(item != NULL);

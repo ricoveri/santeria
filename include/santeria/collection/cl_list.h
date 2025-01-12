@@ -121,7 +121,7 @@ snBool sn_cl_listIsEmpty(snList* list);
  * @param item A pointer to a pointer where the retrieved item will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cl_listGet(snList* list, snUInt16 index, void** item);
+snError sn_cl_listGet(snList* list, snUInt16 index, void** item);
 
 /**
  * @brief Returns an iterator pointing to the first element in the list.

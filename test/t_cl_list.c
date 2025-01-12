@@ -52,18 +52,18 @@ void test_cl_crud_operations(void) {
 
     // test get item
     int* result = NULL;
-    ap_cl_listGet(list, 0, (void**)&result);
+    sn_cl_listGet(list, 0, (void**)&result);
     TEST_ASSERT_EQUAL(item, *result);
 
     // test get item at index beyond the list size
-    err = ap_cl_listGet(list, 1, (void**)&result);
+    err = sn_cl_listGet(list, 1, (void**)&result);
     TEST_ASSERT_NULL(result);
     TEST_ASSERT_EQUAL(SN_ERR_CL_LIST_GET, err);
 
     // test setting 2 items and getting the last one
     int item2 = 43;
     err = sn_cl_listInsert(list, &item2);
-    ap_cl_listGet(list, 1, (void**)&result);
+    sn_cl_listGet(list, 1, (void**)&result);
     TEST_ASSERT_EQUAL(item2, *result);
 
     // remove an item
