@@ -45,7 +45,7 @@ static apMemoryAllocator *threadpool_allocator = NULL;
 
 static void shutDown(void) {
     // shut down the job system
-    ap_job_shutDown();
+    sn_job_shutDown();
 
     // shut down the PAL system
     sn_pal_shutDown();

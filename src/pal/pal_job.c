@@ -159,7 +159,7 @@ static void ap_job_purgeJobQueue(void) {
 }
 
 // ---------------------------------------------------------
-void ap_job_shutDown(void) {
+void sn_job_shutDown(void) {
     SN_LOG_INFO("job: shutting down job subsystem");
 
     // shut down the worker thread subsystem

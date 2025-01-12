@@ -72,7 +72,7 @@ void f_job2(snJobContext *ctx) {
 //     sn_job_join();
 
 //     // ...after which we can shut down the job system
-//     ap_job_shutDown();
+//     sn_job_shutDown();
 // }
 
 // ---------------------------------------------------------

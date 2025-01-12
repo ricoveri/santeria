@@ -275,7 +275,7 @@ static void ap_fe_shutDown() {
 
     // shutdown job system
     SN_LOG_INFO("Shutting down job system...");
-    ap_job_shutDown();
+    sn_job_shutDown();
 
     // shutdown PAL
     SN_LOG_INFO("Shutting down PAL...");

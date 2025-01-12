@@ -176,7 +176,7 @@ void sn_job_halt(void);
  * from processing any more jobs and freeing all resources associated with
  * the job system.
  */
-void ap_job_shutDown(void);
+void sn_job_shutDown(void);
 
 /**
  * @brief This function kicks off the execution of all scheduled jobs,
