@@ -158,7 +158,7 @@ snError sn_vk_draw_createSyncPrimitives(VkDevice device) {
  * the Vulkan instance and logical device are valid before proceeding with
  * the destruction of these synchronization primitives.
  */
-static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
+static void sn_vk_draw_destroySyncPrimitives(VkDevice device) {
     if (device) {
         for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; i++) {
             // Destroy semaphores
@@ -184,7 +184,7 @@ static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
 /**
  * @brief Parameters for submitting a command buffer to a Vulkan queue.
  */
-typedef struct apVkSubmitCommandBufferParams {
+typedef struct {
     VkQueue graphicsQueue;         /**< The graphics queue. */
     VkCommandBuffer commandBuffer; /**< The command buffer to submit. */
     VkSemaphore waitSemaphore; /**< Semaphore to wait on before queue submission
@@ -193,7 +193,7 @@ typedef struct apVkSubmitCommandBufferParams {
                                     submission batch after execution. */
     VkFence signalFence; /**< Fence to signal when all submitted command buffers
                             have completed execution. */
-} apVkSubmitCommandBufferParams;
+} snVkSubmitCommandBufferParams;
 
 /**
  * @brief Submits a command buffer to the graphics queue for execution.
@@ -210,8 +210,8 @@ typedef struct apVkSubmitCommandBufferParams {
  * @return Returns SN_OK on successful submission, or an error code if the
  *         submission fails.
  */
-static snError ap_vk_draw_submitCommandBuffer(
-    apVkSubmitCommandBufferParams* params) {
+static snError sn_vk_draw_submitCommandBuffer(
+    snVkSubmitCommandBufferParams* params) {
     VkSubmitInfo submitInfo = {0};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
@@ -258,13 +258,13 @@ static snError ap_vk_draw_submitCommandBuffer(
  * This structure contains the necessary parameters to present an image
  * using Vulkan's presentation mechanism.
  */
-typedef struct apVkPresentImageParams {
+typedef struct {
     VkQueue presentQueue;      /**< The present queue */
     VkSwapchainKHR swapchain;  /**< The swapchain */
     uint32_t imageIndex;       /**< The index of the image to present */
     VkSemaphore waitSemaphore; /**< Semaphore to wait on before presentation can
                                   happen */
-} apVkPresentImageParams;
+} snVkPresentImageParams;
 
 /**
  * @brief Presents a swapchain image to the display.
@@ -282,8 +282,8 @@ typedef struct apVkPresentImageParams {
  *
  * @return Returns SN_OK on success, or an appropriate error code on failure.
  */
-static snError ap_vk_draw_presentSwapchainImage(
-    apVkPresentImageParams* params) {
+static snError sn_vk_draw_presentSwapchainImage(
+    snVkPresentImageParams* params) {
     // This semaphore is signaled when rendering is finished
     VkSemaphore waitSemaphores[] = {params->waitSemaphore};
 
@@ -332,12 +332,12 @@ static snError ap_vk_draw_presentSwapchainImage(
  * @param swapchainRecreateParams Optional parameters for recreating the
  * swapchain.
  */
-typedef struct apVkAcquireNextImageParams {
+typedef struct {
     VkDevice device;
     VkSwapchainKHR swapchain;
     VkSemaphore signalSemaphore;
     snVkSwapChainRecreateParams* swapchainRecreateParams;
-} apVkAcquireNextImageParams;
+} snVkAcquireNextImageParams;
 
 /**
  * @brief Acquires the next image from the Vulkan swap chain.
@@ -353,8 +353,8 @@ typedef struct apVkAcquireNextImageParams {
  *                   image will be stored.
  * @return Returns `SN_OK` on success, or an appropriate error code on failure.
  */
-static snError ap_vk_draw_acquireNextImageFromSwapChain(
-    apVkAcquireNextImageParams* params, snUInt32* imageIndex) {
+static snError sn_vk_draw_acquireNextImageFromSwapChain(
+    snVkAcquireNextImageParams* params, snUInt32* imageIndex) {
     VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
                                             UINT64_MAX, params->signalSemaphore,
                                             VK_NULL_HANDLE, imageIndex);
@@ -456,14 +456,14 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
         params->presentQueueFamilyIndex;
     swapchainRecreateParams.renderPass = params->renderPass;
 
-    apVkAcquireNextImageParams acquireNextImageParams = {0};
+    snVkAcquireNextImageParams acquireNextImageParams = {0};
     acquireNextImageParams.device = params->device;
     acquireNextImageParams.swapchain = params->swapchain;
     acquireNextImageParams.signalSemaphore =
         g_vk_draw_imageAvailableSemaphores[currentFrame];
     acquireNextImageParams.swapchainRecreateParams = &swapchainRecreateParams;
 
-    err = ap_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
+    err = sn_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
                                                    &imageIndex);
     if (err != SN_OK) {
         SN_LOG_ERROR("%s", sn_err_getLastError());
@@ -496,7 +496,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
 
     // 3. Submit the recorded command buffer
     // --------------------------
-    if (ap_vk_draw_submitCommandBuffer(&(apVkSubmitCommandBufferParams){
+    if (sn_vk_draw_submitCommandBuffer(&(snVkSubmitCommandBufferParams){
             .graphicsQueue = params->graphicsQueue,
             .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
             .waitSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
@@ -509,7 +509,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
 
     // 3. Present the swap chain image
     // --------------------------
-    if (ap_vk_draw_presentSwapchainImage(&(apVkPresentImageParams){
+    if (sn_vk_draw_presentSwapchainImage(&(snVkPresentImageParams){
             .presentQueue = params->presentQueue,
             .swapchain = params->swapchain,
             .imageIndex = imageIndex,
@@ -559,7 +559,7 @@ snError sn_vk_draw_createCommandBuffers(VkDevice device,
  * @param width The new width of the window.
  * @param height The new height of the window.
  */
-static void ap_vk_draw_windowResizeEventCallback(void) {
+static void sn_vk_draw_windowResizeEventCallback(void) {
     SN_LOG_DEBUG("vk: draw: window resized");
     g_vk_draw_framebufferResized = true;
 }
@@ -573,7 +573,7 @@ static void ap_vk_draw_windowResizeEventCallback(void) {
  *                   - `true` if the window is minimized.
  *                   - `false` if the window is restored.
  */
-static void ap_vk_draw_windowMinimizeEventCallback(snBool minimized) {
+static void sn_vk_draw_windowMinimizeEventCallback(snBool minimized) {
     if (minimized) {
         SN_LOG_DEBUG("vk: draw: window minimized");
     } else {
@@ -587,11 +587,11 @@ snError sn_vk_draw_init(void) {
     g_vk_draw_init = true;
 
     // Set up the window resize callback
-    sn_pal_setWindowResizeEventCallback(ap_vk_draw_windowResizeEventCallback);
+    sn_pal_setWindowResizeEventCallback(sn_vk_draw_windowResizeEventCallback);
 
     // Set up the window minimize/restore callback
     sn_pal_setWindowMinimizeEventCallback(
-        ap_vk_draw_windowMinimizeEventCallback);
+        sn_vk_draw_windowMinimizeEventCallback);
 
     return SN_OK;
 }
@@ -599,7 +599,7 @@ snError sn_vk_draw_init(void) {
 // ---------------------------------------------------------
 void sn_vk_draw_shutDown(VkDevice device) {
     if (g_vk_draw_init && device != VK_NULL_HANDLE) {
-        ap_vk_draw_destroySyncPrimitives(device);
+        sn_vk_draw_destroySyncPrimitives(device);
     }
     g_vk_draw_init = false;
     SN_LOG_DEBUG("vk: drawing submodule shut down");
