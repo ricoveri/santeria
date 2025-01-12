@@ -119,7 +119,7 @@ void ap_log_setLevel(apLogLevel level);
  * @note The function uses the GCC format attribute to ensure that the format
  * string and arguments are checked at compile time.
  */
-void ap_log_msg(apLogLevel level, const char *func, apInt16 line,
+void ap_log_msg(apLogLevel level, const char *func, snInt16 line,
                 const char *fmt, ...) __attribute__((format(printf, 4, 5)));
 
 /* Attribute Declaration: The __attribute__((format(printf, 4, 5))) attribute is

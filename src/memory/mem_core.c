@@ -40,7 +40,7 @@
 // ---------------------------------------------------------
 typedef struct apMemoryAllocator {
 #ifdef AP_MEM_DEBUG_MALLOC
-    apInt64 malloc_count;  // number of malloc calls
+    snInt64 malloc_count;  // number of malloc calls
 #endif
     void *buffer;                  // memory buffer
     void *(*malloc)(size_t size);  // malloc function

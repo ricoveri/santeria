@@ -321,7 +321,7 @@ static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
  * @return The SDL scancode corresponding to the input action trigger, or -1 if
  *         the trigger is not supported or invalid.
  */
-static apInt32 ap_input_translateActionTriggerToSDLInputEvent(
+static snInt32 ap_input_translateActionTriggerToSDLInputEvent(
     apInputActionType type, apInputActionTrigger *trigger) {
     SN_ASSERT(trigger != NULL);
 
@@ -491,7 +491,7 @@ static apError ap_input_contextBindingInsert(
     apInputContextBindInsertParams *params) {
     // get the binding index
     // this will translate the action trigger to an SDL input event
-    apInt32 binding_index = 0;
+    snInt32 binding_index = 0;
     binding_index = ap_input_translateActionTriggerToSDLInputEvent(
         params->action_type, params->action_trigger);
     if (binding_index < 0) {

@@ -240,8 +240,8 @@ static apError ap_vk_swap_chooseSwapExtent(
         UINT32_MAX) {  // if the current extent is already set
         *extent = capabilities->currentExtent;
     } else {
-        apInt32 width;
-        apInt32 height;
+        snInt32 width;
+        snInt32 height;
 
         // get the size of the context (in pixels)
         apError err = ap_pal_gfxGetCtxSize(ctx, &width, &height);

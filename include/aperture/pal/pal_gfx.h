@@ -110,6 +110,6 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx);
  * @return An error code of type apError indicating the success or failure of
  * the operation.
  */
-apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, apInt32 *width, apInt32 *height);
+apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height);
 
 #endif  // AP_PAL_GFX_H

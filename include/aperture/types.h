@@ -24,17 +24,17 @@
  * Aperture: Basic types
  */
 
-#ifndef AP_TYPES_H
-#define AP_TYPES_H
+#ifndef SN_TYPES_H
+#define SN_TYPES_H
 
 #include <stdbool.h>
 #include <stdint.h>
 
 // Integer types
-typedef int8_t apInt8;
-typedef int16_t apInt16;
-typedef int32_t apInt32;
-typedef int64_t apInt64;
+typedef int8_t snInt8;
+typedef int16_t snInt16;
+typedef int32_t snInt32;
+typedef int64_t snInt64;
 
 typedef uint8_t apUInt8;
 typedef uint16_t apUInt16;

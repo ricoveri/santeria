@@ -90,7 +90,7 @@
  * @typedef apConfigVariableInt
  * @brief A type definition for a 64-bit integer configuration variable.
  */
-typedef apInt64 apConfigVariableInt;
+typedef snInt64 apConfigVariableInt;
 
 /**
  * @typedef apConfigVariableFloat

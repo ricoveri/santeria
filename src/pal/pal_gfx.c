@@ -130,7 +130,7 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
 }
 
 // ---------------------------------------------------------
-apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, apInt32 *width, apInt32 *height) {
+apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, snInt32 *width, snInt32 *height) {
     // sanity checks
     SN_ASSERT(ap_pal_wasInit());
     SN_ASSERT(ctx != NULL);
