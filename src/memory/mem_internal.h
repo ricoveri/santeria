@@ -25,8 +25,8 @@
  * Memory management (internal functions)
  */
 
-#ifndef AP_MEMINTERNAL_H
-#define AP_MEMINTERNAL_H
+#ifndef SN_MEMINTERNAL_H
+#define SN_MEMINTERNAL_H
 
 #include "santeria/prereqs.h"
 
@@ -43,7 +43,7 @@
  * @param size The size of the memory block to allocate, in bytes.
  * @return NULL
  */
-void *ap_mem_null_malloc(size_t size);
+void *sn_mem_null_malloc(size_t size);
 
 /**
  * @brief Pretends to free the memory pointed to by ptr and sets the pointer to
@@ -55,6 +55,6 @@ void *ap_mem_null_malloc(size_t size);
  * @param ptr A pointer to the memory to be freed. If ptr is NULL, no action is
  * taken.
  */
-void ap_mem_null_free(void *ptr);
+void sn_mem_null_free(void *ptr);
 
-#endif  // AP_MEMINTERNAL_H
+#endif  // SN_MEMINTERNAL_H

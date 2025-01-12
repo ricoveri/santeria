@@ -35,10 +35,10 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 
 // ---------------------------------------------------------
 // NOLINTNEXTLINE(misc-unused-parameters)
-void *ap_mem_null_malloc(size_t size) { return NULL; }
+void *sn_mem_null_malloc(size_t size) { return NULL; }
 
 // ---------------------------------------------------------
 // NOLINTNEXTLINE(misc-unused-parameters)
-void ap_mem_null_free(void *ptr) {}
+void sn_mem_null_free(void *ptr) {}
 
 SANTERIA_CLANG_SUPPRESS_WARNING_POP  // -Wunused-parameter

@@ -70,8 +70,8 @@ snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
     switch (type) {
         case SN_MALLOC_TYPE_NULL:
             (*mem_allocator)->buffer = NULL;
-            (*mem_allocator)->malloc = ap_mem_null_malloc;
-            (*mem_allocator)->free = ap_mem_null_free;
+            (*mem_allocator)->malloc = sn_mem_null_malloc;
+            (*mem_allocator)->free = sn_mem_null_free;
             break;
         case SN_MALLOC_TYPE_STDC:
             (*mem_allocator)->buffer = NULL;
