@@ -82,7 +82,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
     }
 
     // zero out the memory
-    AP_MEM_ZERO(new_ctx, sizeof(snPALGraphicsContext));
+    SN_MEM_ZERO(new_ctx, sizeof(snPALGraphicsContext));
 
     // create the SDL window
     new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,

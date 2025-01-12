@@ -118,7 +118,7 @@ snError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
     // zero out the memory
     // this will set all pointers to NULL
     // also sets the size to 0
-    AP_MEM_ZERO(new_list, sizeof(apList));
+    SN_MEM_ZERO(new_list, sizeof(apList));
 
     // assign the allocator
     new_list->malloc = allocator;
@@ -169,7 +169,7 @@ snError ap_cl_listInsert(apList* list, void* item) {
 
     // zero out the memory
     // this will set all pointers to NULL
-    AP_MEM_ZERO(new_node, sizeof(apListNode));
+    SN_MEM_ZERO(new_node, sizeof(apListNode));
 
     // assign the data to the new node
     new_node->data = item;

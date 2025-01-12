@@ -181,7 +181,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkExtensionProperties* availableExtensions = NULL;
     ap_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
                   availableExtensionCount * sizeof(VkExtensionProperties));
-    AP_MEM_ZERO(availableExtensions,
+    SN_MEM_ZERO(availableExtensions,
                 availableExtensionCount * sizeof(VkExtensionProperties));
 
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
@@ -237,7 +237,7 @@ static snError ap_vk_dev_checkQueueFamilySupport(
     SN_ASSERT(g_vk_dev_allocator);
 
     // just in case, we set an clean state for the details
-    AP_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
+    SN_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
 
     // First of all, we need to get the number of queue families
     // present in the physical device
@@ -518,7 +518,7 @@ snError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(devices, deviceCount * sizeof(VkPhysicalDevice));
+    SN_MEM_ZERO(devices, deviceCount * sizeof(VkPhysicalDevice));
 
     // Get the list of physical devices
     vkEnumeratePhysicalDevices(instance, &deviceCount, devices);
@@ -618,7 +618,7 @@ static snError ap_vk_dev_createQueueCreateInfo(
     if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(*queueCreateInfo,
+    SN_MEM_ZERO(*queueCreateInfo,
                 *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
 
     // create the queue creation info structures
@@ -713,12 +713,12 @@ snError ap_vk_dev_createLogicalDevice(void) {
     // FIXME: we'll come back to this later
     // -------------------------------
     VkPhysicalDeviceFeatures deviceFeatures;
-    AP_MEM_ZERO(&deviceFeatures, sizeof(VkPhysicalDeviceFeatures));
+    SN_MEM_ZERO(&deviceFeatures, sizeof(VkPhysicalDeviceFeatures));
 
     // setting up the VkDeviceCreateInfo structure
     // to be used to create the logical device
     VkDeviceCreateInfo createInfo;
-    AP_MEM_ZERO(&createInfo, sizeof(VkDeviceCreateInfo));
+    SN_MEM_ZERO(&createInfo, sizeof(VkDeviceCreateInfo));
 
     createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;  // structure type
     createInfo.pQueueCreateInfos = queueCreateInfos;  // queue creation info

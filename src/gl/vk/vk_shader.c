@@ -153,7 +153,7 @@ snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     }
 
     // Copy the compiled shader to the buffer
-    AP_MEM_ZERO(output->buffer, output->buffer_size);
+    SN_MEM_ZERO(output->buffer, output->buffer_size);
     AP_MEM_COPY(output->buffer, shaderc_result_get_bytes(result),
                 output->buffer_size);
 

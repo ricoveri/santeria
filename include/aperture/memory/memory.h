@@ -43,7 +43,7 @@
  * @param ptr Pointer to the memory block to be zeroed.
  * @param size The size of the memory block in bytes.
  */
-#define AP_MEM_ZERO(ptr, size) memset(ptr, 0, size)
+#define SN_MEM_ZERO(ptr, size) memset(ptr, 0, size)
 
 /**
  * @brief Copies a block of memory from the source to the destination.

@@ -183,7 +183,7 @@ snError ap_cvar_register(apConfigVariableRegisterParams *params) {
     }
 
     // set up the new cvar
-    AP_MEM_ZERO(new_cvar, sizeof(apConfigVariable));  // set up mem
+    SN_MEM_ZERO(new_cvar, sizeof(apConfigVariable));  // set up mem
 
     // name: dest_size is assumed to be SN_CVAR_MAX_NAME_LEN
 #ifdef SN_HAS_strncpy_s

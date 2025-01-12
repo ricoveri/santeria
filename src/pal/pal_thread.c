@@ -249,7 +249,7 @@ snError sn_threadpool_init(snThreadInitParams *params) {
         apWorkerThread *worker = NULL;
         err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
-        AP_MEM_ZERO(worker, sizeof(apWorkerThread));
+        SN_MEM_ZERO(worker, sizeof(apWorkerThread));
         if (err != SN_OK) {
             return err;
         }
@@ -329,7 +329,7 @@ void sn_threadpool_shutDown(void) {
     g_threadpool_malloc = NULL;     // reset the memory allocator
 
     // zero out the worker pool (just in case)
-    AP_MEM_ZERO(g_worker_pool, sizeof(g_worker_pool));
+    SN_MEM_ZERO(g_worker_pool, sizeof(g_worker_pool));
 }
 
 // ---------------------------------------------------------

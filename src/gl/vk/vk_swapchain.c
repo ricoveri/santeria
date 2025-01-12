@@ -95,7 +95,7 @@ snError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
     if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(*details, sizeof(apVkSwapChainSupportDetails));
+    SN_MEM_ZERO(*details, sizeof(apVkSwapChainSupportDetails));
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface,
                                               &(*details)->capabilities);
 
@@ -306,7 +306,7 @@ static snError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
 
     // Reset swap chain info
     // ---------------------------
-    AP_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
+    SN_MEM_ZERO(&g_vk_swapChainInfo, sizeof(g_vk_swapChainInfo));
 
     return SN_OK;
 }

@@ -254,7 +254,7 @@ snError sn_input_contextNew(snInputContext **context) {
     if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(*context, sizeof(snInputContext));
+    SN_MEM_ZERO(*context, sizeof(snInputContext));
 
     // all good
     return SN_OK;
@@ -295,7 +295,7 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
     if (err != SN_OK) {
         return err;
     }
-    AP_MEM_ZERO(*record, sizeof(apInputActionMapRecord));
+    SN_MEM_ZERO(*record, sizeof(apInputActionMapRecord));
 
     // Set the action type.
     (*record)->type = type;

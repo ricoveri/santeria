@@ -168,7 +168,7 @@ static void ap_vk_debug_destroyDebugUtilsMessengerEXT(
 void ap_vk_debug_populateMessengerCreateInfo(
     VkDebugUtilsMessengerCreateInfoEXT* createInfo) {
     // zero out the structure
-    AP_MEM_ZERO(createInfo, sizeof(VkDebugUtilsMessengerCreateInfoEXT));
+    SN_MEM_ZERO(createInfo, sizeof(VkDebugUtilsMessengerCreateInfoEXT));
 
     // set the structure type
     createInfo->sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
