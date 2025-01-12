@@ -62,7 +62,7 @@ void test_cl_hashmap_iterations(void) {
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;
     for (snHashMapIterator *iter = sn_cl_hmapIterBegin(g_hmap);
-         !ap_cl_hmapIterEnd(iter); ap_cl_hmapIterNext(iter)) {
+         !sn_cl_hmapIterEnd(iter); sn_cl_hmapIterNext(iter)) {
         int *result = ap_cl_hmapIterGet(iter);
         TEST_ASSERT_EQUAL(42, *result);
         i++;

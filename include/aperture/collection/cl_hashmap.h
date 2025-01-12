@@ -152,7 +152,7 @@ snHashMapIterator* sn_cl_hmapIterBegin(snHashMap* hmap);
  *
  * @param iter A pointer to the hash map iterator to be advanced.
  */
-void ap_cl_hmapIterNext(snHashMapIterator* iter);
+void sn_cl_hmapIterNext(snHashMapIterator* iter);
 
 /**
  * @brief Checks if the iterator has reached the end of the hashmap.
@@ -165,7 +165,7 @@ void ap_cl_hmapIterNext(snHashMapIterator* iter);
  * @return snBool Returns true if the iterator is at the end of the hashmap,
  *         otherwise returns false.
  */
-snBool ap_cl_hmapIterEnd(snHashMapIterator* iter);
+snBool sn_cl_hmapIterEnd(snHashMapIterator* iter);
 
 /**
  * @brief Retrieves the value at the current position of the hashmap iterator.

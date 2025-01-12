@@ -373,14 +373,14 @@ snHashMapIterator* sn_cl_hmapIterBegin(snHashMap* hmap) {
 
     // if the first node is NULL, move to the next available node
     if (!itr->node) {
-        ap_cl_hmapIterNext(itr);
+        sn_cl_hmapIterNext(itr);
     }
 
     return itr;
 }
 
 // ---------------------------------------------------------
-void ap_cl_hmapIterNext(snHashMapIterator* iter) {
+void sn_cl_hmapIterNext(snHashMapIterator* iter) {
     SN_ASSERT(iter != NULL);
     SN_ASSERT(iter->hmap != NULL);
 
@@ -404,7 +404,7 @@ void ap_cl_hmapIterNext(snHashMapIterator* iter) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_hmapIterEnd(snHashMapIterator* iter) {
+snBool sn_cl_hmapIterEnd(snHashMapIterator* iter) {
     SN_ASSERT(iter != NULL);
 
     // check if the iterator has reached the end of the hash map

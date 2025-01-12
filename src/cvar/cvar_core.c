@@ -142,7 +142,7 @@ snError sn_cvar_init(snConfigInitParams *params) {
 static inline void ap_cvar_purge(void) {
     // iterate through the hashmap and deallocate all the cvars
     for (snHashMapIterator *itr = sn_cl_hmapIterBegin(g_cvar_map);
-         !ap_cl_hmapIterEnd(itr); ap_cl_hmapIterNext(itr)) {
+         !sn_cl_hmapIterEnd(itr); sn_cl_hmapIterNext(itr)) {
         // get the cvar
         apConfigVariable *cvar = (apConfigVariable *)ap_cl_hmapIterGet(itr);
 
