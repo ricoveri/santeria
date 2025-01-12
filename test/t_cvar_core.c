@@ -39,11 +39,11 @@ void tearDown(void) {
 // ---------------------------------------------------------
 void test_cvar_core(void) {
     // NOLINTBEGIN(readability-identifier-length)
-    apConfigVariableInt i = 1;
+    snConfigVariableInt i = 1;
     apConfigVariableFloat f = 1.0F;
     snBool b = true;
 
-    apConfigVariableInt i2;
+    snConfigVariableInt i2;
     apConfigVariableFloat f2;
     snBool b2;
 
@@ -111,8 +111,8 @@ void test_cvar_string(void) {
 // ---------------------------------------------------------
 void test_cvar_readonly(void) {
     // NOLINTBEGIN(readability-identifier-length)
-    apConfigVariableInt i = 1;
-    apConfigVariableInt i2 = 2;
+    snConfigVariableInt i = 1;
+    snConfigVariableInt i2 = 2;
 
     // register the variable
     TEST_ASSERT_EQUAL(SN_OK, SN_CVAR_REG_INT("test_readonly", "test_readonly",
@@ -128,7 +128,7 @@ void test_cvar_readonly(void) {
 // ---------------------------------------------------------
 void test_cvar_incompatible_type(void) {
     // NOLINTBEGIN(readability-identifier-length)
-    apConfigVariableInt i = 1;
+    snConfigVariableInt i = 1;
     apConfigVariableFloat f = 1.0F;
 
     // register the variable

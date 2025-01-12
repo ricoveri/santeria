@@ -87,10 +87,10 @@
     })
 
 /**
- * @typedef apConfigVariableInt
+ * @typedef snConfigVariableInt
  * @brief A type definition for a 64-bit integer configuration variable.
  */
-typedef snInt64 apConfigVariableInt;
+typedef snInt64 snConfigVariableInt;
 
 /**
  * @typedef apConfigVariableFloat
@@ -138,7 +138,7 @@ typedef struct apConfigVariableRegisterParams {
     apConfigVariableType type;  // type of the cvar
     snUInt32 flags;             // flags
     union {
-        apConfigVariableInt i;
+        snConfigVariableInt i;
         apConfigVariableFloat f;
         char *s;
         snBool b;
@@ -200,7 +200,7 @@ snBool ap_cvar_exists(const char *name);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cvar_setInt(const char *name, apConfigVariableInt value);
+snError ap_cvar_setInt(const char *name, snConfigVariableInt value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) of type float.
@@ -254,7 +254,7 @@ snError ap_cvar_setBool(const char *name, snBool value);
  * variable will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cvar_getInt(const char *name, apConfigVariableInt *value);
+snError ap_cvar_getInt(const char *name, snConfigVariableInt *value);
 
 /**
  * @brief Retrieves the value of a configuration variable (cvar) as a

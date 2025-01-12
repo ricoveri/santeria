@@ -45,7 +45,7 @@
  * different types of data, such as integers, floats, or strings.
  */
 typedef union apConfigVariableValue {
-    apConfigVariableInt i;
+    snConfigVariableInt i;
     apConfigVariableFloat f;
     apConfigVariableString s;
     snBool b;
@@ -297,7 +297,7 @@ static inline snError ap_cvar_set(const char *name, void *value,
     // update the cvar
     switch (type) {
         case AP_CVAR_TYPE_INT:
-            cvar->value.i = *(apConfigVariableInt *)value;
+            cvar->value.i = *(snConfigVariableInt *)value;
             break;
         case AP_CVAR_TYPE_FLOAT:
             cvar->value.f = *(apConfigVariableFloat *)value;
@@ -370,7 +370,7 @@ static inline snError ap_cvar_get(const char *name, void *value,
     // get the cvar value
     switch (type) {
         case AP_CVAR_TYPE_INT:
-            *(apConfigVariableInt *)value = cvar->value.i;
+            *(snConfigVariableInt *)value = cvar->value.i;
             break;
         case AP_CVAR_TYPE_FLOAT:
             *(apConfigVariableFloat *)value = cvar->value.f;
@@ -417,7 +417,7 @@ apConfigVariableType ap_cvar_getType(const char *name) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_setInt(const char *name, apConfigVariableInt value) {
+snError ap_cvar_setInt(const char *name, snConfigVariableInt value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_INT);
 }
 
@@ -437,7 +437,7 @@ snError ap_cvar_setBool(const char *name, snBool value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getInt(const char *name, apConfigVariableInt *value) {
+snError ap_cvar_getInt(const char *name, snConfigVariableInt *value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_INT);
 }
 

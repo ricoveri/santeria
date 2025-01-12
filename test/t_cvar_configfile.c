@@ -49,7 +49,7 @@ void tearDown(void) {
 
 // ---------------------------------------------------------
 void test_cvar_setFromConfigFile(void) {
-    apConfigVariableInt test_int;
+    snConfigVariableInt test_int;
     snBool test_bool;
 
     // test reading from files/config_ideal.toml
