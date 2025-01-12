@@ -25,8 +25,8 @@
  * PAL: Core functions
  */
 
-#ifndef AP_PAL_CORE_H
-#define AP_PAL_CORE_H
+#ifndef SN_PAL_CORE_H
+#define SN_PAL_CORE_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -34,24 +34,24 @@
 // clang-format on
 
 /**
- * @struct apPALInitParams
+ * @struct snPALInitParams
  * @brief Structure to hold initialization parameters for the PAL (Platform
  * Abstraction Layer).
  *
  * This structure contains the memory allocators required for initializing the
  * PAL.
  *
- * @var apPALInitParams::core_allocator
+ * @var snPALInitParams::core_allocator
  * Core memory allocator used for general memory allocation within the PAL.
  *
- * @var apPALInitParams::gfx_allocator
+ * @var snPALInitParams::gfx_allocator
  * Graphics core memory allocator used for memory allocation related to graphics
  * operations within the PAL.
  */
-typedef struct apPALInitParams {
+typedef struct snPALInitParams {
     apMemoryAllocator *core_allocator;  // core memory allocator
     apMemoryAllocator *gfx_allocator;   // graphics core memory allocator
-} apPALInitParams;
+} snPALInitParams;
 
 /**
  * @brief Initializes the PAL (Platform Abstraction Layer) with the given
@@ -65,7 +65,7 @@ typedef struct apPALInitParams {
  * @return An apError code indicating the success or failure of the
  * initialization.
  */
-apError ap_pal_init(apPALInitParams *params);
+apError ap_pal_init(snPALInitParams *params);
 
 /**
  * @brief Checks if the PAL (Platform Abstraction Layer) was initialized.
@@ -118,4 +118,4 @@ typedef enum {
  */
 void ap_pal_pollEvents(apPALEvent *event);
 
-#endif  // AP_PAL_CORE_H
+#endif  // SN_PAL_CORE_H

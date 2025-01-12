@@ -85,7 +85,7 @@ int main(void) {
     }
 
     // Initialize PAL
-    err = ap_pal_init(&(apPALInitParams){.core_allocator = pal_allocator,
+    err = ap_pal_init(&(snPALInitParams){.core_allocator = pal_allocator,
                                          .gfx_allocator = pal_allocator});
     if (err != SN_OK) {
         shutDown();

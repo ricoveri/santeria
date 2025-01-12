@@ -24,7 +24,7 @@ static void b_cl_queue_setUp(void) {
     ap_mem_allocNew(&pal_malloc, AP_MALLOC_STDC);
 
     // Initialize PAL
-    ap_pal_init(&(apPALInitParams){.core_allocator = pal_malloc,
+    ap_pal_init(&(snPALInitParams){.core_allocator = pal_malloc,
                                    .gfx_allocator = pal_malloc});
 
     // Initialize the queue

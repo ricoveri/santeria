@@ -53,7 +53,7 @@ int main(void) {
     }
 
     // Initialize the platform abstraction layer.
-    err = ap_pal_init(&(apPALInitParams){.core_allocator = allocator,
+    err = ap_pal_init(&(snPALInitParams){.core_allocator = allocator,
                                          .gfx_allocator = allocator});
     if (err != SN_OK) {
         shutDown(err);
