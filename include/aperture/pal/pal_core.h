@@ -65,7 +65,7 @@ typedef struct snPALInitParams {
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_pal_init(snPALInitParams *params);
+snError sn_pal_init(snPALInitParams *params);
 
 /**
  * @brief Checks if the PAL (Platform Abstraction Layer) was initialized.

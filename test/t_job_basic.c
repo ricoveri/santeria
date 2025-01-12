@@ -20,7 +20,7 @@ apMemoryAllocator *mem_allocator = NULL;
 void setUp(void) {
     // This is run before EACH test
     ap_mem_allocNew(&mem_allocator, AP_MALLOC_STDC);
-    ap_pal_init(&(snPALInitParams){
+    sn_pal_init(&(snPALInitParams){
         .core_allocator = mem_allocator,
         .gfx_allocator = mem_allocator,
     });  // use the default memory allocator

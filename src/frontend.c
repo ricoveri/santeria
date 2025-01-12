@@ -185,7 +185,7 @@ static snError ap_fe_init(int argc, char *argv[]) {
 
     // Initialize PAL
     SN_LOG_INFO("Initializing PAL...");
-    err = ap_pal_init(&(snPALInitParams){
+    err = sn_pal_init(&(snPALInitParams){
         .core_allocator = g_malloc_pal_core,
         .gfx_allocator = g_malloc_pal_gfx,
     });

@@ -61,7 +61,7 @@ void ap_pal_setWindowMinimizeEventCallback(void (*callback)(snBool)) {
 }
 
 // ---------------------------------------------------------
-snError ap_pal_init(snPALInitParams *params) {
+snError sn_pal_init(snPALInitParams *params) {
     // Sanity checks
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->core_allocator != NULL);
