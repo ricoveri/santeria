@@ -50,7 +50,7 @@ void test_cvar_core(void) {
     // test setting variables without registering them
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, sn_cvar_setInt("test_int", i));
     TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, sn_cvar_setFloat("test_float", f));
-    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, ap_cvar_setBool("test_bool", b));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_NOT_FOUND, sn_cvar_setBool("test_bool", b));
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK,
@@ -63,10 +63,10 @@ void test_cvar_core(void) {
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(SN_OK, sn_cvar_setInt("test_int", i));
     TEST_ASSERT_EQUAL(SN_OK, sn_cvar_setFloat("test_float", f));
-    TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setBool("test_bool", b));
+    TEST_ASSERT_EQUAL(SN_OK, sn_cvar_setBool("test_bool", b));
 
     // test getting variables after setting them
-    TEST_ASSERT_EQUAL(SN_OK, ap_cvar_getInt("test_int", &i2));
+    TEST_ASSERT_EQUAL(SN_OK, sn_cvar_getInt("test_int", &i2));
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_getFloat("test_float", &f2));
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_getBool("test_bool", &b2));
 

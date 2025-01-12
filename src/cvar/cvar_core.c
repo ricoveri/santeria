@@ -432,12 +432,12 @@ snError sn_cvar_setString(const char *name, const char *value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_setBool(const char *name, snBool value) {
+snError sn_cvar_setBool(const char *name, snBool value) {
     return ap_cvar_set(name, &value, SN_CVAR_TYPE_BOOL);
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getInt(const char *name, snConfigVariableInt *value) {
+snError sn_cvar_getInt(const char *name, snConfigVariableInt *value) {
     return ap_cvar_get(name, value, SN_CVAR_TYPE_INT);
 }
 

@@ -240,7 +240,7 @@ snError sn_cvar_setString(const char *name, const char *value);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cvar_setBool(const char *name, snBool value);
+snError sn_cvar_setBool(const char *name, snBool value);
 
 /**
  * @brief Retrieves the integer value of a configuration variable (cvar) by its
@@ -254,7 +254,7 @@ snError ap_cvar_setBool(const char *name, snBool value);
  * variable will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cvar_getInt(const char *name, snConfigVariableInt *value);
+snError sn_cvar_getInt(const char *name, snConfigVariableInt *value);
 
 /**
  * @brief Retrieves the value of a configuration variable (cvar) as a
