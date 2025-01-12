@@ -179,5 +179,5 @@ snBool sn_cl_hmapIterEnd(snHashMapIterator* iter);
  *         The returned pointer should be cast to the appropriate type by the
  * caller.
  */
-void* ap_cl_hmapIterGet(snHashMapIterator* iter);
+void* sn_cl_hmapIterGet(snHashMapIterator* iter);
 #endif  // SN_CL_HMAP_H

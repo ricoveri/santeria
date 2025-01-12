@@ -419,7 +419,7 @@ snBool sn_cl_hmapIterEnd(snHashMapIterator* iter) {
 }
 
 // ---------------------------------------------------------
-void* ap_cl_hmapIterGet(snHashMapIterator* iter) {
+void* sn_cl_hmapIterGet(snHashMapIterator* iter) {
     SN_ASSERT(iter != NULL);
     return iter->node->value;
 }

@@ -144,7 +144,7 @@ static inline void ap_cvar_purge(void) {
     for (snHashMapIterator *itr = sn_cl_hmapIterBegin(g_cvar_map);
          !sn_cl_hmapIterEnd(itr); sn_cl_hmapIterNext(itr)) {
         // get the cvar
-        apConfigVariable *cvar = (apConfigVariable *)ap_cl_hmapIterGet(itr);
+        apConfigVariable *cvar = (apConfigVariable *)sn_cl_hmapIterGet(itr);
 
         // deallocate the cvar
         SN_MEM_FREE(g_cvar_malloc, cvar);
