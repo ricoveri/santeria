@@ -442,7 +442,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step #6: Create the swapchain
     // --------------------------
-    err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
+    err = ap_vk_swap_createSwapChain(&(snVkCreateSwapChainParams){
         .ctx = params->gfx_ctx,
         .physicalDevice = physicalDevice,
         .logicalDevice = device,

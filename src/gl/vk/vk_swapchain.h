@@ -72,22 +72,22 @@ typedef struct snVkSwapChainSupportDetails {
 } snVkSwapChainSupportDetails;       // swap chain support details
 
 /**
- * @struct apVkCreateSwapChainParams
+ * @struct snVkCreateSwapChainParams
  * @brief Parameters for creating a Vulkan swap chain.
  */
-typedef struct apVkCreateSwapChainParams {
+typedef struct snVkCreateSwapChainParams {
     snPALGraphicsContext* ctx;          // graphics context
     VkPhysicalDevice physicalDevice;    // Vulkan physical device
     VkDevice logicalDevice;             // Vulkan logical device
     VkSurfaceKHR surface;               // Vulkan surface
     snUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
     snUInt32 presentQueueFamilyIndex;   // presentation queue family index
-} apVkCreateSwapChainParams;            // create swap chain parameters
+} snVkCreateSwapChainParams;            // create swap chain parameters
 
 /**
  * @brief Parameters required to recreate a Vulkan swap chain.
  */
-typedef struct apVkSwapChainRecreateParams {
+typedef struct snVkSwapChainRecreateParams {
     VkDevice device;                   /**< Vulkan logical device */
     VkPhysicalDevice physicalDevice;   /**< Vulkan physical device */
     snPALGraphicsContext* ctx;         /**< Graphics context */
@@ -95,7 +95,7 @@ typedef struct apVkSwapChainRecreateParams {
     snUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
     snUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */
     VkRenderPass renderPass;           /**< Vulkan render pass */
-} apVkSwapChainRecreateParams;
+} snVkSwapChainRecreateParams;
 
 /**
  * @brief Initializes the Vulkan swapchain submodule.
@@ -159,7 +159,7 @@ snError ap_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails** details,
  * @return Returns an error code of type snError indicating the success or
  * failure of the swap chain creation.
  */
-snError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params);
+snError ap_vk_swap_createSwapChain(snVkCreateSwapChainParams* params);
 
 /**
  * @brief Creates image views for the Vulkan swapchain.
@@ -268,6 +268,6 @@ snError ap_vk_swap_createFramebuffers(
  * @return Returns an error code of type snError indicating the success or
  *         failure of the swap chain recreation.
  */
-snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params);
+snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params);
 
 #endif  // !SN_VK_SWAP_H

@@ -312,7 +312,7 @@ static snError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
+snError ap_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(params->device != VK_NULL_HANDLE);
@@ -335,7 +335,7 @@ snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
 
     // recreate swap chain
     // -------------------
-    err = ap_vk_swap_createSwapChain(&(apVkCreateSwapChainParams){
+    err = ap_vk_swap_createSwapChain(&(snVkCreateSwapChainParams){
         .ctx = params->ctx,
         .physicalDevice = params->physicalDevice,
         .logicalDevice = params->device,
@@ -375,7 +375,7 @@ snError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
+snError ap_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);

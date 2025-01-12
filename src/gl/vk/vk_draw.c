@@ -336,7 +336,7 @@ typedef struct apVkAcquireNextImageParams {
     VkDevice device;
     VkSwapchainKHR swapchain;
     VkSemaphore signalSemaphore;
-    apVkSwapChainRecreateParams* swapchainRecreateParams;
+    snVkSwapChainRecreateParams* swapchainRecreateParams;
 } apVkAcquireNextImageParams;
 
 /**
@@ -445,7 +445,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     // --------------------------
     snUInt32 imageIndex;
 
-    apVkSwapChainRecreateParams swapchainRecreateParams = {0};
+    snVkSwapChainRecreateParams swapchainRecreateParams = {0};
     swapchainRecreateParams.device = params->device;
     swapchainRecreateParams.physicalDevice = params->physicalDevice;
     swapchainRecreateParams.ctx = params->ctx;
