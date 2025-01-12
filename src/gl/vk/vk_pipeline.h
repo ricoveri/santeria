@@ -88,7 +88,7 @@ void sn_vk_pipeline_shutDown(VkDevice device);
  *
  * @return VkRenderPass The Vulkan render pass.
  */
-VkRenderPass ap_vk_pipeline_getRenderPass(void);
+VkRenderPass sn_vk_pipeline_getRenderPass(void);
 
 /**
  * @brief Retrieves the Vulkan graphics pipeline.
@@ -99,6 +99,6 @@ VkRenderPass ap_vk_pipeline_getRenderPass(void);
  *
  * @return VkPipeline Handle to the Vulkan graphics pipeline.
  */
-VkPipeline ap_vk_pipeline_getGraphicsPipeline(void);
+VkPipeline sn_vk_pipeline_getGraphicsPipeline(void);
 
 #endif  // !SN_VK_PIPELINE_H

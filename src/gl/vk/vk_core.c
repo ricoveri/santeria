@@ -478,7 +478,7 @@ snError sn_vk_init(snVkInitParams* params) {
     }
 
     // Get the render pass from the pipeline
-    VkRenderPass renderPass = ap_vk_pipeline_getRenderPass();
+    VkRenderPass renderPass = sn_vk_pipeline_getRenderPass();
 
     // Step #9: Create the framebuffers
     // --------------------------

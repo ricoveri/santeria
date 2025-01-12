@@ -165,8 +165,8 @@ void sn_gl_renderOneFrame(void) {
         sn_vk_dev_getGraphicsQueueFamilyIndex();
     drawParams.presentQueueFamilyIndex =
         sn_vk_dev_getPresentationQueueFamilyIndex();
-    drawParams.graphicsPipeline = ap_vk_pipeline_getGraphicsPipeline();
-    drawParams.renderPass = ap_vk_pipeline_getRenderPass();
+    drawParams.graphicsPipeline = sn_vk_pipeline_getGraphicsPipeline();
+    drawParams.renderPass = sn_vk_pipeline_getRenderPass();
     drawParams.swapchainExtent = ap_vk_swap_getExtent();
     drawParams.swapchainFramebuffers = ap_vk_swap_getFramebuffers();
     drawParams.swapchain = ap_vk_swap_getSwapChain();

@@ -702,14 +702,14 @@ void sn_vk_pipeline_shutDown(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-VkPipeline ap_vk_pipeline_getGraphicsPipeline(void) {
+VkPipeline sn_vk_pipeline_getGraphicsPipeline(void) {
     SN_ASSERT(g_vk_pipeline_init);
     SN_ASSERT(g_vk_pipeline != VK_NULL_HANDLE);
     return g_vk_pipeline;
 }
 
 // ---------------------------------------------------------
-VkRenderPass ap_vk_pipeline_getRenderPass(void) {
+VkRenderPass sn_vk_pipeline_getRenderPass(void) {
     SN_ASSERT(g_vk_pipeline_init);
     SN_ASSERT(g_vk_pipeline_renderPass != VK_NULL_HANDLE);
     return g_vk_pipeline_renderPass;
