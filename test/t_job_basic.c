@@ -61,7 +61,7 @@ void f_job2(snJobContext *ctx) {
 //     // test basic parallel job execution
 
 //     // initialize the job system
-//     ap_job_init(2);
+//     sn_job_init(2);
 
 //     // schedule two jobs
 //     ap_job_schedule(&f_job1, "should I fail?");

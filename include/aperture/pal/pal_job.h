@@ -112,7 +112,7 @@ typedef struct snJobInitParams {
  * initialization parameters.
  * @return An snError indicating the success or failure of the initialization.
  */
-snError ap_job_init(snJobInitParams *params);
+snError sn_job_init(snJobInitParams *params);
 
 /**
  * @brief Checks if the job system was initialized.

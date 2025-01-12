@@ -93,7 +93,7 @@ int main(void) {
     }
 
     // initialize the job system
-    err = ap_job_init(
+    err = sn_job_init(
         &(snJobInitParams){.num_workers = NUM_WORKER_THREADS,
                            .job_malloc = job_allocator,
                            .threadpool_malloc = threadpool_allocator});
