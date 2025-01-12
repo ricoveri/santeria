@@ -54,7 +54,7 @@ static snMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
  * @return snError Returns SN_OK on success, or an appropriate error code on
  * failure.
  */
-static snError ap_gl_initGraphicsContext(void) {
+static snError sn_gl_initGraphicsContext(void) {
     // Initialize the graphics context
     SN_LOG_INFO("gl: initializing the graphics context");
 
@@ -77,7 +77,7 @@ static snError ap_gl_initGraphicsContext(void) {
 /**
  * @brief Destroys the current graphics context.
  */
-static void ap_gl_destroyWindow(void) {
+static void sn_gl_destroyWindow(void) {
     if (g_gl_ctx) {
         sn_gfx_contextDestroy(g_gl_ctx);
     }
@@ -96,7 +96,7 @@ snError sn_gl_init(snGLInitParams* params) {
     SN_LOG_INFO("gl: initializing the renderer");
 
     // Initialize the window
-    err = ap_gl_initGraphicsContext();
+    err = sn_gl_initGraphicsContext();
     if (err != SN_OK) {
         return err;
     }
@@ -144,7 +144,7 @@ snError sn_gl_init(snGLInitParams* params) {
 // ---------------------------------------------------------
 void sn_gl_shutDown(void) {
     // Destroy the graphics context
-    ap_gl_destroyWindow();
+    sn_gl_destroyWindow();
 
     // Shutdown Vulkan
     sn_vk_shutDown();
