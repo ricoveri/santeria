@@ -18,7 +18,7 @@ endif()
 # Architecture
 # -------------------------------------------------------
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set(APERTURE_ARCH_X64 1)
+    set(SANTERIA_ARCH_X64 1)
 else()
     message(FATAL_ERROR "unsupported architecture: only 64-bit is supported")
 endif()

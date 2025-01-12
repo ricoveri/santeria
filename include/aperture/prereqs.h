@@ -28,7 +28,7 @@
 //////////////////////////////////////////////
 // Compiler helpers
 //////////////////////////////////////////////
-#ifdef APERTURE_COMPILER_CLANG
+#ifdef SANTERIA_COMPILER_CLANG
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define APERTURE_PRAGMA_TO_STR(x) _Pragma(#x)
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)

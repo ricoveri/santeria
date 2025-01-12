@@ -31,8 +31,8 @@
 
 // Compiler
 // --------------------
-#cmakedefine APERTURE_COMPILER_CLANG
-#cmakedefine APERTURE_ARCH_X64
+#cmakedefine SANTERIA_COMPILER_CLANG
+#cmakedefine SANTERIA_ARCH_X64
 
 // Enable debug mode
 // --------------------

@@ -7,18 +7,18 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 # clang minimum version
-set(APERTURE_COMPILER_CLANG_MIN_VERSION "18.1")
+set(SANTERIA_COMPILER_CLANG_MIN_VERSION "18.1")
 
 # Detect compiler
 # ###########################
 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
-    set(APERTURE_COMPILER_CLANG 1)
+    set(SANTERIA_COMPILER_CLANG 1)
     message(STATUS "clang compiler detected")
     message(STATUS "compiler version: ${CMAKE_C_COMPILER_VERSION}")
 
     # Check the compiler version
-    if(CMAKE_C_COMPILER_VERSION VERSION_LESS APERTURE_COMPILER_CLANG_MIN_VERSION)
-        message(FATAL_ERROR "clang version must be at least ${APERTURE_COMPILER_CLANG_MIN_VERSION}")
+    if(CMAKE_C_COMPILER_VERSION VERSION_LESS SANTERIA_COMPILER_CLANG_MIN_VERSION)
+        message(FATAL_ERROR "clang version must be at least ${SANTERIA_COMPILER_CLANG_MIN_VERSION}")
     endif()
 
     # Always export compile_commands.json
