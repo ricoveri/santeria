@@ -64,117 +64,117 @@ typedef enum {
 
 // NOLINTBEGIN(misc-confusable-identifiers)
 /**
- * @enum apInputSourceButton
+ * @enum snInputSourceButton
  * @brief Enumeration for input source buttons.
  *
  * This enumeration defines constants for various input source buttons,
  * including keyboard keys and mouse buttons.
  */
 typedef enum {
-    AP_IN_KEY_UNKNOWN = 0,
+    SN_IN_KEY_UNKNOWN = 0,
 
     // Keyboard keys
     // ----------------
 
     // Escape key
-    AP_IN_KEY_ESCAPE,
+    SN_IN_KEY_ESCAPE,
 
     // -- Backtick key
-    AP_IN_KEY_GRAVE,
+    SN_IN_KEY_GRAVE,
 
     // -- Number keys
-    AP_IN_KEY_0,
-    AP_IN_KEY_1,
-    AP_IN_KEY_2,
-    AP_IN_KEY_3,
-    AP_IN_KEY_4,
-    AP_IN_KEY_5,
-    AP_IN_KEY_6,
-    AP_IN_KEY_7,
-    AP_IN_KEY_8,
-    AP_IN_KEY_9,
+    SN_IN_KEY_0,
+    SN_IN_KEY_1,
+    SN_IN_KEY_2,
+    SN_IN_KEY_3,
+    SN_IN_KEY_4,
+    SN_IN_KEY_5,
+    SN_IN_KEY_6,
+    SN_IN_KEY_7,
+    SN_IN_KEY_8,
+    SN_IN_KEY_9,
 
     // -- Right side symbol keys
-    AP_IN_KEY_PLUS,
-    AP_IN_KEY_MINUS,
-    AP_IN_KEY_LEFTBRACKET,
-    AP_IN_KEY_RIGHTBRACKET,
-    AP_IN_KEY_BACKSLASH,
-    AP_IN_KEY_SEMICOLON,
-    AP_IN_KEY_APOSTROPHE,
-    AP_IN_KEY_COMMA,
-    AP_IN_KEY_PERIOD,
-    AP_IN_KEY_SLASH,
+    SN_IN_KEY_PLUS,
+    SN_IN_KEY_MINUS,
+    SN_IN_KEY_LEFTBRACKET,
+    SN_IN_KEY_RIGHTBRACKET,
+    SN_IN_KEY_BACKSLASH,
+    SN_IN_KEY_SEMICOLON,
+    SN_IN_KEY_APOSTROPHE,
+    SN_IN_KEY_COMMA,
+    SN_IN_KEY_PERIOD,
+    SN_IN_KEY_SLASH,
 
     // -- right side modifier keys
-    AP_IN_KEY_BACKSPACE,
-    AP_IN_KEY_ENTER,
-    AP_IN_KEY_RSHIFT,
-    AP_IN_KEY_RCTRL,
-    AP_IN_KEY_RMETA,  // windows key normally
-    AP_IN_KEY_RALT,
+    SN_IN_KEY_BACKSPACE,
+    SN_IN_KEY_ENTER,
+    SN_IN_KEY_RSHIFT,
+    SN_IN_KEY_RCTRL,
+    SN_IN_KEY_RMETA,  // windows key normally
+    SN_IN_KEY_RALT,
 
     // -- the space key
-    AP_IN_KEY_SPACE,
+    SN_IN_KEY_SPACE,
 
     // -- Function keys
-    AP_IN_KEY_F1,
-    AP_IN_KEY_F2,
-    AP_IN_KEY_F3,
-    AP_IN_KEY_F4,
-    AP_IN_KEY_F5,
-    AP_IN_KEY_F6,
-    AP_IN_KEY_F7,
-    AP_IN_KEY_F8,
-    AP_IN_KEY_F9,
-    AP_IN_KEY_F10,
-    AP_IN_KEY_F11,
-    AP_IN_KEY_F12,
+    SN_IN_KEY_F1,
+    SN_IN_KEY_F2,
+    SN_IN_KEY_F3,
+    SN_IN_KEY_F4,
+    SN_IN_KEY_F5,
+    SN_IN_KEY_F6,
+    SN_IN_KEY_F7,
+    SN_IN_KEY_F8,
+    SN_IN_KEY_F9,
+    SN_IN_KEY_F10,
+    SN_IN_KEY_F11,
+    SN_IN_KEY_F12,
 
     // -- Left side modifier keys
-    AP_IN_KEY_TAB,
-    AP_IN_KEY_CAPSLOCK,
-    AP_IN_KEY_LSHIFT,
-    AP_IN_KEY_LCTRL,
-    AP_IN_KEY_LMETA,  // windows key normally
-    AP_IN_KEY_LALT,
+    SN_IN_KEY_TAB,
+    SN_IN_KEY_CAPSLOCK,
+    SN_IN_KEY_LSHIFT,
+    SN_IN_KEY_LCTRL,
+    SN_IN_KEY_LMETA,  // windows key normally
+    SN_IN_KEY_LALT,
 
     // -- Alphabet keys
-    AP_IN_KEY_A,
-    AP_IN_KEY_B,
-    AP_IN_KEY_C,
-    AP_IN_KEY_D,
-    AP_IN_KEY_E,
-    AP_IN_KEY_F,
-    AP_IN_KEY_G,
-    AP_IN_KEY_H,
-    AP_IN_KEY_I,
-    AP_IN_KEY_J,
-    AP_IN_KEY_K,
-    AP_IN_KEY_L,
-    AP_IN_KEY_M,
-    AP_IN_KEY_N,
-    AP_IN_KEY_O,
-    AP_IN_KEY_P,
-    AP_IN_KEY_Q,
-    AP_IN_KEY_R,
-    AP_IN_KEY_S,
-    AP_IN_KEY_T,
-    AP_IN_KEY_U,
-    AP_IN_KEY_V,
-    AP_IN_KEY_W,
-    AP_IN_KEY_X,
-    AP_IN_KEY_Y,
-    AP_IN_KEY_Z,
+    SN_IN_KEY_A,
+    SN_IN_KEY_B,
+    SN_IN_KEY_C,
+    SN_IN_KEY_D,
+    SN_IN_KEY_E,
+    SN_IN_KEY_F,
+    SN_IN_KEY_G,
+    SN_IN_KEY_H,
+    SN_IN_KEY_I,
+    SN_IN_KEY_J,
+    SN_IN_KEY_K,
+    SN_IN_KEY_L,
+    SN_IN_KEY_M,
+    SN_IN_KEY_N,
+    SN_IN_KEY_O,
+    SN_IN_KEY_P,
+    SN_IN_KEY_Q,
+    SN_IN_KEY_R,
+    SN_IN_KEY_S,
+    SN_IN_KEY_T,
+    SN_IN_KEY_U,
+    SN_IN_KEY_V,
+    SN_IN_KEY_W,
+    SN_IN_KEY_X,
+    SN_IN_KEY_Y,
+    SN_IN_KEY_Z,
 
     // Mouse buttons
     // ----------------
-    AP_IN_MOUSE_BUTTON_LEFT,
-    AP_IN_MOUSE_BUTTON_MIDDLE,
-    AP_IN_MOUSE_BUTTON_RIGHT,
-    AP_IN_MOUSE_BUTTON_M1,
-    AP_IN_MOUSE_BUTTON_M2,
-} apInputSourceButton;
+    SN_IN_MOUSE_BUTTON_LEFT,
+    SN_IN_MOUSE_BUTTON_MIDDLE,
+    SN_IN_MOUSE_BUTTON_RIGHT,
+    SN_IN_MOUSE_BUTTON_M1,
+    SN_IN_MOUSE_BUTTON_M2,
+} snInputSourceButton;
 // NOLINTEND(misc-confusable-identifiers)
 
 /**
@@ -206,7 +206,7 @@ typedef enum {
  * this union is used.
  */
 typedef union {
-    apInputSourceButton button;
+    snInputSourceButton button;
     apInputSourceAxis axis;
 } apInputActionTrigger;
 

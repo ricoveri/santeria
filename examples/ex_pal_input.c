@@ -99,8 +99,8 @@ int main(void) {
         .action_type = SN_IN_ACTION_TYPE_BUTTON,
         .action_triggers =
             (apInputActionTrigger[]){
-                {.button = AP_IN_KEY_ESCAPE},
-                {.button = AP_IN_KEY_X},
+                {.button = SN_IN_KEY_ESCAPE},
+                {.button = SN_IN_KEY_X},
             },
         .num_action_triggers = 2,
         .context = context,
@@ -116,7 +116,7 @@ int main(void) {
         .action_type = SN_IN_ACTION_TYPE_BUTTON,
         .action_triggers =
             (apInputActionTrigger[]){
-                {.button = AP_IN_KEY_F},
+                {.button = SN_IN_KEY_F},
             },
         .num_action_triggers = 1,
         .context = context,
