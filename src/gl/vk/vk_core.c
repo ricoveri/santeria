@@ -350,16 +350,16 @@ static apError ap_vk_subsys_bootstrap(apVkInitParams* params) {
 
 // ---------------------------------------------------------
 apError ap_vk_init(apVkInitParams* params) {
-    AP_ASSERT(params->core_allocator);
-    AP_ASSERT(params->gfx_ctx);
-    AP_ASSERT(params->ext_allocator);
-    AP_ASSERT(params->layer_allocator);
-    AP_ASSERT(params->wsurf_allocator);
-    AP_ASSERT(params->swap_allocator);
-    AP_ASSERT(params->dev_allocator);
-    AP_ASSERT(params->pipeline_allocator);
-    AP_ASSERT(params->shader_allocator);
-    AP_ASSERT(params->command_allocator);
+    SN_ASSERT(params->core_allocator);
+    SN_ASSERT(params->gfx_ctx);
+    SN_ASSERT(params->ext_allocator);
+    SN_ASSERT(params->layer_allocator);
+    SN_ASSERT(params->wsurf_allocator);
+    SN_ASSERT(params->swap_allocator);
+    SN_ASSERT(params->dev_allocator);
+    SN_ASSERT(params->pipeline_allocator);
+    SN_ASSERT(params->shader_allocator);
+    SN_ASSERT(params->command_allocator);
 
     apError err = AP_OK;
 

@@ -68,10 +68,10 @@ void ap_vk_shader_shutDown(void) {
 apError ap_vk_shader_loadSpvFromFile(const char* path,
                                      apFileBuffer* file_buffer) {
     // sanity checks
-    AP_ASSERT(g_vk_shader_init);
-    AP_ASSERT(g_vk_shader_allocator);
-    AP_ASSERT(path);
-    AP_ASSERT(file_buffer);
+    SN_ASSERT(g_vk_shader_init);
+    SN_ASSERT(g_vk_shader_allocator);
+    SN_ASSERT(path);
+    SN_ASSERT(file_buffer);
 
     // Load a SPIR-V shader from a file
     return ap_file_read(path, file_buffer, g_vk_shader_allocator);
@@ -81,13 +81,13 @@ apError ap_vk_shader_loadSpvFromFile(const char* path,
 apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
                              apVkGLSLCompileOutput* output) {
     // sanity checks
-    AP_ASSERT(g_vk_shader_init);
-    AP_ASSERT(g_vk_shader_allocator);
-    AP_ASSERT(input);
-    AP_ASSERT(input->source);
-    AP_ASSERT(input->source_name);
-    AP_ASSERT(input->source_size > 0);
-    AP_ASSERT(output);
+    SN_ASSERT(g_vk_shader_init);
+    SN_ASSERT(g_vk_shader_allocator);
+    SN_ASSERT(input);
+    SN_ASSERT(input->source);
+    SN_ASSERT(input->source_name);
+    SN_ASSERT(input->source_size > 0);
+    SN_ASSERT(output);
 
     // Create a shaderc compiler
     shaderc_compiler_t compiler = shaderc_compiler_initialize();

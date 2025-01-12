@@ -297,12 +297,12 @@ static apError ap_vk_pipeline_createRenderPass(VkDevice device,
 apError ap_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat) {
-    AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline_allocator);
-    AP_ASSERT(device != VK_NULL_HANDLE);
-    AP_ASSERT(swapChainExtent.width > 0);
-    AP_ASSERT(swapChainExtent.height > 0);
-    AP_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
+    SN_ASSERT(g_vk_pipeline_init);
+    SN_ASSERT(g_vk_pipeline_allocator);
+    SN_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(swapChainExtent.width > 0);
+    SN_ASSERT(swapChainExtent.height > 0);
+    SN_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
 
     AP_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
@@ -703,14 +703,14 @@ void ap_vk_pipeline_shutDown(VkDevice device) {
 
 // ---------------------------------------------------------
 VkPipeline ap_vk_pipeline_getGraphicsPipeline(void) {
-    AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_pipeline_init);
+    SN_ASSERT(g_vk_pipeline != VK_NULL_HANDLE);
     return g_vk_pipeline;
 }
 
 // ---------------------------------------------------------
 VkRenderPass ap_vk_pipeline_getRenderPass(void) {
-    AP_ASSERT(g_vk_pipeline_init);
-    AP_ASSERT(g_vk_pipeline_renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_pipeline_init);
+    SN_ASSERT(g_vk_pipeline_renderPass != VK_NULL_HANDLE);
     return g_vk_pipeline_renderPass;
 }

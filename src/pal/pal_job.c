@@ -47,11 +47,11 @@ apError ap_job_init(apJobInitParams *params) {
     apError err;
 
     // sanity checks
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->job_malloc != NULL);
-    AP_ASSERT(params->threadpool_malloc != NULL);
-    AP_ASSERT(params->num_workers > 0);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->job_malloc != NULL);
+    SN_ASSERT(params->threadpool_malloc != NULL);
+    SN_ASSERT(params->num_workers > 0);
+    SN_ASSERT(ap_pal_wasInit());
 
     // set the memory allocator
     g_job_malloc = params->job_malloc;
@@ -92,11 +92,11 @@ apJob *ap_job_dequeue(void) {
     apJob *job = NULL;
 
     // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_job_init == true);
+    SN_ASSERT(g_job_queue != NULL);
+    SN_ASSERT(g_job_malloc != NULL);
+    SN_ASSERT(g_jobqueue_mutex != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     // mutex lock
     // ------------------
@@ -116,11 +116,11 @@ apJob *ap_job_dequeue(void) {
 // ---------------------------------------------------------
 void ap_job_destroy(apJob *job) {
     // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_job_init == true);
+    SN_ASSERT(g_job_queue != NULL);
+    SN_ASSERT(g_job_malloc != NULL);
+    SN_ASSERT(g_jobqueue_mutex != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     // free the job
     AP_MEM_FREE(g_job_malloc, job);
@@ -184,11 +184,11 @@ apError ap_job_schedule(apJobScheduleParams *params) {
     apJob *job;   // job
 
     // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_job_init == true);
+    SN_ASSERT(g_job_queue != NULL);
+    SN_ASSERT(g_job_malloc != NULL);
+    SN_ASSERT(g_jobqueue_mutex != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     // create a new job
     err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
@@ -227,11 +227,11 @@ apError ap_job_schedule(apJobScheduleParams *params) {
 // ---------------------------------------------------------
 void ap_job_join(void) {
     // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_job_init == true);
+    SN_ASSERT(g_job_queue != NULL);
+    SN_ASSERT(g_job_malloc != NULL);
+    SN_ASSERT(g_jobqueue_mutex != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG("job: waiting for all jobs to finish ...");
 
@@ -241,11 +241,11 @@ void ap_job_join(void) {
 // ---------------------------------------------------------
 void ap_job_halt(void) {
     // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_job_init == true);
+    SN_ASSERT(g_job_queue != NULL);
+    SN_ASSERT(g_job_malloc != NULL);
+    SN_ASSERT(g_jobqueue_mutex != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     ap_threadpool_halt();
 }
@@ -255,11 +255,11 @@ apError ap_job_start() {
     apError err = AP_OK;
 
     // sanity checks
-    AP_ASSERT(g_job_init == true);
-    AP_ASSERT(g_job_queue != NULL);
-    AP_ASSERT(g_job_malloc != NULL);
-    AP_ASSERT(g_jobqueue_mutex != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_job_init == true);
+    SN_ASSERT(g_job_queue != NULL);
+    SN_ASSERT(g_job_malloc != NULL);
+    SN_ASSERT(g_jobqueue_mutex != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG(
         "job: starting job subsystem: all previouly scheduled jobs "

@@ -84,8 +84,8 @@ void ap_vk_swap_destroySwapChainSupportDetails(
 apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
                                          VkPhysicalDevice device,
                                          VkSurfaceKHR surface) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
 
     // get the surface capabilities
     // ----------------------------
@@ -175,16 +175,16 @@ static VkSurfaceFormatKHR ap_vk_swap_chooseSwapSurfaceFormat(
 
 // ---------------------------------------------------------
 VkExtent2D ap_vk_swap_getExtent(void) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
     return g_vk_swapChainInfo.extent;
 }
 
 // ---------------------------------------------------------
 VkFormat ap_vk_swap_getImageFormat(void) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(g_vk_swapChainInfo.imageFormat);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(g_vk_swapChainInfo.imageFormat);
     return g_vk_swapChainInfo.imageFormat;
 }
 
@@ -313,14 +313,14 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
 
 // ---------------------------------------------------------
 apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(params->device != VK_NULL_HANDLE);
-    AP_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
-    AP_ASSERT(params->ctx);
-    AP_ASSERT(params->surface != VK_NULL_HANDLE);
-    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(params->device != VK_NULL_HANDLE);
+    SN_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
+    SN_ASSERT(params->ctx);
+    SN_ASSERT(params->surface != VK_NULL_HANDLE);
+    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
 
     AP_LOG_DEBUG("vk: recreating swap chain");
 
@@ -377,11 +377,11 @@ apError ap_vk_swap_recreateSwapChain(apVkSwapChainRecreateParams* params) {
 // ---------------------------------------------------------
 apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // sanity checks
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(params->ctx);
-    AP_ASSERT(params->physicalDevice);
-    AP_ASSERT(params->surface);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(params->ctx);
+    SN_ASSERT(params->physicalDevice);
+    SN_ASSERT(params->surface);
 
     // query the swapchain support details
     apVkSwapChainSupportDetails* details = NULL;
@@ -541,12 +541,12 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
 // ---------------------------------------------------------
 apError ap_vk_swap_createImageViews(VkDevice device) {
     // sanity checks
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(device != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_swapChainInfo.imageCount > 0);
-    AP_ASSERT(g_vk_swapChainInfo.images);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swapChainInfo.imageCount > 0);
+    SN_ASSERT(g_vk_swapChainInfo.images);
 
     // allocate memory for the image views
     apError err = ap_mem_malloc(
@@ -602,7 +602,7 @@ apError ap_vk_swap_createImageViews(VkDevice device) {
 
 // ---------------------------------------------------------
 apError ap_vk_swap_init(apMemoryAllocator* allocator) {
-    AP_ASSERT(allocator);
+    SN_ASSERT(allocator);
 
     // Set up the memory allocator
     g_vk_swap_allocator = allocator;
@@ -629,25 +629,25 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
 
 // ---------------------------------------------------------
 apUInt32 ap_vk_swap_getImageCount(void) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(g_vk_swapChainInfo.imageCount > 0);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(g_vk_swapChainInfo.imageCount > 0);
     return g_vk_swapChainInfo.imageCount;
 }
 
 // ---------------------------------------------------------
 VkImageView* ap_vk_swap_getImageViews(void) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(g_vk_swapChainInfo.imageViews != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(g_vk_swapChainInfo.imageViews != VK_NULL_HANDLE);
     return g_vk_swapChainInfo.imageViews;
 }
 
 // ---------------------------------------------------------
 VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(g_vk_swapChainInfo.swapChain != VK_NULL_HANDLE);
     return g_vk_swapChainInfo.swapChain;
 }
 
@@ -655,11 +655,11 @@ VkSwapchainKHR ap_vk_swap_getSwapChain(void) {
 apError ap_vk_swap_createFramebuffers(
     apVkSwapChainCreateFramebuffersParams* params) {
     // sanity checks
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swap_allocator);
-    AP_ASSERT(params);
-    AP_ASSERT(params->device != VK_NULL_HANDLE);
-    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swap_allocator);
+    SN_ASSERT(params);
+    SN_ASSERT(params->device != VK_NULL_HANDLE);
+    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
 
     // allocate memory for the framebuffers
     apError err = ap_mem_malloc(
@@ -700,7 +700,7 @@ apError ap_vk_swap_createFramebuffers(
 
 // // ---------------------------------------------------------
 VkFramebuffer* ap_vk_swap_getFramebuffers(void) {
-    AP_ASSERT(g_vk_swap_init);
-    AP_ASSERT(g_vk_swapChainInfo.framebuffers);
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swapChainInfo.framebuffers);
     return g_vk_swapChainInfo.framebuffers;
 }

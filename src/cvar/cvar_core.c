@@ -70,16 +70,16 @@ static apBool g_cvar_init = false;    // initialization flag
 // ---------------------------------------------------------
 apError ap_cvar_init(apConfigInitParams *params) {
     // sanity checks
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->mem_allocator != NULL);
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->mem_allocator != NULL);
 
     apError err;
     apConfigOptions options = {0};  // argument parsing options
 
     // parse arguments
     if (params->parse_cmd_line) {
-        AP_ASSERT(params->argc > 0);
-        AP_ASSERT(params->argv != NULL);
+        SN_ASSERT(params->argc > 0);
+        SN_ASSERT(params->argv != NULL);
 
         // parse arguments
         err = ap_cvar_parseArgs(params->argc, params->argv, &options);
@@ -167,9 +167,9 @@ void ap_cvar_shutDown(void) {
 // ---------------------------------------------------------
 apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     // sanity checks
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->name != NULL);
-    AP_ASSERT(g_cvar_init);
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->name != NULL);
+    SN_ASSERT(g_cvar_init);
 
     apError err;
 
@@ -245,9 +245,9 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
 // ---------------------------------------------------------
 apBool ap_cvar_exists(const char *name) {
     // sanity checks
-    AP_ASSERT(name != NULL);
-    AP_ASSERT(g_cvar_init);
-    AP_ASSERT(g_cvar_map);
+    SN_ASSERT(name != NULL);
+    SN_ASSERT(g_cvar_init);
+    SN_ASSERT(g_cvar_map);
 
     // check if the cvar exists
     apConfigVariable *cvar;
@@ -269,9 +269,9 @@ apBool ap_cvar_exists(const char *name) {
 static inline apError ap_cvar_set(const char *name, void *value,
                                   apConfigVariableType type) {
     // sanity checks
-    AP_ASSERT(name != NULL);
-    AP_ASSERT(g_cvar_init);
-    AP_ASSERT(g_cvar_map);
+    SN_ASSERT(name != NULL);
+    SN_ASSERT(g_cvar_init);
+    SN_ASSERT(g_cvar_map);
 
     apConfigVariable *cvar;
 
@@ -347,9 +347,9 @@ static inline apError ap_cvar_set(const char *name, void *value,
 static inline apError ap_cvar_get(const char *name, void *value,
                                   apConfigVariableType type) {
     // sanity checks
-    AP_ASSERT(name != NULL);
-    AP_ASSERT(g_cvar_init);
-    AP_ASSERT(g_cvar_map);
+    SN_ASSERT(name != NULL);
+    SN_ASSERT(g_cvar_init);
+    SN_ASSERT(g_cvar_map);
 
     apConfigVariable *cvar = NULL;
 
@@ -398,9 +398,9 @@ static inline apError ap_cvar_get(const char *name, void *value,
 // ---------------------------------------------------------
 apConfigVariableType ap_cvar_getType(const char *name) {
     // sanity checks
-    AP_ASSERT(name != NULL);
-    AP_ASSERT(g_cvar_init);
-    AP_ASSERT(g_cvar_map);
+    SN_ASSERT(name != NULL);
+    SN_ASSERT(g_cvar_init);
+    SN_ASSERT(g_cvar_map);
 
     apConfigVariable *cvar = NULL;
 

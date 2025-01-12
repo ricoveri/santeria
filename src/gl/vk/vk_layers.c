@@ -130,8 +130,8 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
 // ---------------------------------------------------------
 apError ap_vk_layer_getEnabledLayers(const char* const** layers,
                                      apUInt32* layerCount) {
-    AP_ASSERT(layers != NULL);
-    AP_ASSERT(layerCount != NULL);
+    SN_ASSERT(layers != NULL);
+    SN_ASSERT(layerCount != NULL);
 
     if (!ap_vk_layer_checkLayerSupport()) {
         AP_RETURN_ERR(AP_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,

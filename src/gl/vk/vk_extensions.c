@@ -108,8 +108,8 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
  */
 static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
                                                apUInt32* extCount) {
-    AP_ASSERT(g_vk_ext_init);
-    AP_ASSERT(g_vk_ext_allocator);
+    SN_ASSERT(g_vk_ext_init);
+    SN_ASSERT(g_vk_ext_allocator);
 
     apUInt32 palRequiredExtCount =
         0;  // number of required extensions (from PAL)
@@ -170,8 +170,8 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 apError ap_vk_ext_getEnabledExtensions(
     const char* const** enabledExtensionNames,
     apUInt32* enabledExtensionCount) {
-    AP_ASSERT(g_vk_ext_init);
-    AP_ASSERT(g_vk_ext_allocator);
+    SN_ASSERT(g_vk_ext_init);
+    SN_ASSERT(g_vk_ext_allocator);
 
     // NOTE: at the moment, only required extensions are enabled.
     apError err = ap_vk_ext_getRequiredExtensions(enabledExtensionNames,

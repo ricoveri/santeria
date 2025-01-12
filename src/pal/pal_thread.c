@@ -77,8 +77,8 @@ apError ap_thread_mutexNew(apMutex **mutex) {
     apMutex *new_mutex = NULL;
 
     // sanity checks
-    AP_ASSERT(mutex != NULL);
-    AP_ASSERT(g_threadpool_malloc != NULL);
+    SN_ASSERT(mutex != NULL);
+    SN_ASSERT(g_threadpool_malloc != NULL);
 
     // allocate memory for the mutex
     err = ap_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
@@ -119,7 +119,7 @@ void ap_thread_mutexFree(apMutex *mutex) {
 // ---------------------------------------------------------
 void ap_thread_mutexLock(apMutex *mutex) {
     // sanity checks
-    AP_ASSERT(mutex != NULL);
+    SN_ASSERT(mutex != NULL);
 
     SDL_LockMutex(mutex->mutex);
 }
@@ -147,7 +147,7 @@ static int ap_threadpool_worker_fn(void *data) {
     apJobContext job_ctx;   // context to be passed to the job function
 
     // sanity checks
-    AP_ASSERT(data != NULL);
+    SN_ASSERT(data != NULL);
 
     // get the worker thread itself
     SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
@@ -188,10 +188,10 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
 static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
                                                        apUInt8 worker_id) {
     // sanity checks
-    AP_ASSERT(worker != NULL);
-    AP_ASSERT(g_threadpool_num_workers > 0);
-    AP_ASSERT(g_threadpool_malloc != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(worker != NULL);
+    SN_ASSERT(g_threadpool_num_workers > 0);
+    SN_ASSERT(g_threadpool_malloc != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", worker_id);
@@ -224,10 +224,10 @@ apError ap_threadpool_init(apThreadInitParams *params) {
     apError err;
 
     // sanity checks
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->malloc != NULL);
-    AP_ASSERT(params->num_workers > 0);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->malloc != NULL);
+    SN_ASSERT(params->num_workers > 0);
+    SN_ASSERT(ap_pal_wasInit());
 
     // check if the number of workers exceeds the maximum allowed
     if (params->num_workers > AP_THREAD_MAX_WORKERS) {
@@ -266,9 +266,9 @@ apError ap_threadpool_start(void) {
     apError err;
 
     // sanity checks
-    AP_ASSERT(g_threadpool_num_workers > 0);
-    AP_ASSERT(g_threadpool_malloc != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_threadpool_num_workers > 0);
+    SN_ASSERT(g_threadpool_malloc != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG("starting worker thread(s) ...");
 
@@ -335,9 +335,9 @@ void ap_threadpool_shutDown(void) {
 // ---------------------------------------------------------
 void ap_threadpool_join(void) {
     // sanity checks
-    AP_ASSERT(g_threadpool_num_workers > 0);
-    AP_ASSERT(g_threadpool_malloc != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_threadpool_num_workers > 0);
+    SN_ASSERT(g_threadpool_malloc != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     AP_LOG_DEBUG("waiting for worker thread(s) to finish ...");
 

@@ -53,8 +53,8 @@ apError ap_vk_command_init(apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 apError ap_vk_command_createCommandPool(VkDevice device,
                                         apUInt32 queueFamilyIndex) {
-    AP_ASSERT(g_vk_command_init);
-    AP_ASSERT(g_vk_command_allocator);
+    SN_ASSERT(g_vk_command_init);
+    SN_ASSERT(g_vk_command_allocator);
 
     VkCommandPoolCreateInfo poolInfo = {0};
     poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -101,9 +101,9 @@ void ap_vk_command_shutDown(VkDevice device) {
 
 // ---------------------------------------------------------
 VkCommandPool ap_vk_command_getCommandPool() {
-    AP_ASSERT(g_vk_command_init);
-    AP_ASSERT(g_vk_command_allocator);
-    AP_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_command_init);
+    SN_ASSERT(g_vk_command_allocator);
+    SN_ASSERT(g_vk_command_pool != VK_NULL_HANDLE);
 
     return g_vk_command_pool;
 }

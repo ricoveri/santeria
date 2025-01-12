@@ -102,8 +102,8 @@ apError ap_cl_listNew(apList** list, apMemoryAllocator* allocator) {
     apList* new_list;
 
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
-    AP_ASSERT(allocator != NULL);
+    SN_ASSERT(list != NULL);
+    SN_ASSERT(allocator != NULL);
 
     // bootstrap the list by using its own allocator
     ap_mem_malloc(allocator, (void**)&new_list, sizeof(apList));
@@ -136,7 +136,7 @@ void ap_cl_listDestroy(apList* list) {
     apListNode* next;
 
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
+    SN_ASSERT(list != NULL);
 
     // free all nodes
     while (current != NULL) {
@@ -154,8 +154,8 @@ apError ap_cl_listInsert(apList* list, void* item) {
     apListNode* new_node;
 
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
-    AP_ASSERT(item != NULL);
+    SN_ASSERT(list != NULL);
+    SN_ASSERT(item != NULL);
 
     // allocate memory for the new node
     apError err =
@@ -194,8 +194,8 @@ apError ap_cl_listInsert(apList* list, void* item) {
 // ---------------------------------------------------------
 apError ap_cl_listRemove(apList* list, void* item) {
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
-    AP_ASSERT(item != NULL);
+    SN_ASSERT(list != NULL);
+    SN_ASSERT(item != NULL);
 
     apListNode* current = list->head;
 
@@ -233,8 +233,8 @@ apError ap_cl_listRemove(apList* list, void* item) {
 // ---------------------------------------------------------
 apError ap_cl_listGet(apList* list, apUInt16 index, void** item) {
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
-    AP_ASSERT(item != NULL);
+    SN_ASSERT(list != NULL);
+    SN_ASSERT(item != NULL);
 
     apListNode* current = list->tail;
 
@@ -261,7 +261,7 @@ apError ap_cl_listGet(apList* list, apUInt16 index, void** item) {
 // ---------------------------------------------------------
 apUInt16 ap_cl_listGetSize(apList* list) {
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
+    SN_ASSERT(list != NULL);
 
     return list->size;
 }
@@ -269,7 +269,7 @@ apUInt16 ap_cl_listGetSize(apList* list) {
 // ---------------------------------------------------------
 apBool ap_cl_listIsEmpty(apList* list) {
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
+    SN_ASSERT(list != NULL);
 
     return list->size == 0;
 }
@@ -277,7 +277,7 @@ apBool ap_cl_listIsEmpty(apList* list) {
 // ---------------------------------------------------------
 apListIterator* ap_cl_listIterBegin(apList* list) {
     // check for NULL pointers
-    AP_ASSERT(list != NULL);
+    SN_ASSERT(list != NULL);
 
     apListIterator* iter;
 
@@ -300,7 +300,7 @@ apListIterator* ap_cl_listIterBegin(apList* list) {
 // ---------------------------------------------------------
 void ap_cl_listIterNext(apListIterator* iter) {
     // check for NULL pointers
-    AP_ASSERT(iter != NULL);
+    SN_ASSERT(iter != NULL);
 
     // move to the next node
     iter->node = iter->node->previous;
@@ -309,7 +309,7 @@ void ap_cl_listIterNext(apListIterator* iter) {
 // ---------------------------------------------------------
 apBool ap_cl_listIterEnd(apListIterator* iter) {
     // check for NULL pointers
-    AP_ASSERT(iter != NULL);
+    SN_ASSERT(iter != NULL);
 
     return iter->node == NULL;
 }
@@ -317,7 +317,7 @@ apBool ap_cl_listIterEnd(apListIterator* iter) {
 // ---------------------------------------------------------
 void* ap_cl_listIterGet(apListIterator* iter) {
     // check for NULL pointers
-    AP_ASSERT(iter != NULL);
+    SN_ASSERT(iter != NULL);
 
     return iter->node->data;
 }

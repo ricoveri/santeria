@@ -41,7 +41,7 @@ static apBool g_vk_wsurf_init = false;
 
 // ---------------------------------------------------------
 void ap_vk_wsurf_init(apMemoryAllocator* allocator) {
-    AP_ASSERT(allocator);
+    SN_ASSERT(allocator);
 
     // Set up the memory allocator
     g_vk_wsurf_allocator = allocator;
@@ -68,9 +68,9 @@ void ap_vk_wsurf_shutDown(VkInstance instance) {
 
 // ---------------------------------------------------------
 apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
-    AP_ASSERT(g_vk_wsurf_init);
-    AP_ASSERT(instance != VK_NULL_HANDLE);
-    AP_ASSERT(ctx);
+    SN_ASSERT(g_vk_wsurf_init);
+    SN_ASSERT(instance != VK_NULL_HANDLE);
+    SN_ASSERT(ctx);
 
     // Create the window surface
     AP_LOG_DEBUG("vk: creating window surface from PAL ...");
@@ -88,8 +88,8 @@ apError ap_vk_wsurf_createWindowSurface(apGfxCtx* ctx, VkInstance instance) {
 
 // ---------------------------------------------------------
 VkSurfaceKHR ap_vk_wsurf_getSurface(void) {
-    AP_ASSERT(g_vk_wsurf_init);
-    AP_ASSERT(g_vk_wsurf_surface != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_wsurf_init);
+    SN_ASSERT(g_vk_wsurf_surface != VK_NULL_HANDLE);
 
     return g_vk_wsurf_surface;
 }

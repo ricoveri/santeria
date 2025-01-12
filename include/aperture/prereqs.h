@@ -49,7 +49,7 @@
 #endif  // APERTURE_CLANG
 
 /**
- * @def AP_ASSERT(x)
+ * @def SN_ASSERT(x)
  * @brief A macro that wraps the standard assert function.
  *
  * This macro is used to perform assertions in the code. If the expression
@@ -59,7 +59,7 @@
  * @param x The expression to be evaluated.
  */
 #include <assert.h>
-#define AP_ASSERT(x) assert(x)
+#define SN_ASSERT(x) assert(x)
 
 // Include all basic types
 #include "aperture/types.h"

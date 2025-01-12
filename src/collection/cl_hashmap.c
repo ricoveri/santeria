@@ -117,9 +117,9 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     apHashMap* new_hmap;
     apError err;
 
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(allocator != NULL);
-    AP_ASSERT(size > 0);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(allocator != NULL);
+    SN_ASSERT(size > 0);
 
     // allocate memory for the new hash map
     ap_mem_malloc(allocator, (void**)&new_hmap, sizeof(apHashMap));
@@ -158,7 +158,7 @@ apError ap_cl_hmapNew(apHashMap** hmap, size_t size,
 
 // ---------------------------------------------------------
 void ap_cl_hmapDestroy(apHashMap* hmap) {
-    AP_ASSERT(hmap != NULL);
+    SN_ASSERT(hmap != NULL);
 
     // free each node in the hash map
     for (size_t i = 0; i < hmap->size; i++) {
@@ -192,9 +192,9 @@ void ap_cl_hmapDestroy(apHashMap* hmap) {
 static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
                                         apHashMapNode** new_node,
                                         XXH64_hash_t hash, void* value) {
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(new_node != NULL);
-    AP_ASSERT(value != NULL);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(new_node != NULL);
+    SN_ASSERT(value != NULL);
 
     apError err;
     err =
@@ -216,9 +216,9 @@ static inline apError ap_cl_hmapNewNode(apHashMap* hmap,
 apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
     apError err;
 
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(key != NULL);
-    AP_ASSERT(value != NULL);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(key != NULL);
+    SN_ASSERT(value != NULL);
 
     // create a hash from the key
     XXH64_hash_t hash = ap_cl_hmapHash(key);
@@ -272,8 +272,8 @@ apError ap_cl_hmapUpsert(apHashMap* hmap, const char* key, void* value) {
 
 // ---------------------------------------------------------
 apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(key != NULL);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(key != NULL);
 
     // create a hash from the key
     XXH64_hash_t hash = ap_cl_hmapHash(key);
@@ -315,9 +315,9 @@ apError ap_cl_hmapRemove(apHashMap* hmap, const char* key) {
 
 // ---------------------------------------------------------
 apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
-    AP_ASSERT(hmap != NULL);
-    AP_ASSERT(key != NULL);
-    AP_ASSERT(value != NULL);
+    SN_ASSERT(hmap != NULL);
+    SN_ASSERT(key != NULL);
+    SN_ASSERT(value != NULL);
 
     // create a hash from the key
     XXH64_hash_t hash = ap_cl_hmapHash(key);
@@ -340,7 +340,7 @@ apError ap_cl_hmapGet(apHashMap* hmap, const char* key, void** value) {
 
 // ---------------------------------------------------------
 size_t ap_cl_hmapGetSize(apHashMap* hmap) {
-    AP_ASSERT(hmap != NULL);
+    SN_ASSERT(hmap != NULL);
     return hmap->original_size;
 }
 
@@ -353,7 +353,7 @@ void ap_cl_hmapIterDestroy(apHashMapIterator* itr) {
 
 // ---------------------------------------------------------
 apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
-    AP_ASSERT(hmap != NULL);
+    SN_ASSERT(hmap != NULL);
 
     // NOLINTNEXTLINE(readability-identifier-length)
     apHashMapIterator* itr;
@@ -381,8 +381,8 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
 
 // ---------------------------------------------------------
 void ap_cl_hmapIterNext(apHashMapIterator* iter) {
-    AP_ASSERT(iter != NULL);
-    AP_ASSERT(iter->hmap != NULL);
+    SN_ASSERT(iter != NULL);
+    SN_ASSERT(iter->hmap != NULL);
 
     apHashMap* hmap = iter->hmap;
 
@@ -405,7 +405,7 @@ void ap_cl_hmapIterNext(apHashMapIterator* iter) {
 
 // ---------------------------------------------------------
 apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
-    AP_ASSERT(iter != NULL);
+    SN_ASSERT(iter != NULL);
 
     // check if the iterator has reached the end of the hash map
     if (iter->index >= iter->hmap->size) {
@@ -420,6 +420,6 @@ apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
 
 // ---------------------------------------------------------
 void* ap_cl_hmapIterGet(apHashMapIterator* iter) {
-    AP_ASSERT(iter != NULL);
+    SN_ASSERT(iter != NULL);
     return iter->node->value;
 }

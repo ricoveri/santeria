@@ -129,9 +129,9 @@ static apBool g_input_init = false;
  * @pre evt must not be NULL.
  */
 static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
-    AP_ASSERT(g_input_init);
-    AP_ASSERT(g_input_context_active);
-    AP_ASSERT(evt != NULL);
+    SN_ASSERT(g_input_init);
+    SN_ASSERT(g_input_context_active);
+    SN_ASSERT(evt != NULL);
 
     apInputContext *context = g_input_context_active;
     if (!context) {
@@ -178,16 +178,16 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
 
 // ---------------------------------------------------------
 void ap_input_setActiveContext(apInputContext *context) {
-    AP_ASSERT(g_input_init);
-    AP_ASSERT(context != NULL);
+    SN_ASSERT(g_input_init);
+    SN_ASSERT(context != NULL);
 
     g_input_context_active = context;
 }
 
 // ---------------------------------------------------------
 apError ap_input_init(apMemoryAllocator *allocator) {
-    AP_ASSERT(allocator != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(allocator != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     // Initialize the memory allocator.
     g_input_allocator = allocator;
@@ -244,9 +244,9 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
 apError ap_input_contextNew(apInputContext **context) {
-    AP_ASSERT(g_input_init);
-    AP_ASSERT(g_input_allocator != NULL);
-    AP_ASSERT(context != NULL);
+    SN_ASSERT(g_input_init);
+    SN_ASSERT(g_input_allocator != NULL);
+    SN_ASSERT(context != NULL);
 
     // Allocate a new input context.
     apError err = ap_mem_malloc(g_input_allocator, (void **)context,
@@ -285,9 +285,9 @@ void ap_input_contextDestroy(apInputContext *context) {
  */
 static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
                                            apInputActionType type) {
-    AP_ASSERT(g_input_init);
-    AP_ASSERT(g_input_allocator != NULL);
-    AP_ASSERT(record != NULL);
+    SN_ASSERT(g_input_init);
+    SN_ASSERT(g_input_allocator != NULL);
+    SN_ASSERT(record != NULL);
 
     // Allocate a new action map record.
     apError err = ap_mem_malloc(g_input_allocator, (void **)record,
@@ -323,7 +323,7 @@ static apError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
  */
 static apInt32 ap_input_translateActionTriggerToSDLInputEvent(
     apInputActionType type, apInputActionTrigger *trigger) {
-    AP_ASSERT(trigger != NULL);
+    SN_ASSERT(trigger != NULL);
 
     if (type == AP_IN_ACTION_TYPE_BUTTON) {
         switch (trigger->button) {
@@ -522,9 +522,9 @@ static apError ap_input_contextBindingInsert(
 
 // ---------------------------------------------------------
 apError ap_input_bindAction(apInputBindActionParams *params) {
-    AP_ASSERT(g_input_init);
-    AP_ASSERT(g_input_allocator != NULL);
-    AP_ASSERT(params != NULL);
+    SN_ASSERT(g_input_init);
+    SN_ASSERT(g_input_allocator != NULL);
+    SN_ASSERT(params != NULL);
 
     // Check if the action ID is within the valid range.
     if (params->action_id <= AP_IN_ACTION_ID_MIN ||
@@ -580,9 +580,9 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
 // ---------------------------------------------------------
 apError ap_input_getActionState(apInputContext *context, apInputActionId action,
                                 apInputActionState *state) {
-    AP_ASSERT(g_input_init);
-    AP_ASSERT(g_input_allocator != NULL);
-    AP_ASSERT(state != NULL);
+    SN_ASSERT(g_input_init);
+    SN_ASSERT(g_input_allocator != NULL);
+    SN_ASSERT(state != NULL);
 
     // is action even bound?
     if (context->action_map[action] == NULL) {

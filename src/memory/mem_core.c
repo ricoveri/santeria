@@ -51,7 +51,7 @@ typedef struct apMemoryAllocator {
 apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
                         apMemoryAllocatorType type) {
     // sanity check
-    AP_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator != NULL);
 
     // Allocate memory for the memory allocator
     *mem_allocator = (apMemoryAllocator *)malloc(sizeof(apMemoryAllocator));
@@ -89,10 +89,10 @@ apError ap_mem_allocNew(apMemoryAllocator **mem_allocator,
 apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
                       size_t size) {
     // sanity check
-    AP_ASSERT(mem_allocator != NULL);
-    AP_ASSERT(mem_allocator->malloc != NULL);
-    AP_ASSERT(num > 0);
-    AP_ASSERT(size > 0);
+    SN_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator->malloc != NULL);
+    SN_ASSERT(num > 0);
+    SN_ASSERT(size > 0);
 
     // Calculate the total size
     size_t total_size = num * size;
@@ -121,10 +121,10 @@ apError ap_mem_calloc(apMemoryAllocator *mem_allocator, void **ptr, size_t num,
 apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
                       size_t size) {
     // sanity check
-    AP_ASSERT(mem_allocator != NULL);
-    AP_ASSERT(mem_allocator->malloc != NULL);
-    AP_ASSERT(ptr != NULL);
-    AP_ASSERT(size > 0);
+    SN_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator->malloc != NULL);
+    SN_ASSERT(ptr != NULL);
+    SN_ASSERT(size > 0);
 
     // Allocate memory using the malloc function
     *ptr = mem_allocator->malloc(size);
@@ -146,9 +146,9 @@ apError ap_mem_malloc(apMemoryAllocator *mem_allocator, void **ptr,
 // ---------------------------------------------------------
 void ap_mem_free(apMemoryAllocator *mem_allocator, void *ptr) {
     // sanity checks
-    AP_ASSERT(mem_allocator != NULL);
-    AP_ASSERT(mem_allocator->free != NULL);
-    AP_ASSERT(ptr != NULL);
+    SN_ASSERT(mem_allocator != NULL);
+    SN_ASSERT(mem_allocator->free != NULL);
+    SN_ASSERT(ptr != NULL);
 
     // Free memory using the free function
     mem_allocator->free(ptr);

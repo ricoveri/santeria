@@ -63,10 +63,10 @@ void ap_pal_setWindowMinimizeEventCallback(void (*callback)(apBool)) {
 // ---------------------------------------------------------
 apError ap_pal_init(apPALInitParams *params) {
     // Sanity checks
-    AP_ASSERT(params != NULL);
-    AP_ASSERT(params->core_allocator != NULL);
-    AP_ASSERT(params->gfx_allocator != NULL);
-    AP_ASSERT(g_pal_init == false);
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->core_allocator != NULL);
+    SN_ASSERT(params->gfx_allocator != NULL);
+    SN_ASSERT(g_pal_init == false);
 
     AP_LOG_INFO("PAL: initializing subsystem");
 
@@ -113,8 +113,8 @@ void ap_pal_pollEvents(apPALEvent *event) {
     SDL_Event sdl_evt;
 
     // sanity checks
-    AP_ASSERT(g_pal_init == true);
-    AP_ASSERT(g_pal_malloc != NULL);
+    SN_ASSERT(g_pal_init == true);
+    SN_ASSERT(g_pal_malloc != NULL);
 
     // poll SDL events
     while (SDL_PollEvent(&sdl_evt)) {

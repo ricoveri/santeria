@@ -48,8 +48,8 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
     apQueue* new_queue;  // new queue
 
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
-    AP_ASSERT(allocator != NULL);
+    SN_ASSERT(queue != NULL);
+    SN_ASSERT(allocator != NULL);
 
     // bootstrap the queue by using its own allocator
     ap_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
@@ -79,7 +79,7 @@ apError ap_cl_queueNew(apQueue** queue, apMemoryAllocator* allocator) {
 // ---------------------------------------------------------
 void ap_cl_queueDestroy(apQueue* queue) {
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     // free all nodes
     while (queue->front != NULL) {
@@ -96,7 +96,7 @@ void ap_cl_queueDestroy(apQueue* queue) {
 // ---------------------------------------------------------
 apUInt16 ap_cl_queueSize(apQueue* queue) {
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     return queue->size;
 }
@@ -104,7 +104,7 @@ apUInt16 ap_cl_queueSize(apQueue* queue) {
 // ---------------------------------------------------------
 apBool ap_cl_queueIsEmpty(apQueue* queue) {
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     return queue->size == 0;
 }
@@ -114,7 +114,7 @@ apError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     apQueueNode* new_node;
 
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     // create a new node
     ap_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
@@ -141,7 +141,7 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item) {
     apQueueNode* temp;
 
     // check for NULL pointers
-    AP_ASSERT(queue != NULL);
+    SN_ASSERT(queue != NULL);
 
     // check if the queue is empty
     if (queue->front == NULL) {

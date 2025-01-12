@@ -35,6 +35,6 @@
 
 // ---------------------------------------------------------
 apUInt8 ap_cpu_getNumCores(void) {
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(ap_pal_wasInit());
     return SDL_GetNumLogicalCPUCores();
 }

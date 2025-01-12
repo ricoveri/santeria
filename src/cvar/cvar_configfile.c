@@ -96,7 +96,7 @@ apError ap_cvar_setFromConfigFile(const char* config_file) {
     char toml_errbuff[200];  // error buffer (for TOML library)
 
     // sanity check
-    AP_ASSERT(config_file != NULL);
+    SN_ASSERT(config_file != NULL);
 
     // 1. Open the configuration file
     fp = fopen(config_file, "r");

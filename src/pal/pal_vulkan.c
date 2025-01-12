@@ -37,9 +37,9 @@
 // ---------------------------------------------------------
 apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
                                         apUInt32 *count) {
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(extensions != NULL);
-    AP_ASSERT(count != NULL);
+    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(extensions != NULL);
+    SN_ASSERT(count != NULL);
 
     // get the number of required extensions
     const char *const *vk_exts = SDL_Vulkan_GetInstanceExtensions(count);
@@ -58,8 +58,8 @@ apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
 apError ap_pal_VkCreateSurface(apGfxCtx *ctx, VkInstance instance,
                                VkSurfaceKHR *surface) {
     // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(ctx != NULL);
+    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(ctx != NULL);
 
     if (!SDL_Vulkan_CreateSurface(ctx->window, instance, NULL, surface)) {
         AP_RETURN_ERR(AP_ERR_PAL_GFX_CREATE_VK_SURFACE,

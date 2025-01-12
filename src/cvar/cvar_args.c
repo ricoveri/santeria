@@ -40,8 +40,8 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
 // ---------------------------------------------------------
 apError ap_cvar_parseArgs(int argc, char **argv, apConfigOptions *options) {
     // sanity checks
-    AP_ASSERT(argv != NULL);
-    AP_ASSERT(options != NULL);
+    SN_ASSERT(argv != NULL);
+    SN_ASSERT(options != NULL);
 
     // Initialize options and set default values
     options->config_file = NULL;

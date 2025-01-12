@@ -95,7 +95,7 @@ const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
 
 // ---------------------------------------------------------
 apError ap_vk_dev_init(apMemoryAllocator* allocator) {
-    AP_ASSERT(allocator);
+    SN_ASSERT(allocator);
 
     // Set up the memory allocator
     g_vk_dev_allocator = allocator;
@@ -155,9 +155,9 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
 static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkPhysicalDevice device, const char** requiredExtensions,
     apUInt32 requiredExtensionCount) {
-    AP_ASSERT(device != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_allocator);
-    AP_ASSERT(g_vk_dev_init);
+    SN_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_init);
 
     // log required extensions
     // the macro might be overkill, but I wanna make sure that
@@ -230,11 +230,11 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
 static apError ap_vk_dev_checkQueueFamilySupport(
     apVkCheckQueFamilySupportParams* params) {
     // sanity checks
-    AP_ASSERT(params->details);
-    AP_ASSERT(params->device);
-    AP_ASSERT(params->surface);
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(params->details);
+    SN_ASSERT(params->device);
+    SN_ASSERT(params->surface);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_allocator);
 
     // just in case, we set an clean state for the details
     AP_MEM_ZERO(params->details, sizeof(apVkQueueFamilySupportDetails));
@@ -494,9 +494,9 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 // ---------------------------------------------------------
 apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
                                      VkSurfaceKHR surface) {
-    AP_ASSERT(instance != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_dev_allocator);
-    AP_ASSERT(g_vk_dev_init);
+    SN_ASSERT(instance != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_init);
 
     // Get the number of physical devices
     apUInt32 deviceCount = 0;
@@ -584,10 +584,10 @@ void ap_vk_dev_shutDown(void) {
  */
 static apError ap_vk_dev_createQueueCreateInfo(
     VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_allocator);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
-    AP_ASSERT(queueCreateInfoCount);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(queueCreateInfoCount);
 
     // check if the physical device has suitable queue families
     // to begin with (see: ap_vk_dev_isPhysicalDeviceSuitable)
@@ -689,13 +689,13 @@ static void ap_vk_dev_destroyQueueCreateInfo(
 
 // ---------------------------------------------------------
 apError ap_vk_dev_createLogicalDevice(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_allocator);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_allocator);
 
     // having a physical device infers that we have a graphics and
     // presentation queue families selected for it (see:
     // ap_vk_dev_isPhysicalDeviceSuitable on how this is done)
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     // Specifying the queues to be created
     // (see: ap_vk_dev_createQueueCreateInfo)
@@ -769,8 +769,8 @@ apError ap_vk_dev_createLogicalDevice(void) {
 
 // ---------------------------------------------------------
 VkQueue ap_vk_dev_getGraphicsQueue(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
     // get the graphics queue
     VkQueue queue;
@@ -782,8 +782,8 @@ VkQueue ap_vk_dev_getGraphicsQueue(void) {
 
 // ---------------------------------------------------------
 VkQueue ap_vk_dev_getPresentationQueue(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
     // get the graphics queue
     VkQueue queue;
@@ -796,32 +796,32 @@ VkQueue ap_vk_dev_getPresentationQueue(void) {
 
 // ---------------------------------------------------------
 VkPhysicalDevice ap_vk_dev_getPhysicalDevice(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     return g_vk_dev_pdev;
 }
 
 // ---------------------------------------------------------
 VkDevice ap_vk_dev_getLogicalDevice(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_ldev != VK_NULL_HANDLE);
 
     return g_vk_dev_ldev;
 }
 
 // ---------------------------------------------------------
 apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     return g_vk_dev_physicalDeviceInfo.graphicsQueueFamilyIndex;
 }
 
 // ---------------------------------------------------------
 apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void) {
-    AP_ASSERT(g_vk_dev_init);
-    AP_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_dev_init);
+    SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
     return g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex;
 }

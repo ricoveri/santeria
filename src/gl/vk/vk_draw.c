@@ -104,8 +104,8 @@ static VkCommandBuffer g_vk_draw_commandBuffers[AP_GL_MAX_FRAMES_IN_FLIGHT] = {
  * @see ap_vk_drawOneFrame
  */
 apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(device != VK_NULL_HANDLE);
 
     // Create semaphores for drawing synchronization
     // see:
@@ -401,25 +401,25 @@ static apError ap_vk_draw_acquireNextImageFromSwapChain(
 // ---------------------------------------------------------
 void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     // sanity checks
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_renderFinishedSemaphores != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_inFlightFences != VK_NULL_HANDLE);
-    AP_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
-    AP_ASSERT(params);
-    AP_ASSERT(params->device != VK_NULL_HANDLE);
-    AP_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
-    AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
-    AP_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
-    AP_ASSERT(params->presentQueue != VK_NULL_HANDLE);
-    AP_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
-    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
-    AP_ASSERT(params->swapchainExtent.width > 0);
-    AP_ASSERT(params->swapchainExtent.height > 0);
-    AP_ASSERT(params->swapchainFramebuffers != NULL);
-    AP_ASSERT(params->swapchain != VK_NULL_HANDLE);
-    AP_ASSERT(params->surface != VK_NULL_HANDLE);
-    AP_ASSERT(params->ctx != NULL);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_renderFinishedSemaphores != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_inFlightFences != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
+    SN_ASSERT(params);
+    SN_ASSERT(params->device != VK_NULL_HANDLE);
+    SN_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    SN_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
+    SN_ASSERT(params->presentQueue != VK_NULL_HANDLE);
+    SN_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
+    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapchainExtent.width > 0);
+    SN_ASSERT(params->swapchainExtent.height > 0);
+    SN_ASSERT(params->swapchainFramebuffers != NULL);
+    SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
+    SN_ASSERT(params->surface != VK_NULL_HANDLE);
+    SN_ASSERT(params->ctx != NULL);
 
     // don't bother rendering if the window is minimized
     if (g_vk_draw_windowMinimized) {
@@ -526,9 +526,9 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 // ---------------------------------------------------------
 apError ap_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool) {
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(commandPool != VK_NULL_HANDLE);
-    AP_ASSERT(device != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(commandPool != VK_NULL_HANDLE);
+    SN_ASSERT(device != VK_NULL_HANDLE);
 
     // This structure is used to allocate command buffers
     // from the command pool set in g_vk_command_pool
@@ -608,14 +608,14 @@ void ap_vk_draw_shutDown(VkDevice device) {
 // ---------------------------------------------------------
 apError ap_vk_draw_recordCommandBuffer(apVkRecordCommandBufferParams* params) {
     // sanity checks
-    AP_ASSERT(g_vk_draw_init);
-    AP_ASSERT(params);
-    AP_ASSERT(params->renderPass != VK_NULL_HANDLE);
-    AP_ASSERT(params->swapChainExtent.width > 0);
-    AP_ASSERT(params->swapChainExtent.height > 0);
-    AP_ASSERT(params->swapChainFramebuffers != NULL);
-    AP_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
-    AP_ASSERT(params->commandBuffer != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(params);
+    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapChainExtent.width > 0);
+    SN_ASSERT(params->swapChainExtent.height > 0);
+    SN_ASSERT(params->swapChainFramebuffers != NULL);
+    SN_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
+    SN_ASSERT(params->commandBuffer != VK_NULL_HANDLE);
 
     // In short:
     // This is a command buffer

@@ -38,9 +38,9 @@
 apError ap_file_read(const char* path, apFileBuffer* buffer,
                      apMemoryAllocator* allocator) {
     // sanity checks
-    AP_ASSERT(path);
-    AP_ASSERT(buffer);
-    AP_ASSERT(allocator);
+    SN_ASSERT(path);
+    SN_ASSERT(buffer);
+    SN_ASSERT(allocator);
 
     // open the file
     FILE* file;

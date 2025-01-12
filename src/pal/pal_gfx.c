@@ -63,10 +63,10 @@ apError ap_pal_gfxCtxNew(apGfxCtx **ctx, apGfxCtxOpts *opts) {
     apGfxCtx *new_ctx;  // new graphics context
 
     // Sanity checks
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(opts != NULL);
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(g_gfx_malloc != NULL);
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(opts != NULL);
+    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
     ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx, sizeof(apGfxCtx));
@@ -120,8 +120,8 @@ void ap_pal_gfxCtxDestroy(apGfxCtx *ctx) {
 // ---------------------------------------------------------
 void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
     // sanity checks
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(ap_pal_wasInit());
 
     // show the window
     if (ctx->window) {
@@ -132,10 +132,10 @@ void ap_pal_gfxCtxShow(apGfxCtx *ctx) {
 // ---------------------------------------------------------
 apError ap_pal_gfxGetCtxSize(apGfxCtx *ctx, apInt32 *width, apInt32 *height) {
     // sanity checks
-    AP_ASSERT(ap_pal_wasInit());
-    AP_ASSERT(ctx != NULL);
-    AP_ASSERT(width != NULL);
-    AP_ASSERT(height != NULL);
+    SN_ASSERT(ap_pal_wasInit());
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(width != NULL);
+    SN_ASSERT(height != NULL);
 
     // get the window size
     if (SDL_GetWindowSizeInPixels(ctx->window, width, height) != 0) {
