@@ -734,7 +734,7 @@ snError sn_vk_dev_createLogicalDevice(void) {
     // ppEnabledLayerNames fields of VkDeviceCreateInfo are ignored by
     // up-to-date implementations. However, it is still a good idea to set
     // them anyway to be compatible with older implementations:
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         // enable validation layers
         snUInt32 layerCount = 0;
         const char* const* layers = NULL;

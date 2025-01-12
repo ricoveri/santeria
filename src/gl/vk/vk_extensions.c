@@ -127,7 +127,7 @@ static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
     // NOTE: at this point, only strictly required extensions are enabled.
     // This is a good starting point, but we might need to enable more, and
     // put them in these variables.
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         // add VK_EXT_debug_utils extension
         // --------------------------
         snUInt32 enabledExtensionCount = palRequiredExtCount + 1;

@@ -28,8 +28,8 @@
  * - A list of all enabled Vulkan layers
  */
 
-#ifndef AP_VK_LAYER_H
-#define AP_VK_LAYER_H
+#ifndef SN_VK_LAYER_H
+#define SN_VK_LAYER_H
 
 // clang-format off
 #include "santeria/prereqs.h"
@@ -38,9 +38,9 @@
 
 // Enable validation layers only in debug mode
 #ifdef SN_CONFIG_DEBUG
-#define AP_VK_ENABLE_VALIDATION_LAYERS true
+#define SN_VK_ENABLE_VALIDATION_LAYERS true
 #else
-#define AP_VK_ENABLE_VALIDATION_LAYERS false
+#define SN_VK_ENABLE_VALIDATION_LAYERS false
 #endif
 
 /**
@@ -81,4 +81,4 @@ void ap_vk_layer_shutDown(void);
 snError ap_vk_layer_getEnabledLayers(const char* const** layers,
                                      snUInt32* layerCount);
 
-#endif  // AP_VK_LAYER_H
+#endif  // SN_VK_LAYER_H

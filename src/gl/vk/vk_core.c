@@ -128,7 +128,7 @@ static snError ap_vk_createInstance(VkInstance* instance) {
     // enabled.
     const char* const* enabledLayers = NULL;  // layer list
     snUInt32 enabledLayerCount = 0;           // number of layers
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
         if (err != SN_OK) {
             return err;
@@ -190,7 +190,7 @@ static snError ap_vk_createInstance(VkInstance* instance) {
     // scope of the if block in order to avoid
     // destruction at the end of the block, where it might
     // be needed by vkCreateInstance
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         sn_vk_debug_populateMessengerCreateInfo(&debugCreateInfo);
         createInfo.pNext =
             (VkDebugUtilsMessengerCreateInfoEXT*)&debugCreateInfo;
@@ -399,7 +399,7 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step #2: Set up the debug messenger
     // --------------------------
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         err = sn_vk_debug_createMessenger(&g_vk_instance);
         if (err != SN_OK) {
             return err;
@@ -540,7 +540,7 @@ void sn_vk_shutDown(void) {
 
     // Destroy the debug messenger
     // --------------------------
-    if (AP_VK_ENABLE_VALIDATION_LAYERS) {
+    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
         sn_vk_debug_destroyMessenger(g_vk_instance);
     }
 
