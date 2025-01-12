@@ -34,11 +34,11 @@
 // clang-format on
 
 // The list of validation layers to enable in Vulkan
-const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
+const char* const SN_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
 
 // The list of validation layers to enable in Vulkan
 #define AP_VK_VALIDATION_LAYER_COUNT \
-    (sizeof(AP_VK_VALIDATION_LAYERS) / sizeof(AP_VK_VALIDATION_LAYERS[0]))
+    (sizeof(SN_VK_VALIDATION_LAYERS) / sizeof(SN_VK_VALIDATION_LAYERS[0]))
 
 static snMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
 static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
@@ -80,7 +80,7 @@ void sn_vk_layer_shutDown(void) {
  * @return snBool True if all required validation layers are supported, false
  * otherwise.
  */
-static snBool ap_vk_layer_checkLayerSupport(void) {
+static snBool sn_vk_layer_checkLayerSupport(void) {
     // the number of available layers
     snUInt32 availableLayerCount;
 
@@ -99,7 +99,7 @@ static snBool ap_vk_layer_checkLayerSupport(void) {
     SN_LOG_DEBUG("vk: checking layers support");
     SN_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
     for (snUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
-        const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
+        const char* requiredLayerName = SN_VK_VALIDATION_LAYERS[i];
         snBool requiredLayerFound = false;
 
 #ifdef SN_CONFIG_DEBUG
@@ -133,13 +133,13 @@ snError sn_vk_layer_getEnabledLayers(const char* const** layers,
     SN_ASSERT(layers != NULL);
     SN_ASSERT(layerCount != NULL);
 
-    if (!ap_vk_layer_checkLayerSupport()) {
+    if (!sn_vk_layer_checkLayerSupport()) {
         SN_RETURN_ERR(SN_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
                       "vk: layers requested, but not available!");
     }
 
     // return the enabled layers
-    *layers = AP_VK_VALIDATION_LAYERS;
+    *layers = SN_VK_VALIDATION_LAYERS;
     *layerCount = AP_VK_VALIDATION_LAYER_COUNT;
 
     return SN_OK;
