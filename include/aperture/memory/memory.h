@@ -90,17 +90,11 @@ typedef struct snMemoryAllocator snMemoryAllocator;
  *
  * This enumeration specifies the different types of memory allocators
  * that can be used within the aperture library.
- *
- * @var AP_MALLOC_NULL
- * Indicates that the NULL memory allocator is used for memory allocation.
- *
- * @var AP_MALLOC_STDC
- * Indicates that the standard C library malloc is used for memory allocation.
  */
 typedef enum {
-    AP_MALLOC_NULL,  // a memory allocator that does not allocate shit (and it's
-                     // on purpose)
-    AP_MALLOC_STDC,  // a memory allocator that uses libc malloc/free
+    SN_MALLOC_TYPE_NULL,  // a memory allocator that does not allocate shit (and
+                          // it's on purpose)
+    SN_MALLOC_TYPE_STDC,  // a memory allocator that uses libc malloc/free
 } snMemoryAllocatorType;
 
 /**

@@ -18,7 +18,7 @@ snMemoryAllocator *g_malloc = NULL;  // memory allocator
 void setUp(void) {
     // This is run before EACH test
     // set up memory allocator
-    ap_mem_allocNew(&g_malloc, AP_MALLOC_STDC);
+    ap_mem_allocNew(&g_malloc, SN_MALLOC_TYPE_STDC);
 
     // init cvar system
     ap_cvar_init(&(apConfigInitParams){

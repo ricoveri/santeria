@@ -72,37 +72,37 @@ static snError ap_fe_initMemory() {
     snError err = SN_OK;
 
     // Initialize the root memory allocator
-    err = ap_mem_allocNew(&g_malloc_root, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&g_malloc_root, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for cvars
-    err = ap_mem_allocNew(&g_malloc_cvar, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&g_malloc_cvar, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for PAL
-    err = ap_mem_allocNew(&g_malloc_pal_core, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&g_malloc_pal_core, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for PAL (graphics)
-    err = ap_mem_allocNew(&g_malloc_pal_gfx, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&g_malloc_pal_gfx, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for jobs
-    err = ap_mem_allocNew(&g_malloc_job, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&g_malloc_job, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return err;
     }
 
     // Initialize the memory allocator for thread pool
-    err = ap_mem_allocNew(&g_malloc_threadpool, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&g_malloc_threadpool, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return err;
     }

@@ -17,7 +17,7 @@ static snMemoryAllocator* allocator;
 // ---------------------------------------------------------
 void setUp(void) {
     // This is run before EACH test
-    ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
+    ap_mem_allocNew(&allocator, SN_MALLOC_TYPE_STDC);
 }
 
 // ---------------------------------------------------------
@@ -32,7 +32,7 @@ void test_cl_queueNew(void) {
     snMemoryAllocator* nullAllocator = NULL;
 
     // test creating a queue with a NULL allocator
-    ap_mem_allocNew(&nullAllocator, AP_MALLOC_NULL);
+    ap_mem_allocNew(&nullAllocator, SN_MALLOC_TYPE_NULL);
     snError err = ap_cl_queueNew(&queue, nullAllocator);
     TEST_ASSERT_EQUAL(SN_ERR_CL_QUEUE_NEW, err);
 }

@@ -66,19 +66,19 @@ int main(void) {
     snError err;
 
     // Initialize memory allocators
-    err = ap_mem_allocNew(&pal_allocator, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&pal_allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         shutDown();
         return -1;
     }
 
-    err = ap_mem_allocNew(&job_allocator, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&job_allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         shutDown();
         return -1;
     }
 
-    err = ap_mem_allocNew(&threadpool_allocator, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&threadpool_allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         shutDown();
         return -1;

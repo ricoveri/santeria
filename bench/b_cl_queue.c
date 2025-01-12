@@ -20,8 +20,8 @@ static apQueue *queue = NULL;
 // ---------------------------------------------------------
 static void b_cl_queue_setUp(void) {
     // Initialize memory allocators
-    ap_mem_allocNew(&queue_malloc, AP_MALLOC_STDC);
-    ap_mem_allocNew(&pal_malloc, AP_MALLOC_STDC);
+    ap_mem_allocNew(&queue_malloc, SN_MALLOC_TYPE_STDC);
+    ap_mem_allocNew(&pal_malloc, SN_MALLOC_TYPE_STDC);
 
     // Initialize PAL
     sn_pal_init(&(snPALInitParams){.core_allocator = pal_malloc,

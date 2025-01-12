@@ -41,7 +41,7 @@ int main(void) {
     snPALEvent event;
 
     // Initialize the memory allocator.
-    err = ap_mem_allocNew(&allocator, AP_MALLOC_STDC);
+    err = ap_mem_allocNew(&allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
         return -1;
     }
