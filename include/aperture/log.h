@@ -33,19 +33,19 @@
 
 #ifdef SN_CONFIG_DEBUG
 #define SN_LOG_DEBUG(...) \
-    ap_log_msg(SN_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
+    sn_log_msg(SN_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
 #else
 #define SN_LOG_DEBUG(...)
 #endif
 
 #define SN_LOG_INFO(...) \
-    ap_log_msg(SN_LOG_LEVEL_INFO, __func__, __LINE__, __VA_ARGS__)
+    sn_log_msg(SN_LOG_LEVEL_INFO, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_WARN(...) \
-    ap_log_msg(SN_LOG_LEVEL_WARN, __func__, __LINE__, __VA_ARGS__)
+    sn_log_msg(SN_LOG_LEVEL_WARN, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_ERROR(...) \
-    ap_log_msg(SN_LOG_LEVEL_ERROR, __func__, __LINE__, __VA_ARGS__)
+    sn_log_msg(SN_LOG_LEVEL_ERROR, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_FATAL(...) \
-    ap_log_msg(SN_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
+    sn_log_msg(SN_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_TEST(...)  // noop
 
 // Default log level
@@ -119,7 +119,7 @@ void sn_log_setLevel(snLogLevel level);
  * @note The function uses the GCC format attribute to ensure that the format
  * string and arguments are checked at compile time.
  */
-void ap_log_msg(snLogLevel level, const char *func, snInt16 line,
+void sn_log_msg(snLogLevel level, const char *func, snInt16 line,
                 const char *fmt, ...) __attribute__((format(printf, 4, 5)));
 
 /* Attribute Declaration: The __attribute__((format(printf, 4, 5))) attribute is

@@ -37,7 +37,7 @@ void sn_log_setLevel(snLogLevel level) {
 // ---------------------------------------------------------
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wswitch-default")
 // NOLINTBEGIN(cert-err33-c)
-void ap_log_msg(snLogLevel level, const char *func, const snInt16 line,
+void sn_log_msg(snLogLevel level, const char *func, const snInt16 line,
                 const char *fmt, ...) {
     va_list args;               // Variable argument list
     char msg[SN_LOG_MSG_SIZE];  // Message buffer
