@@ -88,7 +88,7 @@ void test_cvar_string(void) {
 
     // register the variables
     TEST_ASSERT_EQUAL(SN_OK, SN_CVAR_REG_STR("test_string", "test_string",
-                                             "ap_cvar_register", SN_CVAR_NONE));
+                                             "sn_cvar_register", SN_CVAR_NONE));
 
     // test setting variables after registering them
     TEST_ASSERT_EQUAL(SN_OK, ap_cvar_setString("test_string", s));

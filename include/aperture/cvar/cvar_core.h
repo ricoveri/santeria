@@ -43,9 +43,9 @@
 // -------------------
 
 // Register a configuration variable (int)
-// see: ap_cvar_register
+// see: sn_cvar_register
 #define SN_CVAR_REG_INT(cvar_name, cvar_info, cvar_value, cvar_flags) \
-    ap_cvar_register(&(snConfigVariableRegisterParams){               \
+    sn_cvar_register(&(snConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
         .type = SN_CVAR_TYPE_INT,                                     \
@@ -54,9 +54,9 @@
     })
 
 // Register a configuration variable (float)
-// see: ap_cvar_register
+// see: sn_cvar_register
 #define SN_CVAR_REG_FLT(cvar_name, cvar_info, cvar_value, cvar_flags) \
-    ap_cvar_register(&(snConfigVariableRegisterParams){               \
+    sn_cvar_register(&(snConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
         .type = SN_CVAR_TYPE_FLOAT,                                   \
@@ -65,9 +65,9 @@
     })
 
 // Register a configuration variable (string)
-// see: ap_cvar_register
+// see: sn_cvar_register
 #define SN_CVAR_REG_STR(cvar_name, cvar_info, cvar_value, cvar_flags) \
-    ap_cvar_register(&(snConfigVariableRegisterParams){               \
+    sn_cvar_register(&(snConfigVariableRegisterParams){               \
         .name = (cvar_name),                                          \
         .info = (cvar_info),                                          \
         .type = SN_CVAR_TYPE_STRING,                                  \
@@ -76,9 +76,9 @@
     })
 
 // Register a configuration variable (bool)
-// see: ap_cvar_register
+// see: sn_cvar_register
 #define SN_CVAR_REG_BOOL(cvar_name, cvar_info, cvar_value, cvar_flags) \
-    ap_cvar_register(&(snConfigVariableRegisterParams){                \
+    sn_cvar_register(&(snConfigVariableRegisterParams){                \
         .name = (cvar_name),                                           \
         .info = (cvar_info),                                           \
         .type = SN_CVAR_TYPE_BOOL,                                     \
@@ -179,7 +179,7 @@ void sn_cvar_shutDown(void);
  * @return Returns an error code of type snError indicating the success or
  *         failure of the registration process.
  */
-snError ap_cvar_register(snConfigVariableRegisterParams *params);
+snError sn_cvar_register(snConfigVariableRegisterParams *params);
 
 /**
  * @brief Checks if a configuration variable (cvar) with the given name exists.
