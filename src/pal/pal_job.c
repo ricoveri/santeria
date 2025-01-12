@@ -191,7 +191,7 @@ snError sn_job_schedule(snJobScheduleParams *params) {
     SN_ASSERT(sn_pal_wasInit());
 
     // create a new job
-    err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(snJob));
+    err = sn_mem_malloc(g_job_malloc, (void **)&job, sizeof(snJob));
     if (err != SN_OK) {
         SN_MEM_FREE(g_job_malloc, job);  // free the job
         return err;

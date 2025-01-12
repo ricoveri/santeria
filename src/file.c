@@ -72,7 +72,7 @@ snError sn_file_read(const char* path, snFileBuffer* buffer,
     }
 
     // allocate memory for the data inside the buffer
-    snError err = ap_mem_malloc(allocator, (void**)&(buffer->data), file_size);
+    snError err = sn_mem_malloc(allocator, (void**)&(buffer->data), file_size);
     if (err != SN_OK) {
         (void)fclose(file);
         SN_RETURN_ERR((SN_ERR_FILE_READ), "failed to allocate memory for file");

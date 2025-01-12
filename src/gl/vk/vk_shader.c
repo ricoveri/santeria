@@ -146,7 +146,7 @@ snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     output->buffer_size = shaderc_result_get_length(result);
 
     // Allocate memory for the compiled shader
-    snError err = ap_mem_malloc(g_vk_shader_allocator, (void**)&output->buffer,
+    snError err = sn_mem_malloc(g_vk_shader_allocator, (void**)&output->buffer,
                                 output->buffer_size);
     if (err != SN_OK) {
         return err;

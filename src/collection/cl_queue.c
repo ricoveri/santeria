@@ -52,7 +52,7 @@ snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator) {
     SN_ASSERT(allocator != NULL);
 
     // bootstrap the queue by using its own allocator
-    ap_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
+    sn_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
 
     // check for allocation errors
     if (new_queue == NULL) {
@@ -117,7 +117,7 @@ snError ap_cl_queueEnqueue(apQueue* queue, void* item) {
     SN_ASSERT(queue != NULL);
 
     // create a new node
-    ap_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
+    sn_mem_malloc(queue->malloc, (void**)&new_node, sizeof(apQueueNode));
     new_node->data = item;
     new_node->previous = NULL;
 

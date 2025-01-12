@@ -175,7 +175,7 @@ snError ap_cvar_register(apConfigVariableRegisterParams *params) {
 
     // create a new cvar
     apConfigVariable *new_cvar;
-    err = ap_mem_malloc(g_cvar_malloc, (void **)&new_cvar,
+    err = sn_mem_malloc(g_cvar_malloc, (void **)&new_cvar,
                         sizeof(apConfigVariable));
     if (err != SN_OK) {
         SN_RETURN_ERR(SN_ERR_CVAR_INIT, "cvar: %s: failed to register cvar: %s",

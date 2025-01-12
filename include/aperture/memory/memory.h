@@ -139,7 +139,7 @@ void sn_mem_allocatorDestroy(snMemoryAllocator *mem_allocator);
  *
  * @return An error code indicating the success or failure of the allocation.
  */
-snError ap_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
+snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
                       size_t size);
 
 /**

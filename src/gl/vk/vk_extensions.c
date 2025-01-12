@@ -136,7 +136,7 @@ static snError ap_vk_ext_getRequiredExtensions(const char* const** exts,
         SN_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
 
         // allocate memory for enabled extensions
-        err = ap_mem_malloc(g_vk_ext_allocator,
+        err = sn_mem_malloc(g_vk_ext_allocator,
                             (void**)&g_vk_ext_enabledExtensions,
                             enabledExtensionCount * sizeof(char*));
         if (err != SN_OK) {

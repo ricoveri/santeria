@@ -249,7 +249,7 @@ snError sn_input_contextNew(snInputContext **context) {
     SN_ASSERT(context != NULL);
 
     // Allocate a new input context.
-    snError err = ap_mem_malloc(g_input_allocator, (void **)context,
+    snError err = sn_mem_malloc(g_input_allocator, (void **)context,
                                 sizeof(snInputContext));
     if (err != SN_OK) {
         return err;
@@ -290,7 +290,7 @@ static snError ap_input_actionMapRecordNew(apInputActionMapRecord **record,
     SN_ASSERT(record != NULL);
 
     // Allocate a new action map record.
-    snError err = ap_mem_malloc(g_input_allocator, (void **)record,
+    snError err = sn_mem_malloc(g_input_allocator, (void **)record,
                                 sizeof(apInputActionMapRecord));
     if (err != SN_OK) {
         return err;

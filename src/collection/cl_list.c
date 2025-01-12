@@ -106,7 +106,7 @@ snError ap_cl_listNew(apList** list, snMemoryAllocator* allocator) {
     SN_ASSERT(allocator != NULL);
 
     // bootstrap the list by using its own allocator
-    ap_mem_malloc(allocator, (void**)&new_list, sizeof(apList));
+    sn_mem_malloc(allocator, (void**)&new_list, sizeof(apList));
 
     // check for allocation errors
     if (new_list == NULL) {
@@ -159,7 +159,7 @@ snError ap_cl_listInsert(apList* list, void* item) {
 
     // allocate memory for the new node
     snError err =
-        ap_mem_malloc(list->malloc, (void**)&new_node, sizeof(apListNode));
+        sn_mem_malloc(list->malloc, (void**)&new_node, sizeof(apListNode));
 
     // check for allocation errors
     if (err != SN_OK) {
@@ -283,7 +283,7 @@ apListIterator* ap_cl_listIterBegin(apList* list) {
 
     // allocate memory for the iterator
     snError err =
-        ap_mem_malloc(list->malloc, (void**)&iter, sizeof(apListIterator));
+        sn_mem_malloc(list->malloc, (void**)&iter, sizeof(apListIterator));
 
     // check for allocation errors
     if (err != SN_OK) {

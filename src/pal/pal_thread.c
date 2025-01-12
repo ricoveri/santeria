@@ -81,7 +81,7 @@ snError sn_thread_mutexNew(snMutex **mutex) {
     SN_ASSERT(g_threadpool_malloc != NULL);
 
     // allocate memory for the mutex
-    err = ap_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
+    err = sn_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
                         sizeof(snMutex));
     if (err != SN_OK) {
         return err;
@@ -247,7 +247,7 @@ snError sn_threadpool_init(snThreadInitParams *params) {
                  g_threadpool_num_workers);
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         apWorkerThread *worker = NULL;
-        err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
+        err = sn_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
         SN_MEM_ZERO(worker, sizeof(apWorkerThread));
         if (err != SN_OK) {

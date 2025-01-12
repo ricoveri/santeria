@@ -122,7 +122,7 @@ snError ap_cl_hmapNew(apHashMap** hmap, size_t size,
     SN_ASSERT(size > 0);
 
     // allocate memory for the new hash map
-    ap_mem_malloc(allocator, (void**)&new_hmap, sizeof(apHashMap));
+    sn_mem_malloc(allocator, (void**)&new_hmap, sizeof(apHashMap));
 
     // check for allocation errors
     if (new_hmap == NULL) {
@@ -198,7 +198,7 @@ static inline snError ap_cl_hmapNewNode(apHashMap* hmap,
 
     snError err;
     err =
-        ap_mem_malloc(hmap->allocator, (void**)new_node, sizeof(apHashMapNode));
+        sn_mem_malloc(hmap->allocator, (void**)new_node, sizeof(apHashMapNode));
     if (err != SN_OK) {
         SN_RETURN_ERR(SN_ERR_CL_HMAP_INSERT,
                       "CL: Failed to allocate memory for the hash map node");
@@ -361,7 +361,7 @@ apHashMapIterator* ap_cl_hmapIterBegin(apHashMap* hmap) {
 
     // allocate memory for the iterator
     err =
-        ap_mem_malloc(hmap->allocator, (void**)&itr, sizeof(apHashMapIterator));
+        sn_mem_malloc(hmap->allocator, (void**)&itr, sizeof(apHashMapIterator));
     if (err != SN_OK) {
         return NULL;
     }

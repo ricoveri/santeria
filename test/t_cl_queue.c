@@ -48,7 +48,7 @@ void test_cl_queueConsistency(void) {
 
     // enqueue many items
     for (int j = 0; j < 100; j++) {
-        ap_mem_malloc(allocator, (void**)&i, sizeof(int));
+        sn_mem_malloc(allocator, (void**)&i, sizeof(int));
         ap_cl_queueEnqueue(queue, i);
     }
 

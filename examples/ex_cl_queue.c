@@ -47,7 +47,7 @@ int main(void) {
 
     // Enqueue some items
     for (i = 0; i < 10; i++) {
-        ap_mem_malloc(allocator, (void**)&item, sizeof(int));
+        sn_mem_malloc(allocator, (void**)&item, sizeof(int));
         *item = i;
         err = ap_cl_queueEnqueue(queue, item);
         if (err != SN_OK) {

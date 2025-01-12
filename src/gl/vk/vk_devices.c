@@ -179,7 +179,7 @@ static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
 
     //
     VkExtensionProperties* availableExtensions = NULL;
-    ap_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
+    sn_mem_malloc(g_vk_dev_allocator, (void**)&availableExtensions,
                   availableExtensionCount * sizeof(VkExtensionProperties));
     SN_MEM_ZERO(availableExtensions,
                 availableExtensionCount * sizeof(VkExtensionProperties));
@@ -248,7 +248,7 @@ static snError ap_vk_dev_checkQueueFamilySupport(
     // create a list to hold all queue families' properties
     VkQueueFamilyProperties* queueFamilies = VK_NULL_HANDLE;
     snError err =
-        ap_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
+        sn_mem_malloc(g_vk_dev_allocator, (void**)&queueFamilies,
                       queueFamilyCount * sizeof(VkQueueFamilyProperties));
     if (err != SN_OK) {
         SN_RETURN_ERR(SN_ERR_VK_NO_SUITABLE_QUEUE_FAMILIES,
@@ -513,7 +513,7 @@ snError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     // create a list to hold all physical devices
     // found in the Vulkan instance
     VkPhysicalDevice* devices = VK_NULL_HANDLE;
-    snError err = ap_mem_malloc(g_vk_dev_allocator, (void**)&devices,
+    snError err = sn_mem_malloc(g_vk_dev_allocator, (void**)&devices,
                                 deviceCount * sizeof(VkPhysicalDevice));
     if (err != SN_OK) {
         return err;
@@ -613,7 +613,7 @@ static snError ap_vk_dev_createQueueCreateInfo(
 
     // allocate memory for the queue creation info structures
     snError err =
-        ap_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
+        sn_mem_malloc(g_vk_dev_allocator, (void**)queueCreateInfo,
                       *queueCreateInfoCount * sizeof(VkDeviceQueueCreateInfo));
     if (err != SN_OK) {
         return err;
@@ -652,7 +652,7 @@ static snError ap_vk_dev_createQueueCreateInfo(
         // numbers between 0.0 and 1.0. This is required even if there is
         // only a single queue:
         float* queuePriority = NULL;
-        err = ap_mem_malloc(g_vk_dev_allocator, (void**)&queuePriority,
+        err = sn_mem_malloc(g_vk_dev_allocator, (void**)&queuePriority,
                             sizeof(float));
         if (err != SN_OK) {
             return err;

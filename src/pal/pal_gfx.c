@@ -70,7 +70,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
     SN_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
-    ap_mem_malloc(g_gfx_malloc, (void **)&new_ctx,
+    sn_mem_malloc(g_gfx_malloc, (void **)&new_ctx,
                   sizeof(snPALGraphicsContext));
 
     // check for allocation errors
