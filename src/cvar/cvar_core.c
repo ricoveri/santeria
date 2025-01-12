@@ -251,7 +251,7 @@ snBool sn_cvar_exists(const char *name) {
 
     // check if the cvar exists
     apConfigVariable *cvar;
-    return ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar) == SN_OK;
+    return sn_cl_hmapGet(g_cvar_map, name, (void **)&cvar) == SN_OK;
 }
 
 /**
@@ -282,7 +282,7 @@ static inline snError ap_cvar_set(const char *name, void *value,
 
     // get the cvar (we don't purposefully check the return value since
     // sn_cvar_exists already did)
-    ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
+    sn_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     // check if the cvar is read-only
     if (cvar->flags & SN_CVAR_READONLY) {
@@ -360,7 +360,7 @@ static inline snError ap_cvar_get(const char *name, void *value,
 
     // get the cvar (we don't purposefully check the return value since
     // sn_cvar_exists already did)
-    ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
+    sn_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     // check if the cvar is of the correct type
     if (cvar->type != type) {
@@ -411,7 +411,7 @@ snConfigVariableType sn_cvar_getType(const char *name) {
 
     // get the cvar (we don't purposefully check the return value since
     // sn_cvar_exists already did)
-    ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
+    sn_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     return cvar->type;
 }

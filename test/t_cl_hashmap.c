@@ -38,13 +38,13 @@ void test_cl_hashmap(void) {
     int value = 42;
     sn_cl_hmapUpsert(g_hmap, "key", &value);
     int *result;
-    ap_cl_hmapGet(g_hmap, "key", (void **)&result);
+    sn_cl_hmapGet(g_hmap, "key", (void **)&result);
     TEST_ASSERT_EQUAL(42, *result);
 
     // test sn_cl_hmapRemove
     int res;
     sn_cl_hmapRemove(g_hmap, "key");
-    snError err = ap_cl_hmapGet(g_hmap, "key", (void *)&res);
+    snError err = sn_cl_hmapGet(g_hmap, "key", (void *)&res);
     TEST_ASSERT_EQUAL(SN_ERR_CL_HMAP_GET, err);
 }
 

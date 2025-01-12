@@ -314,7 +314,7 @@ snError sn_cl_hmapRemove(snHashMap* hmap, const char* key) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_hmapGet(snHashMap* hmap, const char* key, void** value) {
+snError sn_cl_hmapGet(snHashMap* hmap, const char* key, void** value) {
     SN_ASSERT(hmap != NULL);
     SN_ASSERT(key != NULL);
     SN_ASSERT(value != NULL);

@@ -119,7 +119,7 @@ snError sn_cl_hmapRemove(snHashMap* hmap, const char* key);
  *
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cl_hmapGet(snHashMap* hmap, const char* key, void** value);
+snError sn_cl_hmapGet(snHashMap* hmap, const char* key, void** value);
 
 /**
  * @brief Returns the size of the hash map.
