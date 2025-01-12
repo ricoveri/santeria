@@ -339,7 +339,7 @@ snError sn_cl_hmapGet(snHashMap* hmap, const char* key, void** value) {
 }
 
 // ---------------------------------------------------------
-size_t ap_cl_hmapGetSize(snHashMap* hmap) {
+size_t sn_cl_hmapGetSize(snHashMap* hmap) {
     SN_ASSERT(hmap != NULL);
     return hmap->original_size;
 }
@@ -352,7 +352,7 @@ void ap_cl_hmapIterDestroy(snHashMapIterator* itr) {
 }
 
 // ---------------------------------------------------------
-snHashMapIterator* ap_cl_hmapIterBegin(snHashMap* hmap) {
+snHashMapIterator* sn_cl_hmapIterBegin(snHashMap* hmap) {
     SN_ASSERT(hmap != NULL);
 
     // NOLINTNEXTLINE(readability-identifier-length)

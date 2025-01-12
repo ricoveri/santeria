@@ -130,7 +130,7 @@ snError sn_cl_hmapGet(snHashMap* hmap, const char* key, void** value);
  * @param hmap A pointer to the hash map for which the size should be retrieved.
  * @return The size of the hash map.
  */
-size_t ap_cl_hmapGetSize(snHashMap* hmap);
+size_t sn_cl_hmapGetSize(snHashMap* hmap);
 
 /**
  * @brief Initializes and returns an iterator to the beginning of the hashmap.
@@ -141,7 +141,7 @@ size_t ap_cl_hmapGetSize(snHashMap* hmap);
  * @param hmap A pointer to the hashmap to iterate over.
  * @return A pointer to an iterator positioned at the beginning of the hashmap.
  */
-snHashMapIterator* ap_cl_hmapIterBegin(snHashMap* hmap);
+snHashMapIterator* sn_cl_hmapIterBegin(snHashMap* hmap);
 
 /**
  * @brief Advances the iterator to the next element in the hash map.

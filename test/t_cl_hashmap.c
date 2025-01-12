@@ -31,8 +31,8 @@ void tearDown(void) {
 
 // ---------------------------------------------------------
 void test_cl_hashmap(void) {
-    // test sn_cl_hmapNew and ap_cl_hmapGetSize
-    TEST_ASSERT_EQUAL(HMAP_SIZE, ap_cl_hmapGetSize(g_hmap));
+    // test sn_cl_hmapNew and sn_cl_hmapGetSize
+    TEST_ASSERT_EQUAL(HMAP_SIZE, sn_cl_hmapGetSize(g_hmap));
 
     // test ap_cl_hmapInsert
     int value = 42;
@@ -61,7 +61,7 @@ void test_cl_hashmap_iterations(void) {
 
     // NOLINTNEXTLINE(readability-identifier-length)
     int i = 0;
-    for (snHashMapIterator *iter = ap_cl_hmapIterBegin(g_hmap);
+    for (snHashMapIterator *iter = sn_cl_hmapIterBegin(g_hmap);
          !ap_cl_hmapIterEnd(iter); ap_cl_hmapIterNext(iter)) {
         int *result = ap_cl_hmapIterGet(iter);
         TEST_ASSERT_EQUAL(42, *result);
