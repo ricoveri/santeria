@@ -29,8 +29,8 @@
 #include <string.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/cvar/cvar_core.h"
+#include "santeria/log.h"
+#include "santeria/cvar/cvar_core.h"
 // clang-format on
 
 #define AP_LOG_WARN_CVAR_CONFIG_INVALID_VALUE(key)                 \

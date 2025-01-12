@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 
-#include "aperture/log.h"
+#include "santeria/log.h"
 
 static void log_messages_above_level(snLogLevel level) {
     // Set the log level

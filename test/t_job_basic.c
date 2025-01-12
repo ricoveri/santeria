@@ -5,9 +5,9 @@
  */
 
 // clang-format off
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
-#include "aperture/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 // clang-format on
 

@@ -28,8 +28,8 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/cvar/cvar_core.h"
-#include "aperture/log.h"
+#include "santeria/cvar/cvar_core.h"
+#include "santeria/log.h"
 // clang-format on
 
 // ---------------------------------------------------------

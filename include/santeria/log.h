@@ -28,7 +28,7 @@
 #define SN_LOG_H
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 #ifdef SN_CONFIG_DEBUG

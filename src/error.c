@@ -31,8 +31,8 @@
 #include <string.h>
 
 // clang-format off
-#include "aperture/error.h"
-#include "aperture/limits.h"
+#include "santeria/error.h"
+#include "santeria/limits.h"
 // clang-format on
 
 static char g_last_error[SN_ERR_MAX_LEN] = {0};  // last error message

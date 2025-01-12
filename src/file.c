@@ -29,9 +29,9 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/file.h"
-#include "aperture/memory/memory.h"
-#include "aperture/error.h"
+#include "santeria/file.h"
+#include "santeria/memory/memory.h"
+#include "santeria/error.h"
 // clang-format on
 
 // ---------------------------------------------------------

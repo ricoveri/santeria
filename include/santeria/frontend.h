@@ -20,42 +20,28 @@
  */
 
 /*
- * math_vector.h
+ * frontend.h
  * ---------------
- * Error handling
+ * Frontend entry point (where everything starts and ends)
  */
 
-#ifndef SN_MATH_VECTOR_H
-#define SN_MATH_VECTOR_H
+#ifndef AP_FRONTEND_H
+#define AP_FRONTEND_H
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
- * @struct snVector2f
- * @brief A structure representing a 2D vector with floating-point components.
+ * @brief Entry point for the Aperture engine.
  *
- * This structure is used to represent a 2-dimensional vector with
- * components of type snFloat32.
+ * This function serves as the main entry point for the Aperture engine.
  *
+ * @param argc The number of command-line arguments.
+ * @param argv An array of command-line arguments.
+ * @return An snError code indicating the success or failure of the operation.
  */
-typedef struct {
-    snFloat32 x;
-    snFloat32 y;
-} snVector2f;
+snError sn_fe_main(int argc, char *argv[]);
 
-/**
- * @struct snVector2u
- * @brief A structure representing a 2D vector with unsigned integer components.
- *
- * This structure is used to represent a 2-dimensional vector with
- * unsigned 32-bit integer components.
- *
- */
-typedef struct {
-    snUInt32 x;
-    snUInt32 y;
-} snVector2u;
-
-#endif  // SN_MATH_VECTOR_H
+#endif  // AP_FRONTEND_H

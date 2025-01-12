@@ -20,34 +20,28 @@
  */
 
 /*
- * pal_time.h
+ * cvar_configfile.h
  * ---------------
- * PAL: time-related functions
+ * Configuration variables (configuration file parsing)
  */
 
-#ifndef SN_PAL_TIME_H
-#define SN_PAL_TIME_H
+#ifndef SN_CVAR_CFILE_H
+#define SN_CVAR_CFILE_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/types.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
- * @brief Retrieves the number of milliseconds since the PAL was initialized.
+ * @brief Sets configuration variables from a specified configuration file.
  *
- * @return The number of milliseconds since the PAL was initialized.
+ * This function reads the given configuration file and sets the corresponding
+ * configuration variables based on the file's contents.
+ *
+ * @param config_file The path to the configuration file.
+ * @return An error code indicating the success or failure of the operation.
  */
-snUInt64 sn_time_getTicks(void);
+snError sn_cvar_setFromConfigFile(const char *config_file);
 
-/**
- * @brief Retrieves the current time in nanoseconds.
- *
- * This function returns the number of ticks in nanoseconds since an unspecified
- * starting point.
- *
- * @return The current time in nanoseconds as an unsigned 64-bit integer.
- */
-snUInt64 sn_time_getTicksNS(void);
-
-#endif  // SN_PAL_TIME_H
+#endif  // SN_CVAR_CFILE_H

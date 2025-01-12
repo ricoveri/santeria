@@ -29,9 +29,9 @@
 #define SN_PAL_JOB_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
-#include "aperture/limits.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
+#include "santeria/limits.h"
 // clang-format on
 
 // Forward declarations

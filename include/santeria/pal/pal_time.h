@@ -20,42 +20,34 @@
  */
 
 /*
- * cvar_args.h
+ * pal_time.h
  * ---------------
- * Configuration variables (argument parsing)
+ * PAL: time-related functions
  */
 
-#ifndef SN_CVAR_ARGS_H
-#define SN_CVAR_ARGS_H
+#ifndef SN_PAL_TIME_H
+#define SN_PAL_TIME_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
+#include "santeria/types.h"
 // clang-format on
 
 /**
- * @struct snConfigOptions
- * @brief A structure to hold configuration options for the application.
+ * @brief Retrieves the number of milliseconds since the PAL was initialized.
+ *
+ * @return The number of milliseconds since the PAL was initialized.
  */
-typedef struct snConfigOptions {
-    char *config_file;  // configuration file
-    snBool help;        // help flag
-} snConfigOptions;
+snUInt64 sn_time_getTicks(void);
 
 /**
- * @brief Parses command-line arguments and populates the configuration options.
+ * @brief Retrieves the current time in nanoseconds.
  *
- * This function takes the command-line arguments and parses them to populate
- * the provided configuration options structure.
+ * This function returns the number of ticks in nanoseconds since an unspecified
+ * starting point.
  *
- * @param argc The number of command-line arguments.
- * @param argv The array of command-line arguments.
- * @param options A pointer to the configuration options structure to be
- * populated.
- *
- * @return An error code indicating the success or failure of the parsing
- * operation.
+ * @return The current time in nanoseconds as an unsigned 64-bit integer.
  */
-snError sn_cvar_parseArgs(int argc, char **argv, snConfigOptions *options);
+snUInt64 sn_time_getTicksNS(void);
 
-#endif  // SN_CVAR_ARGS_H
+#endif  // SN_PAL_TIME_H

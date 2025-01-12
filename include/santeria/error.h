@@ -29,7 +29,7 @@
 #define SN_ERROR_H
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 #define SN_RETURN_ERR(err_code, ...)  \

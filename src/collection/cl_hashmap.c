@@ -31,9 +31,9 @@
 #include <xxhash.h>
 
 // clang-format off
-#include "aperture/memory/memory.h"
-#include "aperture/math/math_numbers.h"
-#include "aperture/collection/cl_hashmap.h"
+#include "santeria/memory/memory.h"
+#include "santeria/math/math_numbers.h"
+#include "santeria/collection/cl_hashmap.h"
 // clang-format on
 
 /**

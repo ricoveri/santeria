@@ -4,11 +4,11 @@
  * Benchmark: cl_queue
  */
 
-#include "aperture/collection/cl_queue.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_time.h"
-#include "aperture/types.h"
+#include "santeria/collection/cl_queue.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_time.h"
+#include "santeria/types.h"
 #include "benchmark.h"
 
 static int pushitem = 0;

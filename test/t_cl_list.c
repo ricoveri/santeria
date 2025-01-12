@@ -4,8 +4,8 @@
  * Test file for list collection
  */
 
-#include "aperture/collection/cl_list.h"
-#include "aperture/memory/memory.h"
+#include "santeria/collection/cl_list.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test

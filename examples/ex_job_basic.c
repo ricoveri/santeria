@@ -6,11 +6,11 @@
 
 #include <stdio.h>
 
-#include "aperture/error.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
+#include "santeria/error.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
 
 #define NUM_WORKER_THREADS 16  // number of worker threads
 

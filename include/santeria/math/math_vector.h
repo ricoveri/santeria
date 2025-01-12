@@ -20,28 +20,42 @@
  */
 
 /*
- * cvar_configfile.h
+ * math_vector.h
  * ---------------
- * Configuration variables (configuration file parsing)
+ * Error handling
  */
 
-#ifndef SN_CVAR_CFILE_H
-#define SN_CVAR_CFILE_H
+#ifndef SN_MATH_VECTOR_H
+#define SN_MATH_VECTOR_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 /**
- * @brief Sets configuration variables from a specified configuration file.
+ * @struct snVector2f
+ * @brief A structure representing a 2D vector with floating-point components.
  *
- * This function reads the given configuration file and sets the corresponding
- * configuration variables based on the file's contents.
+ * This structure is used to represent a 2-dimensional vector with
+ * components of type snFloat32.
  *
- * @param config_file The path to the configuration file.
- * @return An error code indicating the success or failure of the operation.
  */
-snError sn_cvar_setFromConfigFile(const char *config_file);
+typedef struct {
+    snFloat32 x;
+    snFloat32 y;
+} snVector2f;
 
-#endif  // SN_CVAR_CFILE_H
+/**
+ * @struct snVector2u
+ * @brief A structure representing a 2D vector with unsigned integer components.
+ *
+ * This structure is used to represent a 2-dimensional vector with
+ * unsigned 32-bit integer components.
+ *
+ */
+typedef struct {
+    snUInt32 x;
+    snUInt32 y;
+} snVector2u;
+
+#endif  // SN_MATH_VECTOR_H

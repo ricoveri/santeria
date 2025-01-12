@@ -1,4 +1,3 @@
-
 /*
  * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
@@ -21,25 +20,42 @@
  */
 
 /*
- * pal_cpu.h
+ * cvar_args.h
  * ---------------
- * PAL: CPU subsystem
+ * Configuration variables (argument parsing)
  */
 
-#ifndef SN_PAL_CPU_H
-#define SN_PAL_CPU_H
+#ifndef SN_CVAR_ARGS_H
+#define SN_CVAR_ARGS_H
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
 // clang-format on
 
 /**
- * @brief Retrieves the number of CPU cores available.
- *
- * This function returns the total number of CPU cores present in the system.
- *
- * @return The number of CPU cores as an unsigned 8-bit integer.
+ * @struct snConfigOptions
+ * @brief A structure to hold configuration options for the application.
  */
-snUInt8 sn_cpu_getNumCores(void);
+typedef struct snConfigOptions {
+    char *config_file;  // configuration file
+    snBool help;        // help flag
+} snConfigOptions;
 
-#endif  // SN_PAL_CPU_H
+/**
+ * @brief Parses command-line arguments and populates the configuration options.
+ *
+ * This function takes the command-line arguments and parses them to populate
+ * the provided configuration options structure.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv The array of command-line arguments.
+ * @param options A pointer to the configuration options structure to be
+ * populated.
+ *
+ * @return An error code indicating the success or failure of the parsing
+ * operation.
+ */
+snError sn_cvar_parseArgs(int argc, char **argv, snConfigOptions *options);
+
+#endif  // SN_CVAR_ARGS_H

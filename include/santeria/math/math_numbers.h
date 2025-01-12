@@ -29,7 +29,7 @@
 #define SN_MATH_NUM_H
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 /**

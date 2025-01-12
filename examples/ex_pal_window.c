@@ -6,10 +6,10 @@
 
 #include <stdio.h>
 
-#include "aperture/error.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_gfx.h"
+#include "santeria/error.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_gfx.h"
 
 #define GCTX_WIDTH 640               // window width
 #define GCTX_HEIGHT 480              // window height

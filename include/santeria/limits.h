@@ -29,7 +29,7 @@
 #define SN_LIMITS_H
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 // cvar limits

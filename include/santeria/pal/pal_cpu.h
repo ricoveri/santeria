@@ -1,3 +1,4 @@
+
 /*
  * Santería - A game engine in C
  * (c) 2024+ Alejandro Ricoveri
@@ -20,28 +21,25 @@
  */
 
 /*
- * frontend.h
+ * pal_cpu.h
  * ---------------
- * Frontend entry point (where everything starts and ends)
+ * PAL: CPU subsystem
  */
 
-#ifndef AP_FRONTEND_H
-#define AP_FRONTEND_H
+#ifndef SN_PAL_CPU_H
+#define SN_PAL_CPU_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 /**
- * @brief Entry point for the Aperture engine.
+ * @brief Retrieves the number of CPU cores available.
  *
- * This function serves as the main entry point for the Aperture engine.
+ * This function returns the total number of CPU cores present in the system.
  *
- * @param argc The number of command-line arguments.
- * @param argv An array of command-line arguments.
- * @return An snError code indicating the success or failure of the operation.
+ * @return The number of CPU cores as an unsigned 8-bit integer.
  */
-snError sn_fe_main(int argc, char *argv[]);
+snUInt8 sn_cpu_getNumCores(void);
 
-#endif  // AP_FRONTEND_H
+#endif  // SN_PAL_CPU_H

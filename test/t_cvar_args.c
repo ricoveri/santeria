@@ -4,7 +4,7 @@
  * Test for configuration variables (argument parsing)
  */
 
-#include "aperture/cvar/cvar_args.h"
+#include "santeria/cvar/cvar_args.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test

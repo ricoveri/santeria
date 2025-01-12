@@ -28,8 +28,8 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_shader.h"
 // clang-format on

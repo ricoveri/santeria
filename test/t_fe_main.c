@@ -4,8 +4,8 @@
  * Frontend test cases
  */
 
-#include "aperture/error.h"
-#include "aperture/frontend.h"
+#include "santeria/error.h"
+#include "santeria/frontend.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test

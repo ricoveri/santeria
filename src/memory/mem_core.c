@@ -28,7 +28,7 @@
 #include <stdlib.h>
 
 // clang-format off
-#include "aperture/memory/memory.h"
+#include "santeria/memory/memory.h"
 #include "mem_internal.h"
 // clang-format on
 

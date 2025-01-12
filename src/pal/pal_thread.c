@@ -29,13 +29,13 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/error.h"
-#include "aperture/limits.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
-#include "aperture/pal/pal_thread.h"
+#include "santeria/error.h"
+#include "santeria/limits.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
+#include "santeria/pal/pal_thread.h"
 // clang-format on
 
 /**

@@ -28,7 +28,7 @@
 #ifndef AP_MEMINTERNAL_H
 #define AP_MEMINTERNAL_H
 
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 
 // NULL memory allocator implementation
 // ---------------------------------------------------------

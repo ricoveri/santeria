@@ -28,11 +28,11 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/memory/memory.h"
-#include "aperture/limits.h"
-#include "aperture/log.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_input.h"
+#include "santeria/memory/memory.h"
+#include "santeria/limits.h"
+#include "santeria/log.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_input.h"
 #include "pal_internal.h"
 // clang-format on
 

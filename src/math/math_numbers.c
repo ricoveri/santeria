@@ -28,7 +28,7 @@
 #include <stddef.h>
 
 // clang-format off
-#include "aperture/math/math_numbers.h"
+#include "santeria/math/math_numbers.h"
 // clang-format on
 
 // ---------------------------------------------------------

@@ -28,10 +28,10 @@
 #include <shaderc/shaderc.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/file.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_time.h"
+#include "santeria/log.h"
+#include "santeria/file.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_time.h"
 #include "gl/vk/vk_shader.h"
 // clang-format on
 

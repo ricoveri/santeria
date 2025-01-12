@@ -6,13 +6,13 @@
 
 #include <stdio.h>
 
-#include "aperture/error.h"
-#include "aperture/limits.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_gfx.h"
-#include "aperture/pal/pal_input.h"
+#include "santeria/error.h"
+#include "santeria/limits.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_gfx.h"
+#include "santeria/pal/pal_input.h"
 
 #define GCTX_WIDTH 640       // window width
 #define GCTX_HEIGHT 480      // window height

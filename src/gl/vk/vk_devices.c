@@ -28,8 +28,8 @@
 #include <vulkan/vk_enum_string_helper.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_layers.h"
 #include "gl/vk/vk_swapchain.h"

@@ -29,10 +29,10 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/memory/memory.h"
-#include "aperture/log.h"
-#include "aperture/math/math_numbers.h"
-#include "aperture/pal/pal_gfx.h"
+#include "santeria/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/math/math_numbers.h"
+#include "santeria/pal/pal_gfx.h"
 #include "gl/vk/vk_swapchain.h"
 // clang-format on
 

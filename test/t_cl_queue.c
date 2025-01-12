@@ -4,9 +4,9 @@
  * Standard queue test file
  */
 
-#include "aperture/collection/cl_queue.h"
-#include "aperture/error.h"
-#include "aperture/memory/memory.h"
+#include "santeria/collection/cl_queue.h"
+#include "santeria/error.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test

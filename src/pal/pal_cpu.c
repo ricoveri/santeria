@@ -29,8 +29,8 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/pal/pal_cpu.h"
-#include "aperture/pal/pal_core.h"
+#include "santeria/pal/pal_cpu.h"
+#include "santeria/pal/pal_core.h"
 // clang-format on
 
 // ---------------------------------------------------------

@@ -6,8 +6,8 @@
 
 #include <string.h>
 
-#include "aperture/cvar/cvar_core.h"
-#include "aperture/memory/memory.h"
+#include "santeria/cvar/cvar_core.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test

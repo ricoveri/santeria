@@ -32,7 +32,7 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/prereqs.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 //////////////////////////

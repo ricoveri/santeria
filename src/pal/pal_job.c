@@ -29,12 +29,12 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/collection/cl_queue.h"
-#include "aperture/memory/memory.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
-#include "aperture/pal/pal_thread.h"
+#include "santeria/log.h"
+#include "santeria/collection/cl_queue.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
+#include "santeria/pal/pal_thread.h"
 // clang-format on
 
 static apQueue *g_job_queue = NULL;  // job queue

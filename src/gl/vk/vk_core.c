@@ -29,8 +29,8 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
 #include "gl/vk/vk_command.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_debug.h"

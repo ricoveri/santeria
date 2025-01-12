@@ -36,8 +36,8 @@
 #define SN_PAL_THREAD_H
 
 // clang-format off
-#include "aperture/error.h"
-#include "aperture/prereqs.h"
+#include "santeria/error.h"
+#include "santeria/prereqs.h"
 // clang-format on
 
 // FIXME: implement me when the time comes

@@ -26,8 +26,8 @@
  */
 
 // clang-format off
-#include "aperture/memory/memory.h"
-#include "aperture/collection/cl_list.h"
+#include "santeria/memory/memory.h"
+#include "santeria/collection/cl_list.h"
 // clang-format on
 
 /**

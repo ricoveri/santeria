@@ -32,9 +32,9 @@
 #define SN_PAL_INPUT_H
 
 // clang-format off
-#include "aperture/prereqs.h"
-#include "aperture/error.h"
-#include "aperture/math/math_vector.h"
+#include "santeria/prereqs.h"
+#include "santeria/error.h"
+#include "santeria/math/math_vector.h"
 // clang-format on
 
 /**

@@ -4,8 +4,8 @@
  * Test file for hashmap
  */
 
-#include "aperture/collection/cl_hashmap.h"
-#include "aperture/memory/memory.h"
+#include "santeria/collection/cl_hashmap.h"
+#include "santeria/memory/memory.h"
 #include "test.h"
 
 // setUp and tearDown are called before and after each test

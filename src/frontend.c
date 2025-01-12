@@ -28,14 +28,14 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/frontend.h"
-#include "aperture/error.h"
-#include "aperture/log.h"
-#include "aperture/memory/memory.h"
-#include "aperture/cvar/cvar_core.h"
-#include "aperture/pal/pal_core.h"
-#include "aperture/pal/pal_job.h"
-#include "aperture/pal/pal_cpu.h"
+#include "santeria/frontend.h"
+#include "santeria/error.h"
+#include "santeria/log.h"
+#include "santeria/memory/memory.h"
+#include "santeria/cvar/cvar_core.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
+#include "santeria/pal/pal_cpu.h"
 // clang-format on
 
 #define AP_FE_HELP_MSG                                      \

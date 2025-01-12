@@ -28,12 +28,12 @@
 #include <string.h>
 
 // clang-format off
-#include "aperture/log.h"
-#include "aperture/collection/cl_hashmap.h"
-#include "aperture/cvar/cvar_args.h"
-#include "aperture/cvar/cvar_configfile.h"
-#include "aperture/cvar/cvar_core.h"
-#include "aperture/memory/memory.h"
+#include "santeria/log.h"
+#include "santeria/collection/cl_hashmap.h"
+#include "santeria/cvar/cvar_args.h"
+#include "santeria/cvar/cvar_configfile.h"
+#include "santeria/cvar/cvar_core.h"
+#include "santeria/memory/memory.h"
 // clang-format on
 
 /**

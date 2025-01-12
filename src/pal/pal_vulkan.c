@@ -29,7 +29,7 @@
 #include <vulkan/vulkan.h>
 
 // clang-format off
-#include "aperture/pal/pal_core.h"
+#include "santeria/pal/pal_core.h"
 #include "pal_internal.h"
 #include "pal_vulkan.h"
 // clang-format on

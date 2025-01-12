@@ -28,8 +28,8 @@
 #include <SDL3/SDL.h>
 
 // clang-format off
-#include "aperture/pal/pal_time.h"
-#include "aperture/pal/pal_core.h"
+#include "santeria/pal/pal_time.h"
+#include "santeria/pal/pal_core.h"
 // clang-format on
 
 // ---------------------------------------------------------

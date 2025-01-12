@@ -23,7 +23,7 @@
 #include <stdio.h>
 
 // clang-format off
-#include "aperture/log.h"
+#include "santeria/log.h"
 // clang-format on
 
 static snLogLevel g_log_level = SN_LOG_LEVEL_DEFAULT;  // Log level

@@ -23,7 +23,7 @@
 #define SN_PREREQS_H
 
 // Include the configuration file
-#include "aperture/config.h"
+#include "santeria/config.h"
 
 //////////////////////////////////////////////
 // Compiler helpers
@@ -62,7 +62,7 @@
 #define SN_ASSERT(x) assert(x)
 
 // Include all basic types
-#include "aperture/types.h"
+#include "santeria/types.h"
 
 // Predeclarations
 // ---------------------------------------------------------

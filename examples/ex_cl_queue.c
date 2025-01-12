@@ -6,8 +6,8 @@
 
 #include <stdio.h>
 
-#include "aperture/collection/cl_queue.h"
-#include "aperture/memory/memory.h"
+#include "santeria/collection/cl_queue.h"
+#include "santeria/memory/memory.h"
 
 static apQueue* queue = NULL;                // queue
 static snMemoryAllocator* allocator = NULL;  // allocator
