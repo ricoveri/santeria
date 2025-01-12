@@ -88,7 +88,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 /**
  * @brief The entry point for Windows
  *
- * It is basically a wrapper around the engine main entry point @ ap_fe_main
+ * It is basically a wrapper around the engine main entry point @ sn_fe_main
  *
  * @param hInstance A handle to the current instance of the application.
  * @param hPrevInstance A handle to the previous instance of the application.
@@ -109,7 +109,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     WinMain_get_argv(&argc, &argv);
 
     // call the main entry point and take it from there
-    apError err = ap_fe_main(argc, argv);
+    apError err = sn_fe_main(argc, argv);
 
     // free the allocated memory for the arguments
     // see: WinMain_get_argv

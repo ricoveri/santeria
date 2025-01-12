@@ -41,5 +41,5 @@
  */
 int main(int argc, char *argv[]) {
     // call the main entry point and take it from there
-    return ap_fe_main(argc, argv);
+    return sn_fe_main(argc, argv);
 }

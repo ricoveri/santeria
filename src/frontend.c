@@ -296,7 +296,7 @@ static void ap_fe_shutDown() {
 static void ap_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
 
 // ---------------------------------------------------------
-apError ap_fe_main(int argc, char *argv[]) {
+apError sn_fe_main(int argc, char *argv[]) {
     apError err = SN_OK;
 
     // check for invalid arguments

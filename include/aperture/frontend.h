@@ -42,6 +42,6 @@
  * @param argv An array of command-line arguments.
  * @return An apError code indicating the success or failure of the operation.
  */
-apError ap_fe_main(int argc, char *argv[]);
+apError sn_fe_main(int argc, char *argv[]);
 
 #endif  // AP_FRONTEND_H

@@ -24,25 +24,25 @@ void tearDown(void) {
 // ---------------------------------------------------------
 void test_fe_main(void) {
     // call the main entry point (with no arguments)
-    TEST_ASSERT_EQUAL(SN_ERR_FE_INVALID_ARGV, ap_fe_main(0, NULL));
-    TEST_ASSERT_EQUAL(SN_OK, ap_fe_main(1, (char *[]){"aperture"}));
+    TEST_ASSERT_EQUAL(SN_ERR_FE_INVALID_ARGV, sn_fe_main(0, NULL));
+    TEST_ASSERT_EQUAL(SN_OK, sn_fe_main(1, (char *[]){"aperture"}));
 
     // call main with valid config
     char *argv[] = {"aperture", "-c", "test/files/config_ideal.toml"};
-    TEST_ASSERT_EQUAL(SN_OK, ap_fe_main(3, argv));
+    TEST_ASSERT_EQUAL(SN_OK, sn_fe_main(3, argv));
 
     // call main with valid config
     // it should still return SN_OK since it will ignore the invalid config
     char *argv2[] = {"aperture", "-c", "test/files/config_invalid.toml"};
-    TEST_ASSERT_EQUAL(SN_OK, ap_fe_main(3, argv));
+    TEST_ASSERT_EQUAL(SN_OK, sn_fe_main(3, argv));
 
     // call main with random arguments (should ignore them and return SN_OK)
     char *argv3[] = {"aperture", "-r"};
-    TEST_ASSERT_EQUAL(SN_ERR_CVAR_HELP_REQUESTED, ap_fe_main(2, argv));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_HELP_REQUESTED, sn_fe_main(2, argv));
 
     // call main with help flag
     char *argv4[] = {"aperture", "-h"};
-    TEST_ASSERT_EQUAL(SN_ERR_CVAR_HELP_REQUESTED, ap_fe_main(2, argv));
+    TEST_ASSERT_EQUAL(SN_ERR_CVAR_HELP_REQUESTED, sn_fe_main(2, argv));
 }
 
 // ---------------------------------------------------------
