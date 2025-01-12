@@ -59,14 +59,14 @@ void ap_vk_shader_shutDown(void);
  * @brief Loads a SPIR-V Vulkan shader from a file.
  *
  * This function reads the contents of a file specified by the given path
- * and loads it into the provided apFileBuffer structure.
+ * and loads it into the provided snFileBuffer structure.
  *
  * @param path The path to the SPIR-V shader file to be loaded.
- * @param buffer A pointer to an apFileBuffer structure where the file contents
+ * @param buffer A pointer to an snFileBuffer structure where the file contents
  * will be stored.
  * @return An apError code indicating the success or failure of the operation.
  */
-apError ap_vk_shader_loadSpvFromFile(const char* path, apFileBuffer* buffer);
+apError ap_vk_shader_loadSpvFromFile(const char* path, snFileBuffer* buffer);
 
 /**
  * @enum apVkShaderType

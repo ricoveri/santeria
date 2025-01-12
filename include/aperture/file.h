@@ -25,8 +25,8 @@
  * File system handling
  */
 
-#ifndef APERTURE_FILE_H
-#define APERTURE_FILE_H
+#ifndef SN_FILE_H
+#define SN_FILE_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -34,22 +34,22 @@
 // clang-format on
 
 /**
- * @struct apFileBuffer
+ * @struct snFileBuffer
  * @brief A structure to hold file data in a buffer.
  *
  * This structure is used to store the contents of a file in memory.
  * It contains a pointer to the data and the size of the data.
  *
- * @var apFileBuffer::data
+ * @var snFileBuffer::data
  * Pointer to the file data.
  *
- * @var apFileBuffer::size
+ * @var snFileBuffer::size
  * Size of the file data in bytes.
  */
-typedef struct apFileBuffer {
+typedef struct snFileBuffer {
     char* data;
     size_t size;
-} apFileBuffer;
+} snFileBuffer;
 
 /**
  * @brief Reads the contents of a file into a buffer.
@@ -62,13 +62,13 @@ typedef struct apFileBuffer {
  * @see: ap_mem_free
  *
  * @param path The path to the file to be read.
- * @param buffer A pointer to an apFileBuffer structure where the file contents
+ * @param buffer A pointer to an snFileBuffer structure where the file contents
  *               will be stored.
  * @param allocator A pointer to an apMemoryAllocator structure used to allocate
  *                  memory for the buffer.
  * @return An apError code indicating the success or failure of the operation.
  */
-apError ap_file_read(const char* path, apFileBuffer* buffer,
+apError ap_file_read(const char* path, snFileBuffer* buffer,
                      apMemoryAllocator* allocator);
 
-#endif  // APERTURE_FILE_H
+#endif  // SN_FILE_H

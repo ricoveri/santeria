@@ -82,6 +82,6 @@ typedef struct apMemoryAllocator apMemoryAllocator;
 typedef struct apGfxCtx apGfxCtx;
 
 // File
-typedef struct apFileBuffer apFileBuffer;
+typedef struct snFileBuffer snFileBuffer;
 
 #endif  // SN_PREREQS_H

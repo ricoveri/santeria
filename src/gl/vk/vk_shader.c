@@ -66,7 +66,7 @@ void ap_vk_shader_shutDown(void) {
 
 // ---------------------------------------------------------
 apError ap_vk_shader_loadSpvFromFile(const char* path,
-                                     apFileBuffer* file_buffer) {
+                                     snFileBuffer* file_buffer) {
     // sanity checks
     SN_ASSERT(g_vk_shader_init);
     SN_ASSERT(g_vk_shader_allocator);
