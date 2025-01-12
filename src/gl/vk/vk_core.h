@@ -71,7 +71,7 @@ typedef struct snVkInitParams {
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_vk_init(snVkInitParams* params);
+snError sn_vk_init(snVkInitParams* params);
 
 /**
  * @brief Shuts down the Vulkan core subsystem.
@@ -81,6 +81,6 @@ snError ap_vk_init(snVkInitParams* params);
  * application's shutdown sequence to ensure proper resource management and
  * avoid memory leaks.
  */
-void ap_vk_shutDown(void);
+void sn_vk_shutDown(void);
 
 #endif /* SN_VK_CORE_H */

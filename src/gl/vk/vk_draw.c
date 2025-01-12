@@ -44,7 +44,7 @@ static snBool g_vk_draw_init = false;
 // see: ap_vk_draw_windowResizeCallback
 // see: ap_vk_draw_acquireNextImageFromSwapChain
 // see: ap_vk_draw_renderOneFrame
-// see: ap_vk_init
+// see: sn_vk_init
 static snBool g_vk_draw_framebufferResized = false;
 
 /**

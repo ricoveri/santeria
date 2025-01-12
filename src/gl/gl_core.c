@@ -111,7 +111,7 @@ snError sn_gl_init(snGLInitParams* params) {
     // to track memory leaks to a specific submodule, and besides,
     // I don't think it's a bad idea to have a memory allocator for
     // each submodule anyway
-    err = ap_vk_init(&(snVkInitParams){
+    err = sn_vk_init(&(snVkInitParams){
         .core_allocator = params->allocator,  // core memory module allocator
         .wsurf_allocator =
             params->allocator,  // window surface submodule memory allocator
@@ -147,7 +147,7 @@ void sn_gl_shutDown(void) {
     ap_gl_destroyWindow();
 
     // Shutdown Vulkan
-    ap_vk_shutDown();
+    sn_vk_shutDown();
 
     // Reset the allocator
     g_gl_allocator = NULL;

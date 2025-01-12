@@ -349,7 +349,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_init(snVkInitParams* params) {
+snError sn_vk_init(snVkInitParams* params) {
     SN_ASSERT(params->core_allocator);
     SN_ASSERT(params->gfx_ctx);
     SN_ASSERT(params->ext_allocator);
@@ -518,7 +518,7 @@ snError ap_vk_init(snVkInitParams* params) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_shutDown(void) {
+void sn_vk_shutDown(void) {
     VkDevice device = ap_vk_dev_getLogicalDevice();
 
     // Shutdown Vulkan
