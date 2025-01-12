@@ -61,7 +61,7 @@ snError sn_job_init(snJobInitParams *params) {
 
     // initialize the worker thread pool
     err = ap_threadpool_init(
-        &(apThreadInitParams){.num_workers = params->num_workers,
+        &(snThreadInitParams){.num_workers = params->num_workers,
                               .malloc = params->threadpool_malloc});
     if (err != SN_OK) {
         return err;

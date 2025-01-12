@@ -32,8 +32,8 @@
  * PAL: Threads subsystem
  */
 
-#ifndef AP_PAL_THREAD_H
-#define AP_PAL_THREAD_H
+#ifndef SN_PAL_THREAD_H
+#define SN_PAL_THREAD_H
 
 // clang-format off
 #include "aperture/error.h"
@@ -45,22 +45,16 @@
 // typedef struct apAtomicInt apAtomicInt;
 
 /**
- * @struct apThreadInitParams
+ * @struct snThreadInitParams
  * @brief Structure to hold initialization parameters for thread creation.
  *
  * This structure contains the parameters required to initialize and create
  * worker threads in a thread pool.
- *
- * @var apThreadInitParams::num_workers
- * Number of worker threads to be created.
- *
- * @var apThreadInitParams::threadpool_malloc
- * Pointer to a memory allocator for the thread pool.
  */
-typedef struct apThreadInitParams {
+typedef struct snThreadInitParams {
     snUInt8 num_workers;        // number of worker threads
     apMemoryAllocator *malloc;  // thread pool memory allocator
-} apThreadInitParams;
+} snThreadInitParams;
 
 /**
  * @typedef apMutex
@@ -116,16 +110,16 @@ void ap_thread_mutexUnlock(apMutex *mutex);
  * @brief Initializes the thread pool subsystem with the specified parameters.
  *
  * This function sets up a thread pool based on the initialization parameters
- * provided in the `apThreadInitParams` structure. It prepares the necessary
+ * provided in the `snThreadInitParams` structure. It prepares the necessary
  * resources and threads to handle concurrent tasks.
  *
- * @param params A pointer to an `apThreadInitParams` structure containing
+ * @param params A pointer to an `snThreadInitParams` structure containing
  *               the initialization parameters for the thread pool.
  *
  * @return Returns an `snError` code indicating the success or failure of the
  *         initialization process.
  */
-snError ap_threadpool_init(apThreadInitParams *params);
+snError ap_threadpool_init(snThreadInitParams *params);
 
 /**
  * @brief Checks if the worker thread pool has halted.
@@ -179,4 +173,4 @@ void ap_threadpool_join(void);
  */
 void ap_threadpool_shutDown(void);
 
-#endif  // AP_PAL_THREAD_H
+#endif  // SN_PAL_THREAD_H

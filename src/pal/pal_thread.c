@@ -220,7 +220,7 @@ static inline snError ap_threadpool_createWorkerThread(apWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-snError ap_threadpool_init(apThreadInitParams *params) {
+snError ap_threadpool_init(snThreadInitParams *params) {
     snError err;
 
     // sanity checks
