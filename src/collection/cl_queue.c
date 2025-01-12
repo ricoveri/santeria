@@ -37,22 +37,22 @@ typedef struct apQueueNode {
 } apQueueNode;
 
 // ---------------------------------------------------------
-typedef struct apQueue {
+typedef struct snQueue {
     apQueueNode *front, *rear;  // pointers to the front and rear nodes
     snUInt16 size;              // size of the queue
     snMemoryAllocator* malloc;  // memory allocator
-} apQueue;
+} snQueue;
 
 // ---------------------------------------------------------
-snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator) {
-    apQueue* new_queue;  // new queue
+snError ap_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator) {
+    snQueue* new_queue;  // new queue
 
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
     SN_ASSERT(allocator != NULL);
 
     // bootstrap the queue by using its own allocator
-    sn_mem_malloc(allocator, (void**)&new_queue, sizeof(apQueue));
+    sn_mem_malloc(allocator, (void**)&new_queue, sizeof(snQueue));
 
     // check for allocation errors
     if (new_queue == NULL) {
@@ -64,7 +64,7 @@ snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator) {
     // zero out the memory
     // this will set all pointers to NULL
     // also sets the size to 0
-    SN_MEM_ZERO(new_queue, sizeof(apQueue));
+    SN_MEM_ZERO(new_queue, sizeof(snQueue));
 
     // assign the allocator
     new_queue->malloc = allocator;
@@ -77,7 +77,7 @@ snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_cl_queueDestroy(apQueue* queue) {
+void ap_cl_queueDestroy(snQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 
@@ -94,7 +94,7 @@ void ap_cl_queueDestroy(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-snUInt16 ap_cl_queueSize(apQueue* queue) {
+snUInt16 ap_cl_queueSize(snQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 
@@ -102,7 +102,7 @@ snUInt16 ap_cl_queueSize(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cl_queueIsEmpty(apQueue* queue) {
+snBool ap_cl_queueIsEmpty(snQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 
@@ -110,7 +110,7 @@ snBool ap_cl_queueIsEmpty(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_queueEnqueue(apQueue* queue, void* item) {
+snError ap_cl_queueEnqueue(snQueue* queue, void* item) {
     apQueueNode* new_node;
 
     // check for NULL pointers
@@ -137,7 +137,7 @@ snError ap_cl_queueEnqueue(apQueue* queue, void* item) {
 }
 
 // ---------------------------------------------------------
-snError ap_cl_queueDequeue(apQueue* queue, void** item) {
+snError ap_cl_queueDequeue(snQueue* queue, void** item) {
     apQueueNode* temp;
 
     // check for NULL pointers

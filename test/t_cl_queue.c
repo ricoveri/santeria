@@ -28,7 +28,7 @@ void tearDown(void) {
 
 // ---------------------------------------------------------
 void test_cl_queueNew(void) {
-    apQueue* queue;
+    snQueue* queue;
     snMemoryAllocator* nullAllocator = NULL;
 
     // test creating a queue with a NULL allocator
@@ -39,7 +39,7 @@ void test_cl_queueNew(void) {
 
 // ---------------------------------------------------------
 void test_cl_queueConsistency(void) {
-    apQueue* queue;
+    snQueue* queue;
     snError err;
     int* i = NULL;
 

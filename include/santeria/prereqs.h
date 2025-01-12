@@ -70,7 +70,7 @@
 // Collections
 typedef struct snHashMap snHashMap;
 typedef struct snHashMapIterator snHashMapIterator;
-typedef struct apQueue apQueue;
+typedef struct snQueue snQueue;
 
 // CVar
 typedef struct apCVar apCVar;

@@ -4,18 +4,19 @@
  * Benchmark: cl_queue
  */
 
+#include "benchmark.h"
 #include "santeria/collection/cl_queue.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_time.h"
 #include "santeria/types.h"
-#include "benchmark.h"
+
 
 static int pushitem = 0;
 static int *popitem = NULL;
 static snMemoryAllocator *queue_malloc = NULL;
 static snMemoryAllocator *pal_malloc = NULL;
-static apQueue *queue = NULL;
+static snQueue *queue = NULL;
 
 // ---------------------------------------------------------
 static void b_cl_queue_setUp(void) {

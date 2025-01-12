@@ -9,7 +9,7 @@
 #include "santeria/collection/cl_queue.h"
 #include "santeria/memory/memory.h"
 
-static apQueue* queue = NULL;                // queue
+static snQueue* queue = NULL;                // queue
 static snMemoryAllocator* allocator = NULL;  // allocator
 
 // ---------------------------------------------------------

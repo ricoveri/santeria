@@ -25,8 +25,8 @@
  * Standard queue implementation
  */
 
-#ifndef AP_CL_QUEUE_H
-#define AP_CL_QUEUE_H
+#ifndef SN_CL_QUEUE_H
+#define SN_CL_QUEUE_H
 
 // clang-format off
 #include "santeria/prereqs.h"
@@ -34,10 +34,10 @@
 // clang-format on
 
 /**
- * @typedef apQueue
- * @brief A type definition for the apQueue structure.
+ * @typedef snQueue
+ * @brief A type definition for the snQueue structure.
  */
-typedef struct apQueue apQueue;
+typedef struct snQueue snQueue;
 
 /**
  * @brief Creates a new queue.
@@ -50,7 +50,7 @@ typedef struct apQueue apQueue;
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator);
+snError ap_cl_queueNew(snQueue** queue, snMemoryAllocator* allocator);
 
 /**
  * @brief Destroys the given queue and frees associated resources.
@@ -61,7 +61,7 @@ snError ap_cl_queueNew(apQueue** queue, snMemoryAllocator* allocator);
  *
  * @param queue A pointer to the queue to be destroyed.
  */
-void ap_cl_queueDestroy(apQueue* queue);
+void ap_cl_queueDestroy(snQueue* queue);
 
 /**
  * @brief Enqueues an item into the specified queue.
@@ -74,7 +74,7 @@ void ap_cl_queueDestroy(apQueue* queue);
  * @return An error code of type snError indicating the success or failure of
  *         the operation.
  */
-snError ap_cl_queueEnqueue(apQueue* queue, void* item);
+snError ap_cl_queueEnqueue(snQueue* queue, void* item);
 
 /**
  * @brief Dequeues an item from the specified queue.
@@ -88,7 +88,7 @@ snError ap_cl_queueEnqueue(apQueue* queue, void* item);
  *
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cl_queueDequeue(apQueue* queue, void** item);
+snError ap_cl_queueDequeue(snQueue* queue, void** item);
 
 /**
  * @brief Returns the number of elements in the queue.
@@ -98,7 +98,7 @@ snError ap_cl_queueDequeue(apQueue* queue, void** item);
  * @param queue A pointer to the queue whose size is to be determined.
  * @return The number of elements in the queue.
  */
-snUInt16 ap_cl_queueSize(apQueue* queue);
+snUInt16 ap_cl_queueSize(snQueue* queue);
 
 /**
  * @brief Checks if the queue is empty.
@@ -108,6 +108,6 @@ snUInt16 ap_cl_queueSize(apQueue* queue);
  * @param queue A pointer to the queue to be checked.
  * @return Returns `true` if the queue is empty, otherwise returns `false`.
  */
-snBool ap_cl_queueIsEmpty(apQueue* queue);
+snBool ap_cl_queueIsEmpty(snQueue* queue);
 
-#endif  // AP_CL_QUEUE_H
+#endif  // SN_CL_QUEUE_H
