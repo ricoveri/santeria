@@ -54,8 +54,8 @@ typedef struct {
  *
  */
 typedef struct {
-    apUInt32 x;
-    apUInt32 y;
+    snUInt32 x;
+    snUInt32 y;
 } apVector2u;
 
 #endif  // APERTURE_MATH_VECTOR_H

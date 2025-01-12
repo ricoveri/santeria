@@ -43,8 +43,8 @@ typedef struct apVkQueueFamilySupportDetails {
                                     // queue family?
     apBool hasPresentQueueFamily;   // does the physical device have a
                                     // presentation queue family?
-    apUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
-    apUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
+    snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
+    snUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
 } apVkQueueFamilySupportDetails;
 
 /**
@@ -73,8 +73,8 @@ static struct {
                                     // queue family?
     apBool hasPresentationQueueFamily;  // does the physical device have a
                                         // presentation queue family?
-    apUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
-    apUInt32 presentationQueueFamilyIndex;  // index of the presentation queue
+    snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
+    snUInt32 presentationQueueFamilyIndex;  // index of the presentation queue
                                             // family
 } g_vk_dev_physicalDeviceInfo = {0};
 
@@ -154,7 +154,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
  */
 static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkPhysicalDevice device, const char** requiredExtensions,
-    apUInt32 requiredExtensionCount) {
+    snUInt32 requiredExtensionCount) {
     SN_ASSERT(device != VK_NULL_HANDLE);
     SN_ASSERT(g_vk_dev_allocator);
     SN_ASSERT(g_vk_dev_init);
@@ -166,14 +166,14 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
 #ifdef SN_CONFIG_DEBUG
     AP_LOG_DEBUG("vk: required extensions count: %u", requiredExtensionCount);
     AP_LOG_DEBUG("vk: required extensions from physical device:");
-    for (apUInt32 i = 0; i < requiredExtensionCount; i++) {
+    for (snUInt32 i = 0; i < requiredExtensionCount; i++) {
         AP_LOG_DEBUG("\t>> %s", requiredExtensions[i]);
     }
 #endif
 
     // Get available extensions present in the physical device
     // -------------------------------------------------------
-    apUInt32 availableExtensionCount;
+    snUInt32 availableExtensionCount;
     vkEnumerateDeviceExtensionProperties(device, NULL, &availableExtensionCount,
                                          NULL);
 
@@ -190,15 +190,15 @@ static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
 #ifdef SN_CONFIG_DEBUG
     AP_LOG_DEBUG("vk: available extensions count: %u", availableExtensionCount);
     AP_LOG_DEBUG("vk: available extensions from physical device:");
-    for (apUInt32 i = 0; i < availableExtensionCount; i++) {
+    for (snUInt32 i = 0; i < availableExtensionCount; i++) {
         AP_LOG_DEBUG("\t>> %s", availableExtensions[i].extensionName);
     }
 #endif
 
     // Check if all required extensions are supported
-    apUInt32 requiredExtensionMatchCount = 0;
-    for (apUInt32 i = 0; i < availableExtensionCount; i++) {
-        for (apUInt32 j = 0; j < requiredExtensionCount; j++) {
+    snUInt32 requiredExtensionMatchCount = 0;
+    for (snUInt32 i = 0; i < availableExtensionCount; i++) {
+        for (snUInt32 j = 0; j < requiredExtensionCount; j++) {
             if (strcmp(availableExtensions[i].extensionName,
                        requiredExtensions[j]) == 0) {
                 AP_LOG_DEBUG("vk: found required extension: %s",
@@ -241,7 +241,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
 
     // First of all, we need to get the number of queue families
     // present in the physical device
-    apUInt32 queueFamilyCount = 0;
+    snUInt32 queueFamilyCount = 0;
     vkGetPhysicalDeviceQueueFamilyProperties(params->device, &queueFamilyCount,
                                              NULL);
 
@@ -259,7 +259,7 @@ static apError ap_vk_dev_checkQueueFamilySupport(
     vkGetPhysicalDeviceQueueFamilyProperties(params->device, &queueFamilyCount,
                                              queueFamilies);
 
-    for (apUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
+    for (snUInt32 qfam_index = 0; qfam_index < queueFamilyCount; qfam_index++) {
         if (params->details->hasGraphicsQueueFamily &&
             params->details->hasPresentQueueFamily) {
             // no need to continue if we have already found the queue families
@@ -499,7 +499,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     SN_ASSERT(g_vk_dev_init);
 
     // Get the number of physical devices
-    apUInt32 deviceCount = 0;
+    snUInt32 deviceCount = 0;
     vkEnumeratePhysicalDevices(instance, &deviceCount, NULL);
 
     // If no physical devices are found, return an error
@@ -524,7 +524,7 @@ apError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
     vkEnumeratePhysicalDevices(instance, &deviceCount, devices);
 
     // Pick the first suitable physical device from the list
-    for (apUInt32 i = 0; i < deviceCount; i++) {
+    for (snUInt32 i = 0; i < deviceCount; i++) {
         if (ap_vk_dev_isPhysicalDeviceSuitable(devices[i], surface)) {
             // set the physical device
             g_vk_dev_pdev = devices[i];
@@ -583,7 +583,7 @@ void ap_vk_dev_shutDown(void) {
  * operation.
  */
 static apError ap_vk_dev_createQueueCreateInfo(
-    VkDeviceQueueCreateInfo** queueCreateInfo, apUInt32* queueCreateInfoCount) {
+    VkDeviceQueueCreateInfo** queueCreateInfo, snUInt32* queueCreateInfoCount) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_allocator);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
@@ -623,7 +623,7 @@ static apError ap_vk_dev_createQueueCreateInfo(
 
     // create the queue creation info structures
     // one for each queue family (graphics and presentation)
-    for (apUInt32 i = 0; i < (*queueCreateInfoCount); i++) {
+    for (snUInt32 i = 0; i < (*queueCreateInfoCount); i++) {
         // create a queue creation info structure
         (*queueCreateInfo)[i].sType =
             VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
@@ -679,8 +679,8 @@ static apError ap_vk_dev_createQueueCreateInfo(
  * array.
  */
 static void ap_vk_dev_destroyQueueCreateInfo(
-    VkDeviceQueueCreateInfo* queueCreateInfo, apUInt32 queueCreateInfoCount) {
-    for (apUInt32 i = 0; i < queueCreateInfoCount; i++) {
+    VkDeviceQueueCreateInfo* queueCreateInfo, snUInt32 queueCreateInfoCount) {
+    for (snUInt32 i = 0; i < queueCreateInfoCount; i++) {
         float* queuePriority = (float*)queueCreateInfo[i].pQueuePriorities;
         AP_MEM_FREE(g_vk_dev_allocator, queuePriority);
     }
@@ -701,7 +701,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // (see: ap_vk_dev_createQueueCreateInfo)
     // (see: ap_vk_pickPhysicalDevice)
     // -----------------------------------
-    apUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
+    snUInt32 queueCreateInfoCount = 0;  // number of queue creation infos
     VkDeviceQueueCreateInfo* queueCreateInfos = NULL;  // queue creation infos
     apError err = ap_vk_dev_createQueueCreateInfo(&queueCreateInfos,
                                                   &queueCreateInfoCount);
@@ -736,7 +736,7 @@ apError ap_vk_dev_createLogicalDevice(void) {
     // them anyway to be compatible with older implementations:
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         // enable validation layers
-        apUInt32 layerCount = 0;
+        snUInt32 layerCount = 0;
         const char* const* layers = NULL;
         ap_vk_layer_getEnabledLayers(&layers, &layerCount);
         createInfo.enabledLayerCount = layerCount;
@@ -811,7 +811,7 @@ VkDevice ap_vk_dev_getLogicalDevice(void) {
 }
 
 // ---------------------------------------------------------
-apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
+snUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 
@@ -819,7 +819,7 @@ apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void) {
 }
 
 // ---------------------------------------------------------
-apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void) {
+snUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
 

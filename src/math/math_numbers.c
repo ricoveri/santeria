@@ -32,7 +32,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-apUInt64 ap_math_getClosestPrime(apUInt64 n) {
+snUInt64 ap_math_getClosestPrime(snUInt64 n) {
     // If the number is negative, return 2 (the first prime number)
     if (n < 0) {
         return 2;
@@ -57,7 +57,7 @@ apUInt64 ap_math_getClosestPrime(apUInt64 n) {
         apBool is_prime = true;
 
         // Loop through all odd numbers from 3 to the square root of the number
-        for (apUInt64 i = 3; i * i <= n; i += 2) {
+        for (snUInt64 i = 3; i * i <= n; i += 2) {
             // If the number is divisible by i, it is not prime
             if (n % i == 0) {
                 is_prime = false;

@@ -120,7 +120,7 @@ apError ap_vk_shader_compile(apVkGLSLCompileInput* input,
     // AP_LOG_DEBUG will translate to nothing
     // and the compiler will complain about unused variables
 #ifdef SN_CONFIG_DEBUG
-    apUInt64 comptime_start = ap_time_getTicksNS();
+    snUInt64 comptime_start = ap_time_getTicksNS();
 #endif
 
     // Compile the shader

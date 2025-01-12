@@ -233,7 +233,7 @@ typedef struct {
     apInputActionId action_id;              // action ID
     apInputActionType action_type;          // action type
     apInputActionTrigger* action_triggers;  // action triggers
-    apUInt32 num_action_triggers;           // number of action triggers
+    snUInt32 num_action_triggers;           // number of action triggers
     apInputContext* context;  // input context to bind the action to
 } apInputBindActionParams;
 

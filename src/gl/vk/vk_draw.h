@@ -52,8 +52,8 @@ typedef struct apVkDrawFrameParams {
     VkPhysicalDevice physicalDevice;       // Vulkan physical device
     VkQueue graphicsQueue;                 // Vulkan graphics queue
     VkQueue presentQueue;                  // Vulkan presentation queue
-    apUInt32 graphicsQueueFamilyIndex;     // Graphics queue family index
-    apUInt32 presentQueueFamilyIndex;      // Presentation queue family index
+    snUInt32 graphicsQueueFamilyIndex;     // Graphics queue family index
+    snUInt32 presentQueueFamilyIndex;      // Presentation queue family index
     VkPipeline graphicsPipeline;           // Vulkan graphics pipeline
     VkRenderPass renderPass;               // Vulkan render pass
     VkExtent2D swapchainExtent;            // Vulkan swapchain extent
@@ -72,7 +72,7 @@ typedef struct apVkDrawFrameParams {
  * @see ap_vk_command_recordCommandBuffer
  */
 typedef struct {
-    apUInt32 imageIndex;                   // Index of the swap chain image
+    snUInt32 imageIndex;                   // Index of the swap chain image
     VkRenderPass renderPass;               // The render pass to use
     VkExtent2D swapChainExtent;            // The extent of the swap chain
     VkFramebuffer* swapChainFramebuffers;  // The swap chain framebuffers

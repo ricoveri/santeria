@@ -127,7 +127,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // Initialize enabled layers for Vulkan if layers are
     // enabled.
     const char* const* enabledLayers = NULL;  // layer list
-    apUInt32 enabledLayerCount = 0;           // number of layers
+    snUInt32 enabledLayerCount = 0;           // number of layers
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         err = ap_vk_layer_getEnabledLayers(&enabledLayers, &enabledLayerCount);
         if (err != AP_OK) {
@@ -140,7 +140,7 @@ static apError ap_vk_createInstance(VkInstance* instance) {
     // specify the required global extensions. Vulkan is a platform agnostic
     // API, which means that you need an extension to interface with the window
     // system, which we will get from PAL.
-    apUInt32 enabledExtensionCount = 0;
+    snUInt32 enabledExtensionCount = 0;
     const char* const* enabledExtensionNames = NULL;
     err = ap_vk_ext_getEnabledExtensions(&enabledExtensionNames,
                                          &enabledExtensionCount);
@@ -434,9 +434,9 @@ apError ap_vk_init(apVkInitParams* params) {
     VkPhysicalDevice physicalDevice =
         ap_vk_dev_getPhysicalDevice();               // physical device
     VkDevice device = ap_vk_dev_getLogicalDevice();  // logical device
-    apUInt32 graphicsQueueFamilyIndex =
+    snUInt32 graphicsQueueFamilyIndex =
         ap_vk_dev_getGraphicsQueueFamilyIndex();  // graphics queue family index
-    apUInt32 presentationQueueFamilyIndex =
+    snUInt32 presentationQueueFamilyIndex =
         ap_vk_dev_getPresentationQueueFamilyIndex();  // presentation queue
                                                       // family index
 

@@ -59,7 +59,7 @@ typedef struct apMutex {
 typedef struct apWorkerThread {
     SDL_Thread *thread;                        // thread implementation
     SDL_ThreadID thread_id;                    // thread id
-    apUInt64 id;                               // worker id
+    snUInt64 id;                               // worker id
     char name[AP_THREAD_WORKER_NAME_MAX_LEN];  // thread name
 } apWorkerThread;
 

@@ -60,7 +60,7 @@ typedef struct apConfigVariable {
     apConfigVariableValue value;      // value of the cvar
     apConfigVariableType type;        // type of the cvar
     apConfigVariableString info;      // information about the cvar
-    apUInt32 flags;                   // flags
+    snUInt32 flags;                   // flags
 } apConfigVariable;
 
 static apMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator

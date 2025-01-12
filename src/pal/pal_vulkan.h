@@ -56,7 +56,7 @@
  * the operation.
  */
 apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
-                                        apUInt32 *count);
+                                        snUInt32 *count);
 
 /**
  * @brief Creates a Vulkan surface for the given graphics context.

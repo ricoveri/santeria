@@ -36,7 +36,7 @@
 
 // ---------------------------------------------------------
 apError ap_pal_VkGetRequiredInstanceExt(const char *const **extensions,
-                                        apUInt32 *count) {
+                                        snUInt32 *count) {
     SN_ASSERT(ap_pal_wasInit());
     SN_ASSERT(extensions != NULL);
     SN_ASSERT(count != NULL);

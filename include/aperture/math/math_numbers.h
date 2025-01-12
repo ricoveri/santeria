@@ -70,6 +70,6 @@
  * @param n The integer for which to find the closest prime number.
  * @return The closest prime number to `n`.
  */
-apUInt64 ap_math_getClosestPrime(apUInt64 n);
+snUInt64 ap_math_getClosestPrime(snUInt64 n);
 
 #endif  // AP_MATH_NUM_H

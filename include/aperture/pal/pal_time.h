@@ -38,7 +38,7 @@
  *
  * @return The number of milliseconds since the PAL was initialized.
  */
-apUInt64 ap_time_getTicks(void);
+snUInt64 ap_time_getTicks(void);
 
 /**
  * @brief Retrieves the current time in nanoseconds.
@@ -48,6 +48,6 @@ apUInt64 ap_time_getTicks(void);
  *
  * @return The current time in nanoseconds as an unsigned 64-bit integer.
  */
-apUInt64 ap_time_getTicksNS(void);
+snUInt64 ap_time_getTicksNS(void);
 
 #endif  // AP_PAL_TIME_H

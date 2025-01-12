@@ -38,8 +38,8 @@ typedef int64_t snInt64;
 
 typedef uint8_t snUInt8;
 typedef uint16_t snUInt16;
-typedef uint32_t apUInt32;
-typedef uint64_t apUInt64;
+typedef uint32_t snUInt32;
+typedef uint64_t snUInt64;
 
 // Floating point types
 typedef float apFloat32;

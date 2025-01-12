@@ -151,7 +151,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
                                                 : "SDL_EVENT_KEY_UP",
                 evt->key.scancode);
 
-            apUInt32 binding_index = evt->key.scancode;
+            snUInt32 binding_index = evt->key.scancode;
 
             // check if the input event is bound to an action
             apInputActionId action_id =
@@ -549,7 +549,7 @@ apError ap_input_bindAction(apInputBindActionParams *params) {
     apError err = AP_OK;
 
     // insert binding(s) into the context for the action
-    for (apUInt32 i = 0; i < params->num_action_triggers; i++) {
+    for (snUInt32 i = 0; i < params->num_action_triggers; i++) {
         apInputActionTrigger *action_trigger = &params->action_triggers[i];
         err = ap_input_contextBindingInsert(&(apInputContextBindInsertParams){
             .context = context,

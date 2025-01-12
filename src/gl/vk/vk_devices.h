@@ -131,15 +131,15 @@ VkDevice ap_vk_dev_getLogicalDevice(void);
 /**
  * @brief Retrieves the index of the graphics queue family.
  *
- * @return apUInt32 The index of the graphics queue family.
+ * @return snUInt32 The index of the graphics queue family.
  */
-apUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void);
+snUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void);
 
 /**
  * @brief Retrieves the index of the presentation queue family.
  *
- * @return apUInt32 The index of the presentation queue family.
+ * @return snUInt32 The index of the presentation queue family.
  */
-apUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void);
+snUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void);
 
 #endif  // !AP_VK_DEV_H

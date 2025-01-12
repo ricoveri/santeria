@@ -82,7 +82,7 @@ void ap_vk_layer_shutDown(void) {
  */
 static apBool ap_vk_layer_checkLayerSupport(void) {
     // the number of available layers
-    apUInt32 availableLayerCount;
+    snUInt32 availableLayerCount;
 
     // get the number of available layers only
     vkEnumerateInstanceLayerProperties(&availableLayerCount, NULL);
@@ -98,18 +98,18 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
     // availableLayers
     AP_LOG_DEBUG("vk: checking layers support");
     AP_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
-    for (apUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
+    for (snUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
         const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
         apBool requiredLayerFound = false;
 
 #ifdef SN_CONFIG_DEBUG
         AP_LOG_DEBUG("vk: available layer(s):");
-        for (apUInt32 j = 0; j < availableLayerCount; j++) {
+        for (snUInt32 j = 0; j < availableLayerCount; j++) {
             AP_LOG_DEBUG("\t>> %s", availableLayers[j].layerName);
         }
 #endif
         // check if the required layer is in the available layers
-        for (apUInt32 j = 0; j < availableLayerCount; j++) {
+        for (snUInt32 j = 0; j < availableLayerCount; j++) {
             if (strcmp(requiredLayerName, availableLayers[j].layerName) == 0) {
                 AP_LOG_DEBUG("vk: required layer found: %s", requiredLayerName);
                 requiredLayerFound = true;
@@ -129,7 +129,7 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
 
 // ---------------------------------------------------------
 apError ap_vk_layer_getEnabledLayers(const char* const** layers,
-                                     apUInt32* layerCount) {
+                                     snUInt32* layerCount) {
     SN_ASSERT(layers != NULL);
     SN_ASSERT(layerCount != NULL);
 

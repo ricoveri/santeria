@@ -66,9 +66,9 @@ typedef struct apVkSwapChainCreateFramebuffersParams {
 typedef struct apVkSwapChainSupportDetails {
     VkSurfaceCapabilitiesKHR capabilities;  // surface capabilities
     VkSurfaceFormatKHR* formats;            // available surface formats
-    apUInt32 formatCount;            // number of available surface formats
+    snUInt32 formatCount;            // number of available surface formats
     VkPresentModeKHR* presentModes;  // available present modes
-    apUInt32 presentModeCount;       // number of available present modes
+    snUInt32 presentModeCount;       // number of available present modes
 } apVkSwapChainSupportDetails;       // swap chain support details
 
 /**
@@ -80,8 +80,8 @@ typedef struct apVkCreateSwapChainParams {
     VkPhysicalDevice physicalDevice;    // Vulkan physical device
     VkDevice logicalDevice;             // Vulkan logical device
     VkSurfaceKHR surface;               // Vulkan surface
-    apUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
-    apUInt32 presentQueueFamilyIndex;   // presentation queue family index
+    snUInt32 graphicsQueueFamilyIndex;  // graphics queue family index
+    snUInt32 presentQueueFamilyIndex;   // presentation queue family index
 } apVkCreateSwapChainParams;            // create swap chain parameters
 
 /**
@@ -92,8 +92,8 @@ typedef struct apVkSwapChainRecreateParams {
     VkPhysicalDevice physicalDevice;   /**< Vulkan physical device */
     apGfxCtx* ctx;                     /**< Graphics context */
     VkSurfaceKHR surface;              /**< Vulkan surface */
-    apUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
-    apUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */
+    snUInt32 graphicsQueueFamilyIndex; /**< Graphics queue family index */
+    snUInt32 presentQueueFamilyIndex;  /**< Presentation queue family index */
     VkRenderPass renderPass;           /**< Vulkan render pass */
 } apVkSwapChainRecreateParams;
 
@@ -202,9 +202,9 @@ VkFormat ap_vk_swap_getImageFormat(void);
  *
  * This function returns the number of images in the Vulkan swapchain.
  *
- * @return apUInt32 The number of images in the swapchain.
+ * @return snUInt32 The number of images in the swapchain.
  */
-apUInt32 ap_vk_swap_getImageCount(void);
+snUInt32 ap_vk_swap_getImageCount(void);
 
 /**
  * @brief Retrieves the image views associated with the Vulkan swapchain.

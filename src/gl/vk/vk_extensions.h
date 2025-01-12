@@ -75,6 +75,6 @@ void ap_vk_ext_shutDown(void);
  * operation.
  */
 apError ap_vk_ext_getEnabledExtensions(
-    const char* const** enabledExtensionNames, apUInt32* enabledExtensionCount);
+    const char* const** enabledExtensionNames, snUInt32* enabledExtensionCount);
 
 #endif  // AP_VK_EXT_H

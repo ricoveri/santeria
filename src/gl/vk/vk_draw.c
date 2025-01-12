@@ -117,7 +117,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     VkSemaphoreCreateInfo semaphoreInfo = {0};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-    for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
+    for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
         if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_imageAvailableSemaphores[i]) !=
                 VK_SUCCESS ||
@@ -138,7 +138,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
     // see: ap_vk_drawOneFrame
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-    for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+    for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
         if (vkCreateFence(device, &fenceInfo, NULL,
                           &g_vk_draw_inFlightFences[i]) != VK_SUCCESS) {
             AP_RETURN_ERR(AP_ERR_VK_SYNC_PRIMITIVES_CREATE,
@@ -160,7 +160,7 @@ apError ap_vk_draw_createSyncPrimitives(VkDevice device) {
  */
 static void ap_vk_draw_destroySyncPrimitives(VkDevice device) {
     if (device) {
-        for (apUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
+        for (snUInt32 i = 0; i < AP_GL_MAX_FRAMES_IN_FLIGHT; i++) {
             // Destroy semaphores
             if (g_vk_draw_imageAvailableSemaphores[i] != VK_NULL_HANDLE) {
                 vkDestroySemaphore(device,
@@ -354,7 +354,7 @@ typedef struct apVkAcquireNextImageParams {
  * @return Returns `AP_OK` on success, or an appropriate error code on failure.
  */
 static apError ap_vk_draw_acquireNextImageFromSwapChain(
-    apVkAcquireNextImageParams* params, apUInt32* imageIndex) {
+    apVkAcquireNextImageParams* params, snUInt32* imageIndex) {
     VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
                                             UINT64_MAX, params->signalSemaphore,
                                             VK_NULL_HANDLE, imageIndex);
@@ -427,7 +427,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
     }
 
     // current frame
-    static apUInt32 currentFrame = 0;
+    static snUInt32 currentFrame = 0;
 
     // latest error
     apError err = AP_OK;
@@ -443,7 +443,7 @@ void ap_vk_draw_renderOneFrame(apVkDrawFrameParams* params) {
 
     // 3. Acquire an image from the swap chain
     // --------------------------
-    apUInt32 imageIndex;
+    snUInt32 imageIndex;
 
     apVkSwapChainRecreateParams swapchainRecreateParams = {0};
     swapchainRecreateParams.device = params->device;

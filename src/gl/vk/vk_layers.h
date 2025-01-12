@@ -79,6 +79,6 @@ void ap_vk_layer_shutDown(void);
  * available.
  */
 apError ap_vk_layer_getEnabledLayers(const char* const** layers,
-                                     apUInt32* layerCount);
+                                     snUInt32* layerCount);
 
 #endif  // AP_VK_LAYER_H

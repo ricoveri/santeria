@@ -82,10 +82,10 @@ void ap_vk_ext_shutDown(void) {
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
 static inline void ap_vk_ext_logEnabledExtensions(
-    const char* const* enabledExtensionNames, apUInt32 enableExtensionCount) {
+    const char* const* enabledExtensionNames, snUInt32 enableExtensionCount) {
     AP_LOG_DEBUG("vk: enabled extension(s) count: %d", enableExtensionCount);
     AP_LOG_DEBUG("vk: enabled extension(s):");
-    for (apUInt32 i = 0; i < enableExtensionCount; i++) {
+    for (snUInt32 i = 0; i < enableExtensionCount; i++) {
         AP_LOG_DEBUG("\t>> %s", enabledExtensionNames[i]);
     }
 }
@@ -107,11 +107,11 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
  * operation.
  */
 static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
-                                               apUInt32* extCount) {
+                                               snUInt32* extCount) {
     SN_ASSERT(g_vk_ext_init);
     SN_ASSERT(g_vk_ext_allocator);
 
-    apUInt32 palRequiredExtCount =
+    snUInt32 palRequiredExtCount =
         0;  // number of required extensions (from PAL)
     const char* const* palRequiredExtNames =
         NULL;  // required extensions (from PAL)
@@ -130,7 +130,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
     if (AP_VK_ENABLE_VALIDATION_LAYERS) {
         // add VK_EXT_debug_utils extension
         // --------------------------
-        apUInt32 enabledExtensionCount = palRequiredExtCount + 1;
+        snUInt32 enabledExtensionCount = palRequiredExtCount + 1;
 
         // free previously allocated memory (if any)
         AP_MEM_FREE(g_vk_ext_allocator, g_vk_ext_enabledExtensions);
@@ -144,7 +144,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
         }
 
         // // copy required extensions from PAL
-        for (apUInt32 i = 0; i < palRequiredExtCount; i++) {
+        for (snUInt32 i = 0; i < palRequiredExtCount; i++) {
             g_vk_ext_enabledExtensions[i] = (char*)palRequiredExtNames[i];
         }
 
@@ -169,7 +169,7 @@ static apError ap_vk_ext_getRequiredExtensions(const char* const** exts,
 // ---------------------------------------------------------
 apError ap_vk_ext_getEnabledExtensions(
     const char* const** enabledExtensionNames,
-    apUInt32* enabledExtensionCount) {
+    snUInt32* enabledExtensionCount) {
     SN_ASSERT(g_vk_ext_init);
     SN_ASSERT(g_vk_ext_allocator);
 

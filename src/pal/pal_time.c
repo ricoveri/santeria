@@ -33,7 +33,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-apUInt64 ap_time_getTicksNS(void) {
+snUInt64 ap_time_getTicksNS(void) {
     // sanity checks
     SN_ASSERT(ap_pal_wasInit());
 
@@ -41,7 +41,7 @@ apUInt64 ap_time_getTicksNS(void) {
 }
 
 // ---------------------------------------------------------
-apUInt64 ap_time_getTicks(void) {
+snUInt64 ap_time_getTicks(void) {
     // sanity checks
     SN_ASSERT(ap_pal_wasInit());
 

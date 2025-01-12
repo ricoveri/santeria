@@ -77,7 +77,7 @@ void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt));
  *
  * @param callback A pointer to the callback function that will handle window
  *                 resize events. The callback function should have the
- * following signature: void callback(apUInt32 width, apUInt32 height);
+ * following signature: void callback(snUInt32 width, snUInt32 height);
  */
 void ap_pal_setWindowResizeEventCallback(void (*callback)(void));
 

@@ -73,7 +73,7 @@ void ap_vk_command_shutDown(VkDevice device);
  * the command pool creation.
  */
 apError ap_vk_command_createCommandPool(VkDevice device,
-                                        apUInt32 queueFamilyIndex);
+                                        snUInt32 queueFamilyIndex);
 
 /**
  * @brief Retrieves the Vulkan command pool.

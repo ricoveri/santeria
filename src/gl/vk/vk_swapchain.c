@@ -67,7 +67,7 @@ static struct {
     VkImage* images;           // the swap chain images
     VkImageView* imageViews;   // the image views
     VkFormat imageFormat;      // the image format
-    apUInt32 imageCount;       // the number of images in the swap chain
+    snUInt32 imageCount;       // the number of images in the swap chain
     VkExtent2D extent;  // the extent (resolution in pixels, width and height)
     VkFramebuffer* framebuffers;  // the framebuffers
 } g_vk_swapChainInfo = {0};
@@ -158,11 +158,11 @@ apError ap_vk_swap_querySwapChainSupport(apVkSwapChainSupportDetails** details,
  * @return The chosen VkSurfaceFormatKHR structure.
  */
 static VkSurfaceFormatKHR ap_vk_swap_chooseSwapSurfaceFormat(
-    const VkSurfaceFormatKHR* availableFormats, const apUInt32 formatCount) {
+    const VkSurfaceFormatKHR* availableFormats, const snUInt32 formatCount) {
     // go through the available formats and choose the one that suits us best
     // we prefer a format that has a 32-bit BGRA color format with sRGB
     // otherwise, we just choose the first one if we can't find a suitable one
-    for (apUInt32 i = 0; i < formatCount; i++) {
+    for (snUInt32 i = 0; i < formatCount; i++) {
         if (availableFormats[i].format == AP_VK_SWAPCHAIN_SURF_FORMAT &&
             availableFormats[i].colorSpace ==
                 AP_VK_SWAPCHAIN_SURF_COLOR_SPACE) {
@@ -201,8 +201,8 @@ VkFormat ap_vk_swap_getImageFormat(void) {
  * @return The chosen VkPresentModeKHR.
  */
 static VkPresentModeKHR ap_vk_swap_chooseSwapPresentMode(
-    const VkPresentModeKHR* availableModes, const apUInt32 modeCount) {
-    for (apUInt32 i = 0; i < modeCount; i++) {
+    const VkPresentModeKHR* availableModes, const snUInt32 modeCount) {
+    for (snUInt32 i = 0; i < modeCount; i++) {
         if (availableModes[i] == AP_VK_SWAPCHAIN_PRESENT_MODE) {
             return availableModes[i];
         }
@@ -249,7 +249,7 @@ static apError ap_vk_swap_chooseSwapExtent(
             return err;
         }
 
-        VkExtent2D actualExtent = {(apUInt32)(width), (apUInt32)(height)};
+        VkExtent2D actualExtent = {(snUInt32)(width), (snUInt32)(height)};
 
         // clamp the width and height to the min and max extents
         actualExtent.width = AP_MATH_CLAMP(actualExtent.width,
@@ -271,7 +271,7 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
     // Free framebuffers
     // -----------------
     if (g_vk_swapChainInfo.framebuffers) {
-        for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+        for (snUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
             vkDestroyFramebuffer(logicalDevice,
                                  g_vk_swapChainInfo.framebuffers[i], NULL);
         }
@@ -290,7 +290,7 @@ static apError ap_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
 
     // Free image views
     // ----------------
-    for (apUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
+    for (snUInt32 i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
         vkDestroyImageView(logicalDevice, g_vk_swapChainInfo.imageViews[i],
                            NULL);
     }
@@ -416,7 +416,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
 
     // get the number of images in the swap chain
     // ------------------------------------------
-    apUInt32 imageCount = details->capabilities.minImageCount + 1;
+    snUInt32 imageCount = details->capabilities.minImageCount + 1;
 
     // We should also make sure to not exceed the maximum number of images while
     // doing this, where 0 is a special value that means that there is no
@@ -454,7 +454,7 @@ apError ap_vk_swap_createSwapChain(apVkCreateSwapChainParams* params) {
     // VK_SHARING_MODE_EXCLUSIVE: Best performance, explicit ownership transfer
     // VK_SHARING_MODE_CONCURRENT: No ownership transfer needed
     // The latter is used when the queue families are different
-    apUInt32 queueFamilyIndices[] = {params->graphicsQueueFamilyIndex,
+    snUInt32 queueFamilyIndices[] = {params->graphicsQueueFamilyIndex,
                                      params->presentQueueFamilyIndex};
     if (params->graphicsQueueFamilyIndex != params->presentQueueFamilyIndex) {
         createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
@@ -628,7 +628,7 @@ void ap_vk_swap_shutDown(VkDevice logicalDevice) {
 }
 
 // ---------------------------------------------------------
-apUInt32 ap_vk_swap_getImageCount(void) {
+snUInt32 ap_vk_swap_getImageCount(void) {
     SN_ASSERT(g_vk_swap_init);
     SN_ASSERT(g_vk_swap_allocator);
     SN_ASSERT(g_vk_swapChainInfo.imageCount > 0);
