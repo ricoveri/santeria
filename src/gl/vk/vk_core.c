@@ -278,7 +278,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     sn_vk_layer_shutDown();
 
     // Shutdown window surface submodule
-    ap_vk_wsurf_shutDown(g_vk_instance);
+    sn_vk_wsurf_shutDown(g_vk_instance);
 }
 
 /**
@@ -295,7 +295,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
  */
 static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     // Initialize Vulkan window surface submodule
-    ap_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
+    sn_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
 
     // Initialize Vulkan layer submodule
     snError err = sn_vk_layer_init(params->layer_allocator);
@@ -408,14 +408,14 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Step #3: Set up the window surface
     // --------------------------
-    err = ap_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
+    err = sn_vk_wsurf_createWindowSurface(params->gfx_ctx, g_vk_instance);
     if (err != SN_OK) {
         return err;
     }
 
     // Step #4: Pick a suitable physical device using the window surface
     // --------------------------
-    VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
+    VkSurfaceKHR surface = sn_vk_wsurf_getSurface();
     err = sn_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
     if (err != SN_OK) {
         return err;

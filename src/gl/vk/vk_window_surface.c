@@ -40,7 +40,7 @@ static snMemoryAllocator* g_vk_wsurf_allocator = NULL;
 static snBool g_vk_wsurf_init = false;
 
 // ---------------------------------------------------------
-void ap_vk_wsurf_init(snMemoryAllocator* allocator) {
+void sn_vk_wsurf_init(snMemoryAllocator* allocator) {
     SN_ASSERT(allocator);
 
     // Set up the memory allocator
@@ -51,7 +51,7 @@ void ap_vk_wsurf_init(snMemoryAllocator* allocator) {
 }
 
 // ---------------------------------------------------------
-void ap_vk_wsurf_shutDown(VkInstance instance) {
+void sn_vk_wsurf_shutDown(VkInstance instance) {
     // Cleanup window surface
     SN_LOG_DEBUG("vk: destroying window surface ...");
     if (g_vk_wsurf_surface != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
@@ -67,7 +67,7 @@ void ap_vk_wsurf_shutDown(VkInstance instance) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
+snError sn_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
                                         VkInstance instance) {
     SN_ASSERT(g_vk_wsurf_init);
     SN_ASSERT(instance != VK_NULL_HANDLE);
@@ -88,7 +88,7 @@ snError ap_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
 }
 
 // ---------------------------------------------------------
-VkSurfaceKHR ap_vk_wsurf_getSurface(void) {
+VkSurfaceKHR sn_vk_wsurf_getSurface(void) {
     SN_ASSERT(g_vk_wsurf_init);
     SN_ASSERT(g_vk_wsurf_surface != VK_NULL_HANDLE);
 

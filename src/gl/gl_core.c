@@ -170,7 +170,7 @@ void sn_gl_renderOneFrame(void) {
     drawParams.swapchainExtent = sn_vk_swap_getExtent();
     drawParams.swapchainFramebuffers = sn_vk_swap_getFramebuffers();
     drawParams.swapchain = sn_vk_swap_getSwapChain();
-    drawParams.surface = ap_vk_wsurf_getSurface();
+    drawParams.surface = sn_vk_wsurf_getSurface();
     drawParams.ctx = g_gl_ctx;
 
     // actually draw the frame

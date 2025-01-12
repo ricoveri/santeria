@@ -28,8 +28,8 @@
  * - A Vulkan window surface
  */
 
-#ifndef AP_VK_WSURF_H
-#define AP_VK_WSURF_H
+#ifndef SN_VK_WSURF_H
+#define SN_VK_WSURF_H
 
 #include <vulkan/vulkan.h>
 
@@ -47,7 +47,7 @@
  * @param allocator A pointer to the memory allocator to be used for
  *                  allocating resources.
  */
-void ap_vk_wsurf_init(snMemoryAllocator* allocator);
+void sn_vk_wsurf_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan surface.
@@ -57,7 +57,7 @@ void ap_vk_wsurf_init(snMemoryAllocator* allocator);
  *
  * @param instance The Vulkan instance to shut down.
  */
-void ap_vk_wsurf_shutDown(VkInstance instance);
+void sn_vk_wsurf_shutDown(VkInstance instance);
 
 /**
  * @brief Creates a Vulkan window surface.
@@ -70,7 +70,7 @@ void ap_vk_wsurf_shutDown(VkInstance instance);
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
+snError sn_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
                                         VkInstance instance);
 
 /**
@@ -81,6 +81,6 @@ snError ap_vk_wsurf_createWindowSurface(snPALGraphicsContext* ctx,
  *
  * @return VkSurfaceKHR The Vulkan surface handle.
  */
-VkSurfaceKHR ap_vk_wsurf_getSurface(void);
+VkSurfaceKHR sn_vk_wsurf_getSurface(void);
 
-#endif  // !AP_VK_WSURF_H
+#endif  // !SN_VK_WSURF_H
