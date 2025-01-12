@@ -442,12 +442,12 @@ snError sn_cvar_getInt(const char *name, snConfigVariableInt *value) {
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getFloat(const char *name, snConfigVariableFloat *value) {
+snError sn_cvar_getFloat(const char *name, snConfigVariableFloat *value) {
     return ap_cvar_get(name, value, SN_CVAR_TYPE_FLOAT);
 }
 
 // ---------------------------------------------------------
-snError ap_cvar_getString(const char *name, snConfigVariableString value) {
+snError sn_cvar_getString(const char *name, snConfigVariableString value) {
     return ap_cvar_get(name, value, SN_CVAR_TYPE_STRING);
 }
 

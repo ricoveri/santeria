@@ -270,7 +270,7 @@ snError sn_cvar_getInt(const char *name, snConfigVariableInt *value);
  * @return An error code of type `snError` indicating the success or failure of
  * the operation.
  */
-snError ap_cvar_getFloat(const char *name, snConfigVariableFloat *value);
+snError sn_cvar_getFloat(const char *name, snConfigVariableFloat *value);
 
 /**
  * @brief Retrieves the value of a configuration variable as a string.
@@ -279,7 +279,7 @@ snError ap_cvar_getFloat(const char *name, snConfigVariableFloat *value);
  * @param value A structure to store the retrieved string value.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_cvar_getString(const char *name, snConfigVariableString value);
+snError sn_cvar_getString(const char *name, snConfigVariableString value);
 
 /**
  * @brief Retrieves the boolean value of a configuration variable (cvar) by its
