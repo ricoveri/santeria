@@ -85,7 +85,7 @@ static void ap_gl_destroyWindow(void) {
 }
 
 // ---------------------------------------------------------
-snError ap_gl_init(apGLInitParams* params) {
+snError ap_gl_init(snGLInitParams* params) {
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->allocator != NULL);
     SN_ASSERT(sn_pal_wasInit());

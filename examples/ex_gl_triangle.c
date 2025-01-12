@@ -61,7 +61,7 @@ int main(void) {
     }
 
     // Initialize the renderer
-    err = ap_gl_init(&(apGLInitParams){.allocator = allocator});
+    err = ap_gl_init(&(snGLInitParams){.allocator = allocator});
     if (err != SN_OK) {
         shutDown(err);
         return -1;

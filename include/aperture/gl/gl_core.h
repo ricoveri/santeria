@@ -25,8 +25,8 @@
  * Graphics renderer (core functions)
  */
 
-#ifndef AP_GL_CORE_H
-#define AP_GL_CORE_H
+#ifndef SN_GL_CORE_H
+#define SN_GL_CORE_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -34,17 +34,17 @@
 // clang-format on
 
 /**
- * @struct apGLInitParams
+ * @struct snGLInitParams
  * @brief Structure to hold initialization parameters for the renderer.
  *
  * This structure contains parameters required for initializing the renderer.
  *
- * @var apGLInitParams::allocator
+ * @var snGLInitParams::allocator
  * Pointer to a memory allocator used for managing memory allocations.
  */
-typedef struct apGLInitParams {
+typedef struct snGLInitParams {
     snMemoryAllocator* allocator;
-} apGLInitParams;
+} snGLInitParams;
 
 /**
  * @brief Initializes the renderer.
@@ -53,12 +53,12 @@ typedef struct apGLInitParams {
  * initialization parameters. It must be called before any other the renderer
  * functions are used.
  *
- * @param params A pointer to an apGLInitParams structure containing the
+ * @param params A pointer to an snGLInitParams structure containing the
  *               initialization parameters.
  * @return An snError code indicating the success or failure of the
  *         initialization process.
  */
-snError ap_gl_init(apGLInitParams* params);
+snError ap_gl_init(snGLInitParams* params);
 
 /**
  * @brief Shuts down the the renderer and releases any associated
@@ -78,4 +78,4 @@ void ap_gl_shutDown(void);
  */
 void ap_gl_renderOneFrame(void);
 
-#endif /* AP_GL_H */
+#endif  // SN_GL_CORE_H
