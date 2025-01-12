@@ -25,8 +25,8 @@
  * Mathematics
  */
 
-#ifndef AP_MATH_NUM_H
-#define AP_MATH_NUM_H
+#ifndef SN_MATH_NUM_H
+#define SN_MATH_NUM_H
 
 // clang-format off
 #include "aperture/prereqs.h"
@@ -39,7 +39,7 @@
  * @param y The second value.
  * @return The minimum of x and y.
  */
-#define AP_MATH_MIN(x, y) ((x) < (y) ? (x) : (y))
+#define SN_MATH_MIN(x, y) ((x) < (y) ? (x) : (y))
 
 /**
  * @brief Returns the maximum of two values.
@@ -59,7 +59,7 @@
  * @return The clamped value.
  */
 #define AP_MATH_CLAMP(x, upper, lower) \
-    (AP_MATH_MIN(upper, AP_MATH_MAX(x, lower)))
+    (SN_MATH_MIN(upper, AP_MATH_MAX(x, lower)))
 
 /**
  * @brief Finds the closest prime number to the given integer.
@@ -72,4 +72,4 @@
  */
 snUInt64 ap_math_getClosestPrime(snUInt64 n);
 
-#endif  // AP_MATH_NUM_H
+#endif  // SN_MATH_NUM_H
