@@ -243,7 +243,7 @@ snError sn_cvar_register(snConfigVariableRegisterParams *params) {
 }
 
 // ---------------------------------------------------------
-snBool ap_cvar_exists(const char *name) {
+snBool sn_cvar_exists(const char *name) {
     // sanity checks
     SN_ASSERT(name != NULL);
     SN_ASSERT(g_cvar_init);
@@ -276,12 +276,12 @@ static inline snError ap_cvar_set(const char *name, void *value,
     apConfigVariable *cvar;
 
     // check if the cvar exists
-    if (!ap_cvar_exists(name)) {
+    if (!sn_cvar_exists(name)) {
         SN_RETURN_ERR(SN_ERR_CVAR_NOT_FOUND, "cvar not found");
     }
 
     // get the cvar (we don't purposefully check the return value since
-    // ap_cvar_exists already did)
+    // sn_cvar_exists already did)
     ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     // check if the cvar is read-only
@@ -354,12 +354,12 @@ static inline snError ap_cvar_get(const char *name, void *value,
     apConfigVariable *cvar = NULL;
 
     // check if the cvar exists
-    if (!ap_cvar_exists(name)) {
+    if (!sn_cvar_exists(name)) {
         SN_RETURN_ERR(SN_ERR_CVAR_NOT_FOUND, "cvar not found");
     }
 
     // get the cvar (we don't purposefully check the return value since
-    // ap_cvar_exists already did)
+    // sn_cvar_exists already did)
     ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     // check if the cvar is of the correct type
@@ -405,12 +405,12 @@ snConfigVariableType ap_cvar_getType(const char *name) {
     apConfigVariable *cvar = NULL;
 
     // check if the cvar exists
-    if (!ap_cvar_exists(name)) {
+    if (!sn_cvar_exists(name)) {
         return SN_CVAR_TYPE_NONE;
     }
 
     // get the cvar (we don't purposefully check the return value since
-    // ap_cvar_exists already did)
+    // sn_cvar_exists already did)
     ap_cl_hmapGet(g_cvar_map, name, (void **)&cvar);
 
     return cvar->type;

@@ -187,7 +187,7 @@ snError sn_cvar_register(snConfigVariableRegisterParams *params);
  * @param name The name of the cvar to check.
  * @return snBool True if the cvar exists, false otherwise.
  */
-snBool ap_cvar_exists(const char *name);
+snBool sn_cvar_exists(const char *name);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) to an integer.

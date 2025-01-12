@@ -47,7 +47,7 @@
 static snError ap_cvar_setCVarFromTOMLKey(toml_table_t* config_table,
                                           const char* key) {
     // Check if a cvar with the same name exists in the first place
-    if (!ap_cvar_exists(key)) {
+    if (!sn_cvar_exists(key)) {
         SN_RETURN_ERR(SN_ERR_CVAR_CONFIG_FILE,
                       "cvar: config: %s: unknown configuration variable", key);
     }
