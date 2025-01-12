@@ -501,7 +501,7 @@ snError sn_vk_init(snVkInitParams* params) {
     // Step 11: Create the command buffers
     // --------------------------
     err =
-        ap_vk_draw_createCommandBuffers(device, sn_vk_command_getCommandPool());
+        sn_vk_draw_createCommandBuffers(device, sn_vk_command_getCommandPool());
     if (err != SN_OK) {
         return err;
     }

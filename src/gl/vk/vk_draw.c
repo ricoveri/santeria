@@ -481,7 +481,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
 
     // Record the command buffer
-    err = ap_vk_draw_recordCommandBuffer(&(snVkRecordCommandBufferParams){
+    err = sn_vk_draw_recordCommandBuffer(&(snVkRecordCommandBufferParams){
         .imageIndex = imageIndex,
         .renderPass = params->renderPass,
         .swapChainExtent = params->swapchainExtent,
@@ -524,7 +524,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_draw_createCommandBuffers(VkDevice device,
+snError sn_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool) {
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(commandPool != VK_NULL_HANDLE);
@@ -606,7 +606,7 @@ void sn_vk_draw_shutDown(VkDevice device) {
 }
 
 // ---------------------------------------------------------
-snError ap_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
+snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_draw_init);
     SN_ASSERT(params);

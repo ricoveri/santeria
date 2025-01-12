@@ -136,7 +136,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError ap_vk_draw_createCommandBuffers(VkDevice device,
+snError sn_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool);
 
 // FIXME: This function is likely very short-lived
@@ -155,6 +155,6 @@ snError ap_vk_draw_createCommandBuffers(VkDevice device,
  *
  * @return An `snError` code indicating the success or failure of the operation.
  */
-snError ap_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params);
+snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params);
 
 #endif  // !SN_VK_DRAW_H
