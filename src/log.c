@@ -59,22 +59,22 @@ void ap_log_msg(snLogLevel level, const char *func, const snInt16 line,
 
     // Print the message
     switch (level) {
-        case AP_LOG_LEVEL_DEBUG:
+        case SN_LOG_LEVEL_DEBUG:
             fprintf(stdout, "[DEBUG] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_INFO:
+        case SN_LOG_LEVEL_INFO:
             fprintf(stdout, "[INFO] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_WARN:
+        case SN_LOG_LEVEL_WARN:
             fprintf(stdout, "[WARN] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_ERROR:
+        case SN_LOG_LEVEL_ERROR:
             fprintf(stderr, "[ERROR] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_FATAL:
+        case SN_LOG_LEVEL_FATAL:
             fprintf(stderr, "[FATAL] %s:%d: %s\n", func, line, msg);
             break;
-        case AP_LOG_LEVEL_TEST:
+        case SN_LOG_LEVEL_TEST:
             // Do nothing
             break;
     }

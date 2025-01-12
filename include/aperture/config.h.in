@@ -45,11 +45,11 @@
 // Logging level
 // --------------------
 #ifdef SN_TEST
-#define SN_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_TEST
+#define SN_LOG_LEVEL_DEFAULT SN_LOG_LEVEL_TEST
 #elif defined SN_CONFIG_DEBUG
-#define SN_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_DEBUG
+#define SN_LOG_LEVEL_DEFAULT SN_LOG_LEVEL_DEBUG
 #else
-#define SN_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
+#define SN_LOG_LEVEL_DEFAULT SN_LOG_LEVEL_INFO
 #endif
 
 // Version information

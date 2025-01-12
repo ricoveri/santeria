@@ -33,24 +33,24 @@
 
 #ifdef SN_CONFIG_DEBUG
 #define SN_LOG_DEBUG(...) \
-    ap_log_msg(AP_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
+    ap_log_msg(SN_LOG_LEVEL_DEBUG, __func__, __LINE__, __VA_ARGS__)
 #else
 #define SN_LOG_DEBUG(...)
 #endif
 
 #define SN_LOG_INFO(...) \
-    ap_log_msg(AP_LOG_LEVEL_INFO, __func__, __LINE__, __VA_ARGS__)
+    ap_log_msg(SN_LOG_LEVEL_INFO, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_WARN(...) \
-    ap_log_msg(AP_LOG_LEVEL_WARN, __func__, __LINE__, __VA_ARGS__)
+    ap_log_msg(SN_LOG_LEVEL_WARN, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_ERROR(...) \
-    ap_log_msg(AP_LOG_LEVEL_ERROR, __func__, __LINE__, __VA_ARGS__)
+    ap_log_msg(SN_LOG_LEVEL_ERROR, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_FATAL(...) \
-    ap_log_msg(AP_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
+    ap_log_msg(SN_LOG_LEVEL_FATAL, __func__, __LINE__, __VA_ARGS__)
 #define SN_LOG_TEST(...)  // noop
 
 // Default log level
 #ifndef SN_LOG_LEVEL_DEFAULT
-#define SN_LOG_LEVEL_DEFAULT AP_LOG_LEVEL_INFO
+#define SN_LOG_LEVEL_DEFAULT SN_LOG_LEVEL_INFO
 #endif  // SN_LOG_LEVEL_DEFAULT
 
 // Log message size
@@ -62,32 +62,32 @@
  *
  * This enumeration represents the different levels of logging severity.
  *
- * @var AP_LOG_LEVEL_DEBUG
+ * @var SN_LOG_LEVEL_DEBUG
  * Debug-level messages, typically used for development and debugging purposes.
  *
- * @var AP_LOG_LEVEL_INFO
+ * @var SN_LOG_LEVEL_INFO
  * Informational messages that highlight the progress of the application at a
  * coarse-grained level.
  *
- * @var AP_LOG_LEVEL_WARN
+ * @var SN_LOG_LEVEL_WARN
  * Warning messages that indicate a potential problem or important situation
  * that should be noted.
  *
- * @var AP_LOG_LEVEL_ERROR
+ * @var SN_LOG_LEVEL_ERROR
  * Error messages that indicate a significant problem that has occurred, but the
  * application can still continue running.
  *
- * @var AP_LOG_LEVEL_FATAL
+ * @var SN_LOG_LEVEL_FATAL
  * Fatal messages that indicate a severe problem that will likely lead to the
  * termination of the application.
  */
 typedef enum {
-    AP_LOG_LEVEL_DEBUG = 0,
-    AP_LOG_LEVEL_INFO,
-    AP_LOG_LEVEL_WARN,
-    AP_LOG_LEVEL_ERROR,
-    AP_LOG_LEVEL_FATAL,
-    AP_LOG_LEVEL_TEST,  // for unit tests only (it suppresses all log messages)
+    SN_LOG_LEVEL_DEBUG = 0,
+    SN_LOG_LEVEL_INFO,
+    SN_LOG_LEVEL_WARN,
+    SN_LOG_LEVEL_ERROR,
+    SN_LOG_LEVEL_FATAL,
+    SN_LOG_LEVEL_TEST,  // for unit tests only (it suppresses all log messages)
 } snLogLevel;
 
 /**

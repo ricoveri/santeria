@@ -24,23 +24,23 @@ static void log_messages_above_level(snLogLevel level) {
 int main(void) {
     // Log messages above the debug level
     printf("==> Log messages above the debug level\n");
-    log_messages_above_level(AP_LOG_LEVEL_DEBUG);
+    log_messages_above_level(SN_LOG_LEVEL_DEBUG);
 
     // Log messages above the info level
     printf("==> Log messages above the info level\n");
-    log_messages_above_level(AP_LOG_LEVEL_INFO);
+    log_messages_above_level(SN_LOG_LEVEL_INFO);
 
     // Log messages above the warning level
     printf("==> Log messages above the warning level\n");
-    log_messages_above_level(AP_LOG_LEVEL_WARN);
+    log_messages_above_level(SN_LOG_LEVEL_WARN);
 
     // Log messages above the error level
     printf("==> Log messages above the error level\n");
-    log_messages_above_level(AP_LOG_LEVEL_ERROR);
+    log_messages_above_level(SN_LOG_LEVEL_ERROR);
 
     // Log messages above the fatal level
     printf("==> Log messages above the fatal level\n");
-    log_messages_above_level(AP_LOG_LEVEL_FATAL);
+    log_messages_above_level(SN_LOG_LEVEL_FATAL);
 
     return 0;
 }
