@@ -36,7 +36,7 @@
 
 // Forward declarations
 struct snJobContext;
-struct apJob;
+struct snJob;
 
 /**
  * @typedef apJobFunc
@@ -61,12 +61,12 @@ typedef snUInt16 apJobID;
 /**
  * @brief Structure representing a job
  */
-typedef struct apJob {
+typedef struct snJob {
     apJobID id;                      // job id
     char name[SN_JOB_NAME_MAX_LEN];  // job name
     apJobFunc func;                  // job function
     void *data;                      // data to be passed to the job function
-} apJob;
+} snJob;
 
 /**
  * @brief Structure representing the context of a job.
@@ -149,7 +149,7 @@ snError ap_job_schedule(apJobScheduleParams *params);
  *
  * @param job A pointer to the job to be destroyed.
  */
-void ap_job_destroy(apJob *job);
+void ap_job_destroy(snJob *job);
 
 /**
  * @brief Dequeues a job from the job queue.
@@ -158,7 +158,7 @@ void ap_job_destroy(apJob *job);
  *
  * @return A pointer to the dequeued job, or NULL if the queue is empty.
  */
-apJob *ap_job_dequeue(void);
+snJob *ap_job_dequeue(void);
 
 /**
  * @brief Waits for all jobs to complete.

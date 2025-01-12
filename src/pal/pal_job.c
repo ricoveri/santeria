@@ -88,8 +88,8 @@ snError ap_job_init(apJobInitParams *params) {
 }
 
 // ---------------------------------------------------------
-apJob *ap_job_dequeue(void) {
-    apJob *job = NULL;
+snJob *ap_job_dequeue(void) {
+    snJob *job = NULL;
 
     // sanity checks
     SN_ASSERT(g_job_init == true);
@@ -114,7 +114,7 @@ apJob *ap_job_dequeue(void) {
 }
 
 // ---------------------------------------------------------
-void ap_job_destroy(apJob *job) {
+void ap_job_destroy(snJob *job) {
     // sanity checks
     SN_ASSERT(g_job_init == true);
     SN_ASSERT(g_job_queue != NULL);
@@ -131,7 +131,7 @@ snBool ap_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
 static void ap_job_purgeJobQueue(void) {
-    apJob *job = NULL;
+    snJob *job = NULL;
 
     if (!g_job_queue || !g_job_malloc) {
         SN_LOG_DEBUG("job: job queue not initialized, nothing to purge ...");
@@ -181,7 +181,7 @@ void ap_job_shutDown(void) {
 // ---------------------------------------------------------
 snError ap_job_schedule(apJobScheduleParams *params) {
     snError err;  // error code
-    apJob *job;   // job
+    snJob *job;   // job
 
     // sanity checks
     SN_ASSERT(g_job_init == true);
@@ -191,7 +191,7 @@ snError ap_job_schedule(apJobScheduleParams *params) {
     SN_ASSERT(sn_pal_wasInit());
 
     // create a new job
-    err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(apJob));
+    err = ap_mem_malloc(g_job_malloc, (void **)&job, sizeof(snJob));
     if (err != SN_OK) {
         AP_MEM_FREE(g_job_malloc, job);  // free the job
         return err;
