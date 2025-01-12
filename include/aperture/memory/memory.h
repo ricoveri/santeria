@@ -56,7 +56,7 @@
  * @param src Pointer to the source memory area.
  * @param size Number of bytes to copy.
  */
-#define AP_MEM_COPY(dst, src, size) memcpy(dst, src, size)
+#define SN_MEM_COPY(dst, src, size) memcpy(dst, src, size)
 
 /**
  * @brief Safely frees a memory block and sets the pointer to NULL.
