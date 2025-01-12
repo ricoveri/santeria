@@ -31,8 +31,8 @@
  * - The presentation queue
  */
 
-#ifndef AP_VK_DEV_H
-#define AP_VK_DEV_H
+#ifndef SN_VK_DEV_H
+#define SN_VK_DEV_H
 
 #include <vulkan/vulkan.h>
 
@@ -53,7 +53,7 @@
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-snError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
+snError sn_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
 
 /**
  * @brief Initializes the Vulkan device.
@@ -66,7 +66,7 @@ snError ap_vk_dev_pickPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError ap_vk_dev_init(snMemoryAllocator* allocator);
+snError sn_vk_dev_init(snMemoryAllocator* allocator);
 
 /**
  * @brief Shuts down the Vulkan device.
@@ -75,7 +75,7 @@ snError ap_vk_dev_init(snMemoryAllocator* allocator);
  * the Vulkan device, releasing any resources that were allocated during
  * its operation.
  */
-void ap_vk_dev_shutDown(void);
+void sn_vk_dev_shutDown(void);
 
 /**
  * @brief Creates a logical device for Vulkan.
@@ -142,4 +142,4 @@ snUInt32 ap_vk_dev_getGraphicsQueueFamilyIndex(void);
  */
 snUInt32 ap_vk_dev_getPresentationQueueFamilyIndex(void);
 
-#endif  // !AP_VK_DEV_H
+#endif  // !SN_VK_DEV_H

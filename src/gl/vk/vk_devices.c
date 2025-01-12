@@ -94,7 +94,7 @@ const char* AP_VK_REQUIRED_DEVICE_EXTENSIONS[] = {
     (sizeof(AP_VK_REQUIRED_DEVICE_EXTENSIONS) / sizeof(const char*))
 
 // ---------------------------------------------------------
-snError ap_vk_dev_init(snMemoryAllocator* allocator) {
+snError sn_vk_dev_init(snMemoryAllocator* allocator) {
     SN_ASSERT(allocator);
 
     // Set up the memory allocator
@@ -492,7 +492,7 @@ static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 }
 
 // ---------------------------------------------------------
-snError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
+snError sn_vk_dev_pickPhysicalDevice(VkInstance instance,
                                      VkSurfaceKHR surface) {
     SN_ASSERT(instance != VK_NULL_HANDLE);
     SN_ASSERT(g_vk_dev_allocator);
@@ -545,7 +545,7 @@ snError ap_vk_dev_pickPhysicalDevice(VkInstance instance,
 }
 
 // ---------------------------------------------------------
-void ap_vk_dev_shutDown(void) {
+void sn_vk_dev_shutDown(void) {
     SN_LOG_DEBUG("vk: shutting down Vulkan device submodule");
 
     // Cleanup Vulkan logical device

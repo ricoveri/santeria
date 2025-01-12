@@ -269,7 +269,7 @@ static void ap_vk_subsys_cleanup(VkDevice device) {
     // --------------------------
 
     // Shutdown Vulkan device submodule
-    ap_vk_dev_shutDown();
+    sn_vk_dev_shutDown();
 
     // Shutdown Vulkan extension submodule
     ap_vk_ext_shutDown();
@@ -310,7 +310,7 @@ static snError ap_vk_subsys_bootstrap(snVkInitParams* params) {
     }
 
     // Initialize Vulkan device submodule
-    err = ap_vk_dev_init(params->dev_allocator);
+    err = sn_vk_dev_init(params->dev_allocator);
     if (err != SN_OK) {
         return err;
     }
@@ -416,7 +416,7 @@ snError sn_vk_init(snVkInitParams* params) {
     // Step #4: Pick a suitable physical device using the window surface
     // --------------------------
     VkSurfaceKHR surface = ap_vk_wsurf_getSurface();
-    err = ap_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
+    err = sn_vk_dev_pickPhysicalDevice(g_vk_instance, surface);
     if (err != SN_OK) {
         return err;
     }
