@@ -40,7 +40,7 @@
 #include "gl/vk/shaders/vk_shader_vert.h"
 
 static apMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
-static apBool g_vk_pipeline_init = false;  // submodule initialized flag
+static snBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
     VK_NULL_HANDLE;                                // pipeline layout
 static VkPipeline g_vk_pipeline = VK_NULL_HANDLE;  // graphics pipeline

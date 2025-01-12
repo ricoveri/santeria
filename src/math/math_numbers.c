@@ -54,7 +54,7 @@ snUInt64 ap_math_getClosestPrime(snUInt64 n) {
     // Loop until a prime number is found
     while (true) {
         // Assume the number is prime
-        apBool is_prime = true;
+        snBool is_prime = true;
 
         // Loop through all odd numbers from 3 to the square root of the number
         for (snUInt64 i = 3; i * i <= n; i += 2) {

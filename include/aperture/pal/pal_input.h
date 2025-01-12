@@ -255,7 +255,7 @@ typedef struct {
  * Represents the value of an axis (e.g., joystick or analog stick).
  */
 typedef union {
-    apBool button_pressed;
+    snBool button_pressed;
 
     // FIXME: implement this when the time comes
     // FIXME: at the time of writing, mouse support is not implemented
@@ -282,9 +282,9 @@ apError ap_input_init(apMemoryAllocator* allocator);
  * This function returns a boolean value indicating whether the input system
  * has been successfully initialized.
  *
- * @return apBool True if the input system was initialized, false otherwise.
+ * @return snBool True if the input system was initialized, false otherwise.
  */
-apBool ap_input_wasInit(void);
+snBool ap_input_wasInit(void);
 
 /**
  * @brief Shuts down the input system.

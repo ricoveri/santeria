@@ -48,7 +48,7 @@ typedef union apConfigVariableValue {
     apConfigVariableInt i;
     apConfigVariableFloat f;
     apConfigVariableString s;
-    apBool b;
+    snBool b;
 } apConfigVariableValue;
 
 /**
@@ -65,7 +65,7 @@ typedef struct apConfigVariable {
 
 static apMemoryAllocator *g_cvar_malloc = NULL;  // memory allocator
 static apHashMap *g_cvar_map = NULL;  // hashmap for configuration variables
-static apBool g_cvar_init = false;    // initialization flag
+static snBool g_cvar_init = false;    // initialization flag
 
 // ---------------------------------------------------------
 apError ap_cvar_init(apConfigInitParams *params) {
@@ -243,7 +243,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
 }
 
 // ---------------------------------------------------------
-apBool ap_cvar_exists(const char *name) {
+snBool ap_cvar_exists(const char *name) {
     // sanity checks
     SN_ASSERT(name != NULL);
     SN_ASSERT(g_cvar_init);
@@ -317,7 +317,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
 #endif
             break;
         case AP_CVAR_TYPE_BOOL:
-            cvar->value.b = *(apBool *)value;
+            cvar->value.b = *(snBool *)value;
             break;
         case AP_CVAR_TYPE_NONE:
             break;
@@ -386,7 +386,7 @@ static inline apError ap_cvar_get(const char *name, void *value,
 #endif
             break;
         case AP_CVAR_TYPE_BOOL:
-            *(apBool *)value = cvar->value.b;
+            *(snBool *)value = cvar->value.b;
             break;
         case AP_CVAR_TYPE_NONE:
             break;
@@ -432,7 +432,7 @@ apError ap_cvar_setString(const char *name, const char *value) {
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_setBool(const char *name, apBool value) {
+apError ap_cvar_setBool(const char *name, snBool value) {
     return ap_cvar_set(name, &value, AP_CVAR_TYPE_BOOL);
 }
 
@@ -452,6 +452,6 @@ apError ap_cvar_getString(const char *name, apConfigVariableString value) {
 }
 
 // ---------------------------------------------------------
-apError ap_cvar_getBool(const char *name, apBool *value) {
+apError ap_cvar_getBool(const char *name, snBool *value) {
     return ap_cvar_get(name, value, AP_CVAR_TYPE_BOOL);
 }

@@ -38,7 +38,7 @@
 // clang-format on
 
 static apQueue *g_job_queue = NULL;  // job queue
-static apBool g_job_init = false;    // job subsystem initialization flag
+static snBool g_job_init = false;    // job subsystem initialization flag
 static apMemoryAllocator *g_job_malloc = NULL;  // job memory allocator
 static apMutex *g_jobqueue_mutex = NULL;        // job mutex
 
@@ -127,7 +127,7 @@ void ap_job_destroy(apJob *job) {
 }
 
 // ---------------------------------------------------------
-apBool ap_job_wasInit(void) { return g_job_init; }
+snBool ap_job_wasInit(void) { return g_job_init; }
 
 // ---------------------------------------------------------
 static void ap_job_purgeJobQueue(void) {

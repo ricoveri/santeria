@@ -73,9 +73,9 @@ apError ap_pal_init(apPALInitParams *params);
  * This function returns a boolean value indicating whether the PAL has been
  * successfully initialized.
  *
- * @return apBool - Returns true if the PAL was initialized, false otherwise.
+ * @return snBool - Returns true if the PAL was initialized, false otherwise.
  */
-apBool ap_pal_wasInit(void);
+snBool ap_pal_wasInit(void);
 
 /**
  * @brief Shuts down the PAL (Platform Abstraction Layer).

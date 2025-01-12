@@ -54,7 +54,7 @@
 static apMemoryAllocator* g_vk_swap_allocator = NULL;
 
 // submodule initialization flag
-static apBool g_vk_swap_init = false;
+static snBool g_vk_swap_init = false;
 
 /**
  * @brief Structure to hold Vulkan swap chain information.

@@ -39,9 +39,9 @@
  * @brief Structure to hold details about Vulkan queue family support.
  */
 typedef struct apVkQueueFamilySupportDetails {
-    apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
+    snBool hasGraphicsQueueFamily;  // does the physical device have a graphics
                                     // queue family?
-    apBool hasPresentQueueFamily;   // does the physical device have a
+    snBool hasPresentQueueFamily;   // does the physical device have a
                                     // presentation queue family?
     snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
     snUInt32 presentQueueFamilyIndex;  // index of the presentation queue family
@@ -63,15 +63,15 @@ static VkPhysicalDevice g_vk_dev_pdev =
     VK_NULL_HANDLE;  // Vulkan physical device
 
 static apMemoryAllocator* g_vk_dev_allocator = NULL;  // memory allocator
-static apBool g_vk_dev_init = false;  // submodule initialized flag
+static snBool g_vk_dev_init = false;  // submodule initialized flag
 
 /**
  * @brief Structure to hold information about the physical device
  */
 static struct {
-    apBool hasGraphicsQueueFamily;  // does the physical device have a graphics
+    snBool hasGraphicsQueueFamily;  // does the physical device have a graphics
                                     // queue family?
-    apBool hasPresentationQueueFamily;  // does the physical device have a
+    snBool hasPresentationQueueFamily;  // does the physical device have a
                                         // presentation queue family?
     snUInt32 graphicsQueueFamilyIndex;  // index of the graphics queue family
     snUInt32 presentationQueueFamilyIndex;  // index of the presentation queue
@@ -115,10 +115,10 @@ apError ap_vk_dev_init(apMemoryAllocator* allocator) {
  *
  * @param physicalDevice The Vulkan physical device to check.
  * @param surface The Vulkan surface to check against.
- * @return apBool True if the physical device supports swap chains, false
+ * @return snBool True if the physical device supports swap chains, false
  * otherwise.
  */
-static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
+static snBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     VkPhysicalDevice device, VkSurfaceKHR surface) {
     // query the swapchain support details
     // -----------------------------------
@@ -131,7 +131,7 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
     }
 
     // check if the device has swapchain support
-    apBool hasSwapChainSupport =
+    snBool hasSwapChainSupport =
         details->formatCount != 0 && details->presentModeCount != 0;
 
     // free the swapchain support details
@@ -149,10 +149,10 @@ static apBool ap_vk_dev_checkPhysicalDeviceSwapChainSupport(
  * @param device The Vulkan device to check for extension support.
  * @param requiredExtensions An array of required extension names.
  * @param requiredExtensionCount The number of required extensions.
- * @return apBool True if all required extensions are supported, false
+ * @return snBool True if all required extensions are supported, false
  * otherwise.
  */
-static apBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
+static snBool ap_vk_dev_checkPhysicalDeviceExtensionSupport(
     VkPhysicalDevice device, const char** requiredExtensions,
     snUInt32 requiredExtensionCount) {
     SN_ASSERT(device != VK_NULL_HANDLE);
@@ -332,9 +332,9 @@ static apError ap_vk_dev_checkQueueFamilySupport(
  *
  * @param device The Vulkan physical device to check.
  * @param surface The Vulkan window surface to check.
- * @return apBool True if the device is suitable, false otherwise.
+ * @return snBool True if the device is suitable, false otherwise.
  */
-static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
+static snBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
                                                  VkSurfaceKHR surface) {
     VkPhysicalDeviceProperties deviceProperties;  // device properties
 
@@ -373,8 +373,8 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
 
     // flags indicating whether the physical device has the required
     // features for queue families.
-    apBool hasGraphicsQueueFamily = false;
-    apBool hasPresentQueueFamily = false;
+    snBool hasGraphicsQueueFamily = false;
+    snBool hasPresentQueueFamily = false;
 
     // First of all, we query support for queue families we need
     // to be present in the physical device
@@ -424,7 +424,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // infrastructure (swapchain et al.) These are covered in
     // AP_VK_REQUIRED_DEVICE_EXTENSIONS
     // ----------------------------------------------------------------
-    apBool hasRequiredExtensions =
+    snBool hasRequiredExtensions =
         ap_vk_dev_checkPhysicalDeviceExtensionSupport(
             device, AP_VK_REQUIRED_DEVICE_EXTENSIONS,
             AP_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT);
@@ -442,7 +442,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     // now we check if the device has an adequate swapchain support
     // (see: ap_vk_dev_querySwapChainSupport)
     // ----------------------------------------------------------------
-    apBool hasSwapChainSupport =
+    snBool hasSwapChainSupport =
         ap_vk_dev_checkPhysicalDeviceSwapChainSupport(device, surface);
     if (!hasSwapChainSupport) {
         AP_LOG_WARN(
@@ -455,7 +455,7 @@ static apBool ap_vk_dev_isPhysicalDeviceSuitable(VkPhysicalDevice device,
     }
 
     // check if the physical device is suitable
-    apBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
+    snBool isDeviceSuitable = hasGraphicsQueueFamily && hasPresentQueueFamily &&
                               hasRequiredExtensions && hasSwapChainSupport;
 
     AP_LOG_INFO("vk: %s: physical device is %s", deviceProperties.deviceName,

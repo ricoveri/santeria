@@ -47,6 +47,6 @@ typedef double snFloat64;
 typedef long double snFloat128;
 
 // Boolean type
-typedef bool apBool;
+typedef bool snBool;
 
 #endif

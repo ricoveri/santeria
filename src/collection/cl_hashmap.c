@@ -404,7 +404,7 @@ void ap_cl_hmapIterNext(apHashMapIterator* iter) {
 }
 
 // ---------------------------------------------------------
-apBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
+snBool ap_cl_hmapIterEnd(apHashMapIterator* iter) {
     SN_ASSERT(iter != NULL);
 
     // check if the iterator has reached the end of the hash map

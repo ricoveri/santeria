@@ -109,7 +109,7 @@ static apInputContext *g_input_context_active = NULL;
 static apMemoryAllocator *g_input_allocator = NULL;
 
 // Initialization flag for the input system.
-static apBool g_input_init = false;
+static snBool g_input_init = false;
 
 /**
  * @brief Callback function to handle SDL input events.
@@ -205,7 +205,7 @@ apError ap_input_init(apMemoryAllocator *allocator) {
 }
 
 // ---------------------------------------------------------
-apBool ap_input_wasInit(void) { return g_input_init; }
+snBool ap_input_wasInit(void) { return g_input_init; }
 
 // ---------------------------------------------------------
 void ap_input_shutDown(void) {

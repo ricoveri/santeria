@@ -39,7 +39,7 @@
  */
 typedef struct apConfigOptions {
     char *config_file;  // configuration file
-    apBool help;        // help flag
+    snBool help;        // help flag
 } apConfigOptions;
 
 /**

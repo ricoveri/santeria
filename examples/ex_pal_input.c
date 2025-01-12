@@ -132,7 +132,7 @@ int main(void) {
 
     // Poll events (this is mostly for input).
     apPALEvent event;
-    apBool quit = false;
+    snBool quit = false;
     while (!quit) {
         ap_pal_pollEvents(&event);
         if (event == AP_PAL_EVT_QUIT) {

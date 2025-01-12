@@ -109,9 +109,9 @@ snUInt16 ap_cl_listGetSize(apList* list);
  * This function determines whether the specified list contains any elements.
  *
  * @param list A pointer to the list to be checked.
- * @return apBool Returns true if the list is empty, false otherwise.
+ * @return snBool Returns true if the list is empty, false otherwise.
  */
-apBool ap_cl_listIsEmpty(apList* list);
+snBool ap_cl_listIsEmpty(apList* list);
 
 /**
  * @brief Retrieves an item from the list at the specified index.
@@ -150,10 +150,10 @@ void ap_cl_listIterNext(apListIterator* iter);
  * of the list it is iterating over.
  *
  * @param iter A pointer to the list iterator to check.
- * @return apBool Returns a boolean value indicating whether the iterator is at
+ * @return snBool Returns a boolean value indicating whether the iterator is at
  * the end of the list.
  */
-apBool ap_cl_listIterEnd(apListIterator* iter);
+snBool ap_cl_listIterEnd(apListIterator* iter);
 
 /**
  * @brief Retrieves the current element from the list iterator.

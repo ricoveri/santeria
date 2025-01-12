@@ -41,7 +41,7 @@ const char* const AP_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
     (sizeof(AP_VK_VALIDATION_LAYERS) / sizeof(AP_VK_VALIDATION_LAYERS[0]))
 
 static apMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
-static apBool g_vk_layer_init = false;  // Vulkan extension initialization flag
+static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
 
 // ---------------------------------------------------------
 apError ap_vk_layer_init(apMemoryAllocator* allocator) {
@@ -77,10 +77,10 @@ void ap_vk_layer_shutDown(void) {
  * implementation. It logs the available layers and whether each required layer
  * is found.
  *
- * @return apBool True if all required validation layers are supported, false
+ * @return snBool True if all required validation layers are supported, false
  * otherwise.
  */
-static apBool ap_vk_layer_checkLayerSupport(void) {
+static snBool ap_vk_layer_checkLayerSupport(void) {
     // the number of available layers
     snUInt32 availableLayerCount;
 
@@ -100,7 +100,7 @@ static apBool ap_vk_layer_checkLayerSupport(void) {
     AP_LOG_DEBUG("vk: available layer(s) count: %u", availableLayerCount);
     for (snUInt32 i = 0; i < AP_VK_VALIDATION_LAYER_COUNT; i++) {
         const char* requiredLayerName = AP_VK_VALIDATION_LAYERS[i];
-        apBool requiredLayerFound = false;
+        snBool requiredLayerFound = false;
 
 #ifdef SN_CONFIG_DEBUG
         AP_LOG_DEBUG("vk: available layer(s):");

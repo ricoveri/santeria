@@ -102,7 +102,7 @@ snUInt16 ap_cl_queueSize(apQueue* queue) {
 }
 
 // ---------------------------------------------------------
-apBool ap_cl_queueIsEmpty(apQueue* queue) {
+snBool ap_cl_queueIsEmpty(apQueue* queue) {
     // check for NULL pointers
     SN_ASSERT(queue != NULL);
 

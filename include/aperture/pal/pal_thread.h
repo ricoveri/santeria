@@ -134,9 +134,9 @@ apError ap_threadpool_init(apThreadInitParams *params);
  * thread pool has halted, namely, whether the worker thread pool is
  * currently active and processing jobs from the internal job queue.
  *
- * @return apBool True if the worker thread pool has halted, false otherwise.
+ * @return snBool True if the worker thread pool has halted, false otherwise.
  */
-apBool ap_threadpool_hasHalted(void);
+snBool ap_threadpool_hasHalted(void);
 
 /**
  * @brief Halts the entire worker thread pool.

@@ -36,7 +36,7 @@
 // clang-format on
 
 static apMemoryAllocator* g_vk_shader_allocator = NULL;  // memory allocator
-static apBool g_vk_shader_init = false;  // submodule initialized flag
+static snBool g_vk_shader_init = false;  // submodule initialized flag
 
 // ---------------------------------------------------------
 apError ap_vk_shader_init(apMemoryAllocator* allocator) {

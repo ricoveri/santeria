@@ -33,7 +33,7 @@
 #include "pal_internal.h"
 // clang-format on
 
-static apBool g_pal_init = false;               // PAL initialization flag
+static snBool g_pal_init = false;               // PAL initialization flag
 static apMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
 
 // input callback
@@ -43,7 +43,7 @@ static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
 static void (*g_pal_window_resize_callback)(void) = NULL;
 
 // window minimize callback
-static void (*g_pal_window_minimize_callback)(apBool minimized) = NULL;
+static void (*g_pal_window_minimize_callback)(snBool minimized) = NULL;
 
 // ---------------------------------------------------------
 void ap_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
@@ -56,7 +56,7 @@ void ap_pal_setWindowResizeEventCallback(void (*callback)(void)) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_setWindowMinimizeEventCallback(void (*callback)(apBool)) {
+void ap_pal_setWindowMinimizeEventCallback(void (*callback)(snBool)) {
     g_pal_window_minimize_callback = callback;
 }
 
@@ -91,7 +91,7 @@ apError ap_pal_init(apPALInitParams *params) {
 }
 
 // ---------------------------------------------------------
-apBool ap_pal_wasInit(void) { return g_pal_init; }
+snBool ap_pal_wasInit(void) { return g_pal_init; }
 
 // ---------------------------------------------------------
 void ap_pal_shutDown(void) {

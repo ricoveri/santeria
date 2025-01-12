@@ -37,7 +37,7 @@
 // Vulkan window surface
 static VkSurfaceKHR g_vk_wsurf_surface = VK_NULL_HANDLE;
 static apMemoryAllocator* g_vk_wsurf_allocator = NULL;
-static apBool g_vk_wsurf_init = false;
+static snBool g_vk_wsurf_init = false;
 
 // ---------------------------------------------------------
 void ap_vk_wsurf_init(apMemoryAllocator* allocator) {

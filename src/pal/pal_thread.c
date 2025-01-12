@@ -69,7 +69,7 @@ static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
 static snUInt8 g_threadpool_num_workers = 0;           // number of workers
 static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 
-static apBool g_threadpool_isActive = false;  // active flag
+static snBool g_threadpool_isActive = false;  // active flag
 
 // ---------------------------------------------------------
 apError ap_thread_mutexNew(apMutex **mutex) {
@@ -293,7 +293,7 @@ apError ap_threadpool_start(void) {
 }
 
 // ---------------------------------------------------------
-apBool ap_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
+snBool ap_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
 
 // ---------------------------------------------------------
 void ap_threadpool_halt(void) {

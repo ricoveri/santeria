@@ -108,6 +108,6 @@ snUInt16 ap_cl_queueSize(apQueue* queue);
  * @param queue A pointer to the queue to be checked.
  * @return Returns `true` if the queue is empty, otherwise returns `false`.
  */
-apBool ap_cl_queueIsEmpty(apQueue* queue);
+snBool ap_cl_queueIsEmpty(apQueue* queue);
 
 #endif  // AP_CL_QUEUE_H

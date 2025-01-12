@@ -112,8 +112,8 @@ typedef struct apConfigInitParams {
     apMemoryAllocator *mem_allocator;  // memory allocator
     char **argv;                       // command line arguments
     int argc;                          // number of command line arguments
-    apBool parse_cmd_line;             // parse command line arguments
-    apBool setup_defaults;             // setup default values
+    snBool parse_cmd_line;             // parse command line arguments
+    snBool setup_defaults;             // setup default values
 } apConfigInitParams;
 
 /**
@@ -141,7 +141,7 @@ typedef struct apConfigVariableRegisterParams {
         apConfigVariableInt i;
         apConfigVariableFloat f;
         char *s;
-        apBool b;
+        snBool b;
     } value;
 } apConfigVariableRegisterParams;
 
@@ -185,9 +185,9 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params);
  * @brief Checks if a configuration variable (cvar) with the given name exists.
  *
  * @param name The name of the cvar to check.
- * @return apBool True if the cvar exists, false otherwise.
+ * @return snBool True if the cvar exists, false otherwise.
  */
-apBool ap_cvar_exists(const char *name);
+snBool ap_cvar_exists(const char *name);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) to an integer.
@@ -240,7 +240,7 @@ apError ap_cvar_setString(const char *name, const char *value);
  * @return Returns an error code of type apError indicating the success or
  * failure of the operation.
  */
-apError ap_cvar_setBool(const char *name, apBool value);
+apError ap_cvar_setBool(const char *name, snBool value);
 
 /**
  * @brief Retrieves the integer value of a configuration variable (cvar) by its
@@ -286,10 +286,10 @@ apError ap_cvar_getString(const char *name, apConfigVariableString value);
  * name.
  *
  * @param name The name of the configuration variable to retrieve.
- * @param value A pointer to an apBool where the retrieved value will be stored.
+ * @param value A pointer to an snBool where the retrieved value will be stored.
  * @return An apError indicating the success or failure of the operation.
  */
-apError ap_cvar_getBool(const char *name, apBool *value);
+apError ap_cvar_getBool(const char *name, snBool *value);
 
 /**
  * @brief Registers and sets the default values for all configuration variables.

@@ -162,10 +162,10 @@ void ap_cl_hmapIterNext(apHashMapIterator* iter);
  * iterate over.
  *
  * @param iter A pointer to the hashmap iterator.
- * @return apBool Returns true if the iterator is at the end of the hashmap,
+ * @return snBool Returns true if the iterator is at the end of the hashmap,
  *         otherwise returns false.
  */
-apBool ap_cl_hmapIterEnd(apHashMapIterator* iter);
+snBool ap_cl_hmapIterEnd(apHashMapIterator* iter);
 
 /**
  * @brief Retrieves the value at the current position of the hashmap iterator.

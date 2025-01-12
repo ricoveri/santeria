@@ -128,9 +128,9 @@ apError ap_job_init(apJobInitParams *params);
  * This function returns a boolean value indicating whether the job system
  * has been initialized.
  *
- * @return apBool True if the job system was initialized, false otherwise.
+ * @return snBool True if the job system was initialized, false otherwise.
  */
-apBool ap_job_wasInit(void);
+snBool ap_job_wasInit(void);
 
 /**
  * @brief Schedules a job with the given parameters.

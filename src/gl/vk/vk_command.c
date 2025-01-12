@@ -33,7 +33,7 @@
 // clang-format on
 
 static apMemoryAllocator* g_vk_command_allocator = NULL;  // memory allocator
-static apBool g_vk_command_init = false;  // submodule initialized flag
+static snBool g_vk_command_init = false;  // submodule initialized flag
 static VkCommandPool g_vk_command_pool = VK_NULL_HANDLE;  // command pool
 
 // ---------------------------------------------------------

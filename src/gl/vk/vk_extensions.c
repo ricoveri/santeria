@@ -36,7 +36,7 @@
 // clang-format on
 
 static apMemoryAllocator* g_vk_ext_allocator = NULL;  // memory allocator
-static apBool g_vk_ext_init = false;  // Vulkan extension initialization flag
+static snBool g_vk_ext_init = false;  // Vulkan extension initialization flag
 static char** g_vk_ext_enabledExtensions = NULL;  // enabled extensions
 
 // ---------------------------------------------------------

@@ -37,7 +37,7 @@
 // clang-format on
 
 // Drawing submodule initialization flag
-static apBool g_vk_draw_init = false;
+static snBool g_vk_draw_init = false;
 
 // Flag to indicate that the framebuffer has been resized
 // This is used to recreate the swap chain when the window is resized
@@ -45,7 +45,7 @@ static apBool g_vk_draw_init = false;
 // see: ap_vk_draw_acquireNextImageFromSwapChain
 // see: ap_vk_draw_renderOneFrame
 // see: ap_vk_init
-static apBool g_vk_draw_framebufferResized = false;
+static snBool g_vk_draw_framebufferResized = false;
 
 /**
  * @brief A global boolean variable indicating whether the Vulkan draw window is
@@ -54,7 +54,7 @@ static apBool g_vk_draw_framebufferResized = false;
  * This variable is used to track the minimized state of the Vulkan draw window.
  * It is initialized to false, meaning the window is not minimized by default.
  */
-static apBool g_vk_draw_windowMinimized = false;
+static snBool g_vk_draw_windowMinimized = false;
 
 // Drawing synchronization primitives
 // -------------------------------
@@ -573,7 +573,7 @@ static void ap_vk_draw_windowResizeEventCallback(void) {
  *                   - `true` if the window is minimized.
  *                   - `false` if the window is restored.
  */
-static void ap_vk_draw_windowMinimizeEventCallback(apBool minimized) {
+static void ap_vk_draw_windowMinimizeEventCallback(snBool minimized) {
     if (minimized) {
         AP_LOG_DEBUG("vk: draw: window minimized");
     } else {

@@ -267,7 +267,7 @@ snUInt16 ap_cl_listGetSize(apList* list) {
 }
 
 // ---------------------------------------------------------
-apBool ap_cl_listIsEmpty(apList* list) {
+snBool ap_cl_listIsEmpty(apList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 
@@ -307,7 +307,7 @@ void ap_cl_listIterNext(apListIterator* iter) {
 }
 
 // ---------------------------------------------------------
-apBool ap_cl_listIterEnd(apListIterator* iter) {
+snBool ap_cl_listIterEnd(apListIterator* iter) {
     // check for NULL pointers
     SN_ASSERT(iter != NULL);
 
