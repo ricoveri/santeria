@@ -44,7 +44,7 @@
  * This type is used to represent unique identifiers for input actions
  * within the application. It is defined as an unsigned 8-bit integer.
  */
-typedef apUInt8 apInputActionId;
+typedef snUInt8 apInputActionId;
 
 /**
  * @enum apInputActionType

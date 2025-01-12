@@ -56,8 +56,8 @@ typedef struct apGfxCtx apGfxCtx;
  * Title of the graphics context window.
  */
 typedef struct {
-    apUInt16 width;     // context width
-    apUInt16 height;    // context height
+    snUInt16 width;     // context width
+    snUInt16 height;    // context height
     const char *title;  // context title (window title)
 } apGfxCtxOpts;
 

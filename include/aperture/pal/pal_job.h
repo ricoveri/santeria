@@ -54,9 +54,9 @@ typedef void (*apJobFunc)(struct apJobContext *);
  * @brief A type definition for job identifiers.
  *
  * This type is used to represent job IDs within the aperture system.
- * It is defined as an unsigned 16-bit integer (apUInt16).
+ * It is defined as an unsigned 16-bit integer (snUInt16).
  */
-typedef apUInt16 apJobID;
+typedef snUInt16 apJobID;
 
 /**
  * @brief Structure representing a job
@@ -108,7 +108,7 @@ typedef struct apJobScheduleParams {
  * Pointer to the memory allocator for thread pool allocations.
  */
 typedef struct apJobInitParams {
-    apUInt8 num_workers;                   // number of worker threads
+    snUInt8 num_workers;                   // number of worker threads
     apMemoryAllocator *job_malloc;         // job memory allocator
     apMemoryAllocator *threadpool_malloc;  // thread pool memory allocator
 } apJobInitParams;

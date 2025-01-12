@@ -101,7 +101,7 @@ apError ap_cl_listRemove(apList* list, void* item);
  * @param list A pointer to the list whose size is to be retrieved.
  * @return The number of elements in the list.
  */
-apUInt16 ap_cl_listGetSize(apList* list);
+snUInt16 ap_cl_listGetSize(apList* list);
 
 /**
  * @brief Checks if the given list is empty.
@@ -121,7 +121,7 @@ apBool ap_cl_listIsEmpty(apList* list);
  * @param item A pointer to a pointer where the retrieved item will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-apError ap_cl_listGet(apList* list, apUInt16 index, void** item);
+apError ap_cl_listGet(apList* list, snUInt16 index, void** item);
 
 /**
  * @brief Returns an iterator pointing to the first element in the list.

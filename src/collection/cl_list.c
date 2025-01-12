@@ -76,7 +76,7 @@ typedef struct apListNode {
 typedef struct apList {
     apListNode* head;
     apListNode* tail;
-    apUInt16 size;
+    snUInt16 size;
     apMemoryAllocator* malloc;
 } apList;
 
@@ -231,7 +231,7 @@ apError ap_cl_listRemove(apList* list, void* item) {
 }
 
 // ---------------------------------------------------------
-apError ap_cl_listGet(apList* list, apUInt16 index, void** item) {
+apError ap_cl_listGet(apList* list, snUInt16 index, void** item) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
     SN_ASSERT(item != NULL);
@@ -245,7 +245,7 @@ apError ap_cl_listGet(apList* list, apUInt16 index, void** item) {
     }
 
     // find the node at the specified index
-    for (apUInt16 i = 0; i <= index; i++) {
+    for (snUInt16 i = 0; i <= index; i++) {
         if (i == index) {
             break;
         }
@@ -259,7 +259,7 @@ apError ap_cl_listGet(apList* list, apUInt16 index, void** item) {
 }
 
 // ---------------------------------------------------------
-apUInt16 ap_cl_listGetSize(apList* list) {
+snUInt16 ap_cl_listGetSize(apList* list) {
     // check for NULL pointers
     SN_ASSERT(list != NULL);
 

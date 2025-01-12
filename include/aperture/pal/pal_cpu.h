@@ -37,4 +37,4 @@
  *
  * @return The number of CPU cores as an unsigned 8-bit integer.
  */
-apUInt8 ap_cpu_getNumCores(void);
+snUInt8 ap_cpu_getNumCores(void);

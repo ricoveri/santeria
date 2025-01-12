@@ -36,8 +36,8 @@ typedef int16_t snInt16;
 typedef int32_t snInt32;
 typedef int64_t snInt64;
 
-typedef uint8_t apUInt8;
-typedef uint16_t apUInt16;
+typedef uint8_t snUInt8;
+typedef uint16_t snUInt16;
 typedef uint32_t apUInt32;
 typedef uint64_t apUInt64;
 

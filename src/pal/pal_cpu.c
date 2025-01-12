@@ -34,7 +34,7 @@
 // clang-format on
 
 // ---------------------------------------------------------
-apUInt8 ap_cpu_getNumCores(void) {
+snUInt8 ap_cpu_getNumCores(void) {
     SN_ASSERT(ap_pal_wasInit());
     return SDL_GetNumLogicalCPUCores();
 }

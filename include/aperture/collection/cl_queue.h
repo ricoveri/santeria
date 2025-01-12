@@ -98,7 +98,7 @@ apError ap_cl_queueDequeue(apQueue* queue, void** item);
  * @param queue A pointer to the queue whose size is to be determined.
  * @return The number of elements in the queue.
  */
-apUInt16 ap_cl_queueSize(apQueue* queue);
+snUInt16 ap_cl_queueSize(apQueue* queue);
 
 /**
  * @brief Checks if the queue is empty.

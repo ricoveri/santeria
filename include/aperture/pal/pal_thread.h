@@ -58,7 +58,7 @@
  * Pointer to a memory allocator for the thread pool.
  */
 typedef struct apThreadInitParams {
-    apUInt8 num_workers;        // number of worker threads
+    snUInt8 num_workers;        // number of worker threads
     apMemoryAllocator *malloc;  // thread pool memory allocator
 } apThreadInitParams;
 

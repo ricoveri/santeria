@@ -66,7 +66,7 @@ typedef struct apWorkerThread {
 // worker pool
 static apWorkerThread *g_worker_pool[AP_THREAD_MAX_WORKERS] = {0};
 
-static apUInt8 g_threadpool_num_workers = 0;           // number of workers
+static snUInt8 g_threadpool_num_workers = 0;           // number of workers
 static apMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
 
 static apBool g_threadpool_isActive = false;  // active flag
@@ -186,7 +186,7 @@ SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
 static inline apError ap_threadpool_createWorkerThread(apWorkerThread *worker,
-                                                       apUInt8 worker_id) {
+                                                       snUInt8 worker_id) {
     // sanity checks
     SN_ASSERT(worker != NULL);
     SN_ASSERT(g_threadpool_num_workers > 0);
@@ -245,7 +245,7 @@ apError ap_threadpool_init(apThreadInitParams *params) {
     // initialize the worker pool
     AP_LOG_DEBUG("initializing worker thread pool with %d workers",
                  g_threadpool_num_workers);
-    for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
+    for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         apWorkerThread *worker = NULL;
         err = ap_mem_malloc(g_threadpool_malloc, (void **)&worker,
                             sizeof(apWorkerThread));
@@ -276,7 +276,7 @@ apError ap_threadpool_start(void) {
     g_threadpool_isActive = true;
 
     // create the worker threads
-    for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
+    for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         // get the worker threads to run
         err = ap_threadpool_createWorkerThread(g_worker_pool[i], i);
         if (err != AP_OK) {
@@ -306,7 +306,7 @@ void ap_threadpool_shutDown(void) {
     AP_LOG_DEBUG("shutting down worker thread pool");
 
     // free the worker pool
-    for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
+    for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         if (g_worker_pool[i] != NULL) {
             if (g_worker_pool[i]->thread != NULL) {
                 // wait for the worker thread to finish
@@ -342,7 +342,7 @@ void ap_threadpool_join(void) {
     AP_LOG_DEBUG("waiting for worker thread(s) to finish ...");
 
     // wait for all worker threads to finish
-    for (apUInt8 i = 0; i < g_threadpool_num_workers; i++) {
+    for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         if (g_worker_pool[i]->thread != NULL) {
             // Wait for the worker thread to finish
             // This will block and will clean up the thread
