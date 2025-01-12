@@ -186,7 +186,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     AP_MEM_ZERO(new_cvar, sizeof(apConfigVariable));  // set up mem
 
     // name: dest_size is assumed to be AP_CVAR_MAX_NAME_LEN
-#ifdef AP_HAS_strncpy_s
+#ifdef SN_HAS_strncpy_s
     strncpy_s(new_cvar->name, AP_CVAR_MAX_NAME_LEN, params->name,
               AP_CVAR_MAX_NAME_LEN);
 #else
@@ -196,7 +196,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
     new_cvar->flags = params->flags;  // flags
 
     // info: dest_size is assumed to be AP_CVAR_MAX_STR_SIZE
-#ifdef AP_HAS_strncpy_s
+#ifdef SN_HAS_strncpy_s
     strncpy_s(new_cvar->info, AP_CVAR_MAX_STR_SIZE, params->info,
               AP_CVAR_MAX_STR_SIZE);
 #else
@@ -213,7 +213,7 @@ apError ap_cvar_register(apConfigVariableRegisterParams *params) {
             break;
         case AP_CVAR_TYPE_STRING:
             // set the string value: dest_size is assumed to be
-#ifdef AP_HAS_strncpy_s
+#ifdef SN_HAS_strncpy_s
             strncpy_s(new_cvar->value.s, AP_CVAR_MAX_STR_SIZE, params->value.s,
                       AP_CVAR_MAX_STR_SIZE);
 #else
@@ -309,7 +309,7 @@ static inline apError ap_cvar_set(const char *name, void *value,
             }
             // set the string value: dest_size is assumed to be
             // AP_CVAR_MAX_STR_SIZE
-#ifdef AP_HAS_strncpy_s
+#ifdef SN_HAS_strncpy_s
             strncpy_s(cvar->value.s, AP_CVAR_MAX_STR_SIZE, (char *)value,
                       AP_CVAR_MAX_STR_SIZE);
 #else
@@ -378,7 +378,7 @@ static inline apError ap_cvar_get(const char *name, void *value,
         case AP_CVAR_TYPE_STRING:
             // retrieve the string value: dest_size is assumed to be
             // AP_CVAR_MAX_STR_SIZE
-#ifdef AP_HAS_strncpy_s
+#ifdef SN_HAS_strncpy_s
             strncpy_s((char *)value, AP_CVAR_MAX_STR_SIZE, cvar->value.s,
                       AP_CVAR_MAX_STR_SIZE);
 #else

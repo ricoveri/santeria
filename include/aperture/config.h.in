@@ -74,13 +74,13 @@
 #if defined(__STDC_NO_ATOMICS__)
 #error "C11 _Atomic is not supported by the compiler."
 #else
-#define AP_HAS_C11_ATOMIC
+#define SN_HAS_C11_ATOMIC
 #endif
 
 // Standard C library checks
 // --------------------
-#cmakedefine AP_HAS_strncpy_s
-#cmakedefine AP_HAS_fopen_s
+#cmakedefine SN_HAS_strncpy_s
+#cmakedefine SN_HAS_fopen_s
 
 // Optional features
 // --------------------

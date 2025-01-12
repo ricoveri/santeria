@@ -44,7 +44,7 @@ apError ap_file_read(const char* path, apFileBuffer* buffer,
 
     // open the file
     FILE* file;
-#ifdef AP_HAS_fopen_s
+#ifdef SN_HAS_fopen_s
     if (fopen_s(&file, path, "rb") != 0) {
         AP_RETURN_ERR(AP_ERR_FILE_OPEN, "failed to open file: %s", path);
     }
