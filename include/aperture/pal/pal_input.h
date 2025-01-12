@@ -214,9 +214,9 @@ typedef union {
  * @brief an input context represents a set of input bindings and actions
  * associated with them. Everything input-wise happens within an input context.
  * So they must be created and set as active before any input can be processed.
- * see: ap_input_contextNew
+ * see: sn_input_contextNew
  * see: ap_input contextDestroy
- * see: ap_input_setActiveContext
+ * see: sn_input_setActiveContext
  */
 typedef struct snInputContext snInputContext;
 
@@ -318,7 +318,7 @@ snError sn_input_bindAction(snInputBindActionParams* params);
  * be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_input_getActionState(snInputContext* context, snInputActionId action,
+snError sn_input_getActionState(snInputContext* context, snInputActionId action,
                                 snInputActionState* state);
 /**
  * @brief Creates a new input context.
@@ -329,7 +329,7 @@ snError ap_input_getActionState(snInputContext* context, snInputActionId action,
  * created input context.
  * @return An error code indicating the success or failure of the operation.
  */
-snError ap_input_contextNew(snInputContext** context);
+snError sn_input_contextNew(snInputContext** context);
 
 /**
  * @brief Destroys the given input context.
@@ -340,7 +340,7 @@ snError ap_input_contextNew(snInputContext** context);
  *
  * @param context A pointer to the input context to be destroyed.
  */
-void ap_input_contextDestroy(snInputContext* context);
+void sn_input_contextDestroy(snInputContext* context);
 
 /**
  * @brief Sets the active input context.
@@ -350,5 +350,5 @@ void ap_input_contextDestroy(snInputContext* context);
  *
  * @param context A pointer to the input context to be set as active.
  */
-void ap_input_setActiveContext(snInputContext* context);
+void sn_input_setActiveContext(snInputContext* context);
 #endif  // SN_PAL_INPUT_H

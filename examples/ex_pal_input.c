@@ -87,7 +87,7 @@ int main(void) {
 
     // Register the input actions.
     snInputContext *context = NULL;
-    err = ap_input_contextNew(&context);
+    err = sn_input_contextNew(&context);
     if (err != SN_OK) {
         shutDown();
         return -1;
@@ -129,7 +129,7 @@ int main(void) {
     // set the active context
     // this will allow the input system to process input events
     // and update the action states accordingly
-    ap_input_setActiveContext(context);
+    sn_input_setActiveContext(context);
 
     // Poll events (this is mostly for input).
     snPALEvent event;
@@ -145,12 +145,12 @@ int main(void) {
 
         // check if the quit action is pressed
         snInputActionState state_quit = {0};
-        ap_input_getActionState(context, EX_IN_ACTION_QUIT, &state_quit);
+        sn_input_getActionState(context, EX_IN_ACTION_QUIT, &state_quit);
         quit = state_quit.button_pressed;
 
         // check if the log action is pressed
         snInputActionState state_log = {0};
-        ap_input_getActionState(context, EX_IN_ACTION_LOG, &state_log);
+        sn_input_getActionState(context, EX_IN_ACTION_LOG, &state_log);
         if (state_log.button_pressed) {
             SN_LOG_DEBUG(
                 "PAL: input: log action pressed: congrats, you have paid "
@@ -159,7 +159,7 @@ int main(void) {
     }
 
     // destroy the input context
-    ap_input_contextDestroy(context);
+    sn_input_contextDestroy(context);
 
     // Shutdown the platform abstraction layer.
     shutDown();

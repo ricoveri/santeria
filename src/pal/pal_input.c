@@ -177,7 +177,7 @@ static void ap_input_SDLInputEventsCallback(const SDL_Event *evt) {
 }
 
 // ---------------------------------------------------------
-void ap_input_setActiveContext(snInputContext *context) {
+void sn_input_setActiveContext(snInputContext *context) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(context != NULL);
 
@@ -243,7 +243,7 @@ static const char *ap_input_actionTypeToString(snInputActionType type) {
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-snError ap_input_contextNew(snInputContext **context) {
+snError sn_input_contextNew(snInputContext **context) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
     SN_ASSERT(context != NULL);
@@ -261,7 +261,7 @@ snError ap_input_contextNew(snInputContext **context) {
 }
 
 // ---------------------------------------------------------
-void ap_input_contextDestroy(snInputContext *context) {
+void sn_input_contextDestroy(snInputContext *context) {
     // Clear the action map.
     for (snInputActionId i = 0; i != SN_IN_ACTION_ID_MAX; i++) {
         AP_MEM_FREE(g_input_allocator, context->action_map[i]);
@@ -578,7 +578,7 @@ snError sn_input_bindAction(snInputBindActionParams *params) {
 }
 
 // ---------------------------------------------------------
-snError ap_input_getActionState(snInputContext *context, snInputActionId action,
+snError sn_input_getActionState(snInputContext *context, snInputActionId action,
                                 snInputActionState *state) {
     SN_ASSERT(g_input_init);
     SN_ASSERT(g_input_allocator != NULL);
