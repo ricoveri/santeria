@@ -71,7 +71,7 @@ int main(void) {
     }
 
     // Show the window.
-    ap_pal_gfxCtxShow(ctx);
+    sn_gfx_contextShow(ctx);
 
     // Initialize the input system.
     err = ap_input_init(allocator);

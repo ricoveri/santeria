@@ -120,7 +120,7 @@ void sn_gfx_contextDestroy(snPALGraphicsContext *ctx) {
 }
 
 // ---------------------------------------------------------
-void ap_pal_gfxCtxShow(snPALGraphicsContext *ctx) {
+void sn_gfx_contextShow(snPALGraphicsContext *ctx) {
     // sanity checks
     SN_ASSERT(ctx != NULL);
     SN_ASSERT(sn_pal_wasInit());

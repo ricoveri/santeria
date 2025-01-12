@@ -94,7 +94,7 @@ void sn_gfx_contextDestroy(snPALGraphicsContext *ctx);
  *
  * @param ctx A pointer to the graphics context to be displayed.
  */
-void ap_pal_gfxCtxShow(snPALGraphicsContext *ctx);
+void sn_gfx_contextShow(snPALGraphicsContext *ctx);
 
 /**
  * @brief Retrieves the width and height of the given graphics context.

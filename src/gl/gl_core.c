@@ -70,7 +70,7 @@ static snError ap_gl_initGraphicsContext(void) {
     }
 
     // finally, show the window
-    ap_pal_gfxCtxShow(g_gl_ctx);
+    sn_gfx_contextShow(g_gl_ctx);
     return SN_OK;
 }
 

@@ -64,7 +64,7 @@ int main(void) {
     }
 
     // Show the window.
-    ap_pal_gfxCtxShow(ctx);
+    sn_gfx_contextShow(ctx);
 
     // Poll events (this is mostly for input).
     while (true) {
