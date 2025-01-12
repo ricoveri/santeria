@@ -87,23 +87,23 @@ typedef enum {
 } snVkShaderType;
 
 /**
- * @struct apVkGLSLCompileInput
+ * @struct snVkGLSLCompileInput
  * @brief Structure to hold input data for compiling a GLSL shader.
  *
  * This structure contains the necessary information to compile a GLSL shader,
  * including the source code, the name of the shader, the size of the source
  * code, and the type of the shader.
  *
- * @var apVkGLSLCompileInput::source
+ * @var snVkGLSLCompileInput::source
  * GLSL source code.
  *
- * @var apVkGLSLCompileInput::source_name
+ * @var snVkGLSLCompileInput::source_name
  * Name of the shader.
  *
- * @var apVkGLSLCompileInput::source_size
+ * @var snVkGLSLCompileInput::source_size
  * Size of the source code in bytes.
  *
- * @var apVkGLSLCompileInput::source_type
+ * @var snVkGLSLCompileInput::source_type
  * Type of the shader (e.g., vertex, fragment).
  */
 typedef struct {
@@ -111,25 +111,25 @@ typedef struct {
     const char* source_name;     // shader name
     size_t source_size;          // size of the source code (in bytes)
     snVkShaderType source_type;  // shader type
-} apVkGLSLCompileInput;
+} snVkGLSLCompileInput;
 
 /**
- * @struct apVkGLSLCompileOutput
+ * @struct snVkGLSLCompileOutput
  * @brief Structure to hold the output of a GLSL to SPIR-V compilation.
  *
  * This structure contains the buffer that holds the compiled SPIR-V code
  * and the size of this buffer.
  *
- * @var apVkGLSLCompileOutput::buffer
+ * @var snVkGLSLCompileOutput::buffer
  * SPIR-V output buffer.
  *
- * @var apVkGLSLCompileOutput::buffer_size
+ * @var snVkGLSLCompileOutput::buffer_size
  * Size of the SPIR-V output buffer.
  */
 typedef struct {
     char* buffer;        // SPIR-V output buffer
     size_t buffer_size;  // size of the SPIR-V output buffer
-} apVkGLSLCompileOutput;
+} snVkGLSLCompileOutput;
 
 /**
  * @brief Compiles a Vulkan GLSL shader.
@@ -138,15 +138,15 @@ typedef struct {
  * suitable for use with Vulkan. The input and output parameters are used to
  * pass the source code and receive the compiled shader, respectively.
  *
- * @param input A pointer to an apVkGLSLCompileInput structure containing the
+ * @param input A pointer to an snVkGLSLCompileInput structure containing the
  *              GLSL source code and other compilation parameters.
- * @param output A pointer to an apVkGLSLCompileOutput structure that will be
+ * @param output A pointer to an snVkGLSLCompileOutput structure that will be
  *               filled with the compiled shader and any compilation results.
  * The buffer contained within this structure must be deallocated by the caller.
  * @return An snError code indicating the success or failure of the compilation
  *         process.
  */
-snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
-                             apVkGLSLCompileOutput* output);
+snError sn_vk_shader_compile(snVkGLSLCompileInput* input,
+                             snVkGLSLCompileOutput* output);
 
 #endif  // !SN_VK_SHADER_H

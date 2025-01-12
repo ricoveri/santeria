@@ -78,8 +78,8 @@ snError sn_vk_shader_loadSpvFromFile(const char* path,
 }
 
 // ---------------------------------------------------------
-snError ap_vk_shader_compile(apVkGLSLCompileInput* input,
-                             apVkGLSLCompileOutput* output) {
+snError sn_vk_shader_compile(snVkGLSLCompileInput* input,
+                             snVkGLSLCompileOutput* output) {
     // sanity checks
     SN_ASSERT(g_vk_shader_init);
     SN_ASSERT(g_vk_shader_allocator);

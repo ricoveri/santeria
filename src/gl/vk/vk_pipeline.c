@@ -55,8 +55,8 @@ static VkRenderPass g_vk_pipeline_renderPass = VK_NULL_HANDLE;  // render pass
 static struct {
     VkShaderModule vert_module;         // vertex shader module
     VkShaderModule frag_module;         // fragment shader module
-    apVkGLSLCompileOutput vert_output;  // vertex shader code buffer
-    apVkGLSLCompileOutput frag_output;  // fragment shader code buffer
+    snVkGLSLCompileOutput vert_output;  // vertex shader code buffer
+    snVkGLSLCompileOutput frag_output;  // fragment shader code buffer
 } g_vk_pipeline_shader_info = {0};
 
 /**
@@ -97,14 +97,14 @@ snError sn_vk_pipeline_init(snMemoryAllocator* allocator) {
  * This function takes the compiled output of a GLSL shader and loads it as a
  * vertex shader into the Vulkan pipeline.
  *
- * @param output A pointer to the apVkGLSLCompileOutput structure containing the
+ * @param output A pointer to the snVkGLSLCompileOutput structure containing the
  * compiled shader output.
  * @return Returns an snError code indicating the success or failure of the
  * operation.
  */
-static snError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
+static snError ap_vk_pipeline_loadVertexShader(snVkGLSLCompileOutput* output) {
     // Generate input
-    apVkGLSLCompileInput input = {
+    snVkGLSLCompileInput input = {
         .source = AP_VK_SHADER_VERT,
         .source_name = "VK_PIPELINE_shader.vert",
         .source_size = strlen(AP_VK_SHADER_VERT),
@@ -112,7 +112,7 @@ static snError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
     };
 
     // Compile the vertex shader
-    return ap_vk_shader_compile(&input, output);
+    return sn_vk_shader_compile(&input, output);
 }
 
 /**
@@ -126,9 +126,9 @@ static snError ap_vk_pipeline_loadVertexShader(apVkGLSLCompileOutput* output) {
  * the operation.
  */
 static snError ap_vk_pipeline_loadFragmentShader(
-    apVkGLSLCompileOutput* output) {
+    snVkGLSLCompileOutput* output) {
     // Generate input
-    apVkGLSLCompileInput input = {
+    snVkGLSLCompileInput input = {
         .source = AP_VK_SHADER_FRAG,
         .source_name = "VK_PIPELINE_shader.frag",
         .source_size = strlen(AP_VK_SHADER_FRAG),
@@ -136,7 +136,7 @@ static snError ap_vk_pipeline_loadFragmentShader(
     };
 
     // Compile the vertex shader
-    return ap_vk_shader_compile(&input, output);
+    return sn_vk_shader_compile(&input, output);
 }
 
 /**
