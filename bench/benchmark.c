@@ -66,5 +66,9 @@ void bench_run(bench_fn fn, const char *name) {
 
     avg = sum / BENCH_ITERATIONS;
 
+#ifdef SN_PLATFORM_WINDOWS
     printf("%s: min=%llu ns, max=%llu ns, avg=%llu ns\n", name, min, max, avg);
+#else
+    printf("%s: min=%lu ns, max=%lu ns, avg=%lu ns\n", name, min, max, avg);
+#endif
 }
