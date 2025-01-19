@@ -95,6 +95,16 @@ endfunction()
 function(S_LD_SetFlags target)
     SET(S_LD_FLAGS)
 
+    # Disable LNK4099 on Windows
+    if(SANTERIA_PLATFORM_WINDOWS)
+        # Disable LNK4099: PDB 'filename' was not found with 'objectfile' or at 'exepath'; linking object as if no debug info
+        # This tells the linker to ignore the warning LNK4099
+        # see: https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-Wl-arg-arg2-...
+        set(S_LD_FLAGS ${S_LD_FLAGS}
+            -Wl,/ignore:4099
+        )
+    endif()
+
     # Sanitizers
     # ------------------------------
     if(SANTERIA_CLANG_ENABLE_SANITIZER_ADDRESS STREQUAL "ON")
