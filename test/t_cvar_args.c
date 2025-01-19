@@ -44,7 +44,7 @@ void test_cvar_args(void) {
     int argc3 = 2;
     TEST_ASSERT_EQUAL_INT(SN_ERR_CVAR_PARSE_ARGS,
                           sn_cvar_parseArgs(argc3, argv3, &options));
-    TEST_ASSERT_EQUAL(false, options.help);
+    TEST_ASSERT_EQUAL(true, options.help);
     TEST_ASSERT_EQUAL(NULL, options.config_file);
 
     // test only --help flag
