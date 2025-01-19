@@ -224,7 +224,7 @@ Status: `done`
 
 - mouse support []
 
-## Refactors
+## Refactors []
 
 - Rebrand the whole to Santeria [x]
 - Make sure all tests pass []
@@ -268,7 +268,9 @@ Status: `done`
         apt install vulkan-sdk
         ```
 
-## Renderer
+## Renderer []
+
+- Implement initial Vertex buffers []
 
 ## Documentation
 
