@@ -103,13 +103,13 @@ snError sn_thread_mutexNew(snMutex **mutex) {
 
 // ---------------------------------------------------------
 void sn_thread_mutexFree(snMutex *mutex) {
-    // sanity checks
-    SN_ASSERT(g_threadpool_malloc != NULL);
-
     if (!mutex || !mutex->mutex) {
         SN_LOG_DEBUG("thread: mutex is NULL, nothing to free");
         return;
     }
+
+    // sanity checks
+    SN_ASSERT(g_threadpool_malloc != NULL);
 
     // destroy the mutex
     SDL_DestroyMutex(mutex->mutex);

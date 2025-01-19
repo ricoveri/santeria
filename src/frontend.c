@@ -29,13 +29,13 @@
 
 // clang-format off
 #include "santeria/frontend.h"
+#include "santeria/cvar/cvar_core.h"
 #include "santeria/error.h"
 #include "santeria/log.h"
 #include "santeria/memory/memory.h"
-#include "santeria/cvar/cvar_core.h"
 #include "santeria/pal/pal_core.h"
-#include "santeria/pal/pal_job.h"
 #include "santeria/pal/pal_cpu.h"
+#include "santeria/pal/pal_job.h"
 // clang-format on
 
 #define AP_FE_HELP_MSG                                      \

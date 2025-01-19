@@ -163,7 +163,9 @@ void sn_job_shutDown(void) {
     SN_LOG_INFO("job: shutting down job subsystem");
 
     // destroy the job queue mutex
-    sn_thread_mutexFree(g_jobqueue_mutex);
+    if (g_jobqueue_mutex) {
+        sn_thread_mutexFree(g_jobqueue_mutex);
+    }
 
     // shut down the worker thread subsystem
     sn_threadpool_shutDown();  // shut it down, don't mind the error
