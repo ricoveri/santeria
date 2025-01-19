@@ -227,8 +227,8 @@ Status: `done`
 ## Refactors []
 
 - Rebrand the whole to Santeria [x]
-- Make sure all tests pass []
-- Make sure no warnings are thrown out by clang []
+- Make sure all tests pass [x]
+- Make sure no warnings are thrown out by clang [x]
 - Proper LICENSE file []
 - Initial README file []
 
@@ -239,7 +239,7 @@ Status: `done`
   - Does it compile? [x]
     - Correct compile errors [x]
       - Set up VSCode on the Linux VM [x]
-  - Do all the tests pass? []
+  - Do all the tests pass? [x]
   - Do all the examples run? [x]
   - Polishing the CMake environment and reduce all the pain points [x]
 
