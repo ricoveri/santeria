@@ -24,6 +24,18 @@
       }
     },
     {
+      "name": "linux-vagrant-debug",
+      "generator": "Ninja",
+      "binaryDir": "/home/vagrant/build",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "/usr/lib/llvm-18/bin/clang",
+        "CMAKE_CXX_COMPILER": "/usr/lib/llvm-18/bin/clang++",
+        "CMAKE_TOOLCHAIN_FILE": "/home/vagrant/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_MAKE_PROGRAM": "/usr/bin/ninja"
+      }
+    },
+    {
       "name": "windows-vscode-debug",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",

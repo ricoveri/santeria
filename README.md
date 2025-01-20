@@ -218,7 +218,7 @@ Status: `done`
   - cmake: enforce platform detection and architecture via CMake and not via headers (prereqs.h) [x]
   - cmake:only 64-bit binaries can be done ... enforce that [x]
 
-# Milestone #5: go open source!
+# Milestone #5: go open source! []
 
 ## Input system []
 
@@ -232,9 +232,9 @@ Status: `done`
 - Proper LICENSE file []
 - Initial README file []
 
-## Linux []
+## Linux [x]
 
-- Make a linux binary happen []
+- Make a linux binary happen [x]
 
   - Does it compile? [x]
     - Correct compile errors [x]
@@ -243,11 +243,11 @@ Status: `done`
   - Do all the examples run? [x]
   - Polishing the CMake environment and reduce all the pain points [x]
 
-    - Automating requirements []
+    - Automating requirements [x]
 
-      - Setting up Vagrant on Windows machine []
+      - Setting up Vagrant on Windows machine [x]
 
-        - Make a vagrant-based build-from-scratch automation []
+        - Make a vagrant-based build-from-scratch automation [x]
         - Installing the environment
           ```sh
           apt install clang build-essential automake autoconf ninja cmake cmake-gui
