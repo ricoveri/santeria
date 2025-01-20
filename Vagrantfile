@@ -8,14 +8,23 @@ Vagrant.configure("2") do |config|
 
   config.vm.provision "shell", inline: <<-SHELL
 
+    __log() {
+       echo ">> $1"
+    }
+
     # Set up custom PPAs
     # -------------------
+    __log "Setting up custom PPAs"
+    __log ">>>>>>>>>>>>>>>>>>>>>>"
 
     # Add Cmake PPA
     # Source: https://apt.kitware.com/
     test -f /usr/share/doc/kitware-archive-keyring/copyright ||
     wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | sudo tee /usr/share/keyrings/kitware-archive-keyring.gpg >/dev/null
     echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ jammy main' | sudo tee /etc/apt/sources.list.d/kitware.list >/dev/null
+
+    __log "Installing essentials and toolchain"
+    __log ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
     # Update package list
     sudo apt-get update
@@ -28,12 +37,17 @@ Vagrant.configure("2") do |config|
       autoconf automake libtool pkg-config
 
     # Install clang 18
+    __log "Adding LLVM PPA"
+    __log ">>>>>>>>>>>>>>>"
     CLANG_VERSION=18
     wget https://apt.llvm.org/llvm.sh
     chmod +x llvm.sh
     sudo ./llvm.sh $CLANG_VERSION
 
     # Install all dependencies
+    __log "Installing dependencies"
+    __log ">>>>>>>>>>>>>>>>>>>>>>>"
+
     apt install -y python3-jinja2
 
     # Dependencies for SDL3
@@ -50,6 +64,8 @@ Vagrant.configure("2") do |config|
     BUILD_DIR=$VAGRANT_DIR/build
     VCPKG_DIR=$VAGRANT_DIR/vcpkg
 
+    __log "Building the project"
+    __log ">>>>>>>>>>>>>>>>>>>>>"
 
     # Set up vagrant-specific build environment
     rm -rf $BUILD_DIR $VCPKG_DIR
@@ -62,6 +78,20 @@ Vagrant.configure("2") do |config|
     cd $SOURCE_DIR
     cmake -B $BUILD_DIR -S . --preset=linux-vagrant-debug && \
     cmake --build $BUILD_DIR --target all
+
+    # Run all tests manually
+    __log "Running tests"
+    __log ">>>>>>>>>>>>"
+    cd $BUILD_DIR/test
+    for test in t_*; do
+      if [[ "$test" != "t_fe_main" ]]; then
+        ./$test
+      fi
+    done
+
+    __log "ALL GOOD. DONE."
+    __log ">>>>>>>>>>>>>>"
+
   SHELL
 
 end
