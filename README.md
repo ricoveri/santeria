@@ -3,21 +3,7 @@
 ## Requirements
 
 - cmake
-- vcpkg (bundled)
-
-### Install dependencies
-
-See: https://www.spinicist.org.uk/posts/vcpkg-part1/
-
-#### Bootstrap `vcpkg`
-
-```powershell
-cd .\vcpkg\
-.\bootstrap-vcpkg.bat
-cd ..
-```
-
-that's it: `vcpkg` is ready to go!
+- SDL3 (with Vulkan support) and xxHash, installed system-wide
 
 #### About `CMake`
 
@@ -46,8 +32,7 @@ et al.. This magic is currently provided by VScode, hence why these presets work
 
 ## About Vulkan
 
-- Setting up `vulkan` via `vcpkg` was a pain. Therefore, I'm embracing
-  using the Vulkan SDK straight from LunarG, as it worked out of the box.
+- I'm using the Vulkan SDK straight from LunarG, as it worked out of the box.
   - Note to self: add [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows) as a requirement for building this project.
 
 # Coding conventions
@@ -253,8 +238,6 @@ Status: `done`
           apt install clang build-essential automake autoconf ninja cmake cmake-gui
           ```
         - Having CC set to `/usr/bin/clang`
-        - Having `CMAKE_TOOLCHAIN_FILE` pre-set to the one located at `vcpkg`
-          - `CMakePresets.json` ?
         - Dependencies installed
 
         ```sh

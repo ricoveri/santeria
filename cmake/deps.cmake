@@ -4,7 +4,7 @@
 
 # -------------------------------------------------------
 # Dependencies
-# See: vcpkg.json
+# All dependencies are expected to be installed system-wide.
 # -------------------------------------------------------
 
 # SDL3: main platform abstraction library

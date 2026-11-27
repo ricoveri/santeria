@@ -11,8 +11,8 @@ Santería: a game engine written in C17 (started 2024, being revived on branch `
 - **clang >= 18.1 only.** Other compilers fail at configure time (`cmake/compiler.cmake`).
 - **64-bit only. Linux and Windows only.** macOS is rejected (`cmake/platform.cmake`).
 - CMake >= 3.25, Ninja, `python3` (shader header generation).
-- `vcpkg/` is a git submodule: `git submodule update --init`, then bootstrap it (`vcpkg/bootstrap-vcpkg.sh`, or `.bat` on Windows). It supplies SDL3 (with `vulkan` feature) and xxHash, see `vcpkg.json`.
-- Vulkan SDK (LunarG) must be installed system-wide, including `shaderc_combined`. It is not from vcpkg.
+- SDL3 (with Vulkan support) and xxHash must be installed system-wide; `find_package(... CONFIG)` in `cmake/deps.cmake` must locate them.
+- Vulkan SDK (LunarG) must be installed system-wide, including `shaderc_combined`.
 - `Vagrantfile` builds and tests from scratch on Ubuntu; use it as the reference for required packages.
 
 ## Build, test, run

@@ -62,17 +62,14 @@ Vagrant.configure("2") do |config|
     SOURCE_DIR=/vagrant
     VAGRANT_DIR=/home/vagrant
     BUILD_DIR=$VAGRANT_DIR/build
-    VCPKG_DIR=$VAGRANT_DIR/vcpkg
 
     __log "Building the project"
     __log ">>>>>>>>>>>>>>>>>>>>>"
 
     # Set up vagrant-specific build environment
-    rm -rf $BUILD_DIR $VCPKG_DIR
+    rm -rf $BUILD_DIR
 
-    # Set up vcpkg
-    git clone https://github.com/microsoft/vcpkg.git --depth 1 $VCPKG_DIR
-    cd $VCPKG_DIR && ./bootstrap-vcpkg.sh
+    # TODO: install SDL3 (with Vulkan support) and xxHash
 
     # Build time
     cd $SOURCE_DIR
