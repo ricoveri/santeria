@@ -45,7 +45,6 @@
  * required for initializing Vulkan components.
  */
 typedef struct snVkInitParams {
-    snMemoryAllocator* core_allocator;  // core memory module allocator
     snMemoryAllocator* ext_allocator;   // extension submodule memory allocator
     snMemoryAllocator* dev_allocator;   // device submodule memory allocator
     snMemoryAllocator* swap_allocator;  // swapchain submodule memory allocator

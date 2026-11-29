@@ -30,7 +30,6 @@
 
 // clang-format off
 #include "santeria/log.h"
-#include "santeria/memory/memory.h"
 #include "gl/vk/vk_command.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_debug.h"
@@ -48,9 +47,6 @@
 // the Vulkan library and creating it involves specifying some details about
 // the engine to the driver.
 static VkInstance g_vk_instance = VK_NULL_HANDLE;
-
-// Memory allocator
-static snMemoryAllocator* g_vk_allocator = NULL;
 
 /**
  * @brief Creates a Vulkan instance.
@@ -341,7 +337,6 @@ static snError sn_vk_subsys_bootstrap(snVkInitParams* params) {
 
 // ---------------------------------------------------------
 snError sn_vk_init(snVkInitParams* params) {
-    SN_ASSERT(params->core_allocator);
     SN_ASSERT(params->gfx_ctx);
     SN_ASSERT(params->ext_allocator);
     SN_ASSERT(params->swap_allocator);
@@ -354,9 +349,6 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Initialize Vulkan
     SN_LOG_INFO("vk: initializing Vulkan");
-
-    // Set up the memory allocator
-    g_vk_allocator = params->core_allocator;
 
     // --------------------------
     // Initialize Vulkan submodules:
@@ -538,7 +530,4 @@ void sn_vk_shutDown(void) {
 
     // Destroy the Vulkan instance
     sn_vk_destroyInstance(&g_vk_instance);
-
-    // Reset memory allocator
-    g_vk_allocator = NULL;
 }

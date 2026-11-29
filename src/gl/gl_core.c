@@ -101,6 +101,9 @@ snError sn_gl_init(snGLInitParams* params) {
         return err;
     }
 
+    // Store the allocator
+    g_gl_allocator = params->allocator;
+
     // Initialize Vulkan
     // FIXME: at the moment we're just passing the same allocator
     // for every submodule, but we might need to change this later
@@ -112,27 +115,22 @@ snError sn_gl_init(snGLInitParams* params) {
     // I don't think it's a bad idea to have a memory allocator for
     // each submodule anyway
     err = sn_vk_init(&(snVkInitParams){
-        .core_allocator = params->allocator,  // core memory module allocator
         .ext_allocator =
-            params->allocator,  // extension submodule memory allocator
-        .dev_allocator =
-            params->allocator,  // device submodule memory allocator
+            g_gl_allocator,  // extension submodule memory allocator
+        .dev_allocator = g_gl_allocator,  // device submodule memory allocator
         .swap_allocator =
-            params->allocator,  // swapchain submodule memory allocator
-        .gfx_ctx = g_gl_ctx,    // graphics context from PAL
+            g_gl_allocator,   // swapchain submodule memory allocator
+        .gfx_ctx = g_gl_ctx,  // graphics context from PAL
         .pipeline_allocator =
-            params->allocator,  // pipeline submodule memory allocator
+            g_gl_allocator,  // pipeline submodule memory allocator
         .shader_allocator =
-            params->allocator,  // shader submodule memory allocator
+            g_gl_allocator,  // shader submodule memory allocator
         .command_allocator =
-            params->allocator,  // command submodule memory allocator
+            g_gl_allocator,  // command submodule memory allocator
     });
     if (err != SN_OK) {
         return err;
     }
-
-    // Store the allocator
-    g_gl_allocator = params->allocator;
 
     return err;
 }
