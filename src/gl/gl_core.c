@@ -113,10 +113,6 @@ snError sn_gl_init(snGLInitParams* params) {
     // each submodule anyway
     err = sn_vk_init(&(snVkInitParams){
         .core_allocator = params->allocator,  // core memory module allocator
-        .wsurf_allocator =
-            params->allocator,  // window surface submodule memory allocator
-        .layer_allocator =
-            params->allocator,  // layer submodule memory allocator
         .ext_allocator =
             params->allocator,  // extension submodule memory allocator
         .dev_allocator =

@@ -36,16 +36,10 @@
 
 // Vulkan window surface
 static VkSurfaceKHR g_vk_wsurf_surface = VK_NULL_HANDLE;
-static snMemoryAllocator* g_vk_wsurf_allocator = NULL;
 static snBool g_vk_wsurf_init = false;
 
 // ---------------------------------------------------------
-void sn_vk_wsurf_init(snMemoryAllocator* allocator) {
-    SN_ASSERT(allocator);
-
-    // Set up the memory allocator
-    g_vk_wsurf_allocator = allocator;
-
+void sn_vk_wsurf_init(void) {
     // Set initialized flag
     g_vk_wsurf_init = true;
 }
@@ -58,9 +52,6 @@ void sn_vk_wsurf_shutDown(VkInstance instance) {
         vkDestroySurfaceKHR(instance, g_vk_wsurf_surface, NULL);
         g_vk_wsurf_surface = VK_NULL_HANDLE;
     }
-
-    // Reset memory allocator
-    g_vk_wsurf_allocator = NULL;
 
     // Reset initialized flag
     g_vk_wsurf_init = false;

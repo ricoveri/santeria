@@ -42,12 +42,9 @@
  * @brief Initializes the Vulkan window surface module.
  *
  * This function sets up the necessary resources and state for the Vulkan
- * window surface module using the provided memory allocator.
- *
- * @param allocator A pointer to the memory allocator to be used for
- *                  allocating resources.
+ * window surface module.
  */
-void sn_vk_wsurf_init(snMemoryAllocator* allocator);
+void sn_vk_wsurf_init(void);
 
 /**
  * @brief Shuts down the Vulkan surface.

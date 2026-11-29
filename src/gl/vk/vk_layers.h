@@ -44,27 +44,6 @@
 #endif
 
 /**
- * @brief Initializes the Vulkan layer submodule.
- *
- * This function initializes the Vulkan layer submodule by setting up the
- * memory allocator and setting the initialization flag.
- *
- * @param allocator The memory allocator to be used by the Vulkan layer
- * submodule.
- * @return snError Error code indicating the success or failure of the
- * operation.
- */
-snError sn_vk_layer_init(snMemoryAllocator* allocator);
-
-/**
- * @brief Shuts down the Vulkan layer submodule.
- *
- * This function logs a debug message indicating that the Vulkan layer submodule
- * is being shut down and resets the memory allocator.
- */
-void sn_vk_layer_shutDown(void);
-
-/**
  * @brief Retrieves the enabled Vulkan layers.
  *
  * This function checks if the layers are supported and, if so,

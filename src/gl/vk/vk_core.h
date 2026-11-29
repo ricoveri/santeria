@@ -46,12 +46,9 @@
  */
 typedef struct snVkInitParams {
     snMemoryAllocator* core_allocator;  // core memory module allocator
-    snMemoryAllocator*
-        wsurf_allocator;  // window surface submodule memory allocator
-    snMemoryAllocator* layer_allocator;  // layer submodule memory allocator
-    snMemoryAllocator* ext_allocator;    // extension submodule memory allocator
-    snMemoryAllocator* dev_allocator;    // device submodule memory allocator
-    snMemoryAllocator* swap_allocator;   // swapchain submodule memory allocator
+    snMemoryAllocator* ext_allocator;   // extension submodule memory allocator
+    snMemoryAllocator* dev_allocator;   // device submodule memory allocator
+    snMemoryAllocator* swap_allocator;  // swapchain submodule memory allocator
     snMemoryAllocator*
         pipeline_allocator;               // pipeline submodule memory allocator
     snMemoryAllocator* shader_allocator;  // shader submodule memory allocator

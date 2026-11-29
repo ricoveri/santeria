@@ -40,35 +40,6 @@ const char* const SN_VK_VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
 #define SN_VK_VALIDATION_LAYER_COUNT \
     (sizeof(SN_VK_VALIDATION_LAYERS) / sizeof(SN_VK_VALIDATION_LAYERS[0]))
 
-static snMemoryAllocator* g_vk_layer_allocator = NULL;  // memory allocator
-static snBool g_vk_layer_init = false;  // Vulkan extension initialization flag
-
-// ---------------------------------------------------------
-snError sn_vk_layer_init(snMemoryAllocator* allocator) {
-    // Initialize Vulkan extension submodule
-    SN_LOG_DEBUG("vk: initializing Vulkan extension submodule");
-
-    // Set up the memory allocator
-    g_vk_layer_allocator = allocator;
-
-    // Set initialization flag
-    g_vk_layer_init = true;
-
-    return SN_OK;
-}
-
-// ---------------------------------------------------------
-void sn_vk_layer_shutDown(void) {
-    // Shutdown Vulkan extension submodule
-    SN_LOG_DEBUG("vk: shutting down Vulkan layer submodule");
-
-    // Reset memory allocator
-    g_vk_layer_allocator = NULL;
-
-    // Reset initialization flag
-    g_vk_layer_init = false;
-}
-
 /**
  * @brief Checks if all required Vulkan validation layers are supported.
  *

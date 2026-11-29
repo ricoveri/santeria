@@ -29,15 +29,15 @@
 
 // clang-format off
 #include "santeria/log.h"
-#include "santeria/pal/pal_core.h"
 #include "pal_internal.h"
+#include "santeria/pal/pal_core.h"
 // clang-format on
 
 static snBool g_pal_init = false;               // PAL initialization flag
-static snMemoryAllocator *g_pal_malloc = NULL;  // PAL memory allocator
+static snMemoryAllocator* g_pal_malloc = NULL;  // PAL memory allocator
 
 // input callback
-static void (*g_pal_input_callback)(const SDL_Event *evt) = NULL;
+static void (*g_pal_input_callback)(const SDL_Event* evt) = NULL;
 
 // window resize callback
 static void (*g_pal_window_resize_callback)(void) = NULL;
@@ -46,7 +46,7 @@ static void (*g_pal_window_resize_callback)(void) = NULL;
 static void (*g_pal_window_minimize_callback)(snBool minimized) = NULL;
 
 // ---------------------------------------------------------
-void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event *evt)) {
+void sn_pal_setInputEventsCallback(void (*callback)(const SDL_Event* evt)) {
     g_pal_input_callback = callback;
 }
 
@@ -61,7 +61,7 @@ void sn_pal_setWindowMinimizeEventCallback(void (*callback)(snBool)) {
 }
 
 // ---------------------------------------------------------
-snError sn_pal_init(snPALInitParams *params) {
+snError sn_pal_init(snPALInitParams* params) {
     // Sanity checks
     SN_ASSERT(params != NULL);
     SN_ASSERT(params->core_allocator != NULL);
@@ -109,7 +109,7 @@ void sn_pal_shutDown(void) {
 }
 
 // ---------------------------------------------------------
-void sn_pal_pollEvents(snPALEvent *event) {
+void sn_pal_pollEvents(snPALEvent* event) {
     SDL_Event sdl_evt;
 
     // sanity checks

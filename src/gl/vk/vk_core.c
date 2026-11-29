@@ -274,9 +274,6 @@ static void sn_vk_subsys_cleanup(VkDevice device) {
     // Shutdown Vulkan extension submodule
     sn_vk_ext_shutDown();
 
-    // Shutdown Vulkan layer submodule
-    sn_vk_layer_shutDown();
-
     // Shutdown window surface submodule
     sn_vk_wsurf_shutDown(g_vk_instance);
 }
@@ -295,16 +292,10 @@ static void sn_vk_subsys_cleanup(VkDevice device) {
  */
 static snError sn_vk_subsys_bootstrap(snVkInitParams* params) {
     // Initialize Vulkan window surface submodule
-    sn_vk_wsurf_init(g_vk_allocator);  // Initialize window surface submodule
-
-    // Initialize Vulkan layer submodule
-    snError err = sn_vk_layer_init(params->layer_allocator);
-    if (err != SN_OK) {
-        return err;
-    }
+    sn_vk_wsurf_init();  // Initialize window surface submodule
 
     // Initialize Vulkan extension submodule
-    err = sn_vk_ext_init(params->ext_allocator);
+    snError err = sn_vk_ext_init(params->ext_allocator);
     if (err != SN_OK) {
         return err;
     }
@@ -353,8 +344,6 @@ snError sn_vk_init(snVkInitParams* params) {
     SN_ASSERT(params->core_allocator);
     SN_ASSERT(params->gfx_ctx);
     SN_ASSERT(params->ext_allocator);
-    SN_ASSERT(params->layer_allocator);
-    SN_ASSERT(params->wsurf_allocator);
     SN_ASSERT(params->swap_allocator);
     SN_ASSERT(params->dev_allocator);
     SN_ASSERT(params->pipeline_allocator);
