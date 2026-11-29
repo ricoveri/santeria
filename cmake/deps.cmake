@@ -14,8 +14,15 @@ list(APPEND S_DEPS SDL3::SDL3)
 
 # xxHash: hashing library
 # -------------------------------------------------------
-find_package(xxHash CONFIG REQUIRED)
-list(APPEND S_DEPS xxHash::xxhash)
+find_package(xxHash CONFIG QUIET)
+if(TARGET xxHash::xxhash)
+    list(APPEND S_DEPS xxHash::xxhash)
+else()
+    # Some distros (e.g. Arch) ship only a pkg-config file, no CMake config
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(xxhash REQUIRED IMPORTED_TARGET libxxhash)
+    list(APPEND S_DEPS PkgConfig::xxhash)
+endif()
 
 # Vulkan: graphics API
 # -------------------------------------------------------
