@@ -109,8 +109,8 @@ typedef char snConfigVariableString[SN_CVAR_MAX_STR_SIZE];
  * project.
  */
 typedef struct snConfigInitParams {
-    snMemoryAllocator *mem_allocator;  // memory allocator
-    char **argv;                       // command line arguments
+    snMemoryAllocator* mem_allocator;  // memory allocator
+    char** argv;                       // command line arguments
     int argc;                          // number of command line arguments
     snBool parse_cmd_line;             // parse command line arguments
     snBool setup_defaults;             // setup default values
@@ -125,7 +125,7 @@ typedef enum snConfigVariableType {
     SN_CVAR_TYPE_INT,
     SN_CVAR_TYPE_FLOAT,
     SN_CVAR_TYPE_STRING,
-    SN_CVAR_TYPE_BOOL
+    SN_CVAR_TYPE_BOOL,
 } snConfigVariableType;
 
 /**
@@ -133,14 +133,14 @@ typedef enum snConfigVariableType {
  * project.
  */
 typedef struct snConfigVariableRegisterParams {
-    const char *name;           // name of the cvar
-    const char *info;           // information about the cvar
+    const char* name;           // name of the cvar
+    const char* info;           // information about the cvar
     snConfigVariableType type;  // type of the cvar
     snUInt32 flags;             // flags
     union {
         snConfigVariableInt i;
         snConfigVariableFloat f;
-        char *s;
+        char* s;
         snBool b;
     } value;
 } snConfigVariableRegisterParams;
@@ -156,7 +156,7 @@ typedef struct snConfigVariableRegisterParams {
  * @return An snError code indicating the success or failure of the
  * initialization.
  */
-snError sn_cvar_init(snConfigInitParams *params);
+snError sn_cvar_init(snConfigInitParams* params);
 
 /**
  * @brief Shuts down the cvar (configuration variable) system.
@@ -179,7 +179,7 @@ void sn_cvar_shutDown(void);
  * @return Returns an error code of type snError indicating the success or
  *         failure of the registration process.
  */
-snError sn_cvar_register(snConfigVariableRegisterParams *params);
+snError sn_cvar_register(snConfigVariableRegisterParams* params);
 
 /**
  * @brief Checks if a configuration variable (cvar) with the given name exists.
@@ -187,7 +187,7 @@ snError sn_cvar_register(snConfigVariableRegisterParams *params);
  * @param name The name of the cvar to check.
  * @return snBool True if the cvar exists, false otherwise.
  */
-snBool sn_cvar_exists(const char *name);
+snBool sn_cvar_exists(const char* name);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) to an integer.
@@ -200,7 +200,7 @@ snBool sn_cvar_exists(const char *name);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError sn_cvar_setInt(const char *name, snConfigVariableInt value);
+snError sn_cvar_setInt(const char* name, snConfigVariableInt value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) of type float.
@@ -214,7 +214,7 @@ snError sn_cvar_setInt(const char *name, snConfigVariableInt value);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError sn_cvar_setFloat(const char *name, snConfigVariableFloat value);
+snError sn_cvar_setFloat(const char* name, snConfigVariableFloat value);
 
 /**
  * @brief Sets the value of a configuration variable (cvar) as a string.
@@ -227,7 +227,7 @@ snError sn_cvar_setFloat(const char *name, snConfigVariableFloat value);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError sn_cvar_setString(const char *name, const char *value);
+snError sn_cvar_setString(const char* name, const char* value);
 
 /**
  * @brief Sets the value of a boolean configuration variable.
@@ -240,7 +240,7 @@ snError sn_cvar_setString(const char *name, const char *value);
  * @return Returns an error code of type snError indicating the success or
  * failure of the operation.
  */
-snError sn_cvar_setBool(const char *name, snBool value);
+snError sn_cvar_setBool(const char* name, snBool value);
 
 /**
  * @brief Retrieves the integer value of a configuration variable (cvar) by its
@@ -254,7 +254,7 @@ snError sn_cvar_setBool(const char *name, snBool value);
  * variable will be stored.
  * @return An error code indicating the success or failure of the operation.
  */
-snError sn_cvar_getInt(const char *name, snConfigVariableInt *value);
+snError sn_cvar_getInt(const char* name, snConfigVariableInt* value);
 
 /**
  * @brief Retrieves the value of a configuration variable (cvar) as a
@@ -270,7 +270,7 @@ snError sn_cvar_getInt(const char *name, snConfigVariableInt *value);
  * @return An error code of type `snError` indicating the success or failure of
  * the operation.
  */
-snError sn_cvar_getFloat(const char *name, snConfigVariableFloat *value);
+snError sn_cvar_getFloat(const char* name, snConfigVariableFloat* value);
 
 /**
  * @brief Retrieves the value of a configuration variable as a string.
@@ -279,7 +279,7 @@ snError sn_cvar_getFloat(const char *name, snConfigVariableFloat *value);
  * @param value A structure to store the retrieved string value.
  * @return An error code indicating the success or failure of the operation.
  */
-snError sn_cvar_getString(const char *name, snConfigVariableString value);
+snError sn_cvar_getString(const char* name, snConfigVariableString value);
 
 /**
  * @brief Retrieves the boolean value of a configuration variable (cvar) by its
@@ -289,7 +289,7 @@ snError sn_cvar_getString(const char *name, snConfigVariableString value);
  * @param value A pointer to an snBool where the retrieved value will be stored.
  * @return An snError indicating the success or failure of the operation.
  */
-snError sn_cvar_getBool(const char *name, snBool *value);
+snError sn_cvar_getBool(const char* name, snBool* value);
 
 /**
  * @brief Registers and sets the default values for all configuration variables.
@@ -308,6 +308,6 @@ void sn_cvar_setDefaults(void);
  * @param name The name of the configuration variable.
  * @return The type of the configuration variable as an snConfigVariableType.
  */
-snConfigVariableType sn_cvar_getType(const char *name);
+snConfigVariableType sn_cvar_getType(const char* name);
 
 #endif  // SN_CVAR_CORE_H
