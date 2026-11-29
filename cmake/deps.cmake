@@ -30,6 +30,19 @@ find_package(Vulkan REQUIRED COMPONENTS shaderc_combined)
 list(APPEND S_DEPS Vulkan::Vulkan)
 list(APPEND S_DEPS Vulkan::shaderc_combined)
 
+# Some distros (e.g. Arch) ship a libshaderc_combined.a that does not bundle
+# glslang and SPIRV-Tools, so link them separately when they are found.
+# The LunarG SDK bundles them, so nothing is added there.
+# -------------------------------------------------------
+if(NOT SANTERIA_PLATFORM_WINDOWS)
+    foreach(lib glslang SPIRV SPIRV-Tools-opt SPIRV-Tools)
+        find_library(SANTERIA_LIB_${lib} NAMES ${lib})
+        if(SANTERIA_LIB_${lib})
+            list(APPEND S_DEPS ${SANTERIA_LIB_${lib}})
+        endif()
+    endforeach()
+endif()
+
 # stdc++: C++ standard library (required for some platforms)
 # stdc++: this is required at least for libshaderc_combined.a in Linux
 # -------------------------------------------------------
