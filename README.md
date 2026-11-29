@@ -13,7 +13,9 @@ Roadmap and milestone status: [ROADMAP.md](ROADMAP.md). Module design notes:
 - CMake >= 3.25, Ninja, Python 3 (shader header generation)
 - [SDL3](https://libsdl.org) built with Vulkan support, installed system-wide
 - [xxHash](https://xxhash.com), installed system-wide
-- Vulkan SDK (headers, loader, and `shaderc_combined`), installed system-wide
+- Vulkan SDK (headers, loader, and `shaderc_combined`), installed system-wide.
+  Also needs `vk_enum_string_helper.h` (Vulkan Utility Libraries; bundled with
+  the LunarG SDK, a separate package on Arch)
 
 SDL3 and xxHash must be discoverable via `find_package(... CONFIG)`.
 
@@ -22,7 +24,7 @@ SDL3 and xxHash must be discoverable via `find_package(... CONFIG)`.
 Arch:
 
 ```sh
-sudo pacman -S clang cmake ninja python sdl3 xxhash vulkan-headers vulkan-icd-loader shaderc
+sudo pacman -S clang cmake ninja python sdl3 xxhash vulkan-headers vulkan-utility-libraries vulkan-icd-loader shaderc
 ```
 
 Ubuntu: see the [Vagrantfile](Vagrantfile) for the full, tested package list
