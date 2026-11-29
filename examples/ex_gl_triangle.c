@@ -16,8 +16,8 @@
 #define GCTX_HEIGHT 600
 #define GCTX_TITLE "Example Window"  // window title
 
-static snPALGraphicsContext *ctx = NULL;  // graphics context
-static snMemoryAllocator *allocator = NULL;
+static snPALGraphicsContext* ctx = NULL;  // graphics context
+static snMemoryAllocator* allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(snError err) {
