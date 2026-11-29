@@ -28,16 +28,16 @@
 
 // clang-format off
 #include "santeria/log.h"
-#include "santeria/memory/memory.h"
-#include "santeria/pal/pal_core.h"
-#include "santeria/pal/pal_gfx.h"
-#include "santeria/gl/gl_core.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_swapchain.h"
 #include "gl/vk/vk_window_surface.h"
+#include "santeria/gl/gl_core.h"
+#include "santeria/memory/memory.h"
+#include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_gfx.h"
 // clang-format on
 
 static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
