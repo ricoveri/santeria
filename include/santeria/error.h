@@ -48,6 +48,7 @@ typedef enum {
                                        // extensions
     SN_ERR_PAL_GFX_CREATE_VK_SURFACE,  // Error creating a Vulkan surface
     SN_ERR_PAL_GFX_GET_CTX_SIZE,       // Error getting the context size
+    SN_ERR_PAL_GFX_CTX_SHOW,           // Error showing a graphics context
     SN_ERR_PAL_THREAD_INIT,            // Error initializing the thread system
     SN_ERR_PAL_THREAD_MUTEX_INIT,      // Error initializing a mutex
     SN_ERR_IN_BIND_ACTION,             // Error registering an input action
@@ -138,7 +139,7 @@ typedef enum {
  * @return A pointer to a constant character string containing the last error
  * message.
  */
-const char *sn_err_getLastError(void);
+const char* sn_err_getLastError(void);
 
 /**
  * @brief Set the last error message.
@@ -149,7 +150,7 @@ const char *sn_err_getLastError(void);
  *
  * @param fmt The format string for the error message.
  */
-void sn_err_setLastError(const char *fmt, ...)
+void sn_err_setLastError(const char* fmt, ...)
     __attribute__((format(printf, 1, 2)));
 
 /* Attribute Declaration: The __attribute__((format(printf, 1, 2))) attribute is

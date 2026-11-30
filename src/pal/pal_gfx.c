@@ -51,17 +51,17 @@
  * set to a valid allocator before any graphics memory allocations are
  * performed.
  */
-static snMemoryAllocator *g_gfx_malloc = NULL;
+static snMemoryAllocator* g_gfx_malloc = NULL;
 
 // ---------------------------------------------------------
-void sn_gfx_setMemoryAllocator(snMemoryAllocator *allocator) {
+void sn_gfx_setMemoryAllocator(snMemoryAllocator* allocator) {
     g_gfx_malloc = allocator;
 }
 
 // ---------------------------------------------------------
-snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
-                          snPALGraphicsContextNewParams *opts) {
-    snPALGraphicsContext *new_ctx;  // new graphics context
+snError sn_gfx_contextNew(snPALGraphicsContext** ctx,
+                          snPALGraphicsContextNewParams* opts) {
+    snPALGraphicsContext* new_ctx;  // new graphics context
 
     // Sanity checks
     SN_ASSERT(ctx != NULL);
@@ -70,8 +70,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
     SN_ASSERT(g_gfx_malloc != NULL);
 
     // allocate memory for the new context
-    sn_mem_malloc(g_gfx_malloc, (void **)&new_ctx,
-                  sizeof(snPALGraphicsContext));
+    sn_mem_malloc(g_gfx_malloc, (void**)&new_ctx, sizeof(snPALGraphicsContext));
 
     // check for allocation errors
     if (new_ctx == NULL) {
@@ -103,7 +102,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
 }
 
 // ---------------------------------------------------------
-void sn_gfx_contextDestroy(snPALGraphicsContext *ctx) {
+void sn_gfx_contextDestroy(snPALGraphicsContext* ctx) {
     SN_LOG_DEBUG("PAL: Destroying graphics context ...");
 
     // destroy the window and the renderer
@@ -120,20 +119,23 @@ void sn_gfx_contextDestroy(snPALGraphicsContext *ctx) {
 }
 
 // ---------------------------------------------------------
-void sn_gfx_contextShow(snPALGraphicsContext *ctx) {
+snError sn_gfx_contextShow(snPALGraphicsContext* ctx) {
     // sanity checks
     SN_ASSERT(ctx != NULL);
     SN_ASSERT(sn_pal_wasInit());
+    SN_ASSERT(ctx->window != NULL);
 
     // show the window
-    if (ctx->window) {
-        SDL_ShowWindow(ctx->window);
+    if (!SDL_ShowWindow(ctx->window)) {
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_SHOW,
+                      "PAL: failed to show SDL window: %s", SDL_GetError());
     }
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
-snError sn_gfx_contextGetSize(snPALGraphicsContext *ctx, snInt32 *width,
-                              snInt32 *height) {
+snError sn_gfx_contextGetSize(snPALGraphicsContext* ctx, snInt32* width,
+                              snInt32* height) {
     // sanity checks
     SN_ASSERT(sn_pal_wasInit());
     SN_ASSERT(ctx != NULL);

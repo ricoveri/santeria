@@ -70,7 +70,11 @@ static snError sn_gl_initGraphicsContext(void) {
     }
 
     // finally, show the window
-    sn_gfx_contextShow(g_gl_ctx);
+    err = sn_gfx_contextShow(g_gl_ctx);
+    if (err != SN_OK) {
+        SN_RETURN_ERR(err, "gl: error showing the graphics context: %s",
+                      sn_err_getLastError());
+    }
     return SN_OK;
 }
 

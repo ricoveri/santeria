@@ -15,8 +15,8 @@
 #define GCTX_HEIGHT 480              // window height
 #define GCTX_TITLE "Example Window"  // window title
 
-static snPALGraphicsContext *ctx = NULL;  // graphics context
-static snMemoryAllocator *allocator = NULL;
+static snPALGraphicsContext* ctx = NULL;  // graphics context
+static snMemoryAllocator* allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(void) {
@@ -64,7 +64,11 @@ int main(void) {
     }
 
     // Show the window.
-    sn_gfx_contextShow(ctx);
+    err = sn_gfx_contextShow(ctx);
+    if (err != SN_OK) {
+        shutDown();
+        return -1;
+    }
 
     // Poll events (this is mostly for input).
     while (true) {

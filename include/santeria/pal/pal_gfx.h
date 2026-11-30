@@ -58,7 +58,7 @@ typedef struct snPALGraphicsContext snPALGraphicsContext;
 typedef struct {
     snUInt16 width;     // context width
     snUInt16 height;    // context height
-    const char *title;  // context title (window title)
+    const char* title;  // context title (window title)
 } snPALGraphicsContextNewParams;
 
 /**
@@ -73,8 +73,8 @@ typedef struct {
  *
  * @return An snError indicating the success or failure of the operation.
  */
-snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
-                          snPALGraphicsContextNewParams *opts);
+snError sn_gfx_contextNew(snPALGraphicsContext** ctx,
+                          snPALGraphicsContextNewParams* opts);
 
 /**
  * @brief Destroys the given graphics context.
@@ -84,7 +84,7 @@ snError sn_gfx_contextNew(snPALGraphicsContext **ctx,
  *
  * @param ctx A pointer to the graphics context to be destroyed.
  */
-void sn_gfx_contextDestroy(snPALGraphicsContext *ctx);
+void sn_gfx_contextDestroy(snPALGraphicsContext* ctx);
 
 /**
  * @brief Displays the given graphics context.
@@ -93,8 +93,9 @@ void sn_gfx_contextDestroy(snPALGraphicsContext *ctx);
  * for rendering operations.
  *
  * @param ctx A pointer to the graphics context to be displayed.
+ * @return SN_OK on success, SN_ERR_PAL_GFX_CTX_SHOW on failure.
  */
-void sn_gfx_contextShow(snPALGraphicsContext *ctx);
+snError sn_gfx_contextShow(snPALGraphicsContext* ctx);
 
 /**
  * @brief Retrieves the width and height of the given graphics context.
@@ -111,7 +112,7 @@ void sn_gfx_contextShow(snPALGraphicsContext *ctx);
  * @return An error code of type snError indicating the success or failure of
  * the operation.
  */
-snError sn_gfx_contextGetSize(snPALGraphicsContext *ctx, snInt32 *width,
-                              snInt32 *height);
+snError sn_gfx_contextGetSize(snPALGraphicsContext* ctx, snInt32* width,
+                              snInt32* height);
 
 #endif  // SN_PAL_GFX_H

@@ -18,8 +18,8 @@
 #define GCTX_HEIGHT 480      // window height
 #define GCTX_TITLE __FILE__  // window title
 
-static snPALGraphicsContext *ctx = NULL;  // graphics context
-static snMemoryAllocator *allocator = NULL;
+static snPALGraphicsContext* ctx = NULL;  // graphics context
+static snMemoryAllocator* allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(void) {
@@ -71,7 +71,11 @@ int main(void) {
     }
 
     // Show the window.
-    sn_gfx_contextShow(ctx);
+    err = sn_gfx_contextShow(ctx);
+    if (err != SN_OK) {
+        shutDown();
+        return -1;
+    }
 
     // Initialize the input system.
     err = sn_input_init(allocator);
@@ -86,7 +90,7 @@ int main(void) {
 #define EX_IN_ACTION_LOG (SN_IN_ACTION_ID_MIN + 2)
 
     // Register the input actions.
-    snInputContext *context = NULL;
+    snInputContext* context = NULL;
     err = sn_input_contextNew(&context);
     if (err != SN_OK) {
         shutDown();
