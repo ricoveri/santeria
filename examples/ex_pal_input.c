@@ -77,6 +77,13 @@ int main(void) {
         return -1;
     }
 
+    // Present a frame (on Wayland the window is not mapped until then).
+    err = sn_gfx_contextPresentSolid(ctx, 32, 32, 48);
+    if (err != SN_OK) {
+        shutDown();
+        return -1;
+    }
+
     // Initialize the input system.
     err = sn_input_init(allocator);
     if (err != SN_OK) {

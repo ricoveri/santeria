@@ -54,11 +54,16 @@ typedef struct snPALGraphicsContext snPALGraphicsContext;
  *
  * @var snPALGraphicsContextNewParams::title
  * Title of the graphics context window.
+ *
+ * @var snPALGraphicsContextNewParams::enable_gl
+ * Whether the context is used by the gl renderer. A gl-enabled context cannot
+ * be presented with sn_gfx_contextPresentSolid().
  */
 typedef struct {
     snUInt16 width;     // context width
     snUInt16 height;    // context height
     const char* title;  // context title (window title)
+    snBool enable_gl;   // context will be used by the gl renderer
 } snPALGraphicsContextNewParams;
 
 /**
@@ -96,6 +101,22 @@ void sn_gfx_contextDestroy(snPALGraphicsContext* ctx);
  * @return SN_OK on success, SN_ERR_PAL_GFX_CTX_SHOW on failure.
  */
 snError sn_gfx_contextShow(snPALGraphicsContext* ctx);
+
+/**
+ * @brief Fills the context's window with a solid color and presents it.
+ *
+ * On Wayland a window is not mapped until a frame is presented, so this is
+ * useful for contexts that do not render. It only works on contexts created
+ * with `enable_gl` set to false.
+ *
+ * @param ctx A pointer to the graphics context.
+ * @param red Red component.
+ * @param green Green component.
+ * @param blue Blue component.
+ * @return SN_OK on success, SN_ERR_PAL_GFX_CTX_PRESENT on failure.
+ */
+snError sn_gfx_contextPresentSolid(snPALGraphicsContext* ctx, snUInt8 red,
+                                   snUInt8 green, snUInt8 blue);
 
 /**
  * @brief Retrieves the width and height of the given graphics context.

@@ -63,6 +63,7 @@ static snError sn_gl_initGraphicsContext(void) {
                                                    .width = 800,
                                                    .height = 600,
                                                    .title = "Example Window",
+                                                   .enable_gl = true,
                                                });
     if (err != SN_OK) {
         SN_RETURN_ERR(err, "gl: error creating a new graphics context: %s",

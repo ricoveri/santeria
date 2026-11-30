@@ -49,6 +49,7 @@ typedef enum {
     SN_ERR_PAL_GFX_CREATE_VK_SURFACE,  // Error creating a Vulkan surface
     SN_ERR_PAL_GFX_GET_CTX_SIZE,       // Error getting the context size
     SN_ERR_PAL_GFX_CTX_SHOW,           // Error showing a graphics context
+    SN_ERR_PAL_GFX_CTX_PRESENT,        // Error presenting a graphics context
     SN_ERR_PAL_THREAD_INIT,            // Error initializing the thread system
     SN_ERR_PAL_THREAD_MUTEX_INIT,      // Error initializing a mutex
     SN_ERR_IN_BIND_ACTION,             // Error registering an input action

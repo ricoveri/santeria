@@ -36,10 +36,9 @@
 // clang-format on
 
 #ifndef SANTERIA_PAL_ENABLE_WINDOW_RESIZE
-#define SN_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN)
+#define SN_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN)
 #else  // SANTERIA_PAL_ENABLE_WINDOW_RESIZE
-#define SN_SDL_WINDOW_FLAGS \
-    (SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN)
+#define SN_SDL_WINDOW_FLAGS (SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE)
 #endif
 
 /**
@@ -84,8 +83,12 @@ snError sn_gfx_contextNew(snPALGraphicsContext** ctx,
     SN_MEM_ZERO(new_ctx, sizeof(snPALGraphicsContext));
 
     // create the SDL window
-    new_ctx->window = SDL_CreateWindow(opts->title, opts->width, opts->height,
-                                       SN_SDL_WINDOW_FLAGS);
+    SDL_WindowFlags flags = SN_SDL_WINDOW_FLAGS;
+    if (opts->enable_gl) {
+        flags |= SDL_WINDOW_VULKAN;
+    }
+    new_ctx->window =
+        SDL_CreateWindow(opts->title, opts->width, opts->height, flags);
 
     if (!new_ctx->window) {
         SN_MEM_FREE(g_gfx_malloc, new_ctx);  // free the context
@@ -129,6 +132,32 @@ snError sn_gfx_contextShow(snPALGraphicsContext* ctx) {
     if (!SDL_ShowWindow(ctx->window)) {
         SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_SHOW,
                       "PAL: failed to show SDL window: %s", SDL_GetError());
+    }
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_gfx_contextPresentSolid(snPALGraphicsContext* ctx, snUInt8 red,
+                                   snUInt8 green, snUInt8 blue) {
+    // sanity checks
+    SN_ASSERT(ctx != NULL);
+    SN_ASSERT(sn_pal_wasInit());
+    SN_ASSERT(ctx->window != NULL);
+
+    // get the window surface (fails for gl-enabled windows)
+    SDL_Surface* surface = SDL_GetWindowSurface(ctx->window);
+    if (surface == NULL) {
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_PRESENT,
+                      "PAL: failed to get window surface: %s", SDL_GetError());
+    }
+
+    // fill the surface and present it
+    Uint32 color = SDL_MapSurfaceRGB(surface, red, green, blue);
+    if (!SDL_FillSurfaceRect(surface, NULL, color) ||
+        !SDL_UpdateWindowSurface(ctx->window)) {
+        SN_RETURN_ERR(SN_ERR_PAL_GFX_CTX_PRESENT,
+                      "PAL: failed to present window surface: %s",
+                      SDL_GetError());
     }
     return SN_OK;
 }
