@@ -412,6 +412,10 @@ snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams* params) {
     VkExtent2D extent;
     err = sn_vk_swap_chooseSwapExtent(params->ctx, &details->capabilities,
                                       &extent);
+    if (err != SN_OK) {
+        sn_vk_swap_destroySwapChainSupportDetails(details);
+        return err;
+    }
     SN_LOG_DEBUG("vk: swap chain extent: %ux%u", extent.width, extent.height);
 
     // get the number of images in the swap chain

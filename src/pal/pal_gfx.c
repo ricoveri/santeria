@@ -172,7 +172,7 @@ snError sn_gfx_contextGetSize(snPALGraphicsContext* ctx, snInt32* width,
     SN_ASSERT(height != NULL);
 
     // get the window size
-    if (SDL_GetWindowSizeInPixels(ctx->window, width, height) != 0) {
+    if (!SDL_GetWindowSizeInPixels(ctx->window, width, height)) {
         SN_RETURN_ERR(SN_ERR_PAL_GFX_GET_CTX_SIZE,
                       "PAL: failed to get window size: %s", SDL_GetError());
     }
