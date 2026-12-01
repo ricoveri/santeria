@@ -16,6 +16,10 @@ Roadmap and milestone status: [ROADMAP.md](ROADMAP.md). Module design notes:
 - Vulkan SDK (headers, loader, and `shaderc_combined`), installed system-wide.
   Also needs `vk_enum_string_helper.h` (Vulkan Utility Libraries; bundled with
   the LunarG SDK, a separate package on Arch)
+- Vulkan validation layers (`VK_LAYER_KHRONOS_validation`), for debug builds
+  only. Bundled with the LunarG SDK; a separate package on Arch. Without
+  them, debug builds fail at startup with
+  `SN_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE`
 
 SDL3 and xxHash must be discoverable via `find_package(... CONFIG)`.
 
@@ -24,7 +28,15 @@ SDL3 and xxHash must be discoverable via `find_package(... CONFIG)`.
 Arch:
 
 ```sh
-sudo pacman -S clang cmake ninja python sdl3 xxhash vulkan-headers vulkan-utility-libraries vulkan-icd-loader shaderc
+sudo pacman -S clang cmake ninja python sdl3 xxhash vulkan-headers vulkan-utility-libraries vulkan-icd-loader shaderc vulkan-validation-layers vulkan-tools
+```
+
+`vulkan-tools` provides `vulkaninfo`. Check the validation layer is visible
+with:
+
+```sh
+vulkaninfo --summary
+vulkaninfo | grep VK_LAYER_KHRONOS_validation
 ```
 
 Ubuntu: see the [Vagrantfile](Vagrantfile) for the full, tested package list
