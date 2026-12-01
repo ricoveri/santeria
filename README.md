@@ -3,8 +3,8 @@
 A game engine written in C17. Window and input via SDL3, Vulkan renderer,
 job/thread system, collections and a cvar config system.
 
-Roadmap and milestone status: [ROADMAP.md](ROADMAP.md). Module design notes:
-[docs/](docs/).
+Roadmap and milestone status: [ROADMAP.md](ROADMAP.md). Detailed reference
+documentation: [docs/](docs/README.md).
 
 ## Requirements
 
@@ -117,3 +117,44 @@ Pass with `-D<NAME>=ON` at configure time, e.g.
 - Builds use `-Wall -Wextra -Werror`; any warning breaks the build.
 - Re-run the configure step after adding or removing a `.c` file (sources are globbed).
 - `include/santeria/config.h` and `src/gl/vk/shaders/vk_shader_*.h` are generated; never edit them.
+
+## Documentation
+
+Reference documentation lives in [docs/](docs/README.md): what each module does,
+how it is implemented, and its type and function reference.
+
+| Page | Covers |
+| ---- | ------ |
+| [docs/README.md](docs/README.md) | Index, module map, dependency diagram |
+| [docs/Building.md](docs/Building.md) | Toolchain, presets, options, tests, conventions |
+| [docs/Frontend.md](docs/Frontend.md) | Startup, run loop and shutdown order |
+| [docs/Core.md](docs/Core.md) | Types, limits, errors, logging, file reading |
+| [docs/Memory.md](docs/Memory.md) | Allocators |
+| [docs/Collections.md](docs/Collections.md) | Queue, list, hash map |
+| [docs/CVars.md](docs/CVars.md) | Config variables, CLI args, TOML config |
+| [docs/Math.md](docs/Math.md) | Math helpers and vector types |
+| [docs/pal/](docs/pal/README.md) | Platform layer: window, input, threads, jobs |
+| [docs/gl/](docs/gl/README.md) | Vulkan renderer and its internals |
+
+## License
+
+Santería is released under the zlib license (see [LICENSE](LICENSE)).
+
+    Santería - A game engine in C
+    Copyright (c) 2024+ Alejandro Ricoveri
+
+    This software is provided 'as-is', without any express or implied
+    warranty. In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+       claim that you wrote the original software. If you use this software
+       in a product, an acknowledgment in the product documentation would be
+       appreciated but is not required.
+    2. Altered source versions must be plainly marked as such, and must not be
+       misrepresented as being the original software.
+    3. This notice may not be removed or altered from any source distribution.
