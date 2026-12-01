@@ -493,7 +493,12 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     err = sn_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
                                                    &imageIndex);
     if (err != SN_OK) {
-        SN_LOG_ERROR("%s", sn_err_getLastError());
+        // a recreated swap chain is expected after a resize, not a failure
+        if (err == SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED) {
+            SN_LOG_WARN("%s", sn_err_getLastError());
+        } else {
+            SN_LOG_ERROR("%s", sn_err_getLastError());
+        }
         return;
     }
 
