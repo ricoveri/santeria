@@ -72,6 +72,7 @@ Both land inside the source tree, so a stale or missing one usually means "re-ru
 - Logging: `SN_LOG_DEBUG/INFO/WARN/ERROR/FATAL`. Tests define `SN_TEST`, which silences logs.
 - Every source and header starts with the zlib-style license banner; copy it from an existing file.
 - Doc comments: Doxygen-style `/** @brief ... */` on public API in headers.
+- Docs: `docs/` is a detailed per-module reference (start at `docs/README.md`). When you change a module's public API, behavior, limits or internals, update its page in the same change.
 
 ## Common tasks
 
