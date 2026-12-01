@@ -51,15 +51,15 @@
 #define SN_MATH_MAX(x, y) ((x) > (y) ? (x) : (y))
 
 /**
- * @brief Clamps a value between an upper and lower bound.
+ * @brief Clamps a value between a lower and upper bound.
  *
  * @param x The value to clamp.
- * @param upper The upper bound.
  * @param lower The lower bound.
+ * @param upper The upper bound.
  * @return The clamped value.
  */
-#define SN_MATH_CLAMP(x, upper, lower) \
-    (SN_MATH_MIN(upper, SN_MATH_MAX(x, lower)))
+#define SN_MATH_CLAMP(x, lower, upper) \
+    (SN_MATH_MAX(lower, SN_MATH_MIN(x, upper)))
 
 /**
  * @brief Finds the closest prime number to the given integer.
