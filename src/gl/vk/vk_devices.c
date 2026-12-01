@@ -31,7 +31,6 @@
 #include "santeria/log.h"
 #include "santeria/memory/memory.h"
 #include "gl/vk/vk_devices.h"
-#include "gl/vk/vk_layers.h"
 #include "gl/vk/vk_swapchain.h"
 // clang-format on
 
@@ -726,24 +725,16 @@ snError sn_vk_dev_createLogicalDevice(void) {
         queueCreateInfoCount;  // number of queue creation infos
     createInfo.pEnabledFeatures = &deviceFeatures;  // device features
 
-    // Vulkan tutorial says:
-    // -----------------------------
-    // Previous implementations of Vulkan made a distinction between
-    // instance and device specific validation layers, but this is no longer
-    // the case. That means that the enabledLayerCount and
-    // ppEnabledLayerNames fields of VkDeviceCreateInfo are ignored by
-    // up-to-date implementations. However, it is still a good idea to set
-    // them anyway to be compatible with older implementations:
-    if (SN_VK_ENABLE_VALIDATION_LAYERS) {
-        // enable validation layers
-        snUInt32 layerCount = 0;
-        const char* const* layers = NULL;
-        sn_vk_layer_getEnabledLayers(&layers, &layerCount);
-        createInfo.enabledLayerCount = layerCount;
-        createInfo.ppEnabledLayerNames = layers;
-    } else {
-        createInfo.enabledLayerCount = 0;
-    }
+    // Device layers are deprecated: previous implementations of Vulkan
+    // distinguished between instance and device specific validation layers,
+    // but only instance layers are used now. The validation layers are
+    // enabled on the instance (see sn_vk_createInstance), and setting them
+    // here triggers a validation warning (VUID-VkDeviceCreateInfo-
+    // enabledLayerCount-12384), so these fields stay empty.
+    // see:
+    // https://docs.vulkan.org/spec/latest/appendices/legacy.html#legacy-devicelayers
+    createInfo.enabledLayerCount = 0;
+    createInfo.ppEnabledLayerNames = NULL;
 
     // add the required device extensions
     createInfo.enabledExtensionCount = SN_VK_REQUIRED_DEVICE_EXTENSIONS_COUNT;
