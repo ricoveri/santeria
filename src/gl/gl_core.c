@@ -142,11 +142,12 @@ snError sn_gl_init(snGLInitParams* params) {
 
 // ---------------------------------------------------------
 void sn_gl_shutDown(void) {
+    // Shutdown Vulkan first: the window surface must be destroyed
+    // before the native window it belongs to
+    sn_vk_shutDown();
+
     // Destroy the graphics context
     sn_gl_destroyWindow();
-
-    // Shutdown Vulkan
-    sn_vk_shutDown();
 
     // Reset the allocator
     g_gl_allocator = NULL;
