@@ -106,7 +106,7 @@ snError sn_vk_layer_getEnabledLayers(const char* const** layers,
 
     if (!sn_vk_layer_checkLayerSupport()) {
         SN_RETURN_ERR(SN_ERR_VK_VALIDATION_LAYERS_UNAVAILABLE,
-                      "vk: layers requested, but not available!");
+                      "vk: validation layers requested, but not available!");
     }
 
     // return the enabled layers
