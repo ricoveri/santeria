@@ -129,6 +129,16 @@ VkPhysicalDevice sn_vk_dev_getPhysicalDevice(void);
 VkDevice sn_vk_dev_getLogicalDevice(void);
 
 /**
+ * @brief Retrieves the logical Vulkan device without asserting it exists.
+ *
+ * Meant for teardown paths, where initialization may have failed before the
+ * logical device was created.
+ *
+ * @return VkDevice The logical Vulkan device, or VK_NULL_HANDLE if none.
+ */
+VkDevice sn_vk_dev_peekLogicalDevice(void);
+
+/**
  * @brief Retrieves the index of the graphics queue family.
  *
  * @return snUInt32 The index of the graphics queue family.

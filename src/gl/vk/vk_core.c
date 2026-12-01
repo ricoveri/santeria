@@ -237,44 +237,6 @@ static void sn_vk_destroyInstance(VkInstance* instance) {
 }
 
 /**
- * @brief Cleans up Vulkan subsystem resources.
- *
- * This function is responsible for cleaning up resources associated with the
- * Vulkan subsystem. It should be called when the Vulkan device is no longer
- * needed to ensure proper resource deallocation and cleanup.
- *
- * @param device The Vulkan device to clean up.
- */
-static void sn_vk_subsys_cleanup(VkDevice device) {
-    // Shutdown drawing submodule
-    sn_vk_draw_shutDown(device);
-
-    // Shutdown Vulkan command
-    sn_vk_command_shutDown(device);
-
-    // Shutdown Vulkan shader submodule
-    sn_vk_shader_shutDown();
-
-    // Shutdown Vulkan pipeline submodule
-    sn_vk_pipeline_shutDown(device);
-
-    // Shutdown Vulkan swapchain submodule
-    sn_vk_swap_shutDown(device);
-
-    // Foundation
-    // --------------------------
-
-    // Shutdown Vulkan device submodule
-    sn_vk_dev_shutDown();
-
-    // Shutdown Vulkan extension submodule
-    sn_vk_ext_shutDown();
-
-    // Shutdown window surface submodule
-    sn_vk_wsurf_shutDown(g_vk_instance);
-}
-
-/**
  * @brief Initializes all vk submodules with the provided parameters.
  *
  * This function sets up the necessary components and configurations to
@@ -500,7 +462,8 @@ snError sn_vk_init(snVkInitParams* params) {
 
 // ---------------------------------------------------------
 void sn_vk_shutDown(void) {
-    VkDevice device = sn_vk_dev_getLogicalDevice();
+    // The device may not exist if initialization failed early
+    VkDevice device = sn_vk_dev_peekLogicalDevice();
 
     // Shutdown Vulkan
     SN_LOG_INFO("vk: shutting down Vulkan");
@@ -511,13 +474,42 @@ void sn_vk_shutDown(void) {
     // because they are used in the drawOneFrame function
     // Also, this is a good practice to ensure that the device is not in use
     // before proceeding with tearing down all Vulkan subsystems
-    SN_LOG_DEBUG("vk: waiting for logical device to finish");
-    vkDeviceWaitIdle(device);
-    SN_LOG_DEBUG("vk: logical device done");
+    if (device != VK_NULL_HANDLE) {
+        SN_LOG_DEBUG("vk: waiting for logical device to finish");
+        vkDeviceWaitIdle(device);
+        SN_LOG_DEBUG("vk: logical device done");
+    }
 
     // Shutdown Vulkan submodules
     // --------------------------
-    sn_vk_subsys_cleanup(device);
+    // Every submodule tolerates being shut down after a partial init
+
+    // Shutdown drawing submodule
+    sn_vk_draw_shutDown(device);
+
+    // Shutdown Vulkan command
+    sn_vk_command_shutDown(device);
+
+    // Shutdown Vulkan shader submodule
+    sn_vk_shader_shutDown();
+
+    // Shutdown Vulkan pipeline submodule
+    sn_vk_pipeline_shutDown(device);
+
+    // Shutdown Vulkan swapchain submodule
+    sn_vk_swap_shutDown(device);
+
+    // Foundation
+    // --------------------------
+
+    // Shutdown Vulkan device submodule
+    sn_vk_dev_shutDown();
+
+    // Shutdown Vulkan extension submodule
+    sn_vk_ext_shutDown();
+
+    // Shutdown window surface submodule
+    sn_vk_wsurf_shutDown(g_vk_instance);
 
     // Destroy the debug messenger
     // --------------------------

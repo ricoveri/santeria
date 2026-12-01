@@ -811,6 +811,9 @@ VkDevice sn_vk_dev_getLogicalDevice(void) {
 }
 
 // ---------------------------------------------------------
+VkDevice sn_vk_dev_peekLogicalDevice(void) { return g_vk_dev_ldev; }
+
+// ---------------------------------------------------------
 snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void) {
     SN_ASSERT(g_vk_dev_init);
     SN_ASSERT(g_vk_dev_pdev != VK_NULL_HANDLE);
