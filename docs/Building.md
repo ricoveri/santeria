@@ -112,8 +112,6 @@ Examples in `examples/CMakeLists.txt`: `log`, `pal_window`, `pal_input`, `cl_que
 
 ## Gotchas
 
-- Legacy "Aperture" names survive: `apCVar` (`prereqs.h`), `AP_FRONTEND_H`, `AP_MEMORY_H`, `AP_FE_HELP_MSG`, `AP_GIT_COMMIT_HASH` (CMake variable), `ap_`-prefixed private helpers, and `README.md` examples. Use `sn`/`SN_` going forward.
-- `README.md` is stale (Windows-centric, references `aperture`, four presets): trust `CMakePresets.json` and this page.
-- `TODO.md` is a milestone log, not a task tracker.
+- Legacy "Aperture" names survive: `apCVar` (`prereqs.h`), `AP_FRONTEND_H`, `AP_MEMORY_H`, `AP_FE_HELP_MSG`, `AP_GIT_COMMIT_HASH` (CMake variable), and `ap_`-prefixed private helpers. Use `sn`/`SN_` going forward.
 - Log drivers were cancelled: a list-based approach misbehaved with threads; logging stays simple.
 - The root allocator in `frontend.c` is a known placeholder.

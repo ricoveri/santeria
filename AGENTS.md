@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## What this is
 
-Santería: a game engine written in C17 (started 2024, being revived on branch `feat/revive`). Formerly named "Aperture" (see Gotchas). Current state: window + input via SDL3, Vulkan triangle renderer, job/thread system, collections, cvar config system. Roadmap and milestone status live in [TODO.md](TODO.md) (milestones 1-4 done; 5 and 6 open: mouse/gamepad input, vertex buffers, LICENSE, README). Per-module design notes are in [docs/](docs/).
+Santería: a game engine written in C17 (started 2024, being revived on branch `feat/revive`). Formerly named "Aperture" (see Gotchas). Current state: window + input via SDL3, Vulkan triangle renderer, job/thread system, collections, cvar config system. Planned work is tracked as GitHub issues and on the project board. Per-module reference docs are in [docs/](docs/README.md).
 
 ## Toolchain and first-time setup
 
@@ -83,9 +83,7 @@ Both land inside the source tree, so a stale or missing one usually means "re-ru
 
 ## Gotchas
 
-- Legacy "Aperture" naming survives in places: `apCVar` in `prereqs.h`, `AP_FRONTEND_H`, `AP_FE_HELP_MSG`, `AP_GIT_COMMIT_HASH`, and `README.md` examples (`ap_`, `apResult`). The `sn`/`SN_` prefix is the standard going forward. Don't copy the old names into new code; rename opportunistically only when asked.
-- `README.md` is stale (Windows-centric, references `aperture`, four presets). Trust `CMakePresets.json` and this file.
-- `TODO.md` is a milestone log, not a task tracker; some entries are inconsistent (e.g. milestone ordering).
+- Legacy "Aperture" naming survives in places: `apCVar` in `prereqs.h`, `AP_FRONTEND_H`, `AP_FE_HELP_MSG`, and `AP_GIT_COMMIT_HASH`. The `sn`/`SN_` prefix is the standard going forward. Don't copy the old names into new code; rename opportunistically only when asked.
 - Log drivers were cancelled: a list-based approach misbehaved with threads. Logging stays simple.
 - Memory allocation in `frontend.c` is a known placeholder (`FIXME`: planned stack root allocator plus per-subsystem pools).
 - Direct pushes to `master` are the norm for this repo owner, but do not commit or push unless asked.

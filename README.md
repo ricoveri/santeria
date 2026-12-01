@@ -3,8 +3,24 @@
 A game engine written in C17. Window and input via SDL3, Vulkan renderer,
 job/thread system, collections and a cvar config system.
 
-Roadmap and milestone status: [ROADMAP.md](ROADMAP.md). Detailed reference
-documentation: [docs/](docs/README.md).
+> [!WARNING]
+> **Santería is in a very immature, early-stage state. It is not usable for
+> making games yet.**
+>
+> - APIs, headers and behavior change without notice and without any
+>   stability or compatibility guarantee.
+> - The renderer draws one hard-coded triangle. There are no vertex buffers,
+>   textures, materials or scene API.
+> - The `santeria` executable does not open a window yet; only the examples
+>   (e.g. `ex_gl_triangle`) exercise the renderer.
+> - Input is keyboard only (no mouse or gamepad).
+> - Known bugs exist and are tracked as
+>   [GitHub issues](https://github.com/ricoveri/santeria/issues).
+>
+> Expect rough edges, missing features and breaking changes. Treat it as a
+> learning and experimentation project for now.
+
+Detailed reference documentation: [docs/](docs/README.md).
 
 ## Requirements
 
