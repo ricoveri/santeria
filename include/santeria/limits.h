@@ -56,5 +56,6 @@
 
 // renderer limits
 #define SN_GL_MAX_FRAMES_IN_FLIGHT 2  // maximum number of frames in flight
+#define SN_GL_MAX_SWAPCHAIN_IMAGES 8  // maximum number of swapchain images
 
 #endif  // SN_LIMITS_H

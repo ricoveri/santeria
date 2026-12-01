@@ -71,9 +71,15 @@ static VkSemaphore
 
 // these semaphores is signaled when rendering has finished and presentation can
 // happen
+// NOTE: these are indexed by swapchain image, not by frame in flight. The
+// presentation engine may still hold the semaphore of an image after a later
+// frame has been submitted, so a semaphore can only be reused once its image
+// has been re-acquired.
+// see:
+// https://docs.vulkan.org/guide/latest/swapchain_semaphore_reuse.html
 static VkSemaphore
-    g_vk_draw_renderFinishedSemaphores[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
-        VK_NULL_HANDLE, VK_NULL_HANDLE};
+    g_vk_draw_renderFinishedSemaphores[SN_GL_MAX_SWAPCHAIN_IMAGES] = {
+        VK_NULL_HANDLE};
 
 // these fences is used to make sure only one frame is rendering at a time
 static VkFence g_vk_draw_inFlightFences[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
@@ -120,10 +126,17 @@ snError sn_vk_draw_createSyncPrimitives(VkDevice device) {
     for (snUInt32 i = 0; i < SN_GL_MAX_FRAMES_IN_FLIGHT; ++i) {
         if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_imageAvailableSemaphores[i]) !=
-                VK_SUCCESS ||
-            vkCreateSemaphore(device, &semaphoreInfo, NULL,
+            VK_SUCCESS) {
+            SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
+                          "vk: error creating semaphores");
+        }
+    }
+
+    // One render-finished semaphore per swapchain image
+    for (snUInt32 i = 0; i < SN_GL_MAX_SWAPCHAIN_IMAGES; ++i) {
+        if (vkCreateSemaphore(device, &semaphoreInfo, NULL,
                               &g_vk_draw_renderFinishedSemaphores[i]) !=
-                VK_SUCCESS) {
+            VK_SUCCESS) {
             SN_RETURN_ERR(SN_ERR_VK_SYNC_PRIMITIVES_CREATE,
                           "vk: error creating semaphores");
         }
@@ -166,14 +179,18 @@ static void sn_vk_draw_destroySyncPrimitives(VkDevice device) {
                 vkDestroySemaphore(device,
                                    g_vk_draw_imageAvailableSemaphores[i], NULL);
             }
-            if (g_vk_draw_renderFinishedSemaphores[i] != VK_NULL_HANDLE) {
-                vkDestroySemaphore(device,
-                                   g_vk_draw_renderFinishedSemaphores[i], NULL);
-            }
 
             // Destroy fences
             if (g_vk_draw_inFlightFences[i] != VK_NULL_HANDLE) {
                 vkDestroyFence(device, g_vk_draw_inFlightFences[i], NULL);
+            }
+        }
+
+        for (snUInt32 i = 0; i < SN_GL_MAX_SWAPCHAIN_IMAGES; i++) {
+            if (g_vk_draw_renderFinishedSemaphores[i] != VK_NULL_HANDLE) {
+                vkDestroySemaphore(device,
+                                   g_vk_draw_renderFinishedSemaphores[i], NULL);
+                g_vk_draw_renderFinishedSemaphores[i] = VK_NULL_HANDLE;
             }
         }
     }
@@ -311,7 +328,12 @@ static snError sn_vk_draw_presentSwapchainImage(
     // Present the swap chain image ()
     // The presentation queue is the one that is capable of presenting the image
     // !!!!!! FUCKING FINALLY !!!!!! :D
-    if (vkQueuePresentKHR(params->presentQueue, &presentInfo) != VK_SUCCESS) {
+    VkResult result = vkQueuePresentKHR(params->presentQueue, &presentInfo);
+    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
+        // The swap chain no longer matches the surface: recreate it before
+        // the next frame
+        g_vk_draw_framebufferResized = true;
+    } else if (result != VK_SUCCESS) {
         SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME, "vk: failed to present swap chain");
     }
     return SN_OK;
@@ -355,19 +377,24 @@ typedef struct {
  */
 static snError sn_vk_draw_acquireNextImageFromSwapChain(
     snVkAcquireNextImageParams* params, snUInt32* imageIndex) {
-    VkResult result = vkAcquireNextImageKHR(params->device, params->swapchain,
-                                            UINT64_MAX, params->signalSemaphore,
-                                            VK_NULL_HANDLE, imageIndex);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR ||
-        g_vk_draw_framebufferResized) {
+    // A pending resize is handled before acquiring: a successful acquire
+    // signals the semaphore, and abandoning the frame afterwards would leave
+    // it signaled for the next acquire. A failed acquire leaves it unsignaled.
+    VkResult result = VK_SUCCESS;
+    if (!g_vk_draw_framebufferResized) {
+        result = vkAcquireNextImageKHR(params->device, params->swapchain,
+                                       UINT64_MAX, params->signalSemaphore,
+                                       VK_NULL_HANDLE, imageIndex);
+    }
+
+    // note: VK_SUBOPTIMAL_KHR still acquired an image, so the frame goes on
+    // and the swap chain is recreated once presentation reports it
+    if (result == VK_ERROR_OUT_OF_DATE_KHR || g_vk_draw_framebufferResized) {
         // The swap chain has become incompatible with the surface and can no
         // longer be used for rendering. Usually happens after a window resize.
 
         if (result == VK_ERROR_OUT_OF_DATE_KHR) {
             SN_LOG_WARN("vk: swap chain out of date (%s), recreating...",
-                        string_VkResult(result));
-        } else if (result == VK_SUBOPTIMAL_KHR) {
-            SN_LOG_WARN("vk: swap chain suboptimal (%s), recreating...",
                         string_VkResult(result));
         } else {
             SN_LOG_WARN("vk: window resized, recreating swap chain...");
@@ -389,7 +416,7 @@ static snError sn_vk_draw_acquireNextImageFromSwapChain(
                       "vk: draw: swap chain recreated");
     }
 
-    if (result != VK_SUCCESS) {
+    if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
         // Something went wrong
         SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
                       "vk: draw: failed to acquire next image from swap chain");
@@ -470,6 +497,12 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
         return;
     }
 
+    if (imageIndex >= SN_GL_MAX_SWAPCHAIN_IMAGES) {
+        SN_LOG_ERROR("vk: draw: swapchain image index %u out of range",
+                     imageIndex);
+        return;
+    }
+
     // Reset the fence after waiting
     // Only reset the fence if we are submitting work
     vkResetFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame]);
@@ -500,7 +533,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
             .graphicsQueue = params->graphicsQueue,
             .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
             .waitSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
-            .signalSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
+            .signalSemaphore = g_vk_draw_renderFinishedSemaphores[imageIndex],
             .signalFence = g_vk_draw_inFlightFences[currentFrame],
         }) != SN_OK) {
         SN_LOG_ERROR("%s", sn_err_getLastError());
@@ -513,7 +546,7 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
             .presentQueue = params->presentQueue,
             .swapchain = params->swapchain,
             .imageIndex = imageIndex,
-            .waitSemaphore = g_vk_draw_renderFinishedSemaphores[currentFrame],
+            .waitSemaphore = g_vk_draw_renderFinishedSemaphores[imageIndex],
         }) != SN_OK) {
         SN_LOG_ERROR("%s", sn_err_getLastError());
         return;
