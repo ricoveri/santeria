@@ -10,22 +10,17 @@
 #include "santeria/gl/gl_core.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
-#include "santeria/pal/pal_gfx.h"
 
 #define GCTX_WIDTH 800  // window width
 #define GCTX_HEIGHT 600
 #define GCTX_TITLE "Example Window"  // window title
 
-static snPALGraphicsContext* ctx = NULL;  // graphics context
 static snMemoryAllocator* allocator = NULL;
 
 // ---------------------------------------------------------
 static void shutDown(snError err) {
     // Destroy the renderer
     sn_gl_shutDown();
-
-    // Destroy the graphics context.
-    sn_gfx_contextDestroy(ctx);
 
     // Shutdown the platform abstraction layer.
     sn_pal_shutDown();
