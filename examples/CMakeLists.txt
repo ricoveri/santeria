@@ -19,6 +19,7 @@ set(examples
 
     # renderer
     gl_triangle
+    gl_cube
 )
 
 # This function creates an example executable for the Santeria project.
