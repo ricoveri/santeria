@@ -12,7 +12,7 @@ Reference documentation for the Santería game engine (C17, clang, Linux/Windows
 | [Memory](Memory.md) | Allocator handles | `memory/memory.h` |
 | [Collections](Collections.md) | Queue, list, hash map | `collection/cl_*.h` |
 | [CVars](CVars.md) | Config variables, CLI args, TOML config | `cvar/*.h` |
-| [Math](Math.md) | Scalar macros, prime search, 2D vector types | `math/*.h` |
+| [Math](Math.md) | Scalar macros, prime search, vectors, color, 4x4 matrices and camera transforms | `math/*.h` |
 | [PAL](pal/README.md) | Platform layer on SDL3: init, events | `pal/pal_core.h` |
 | ↳ [gfx](pal/gfx.md) | Window and Vulkan surface glue | `pal/pal_gfx.h` |
 | ↳ [input](pal/input.md) | Action-based keyboard input | `pal/pal_input.h` |
