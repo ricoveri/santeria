@@ -25,13 +25,14 @@ static snMemoryAllocator* g_allocator = NULL;
 static snGLMesh* g_mesh = NULL;
 static snMat4f g_identity;
 
-// A clip-space triangle, wound clockwise on screen (the pipeline's front face)
+// A clip-space triangle (Y points down). The indices go top, bottom-left,
+// bottom-right: counter-clockwise on screen, the pipeline's front face.
 static const snGLVertex k_vertices[] = {
     {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
     {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
     {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
 };
-static const snUInt16 k_indices[] = {0, 1, 2};
+static const snUInt16 k_indices[] = {0, 2, 1};
 
 // Number of sn_gl_frameBegin attempts before giving up on a skipped frame
 enum { MAX_BEGIN_ATTEMPTS = 5 };
