@@ -1,0 +1,92 @@
+# ci.yml
+# ~~~
+# Build Santería and run the unit tests on every pull request and on pushes
+# to master. The "test" job is the required status check for merging.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SDL3_VERSION: "3.4.18"
+  SDL3_PREFIX: ${{ github.workspace }}/.deps/sdl3
+
+jobs:
+  test:
+    name: Build and test (Linux, clang 18)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Toolchain and system dependencies
+      # -----------------------------------------------------
+      # Vulkan + shaderc come from the distro (libshaderc-dev ships
+      # libshaderc_combined.a). mesa-vulkan-drivers provides lavapipe, a
+      # software Vulkan driver, and xvfb a virtual display, so the tests that
+      # open a window can run headless.
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-18 cmake ninja-build pkg-config python3 \
+            libxxhash-dev \
+            libvulkan-dev libshaderc-dev glslang-dev spirv-tools \
+            mesa-vulkan-drivers xvfb \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxss-dev libxfixes-dev libxkbcommon-dev \
+            libwayland-dev wayland-protocols libdecor-0-dev \
+            libegl1-mesa-dev libgl1-mesa-dev
+
+      # SDL3 is not packaged in Ubuntu 24.04: build it once, then cache it
+      # -----------------------------------------------------
+      - name: Cache SDL3
+        id: cache-sdl3
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SDL3_PREFIX }}
+          key: sdl3-${{ env.SDL3_VERSION }}-ubuntu-24.04-clang-18
+
+      - name: Build SDL3
+        if: steps.cache-sdl3.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "release-${SDL3_VERSION}" \
+            https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/SDL"
+          cmake -S "$RUNNER_TEMP/SDL" -B "$RUNNER_TEMP/SDL/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_INSTALL_PREFIX="$SDL3_PREFIX" \
+            -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TESTS=OFF \
+            -DSDL_VULKAN=ON
+          cmake --build "$RUNNER_TEMP/SDL/build"
+          cmake --install "$RUNNER_TEMP/SDL/build"
+
+      # Santería
+      # -----------------------------------------------------
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_CXX_COMPILER=clang++-18 \
+            -DCMAKE_PREFIX_PATH="$SDL3_PREFIX"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        env:
+          LD_LIBRARY_PATH: ${{ env.SDL3_PREFIX }}/lib
+        run: xvfb-run -a ctest --test-dir build --output-on-failure
