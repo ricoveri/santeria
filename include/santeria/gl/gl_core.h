@@ -31,6 +31,8 @@
 // clang-format off
 #include "santeria/prereqs.h"
 #include "santeria/error.h"
+#include "santeria/gl/gl_mesh.h"
+#include "santeria/math/math_matrix.h"
 // clang-format on
 
 /**
@@ -71,11 +73,49 @@ snError sn_gl_init(snGLInitParams* params);
 void sn_gl_shutDown(void);
 
 /**
- * @brief Renders a single frame.
+ * @brief Begins a frame.
  *
- * This function renders a single frame of the scene. It should be called
- * once per frame to update the display.
+ * Waits for the frame slot to be free, acquires a swapchain image, begins the
+ * command buffer and the render pass, binds the pipeline and sets the
+ * viewport and scissor. Draw with sn_gl_draw, then close the frame with
+ * sn_gl_frameEnd.
+ *
+ * Three results mean "skip this frame" (no draws, no sn_gl_frameEnd):
+ * SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED after a resize,
+ * SN_ERR_VK_DRAW_WINDOW_MINIMIZED while the window is minimized, and
+ * SN_ERR_VK_DRAW_FRAME on a real failure.
+ *
+ * @return SN_OK when a frame is open; SN_ERR_GL_NOT_INITIALIZED before
+ * sn_gl_init; SN_ERR_GL_FRAME_ALREADY_STARTED if a frame is already open;
+ * otherwise one of the skip codes above.
  */
-void sn_gl_renderOneFrame(void);
+snError sn_gl_frameBegin(void);
+
+/**
+ * @brief Draws a mesh with a model matrix.
+ *
+ * Records the draw immediately: the model matrix goes to the vertex shader
+ * as a push constant, then the mesh's buffers are bound and drawn. Draws
+ * execute in call order. Valid only between sn_gl_frameBegin and
+ * sn_gl_frameEnd.
+ *
+ * @param mesh The mesh to draw.
+ * @param model The model matrix (model space to world space).
+ * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED outside a frame;
+ * SN_ERR_GL_MESH_INVALID if mesh or model is NULL.
+ */
+snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model);
+
+/**
+ * @brief Ends a frame: ends the render pass and the command buffer, submits
+ * and presents.
+ *
+ * The frame is closed even when this fails.
+ *
+ * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED without a successful
+ * sn_gl_frameBegin; SN_ERR_VK_COMMAND_BUFFER_REC_END or SN_ERR_VK_DRAW_FRAME
+ * on failure.
+ */
+snError sn_gl_frameEnd(void);
 
 #endif  // SN_GL_CORE_H

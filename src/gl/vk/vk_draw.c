@@ -43,7 +43,7 @@ static snBool g_vk_draw_init = false;
 // This is used to recreate the swap chain when the window is resized
 // see: ap_vk_draw_windowResizeCallback
 // see: ap_vk_draw_acquireNextImageFromSwapChain
-// see: sn_vk_draw_renderOneFrame
+// see: sn_vk_draw_frameBegin
 // see: sn_vk_init
 static snBool g_vk_draw_framebufferResized = false;
 
@@ -90,6 +90,15 @@ static VkFence g_vk_draw_inFlightFences[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
 // way rendering is going to be in this engine, we'll see about it
 static VkCommandBuffer g_vk_draw_commandBuffers[SN_GL_MAX_FRAMES_IN_FLIGHT] = {
     VK_NULL_HANDLE, VK_NULL_HANDLE};
+
+// Frame slot (index into the per-frame arrays above) used by the next frame
+static snUInt32 g_vk_draw_currentFrame = 0;
+
+// Swapchain image acquired by the open frame
+static snUInt32 g_vk_draw_imageIndex = 0;
+
+// True between a successful sn_vk_draw_frameBegin and sn_vk_draw_frameEnd
+static snBool g_vk_draw_frameOpen = false;
 /**
  * @brief Creates synchronization primitives for Vulkan drawing operations.
  *
@@ -116,7 +125,7 @@ snError sn_vk_draw_createSyncPrimitives(VkDevice device) {
     // Create semaphores for drawing synchronization
     // see:
     // https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Rendering_and_presentation
-    // see: sn_vk_draw_renderOneFrame
+    // see: sn_vk_draw_frameBegin
 
     // Create semaphores for drawing synchronization
     // These are used to synchronize rendering and presentation
@@ -425,53 +434,101 @@ static snError sn_vk_draw_acquireNextImageFromSwapChain(
     return SN_OK;
 }
 
+/**
+ * @brief Begins recording the frame's command buffer: render pass, pipeline,
+ * viewport and scissor.
+ *
+ * @param params Handles gathered from the other submodules.
+ * @param commandBuffer The command buffer of the current frame slot.
+ * @return SN_OK, or SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN.
+ */
+static snError sn_vk_draw_beginRecording(const snVkDrawFrameParams* params,
+                                         VkCommandBuffer commandBuffer) {
+    // -- Begin recording the command buffer
+    VkCommandBufferBeginInfo beginInfo = {0};
+    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+
+    if (vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS) {
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
+                      "vk: failed to begin recording command buffer");
+    }
+
+    // Begin the render pass
+    // Drawing starts by beginning the render pass with vkCmdBeginRenderPass
+    VkRenderPassBeginInfo renderPassInfo = {0};
+    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    renderPassInfo.renderPass = params->renderPass;
+    renderPassInfo.framebuffer =
+        params->swapchainFramebuffers[g_vk_draw_imageIndex];
+
+    // The next two parameters define the size of the render area.
+    renderPassInfo.renderArea.offset.x = 0;
+    renderPassInfo.renderArea.offset.y = 0;
+    renderPassInfo.renderArea.extent = params->swapchainExtent;
+
+    VkClearValue clearColor = {{{0.0F, 0.0F, 0.0F, 1.0F}}};
+    renderPassInfo.clearValueCount = 1;
+    renderPassInfo.pClearValues = &clearColor;
+
+    vkCmdBeginRenderPass(commandBuffer, &renderPassInfo,
+                         VK_SUBPASS_CONTENTS_INLINE);
+
+    // Bind the graphics pipeline
+    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                      params->graphicsPipeline);
+
+    // Set the viewport
+    VkViewport viewport = {0};
+    viewport.x = 0.0F;
+    viewport.y = 0.0F;
+    viewport.width = (float)(params->swapchainExtent.width);
+    viewport.height = (float)(params->swapchainExtent.height);
+    viewport.minDepth = 0.0F;
+    viewport.maxDepth = 1.0F;
+    vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
+
+    // Set the scissor
+    VkRect2D scissor = {0};
+    scissor.offset.x = 0;
+    scissor.offset.y = 0;
+    scissor.extent = params->swapchainExtent;
+    vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
+
+    return SN_OK;
+}
+
 // ---------------------------------------------------------
-void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
+snError sn_vk_draw_frameBegin(const snVkDrawFrameParams* params) {
     // sanity checks
     SN_ASSERT(g_vk_draw_init);
-    SN_ASSERT(g_vk_draw_imageAvailableSemaphores != VK_NULL_HANDLE);
-    SN_ASSERT(g_vk_draw_renderFinishedSemaphores != VK_NULL_HANDLE);
-    SN_ASSERT(g_vk_draw_inFlightFences != VK_NULL_HANDLE);
-    SN_ASSERT(g_vk_draw_commandBuffers != VK_NULL_HANDLE);
+    SN_ASSERT(!g_vk_draw_frameOpen);
     SN_ASSERT(params);
     SN_ASSERT(params->device != VK_NULL_HANDLE);
     SN_ASSERT(params->physicalDevice != VK_NULL_HANDLE);
     SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
-    SN_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
-    SN_ASSERT(params->presentQueue != VK_NULL_HANDLE);
     SN_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
     SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
     SN_ASSERT(params->swapchainExtent.width > 0);
     SN_ASSERT(params->swapchainExtent.height > 0);
     SN_ASSERT(params->swapchainFramebuffers != NULL);
-    SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
     SN_ASSERT(params->surface != VK_NULL_HANDLE);
     SN_ASSERT(params->ctx != NULL);
 
     // don't bother rendering if the window is minimized
     if (g_vk_draw_windowMinimized) {
-        return;
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_WINDOW_MINIMIZED,
+                      "vk: draw: window minimized, frame skipped");
     }
 
-    // current frame
-    static snUInt32 currentFrame = 0;
+    snUInt32 frame = g_vk_draw_currentFrame;
 
-    // latest error
-    snError err = SN_OK;
-
-    // 1. Wait for the previous frame to finish
-    // --------------------------
-
-    // Wait for the previous frame to finish
+    // 1. Wait for the previous frame in this slot to finish
     // note: a timeout setting of UINT64_MAX means that the function will wait
     // indefinitely
-    vkWaitForFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame],
+    vkWaitForFences(params->device, 1, &g_vk_draw_inFlightFences[frame],
                     VK_TRUE, UINT64_MAX);
 
-    // 3. Acquire an image from the swap chain
-    // --------------------------
-    snUInt32 imageIndex;
-
+    // 2. Acquire an image from the swap chain
     snVkSwapChainRecreateParams swapchainRecreateParams = {0};
     swapchainRecreateParams.device = params->device;
     swapchainRecreateParams.physicalDevice = params->physicalDevice;
@@ -487,81 +544,88 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
     acquireNextImageParams.device = params->device;
     acquireNextImageParams.swapchain = params->swapchain;
     acquireNextImageParams.signalSemaphore =
-        g_vk_draw_imageAvailableSemaphores[currentFrame];
+        g_vk_draw_imageAvailableSemaphores[frame];
     acquireNextImageParams.swapchainRecreateParams = &swapchainRecreateParams;
 
-    err = sn_vk_draw_acquireNextImageFromSwapChain(&acquireNextImageParams,
-                                                   &imageIndex);
+    snUInt32 imageIndex = 0;
+    snError err = sn_vk_draw_acquireNextImageFromSwapChain(
+        &acquireNextImageParams, &imageIndex);
     if (err != SN_OK) {
-        // a recreated swap chain is expected after a resize, not a failure
-        if (err == SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED) {
-            SN_LOG_WARN("%s", sn_err_getLastError());
-        } else {
-            SN_LOG_ERROR("%s", sn_err_getLastError());
-        }
-        return;
+        // the last error is already set
+        return err;
     }
 
     if (imageIndex >= SN_GL_MAX_SWAPCHAIN_IMAGES) {
-        SN_LOG_ERROR("vk: draw: swapchain image index %u out of range",
-                     imageIndex);
-        return;
+        SN_RETURN_ERR(SN_ERR_VK_DRAW_FRAME,
+                      "vk: draw: swapchain image index %u out of range",
+                      imageIndex);
     }
+    g_vk_draw_imageIndex = imageIndex;
 
-    // Reset the fence after waiting
-    // Only reset the fence if we are submitting work
-    vkResetFences(params->device, 1, &g_vk_draw_inFlightFences[currentFrame]);
-
-    // 4. Record a command buffer which draws the scene onto that image
-    // --------------------------
-
-    // reset the command buffer
-    vkResetCommandBuffer(g_vk_draw_commandBuffers[currentFrame], 0);
-
-    // Record the command buffer
-    err = sn_vk_draw_recordCommandBuffer(&(snVkRecordCommandBufferParams){
-        .imageIndex = imageIndex,
-        .renderPass = params->renderPass,
-        .swapChainExtent = params->swapchainExtent,
-        .swapChainFramebuffers = params->swapchainFramebuffers,
-        .graphicsPipeline = params->graphicsPipeline,
-        .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
-        .vertexBuffer = params->vertexBuffer,
-        .indexBuffer = params->indexBuffer,
-        .indexCount = params->indexCount,
-    });
+    // 3. Begin recording the command buffer which draws onto that image
+    // note: the in-flight fence is reset in sn_vk_draw_frameEnd, right
+    // before the submit that signals it again, so a frame that fails before
+    // submitting never leaves the fence unsignaled
+    vkResetCommandBuffer(g_vk_draw_commandBuffers[frame], 0);
+    err = sn_vk_draw_beginRecording(params, g_vk_draw_commandBuffers[frame]);
     if (err != SN_OK) {
-        SN_LOG_ERROR("vk: failed to record command buffer");
-        return;
+        return err;
     }
 
-    // 3. Submit the recorded command buffer
-    // --------------------------
-    if (sn_vk_draw_submitCommandBuffer(&(snVkSubmitCommandBufferParams){
+    g_vk_draw_frameOpen = true;
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_vk_draw_frameEnd(const snVkDrawFrameParams* params) {
+    // sanity checks
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(g_vk_draw_frameOpen);
+    SN_ASSERT(params);
+    SN_ASSERT(params->device != VK_NULL_HANDLE);
+    SN_ASSERT(params->graphicsQueue != VK_NULL_HANDLE);
+    SN_ASSERT(params->presentQueue != VK_NULL_HANDLE);
+    SN_ASSERT(params->swapchain != VK_NULL_HANDLE);
+
+    snUInt32 frame = g_vk_draw_currentFrame;
+    VkCommandBuffer commandBuffer = g_vk_draw_commandBuffers[frame];
+
+    // The frame is closed whatever happens below
+    g_vk_draw_frameOpen = false;
+    g_vk_draw_currentFrame = (frame + 1) % SN_GL_MAX_FRAMES_IN_FLIGHT;
+
+    // 1. End the render pass and the command buffer
+    vkCmdEndRenderPass(commandBuffer);
+    if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {
+        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_END,
+                      "vk: failed to record command buffer");
+    }
+
+    // 2. Submit the recorded command buffer
+    // Reset the fence only now that work is about to be submitted
+    vkResetFences(params->device, 1, &g_vk_draw_inFlightFences[frame]);
+
+    snError err =
+        sn_vk_draw_submitCommandBuffer(&(snVkSubmitCommandBufferParams){
             .graphicsQueue = params->graphicsQueue,
-            .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
-            .waitSemaphore = g_vk_draw_imageAvailableSemaphores[currentFrame],
-            .signalSemaphore = g_vk_draw_renderFinishedSemaphores[imageIndex],
-            .signalFence = g_vk_draw_inFlightFences[currentFrame],
-        }) != SN_OK) {
-        SN_LOG_ERROR("%s", sn_err_getLastError());
-        return;
+            .commandBuffer = commandBuffer,
+            .waitSemaphore = g_vk_draw_imageAvailableSemaphores[frame],
+            .signalSemaphore =
+                g_vk_draw_renderFinishedSemaphores[g_vk_draw_imageIndex],
+            .signalFence = g_vk_draw_inFlightFences[frame],
+        });
+    if (err != SN_OK) {
+        return err;
     }
 
     // 3. Present the swap chain image
-    // --------------------------
-    if (sn_vk_draw_presentSwapchainImage(&(snVkPresentImageParams){
-            .presentQueue = params->presentQueue,
-            .swapchain = params->swapchain,
-            .imageIndex = imageIndex,
-            .waitSemaphore = g_vk_draw_renderFinishedSemaphores[imageIndex],
-        }) != SN_OK) {
-        SN_LOG_ERROR("%s", sn_err_getLastError());
-        return;
-    }
-
-    // Move to the next frame
-    currentFrame = (currentFrame + 1) % SN_GL_MAX_FRAMES_IN_FLIGHT;
+    return sn_vk_draw_presentSwapchainImage(&(snVkPresentImageParams){
+        .presentQueue = params->presentQueue,
+        .swapchain = params->swapchain,
+        .imageIndex = g_vk_draw_imageIndex,
+        .waitSemaphore =
+            g_vk_draw_renderFinishedSemaphores[g_vk_draw_imageIndex],
+    });
 }
 
 // ---------------------------------------------------------
@@ -642,117 +706,39 @@ void sn_vk_draw_shutDown(VkDevice device) {
     if (g_vk_draw_init && device != VK_NULL_HANDLE) {
         sn_vk_draw_destroySyncPrimitives(device);
     }
+    g_vk_draw_currentFrame = 0;
+    g_vk_draw_imageIndex = 0;
+    g_vk_draw_frameOpen = false;
     g_vk_draw_init = false;
     SN_LOG_DEBUG("vk: drawing submodule shut down");
 }
 
-/**
- * @brief Binds the geometry and records an indexed draw.
- *
- * One interleaved snGLVertex buffer goes to binding 0, the index buffer holds
- * 16-bit indices.
- *
- * @param params The recording parameters (buffers, index count, command
- * buffer).
- */
-static void sn_vk_draw_recordGeometry(
-    const snVkRecordCommandBufferParams* params) {
+// ---------------------------------------------------------
+void sn_vk_draw_recordDraw(const snVkDrawCallParams* params) {
+    // sanity checks
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(g_vk_draw_frameOpen);
+    SN_ASSERT(params);
+    SN_ASSERT(params->layout != VK_NULL_HANDLE);
     SN_ASSERT(params->vertexBuffer != VK_NULL_HANDLE);
     SN_ASSERT(params->indexBuffer != VK_NULL_HANDLE);
     SN_ASSERT(params->indexCount > 0);
+    SN_ASSERT(params->pushData != NULL);
+    SN_ASSERT(params->pushSize > 0);
 
+    VkCommandBuffer commandBuffer =
+        g_vk_draw_commandBuffers[g_vk_draw_currentFrame];
+
+    // Per-draw data (the model matrix) for the vertex shader
+    vkCmdPushConstants(commandBuffer, params->layout,
+                       VK_SHADER_STAGE_VERTEX_BIT, 0, params->pushSize,
+                       params->pushData);
+
+    // One interleaved snGLVertex buffer at binding 0, 16-bit indices
     VkDeviceSize vertexOffset = 0;
-    vkCmdBindVertexBuffers(params->commandBuffer, 0, 1, &params->vertexBuffer,
+    vkCmdBindVertexBuffers(commandBuffer, 0, 1, &params->vertexBuffer,
                            &vertexOffset);
-    vkCmdBindIndexBuffer(params->commandBuffer, params->indexBuffer, 0,
+    vkCmdBindIndexBuffer(commandBuffer, params->indexBuffer, 0,
                          VK_INDEX_TYPE_UINT16);
-    vkCmdDrawIndexed(params->commandBuffer, params->indexCount, 1, 0, 0, 0);
-}
-
-// ---------------------------------------------------------
-snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
-    // sanity checks
-    SN_ASSERT(g_vk_draw_init);
-    SN_ASSERT(params);
-    SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
-    SN_ASSERT(params->swapChainExtent.width > 0);
-    SN_ASSERT(params->swapChainExtent.height > 0);
-    SN_ASSERT(params->swapChainFramebuffers != NULL);
-    SN_ASSERT(params->graphicsPipeline != VK_NULL_HANDLE);
-    SN_ASSERT(params->commandBuffer != VK_NULL_HANDLE);
-
-    // In short:
-    // This is a command buffer
-    // Its job is to record commands that will be executed
-    // by the GPU when the command buffer is submitted to a queue
-
-    // NOTE: very likely this code will be short-lived
-    // as command buffers and their use will greatly depend
-    // on how the engine will be structured and especially
-    // on how the rendering API will be implemented
-    // but for now, this will do
-
-    // -- Begin recording the command buffer
-    VkCommandBufferBeginInfo beginInfo = {0};
-    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-
-    if (vkBeginCommandBuffer(params->commandBuffer, &beginInfo) != VK_SUCCESS) {
-        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN,
-                      "vk: failed to begin recording command buffer");
-    }
-
-    // Begin the render pass
-    // Drawing starts by beginning the render pass with vkCmdBeginRenderPass
-    VkRenderPassBeginInfo renderPassInfo = {0};
-    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-    renderPassInfo.renderPass = params->renderPass;
-    renderPassInfo.framebuffer =
-        params->swapChainFramebuffers[params->imageIndex];
-
-    // The next two parameters define the size of the render area.
-    renderPassInfo.renderArea.offset.x = 0;
-    renderPassInfo.renderArea.offset.y = 0;
-    renderPassInfo.renderArea.extent = params->swapChainExtent;
-
-    VkClearValue clearColor = {{{0.0F, 0.0F, 0.0F, 1.0F}}};
-    renderPassInfo.clearValueCount = 1;
-    renderPassInfo.pClearValues = &clearColor;
-
-    vkCmdBeginRenderPass(params->commandBuffer, &renderPassInfo,
-                         VK_SUBPASS_CONTENTS_INLINE);
-
-    // Bind the graphics pipeline
-    vkCmdBindPipeline(params->commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                      params->graphicsPipeline);
-
-    // Set the viewport
-    VkViewport viewport = {0};
-    viewport.x = 0.0F;
-    viewport.y = 0.0F;
-    viewport.width = (float)(params->swapChainExtent.width);
-    viewport.height = (float)(params->swapChainExtent.height);
-    viewport.minDepth = 0.0F;
-    viewport.maxDepth = 1.0F;
-    vkCmdSetViewport(params->commandBuffer, 0, 1, &viewport);
-
-    // Set the scissor
-    VkRect2D scissor = {0};
-    scissor.offset.x = 0;
-    scissor.offset.y = 0;
-    scissor.extent = params->swapChainExtent;
-    vkCmdSetScissor(params->commandBuffer, 0, 1, &scissor);
-
-    // Actually, draw!
-    sn_vk_draw_recordGeometry(params);
-
-    // End the render pass
-    vkCmdEndRenderPass(params->commandBuffer);
-
-    // -- End recording the command buffer
-    if (vkEndCommandBuffer(params->commandBuffer) != VK_SUCCESS) {
-        SN_RETURN_ERR(SN_ERR_VK_COMMAND_BUFFER_REC_END,
-                      "vk: failed to record command buffer");
-    }
-
-    return SN_OK;
+    vkCmdDrawIndexed(commandBuffer, params->indexCount, 1, 0, 0, 0);
 }

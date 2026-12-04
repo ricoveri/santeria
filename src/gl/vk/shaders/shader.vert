@@ -16,13 +16,20 @@ layout(location = 1) in vec3 inColor;
 // snGLVertex.normal (unused until lighting)
 layout(location = 2) in vec3 inNormal;
 
+// Per-draw data, pushed by sn_gl_draw (see the push constant range in
+// vk_pipeline.c). model maps model space to world space.
+layout(push_constant) uniform PushConstants {
+    mat4 model;
+} pc;
+
 // Passed to the fragment shader
 layout(location = 0) out vec3 fragColor;
 
 // The entry point for the vertex shader
 void main() {
-    // No transforms yet: positions are already in clip space
-    gl_Position = vec4(inPosition, 1.0);
+    // No view or projection yet: the transformed position is used as a
+    // clip-space position
+    gl_Position = pc.model * vec4(inPosition, 1.0);
 
     // Pass the color to the fragment shader
     fragColor = inColor;

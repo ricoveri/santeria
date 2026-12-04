@@ -34,6 +34,7 @@
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_shader.h"
 #include "santeria/gl/gl_mesh.h"
+#include "santeria/math/math_matrix.h"
 // clang-format on
 
 // Shader header files
@@ -586,12 +587,19 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     SN_LOG_DEBUG("vk: creating pipeline layout");
 
+    // One push constant range: the per-draw model matrix, read by the vertex
+    // shader. 64 bytes, within the 128 bytes every device guarantees.
+    VkPushConstantRange pushConstantRange = {0};
+    pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    pushConstantRange.offset = 0;
+    pushConstantRange.size = sizeof(snMat4f);
+
     VkPipelineLayoutCreateInfo pipelineLayoutInfo = {0};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    pipelineLayoutInfo.setLayoutCount = 0;          // Optional
-    pipelineLayoutInfo.pSetLayouts = NULL;          // Optional
-    pipelineLayoutInfo.pushConstantRangeCount = 0;  // Optional
-    pipelineLayoutInfo.pPushConstantRanges = NULL;  // Optional
+    pipelineLayoutInfo.setLayoutCount = 0;  // Optional
+    pipelineLayoutInfo.pSetLayouts = NULL;  // Optional
+    pipelineLayoutInfo.pushConstantRangeCount = 1;
+    pipelineLayoutInfo.pPushConstantRanges = &pushConstantRange;
 
     if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, NULL,
                                &g_vk_pipeline_layout) != VK_SUCCESS) {
@@ -741,6 +749,13 @@ VkPipeline sn_vk_pipeline_getGraphicsPipeline(void) {
     SN_ASSERT(g_vk_pipeline_init);
     SN_ASSERT(g_vk_pipeline != VK_NULL_HANDLE);
     return g_vk_pipeline;
+}
+
+// ---------------------------------------------------------
+VkPipelineLayout sn_vk_pipeline_getLayout(void) {
+    SN_ASSERT(g_vk_pipeline_init);
+    SN_ASSERT(g_vk_pipeline_layout != VK_NULL_HANDLE);
+    return g_vk_pipeline_layout;
 }
 
 // ---------------------------------------------------------

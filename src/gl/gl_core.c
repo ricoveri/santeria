@@ -38,6 +38,7 @@
 #include "gl/vk/vk_window_surface.h"
 #include "santeria/gl/gl_core.h"
 #include "santeria/gl/gl_mesh.h"
+#include "santeria/math/math_matrix.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_gfx.h"
@@ -47,35 +48,7 @@ static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
 static snMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
 static snBool g_gl_init = false;  // sn_gl_init completed successfully
 
-// FIXME: temporary. The triangle ex_gl_triangle shows, as a built-in mesh.
-// It goes away once sn_gl_frameBegin/sn_gl_draw/sn_gl_frameEnd let callers
-// draw their own meshes.
-static snGLMesh* g_gl_triangle = NULL;
-
-/**
- * @brief Creates the built-in triangle mesh drawn by sn_gl_renderOneFrame.
- *
- * Positions are in clip space (no transforms yet). With Vulkan's Y-down clip
- * space the vertices wind clockwise on screen, matching the pipeline's front
- * face.
- *
- * @return SN_OK, or the error from sn_gl_meshNew.
- */
-static snError sn_gl_createBuiltinTriangle(void) {
-    static const snGLVertex vertices[] = {
-        {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
-        {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
-        {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
-    };
-    static const snUInt16 indices[] = {0, 1, 2};
-
-    return sn_gl_meshNew(&g_gl_triangle, &(snGLMeshNewParams){
-                                             .vertices = vertices,
-                                             .vertexCount = 3,
-                                             .indices = indices,
-                                             .indexCount = 3,
-                                         });
-}
+static snBool g_gl_frameStarted = false;  // between frameBegin and frameEnd
 
 /**
  * @brief Initializes the graphics context for the application.
@@ -173,24 +146,20 @@ snError sn_gl_init(snGLInitParams* params) {
 
     g_gl_init = true;
 
-    // Built-in triangle (temporary, see g_gl_triangle)
-    err = sn_gl_createBuiltinTriangle();
-    if (err != SN_OK) {
-        SN_RETURN_ERR(err, "gl: failed to create the built-in triangle: %s",
-                      sn_err_getLastError());
-    }
-
     return err;
 }
 
 // ---------------------------------------------------------
 void sn_gl_shutDown(void) {
+    // An open frame is closed first, so its command buffer is not left
+    // recording when the device goes away
+    if (g_gl_frameStarted) {
+        SN_LOG_WARN("gl: shutting down with an open frame, ending it");
+        (void)sn_gl_frameEnd();
+    }
+
     // Shutdown Vulkan first: the window surface must be destroyed
     // before the native window it belongs to
-    // Meshes must go while the device still exists
-    sn_gl_meshDestroy(g_gl_triangle);
-    g_gl_triangle = NULL;
-
     g_gl_init = false;
     sn_vk_shutDown();
 
@@ -201,33 +170,90 @@ void sn_gl_shutDown(void) {
     g_gl_allocator = NULL;
 }
 
-// ---------------------------------------------------------
-void sn_gl_renderOneFrame(void) {
-    SN_ASSERT(g_gl_triangle != NULL);
-
-    // Compile all parameters for drawing a frame
-    snVkDrawFrameParams drawParams = {0};
-    drawParams.device = sn_vk_dev_getLogicalDevice();
-    drawParams.physicalDevice = sn_vk_dev_getPhysicalDevice();
-    drawParams.graphicsQueue = sn_vk_dev_getGraphicsQueue();
-    drawParams.presentQueue = sn_vk_dev_getPresentationQueue();
-    drawParams.graphicsQueueFamilyIndex =
-        sn_vk_dev_getGraphicsQueueFamilyIndex();
-    drawParams.presentQueueFamilyIndex =
+/**
+ * @brief Gathers the current handles every frame step needs.
+ *
+ * Read each time: the swapchain handles change when it is recreated.
+ *
+ * @param params The parameters to fill.
+ */
+static void sn_gl_gatherFrameParams(snVkDrawFrameParams* params) {
+    params->device = sn_vk_dev_getLogicalDevice();
+    params->physicalDevice = sn_vk_dev_getPhysicalDevice();
+    params->graphicsQueue = sn_vk_dev_getGraphicsQueue();
+    params->presentQueue = sn_vk_dev_getPresentationQueue();
+    params->graphicsQueueFamilyIndex = sn_vk_dev_getGraphicsQueueFamilyIndex();
+    params->presentQueueFamilyIndex =
         sn_vk_dev_getPresentationQueueFamilyIndex();
-    drawParams.graphicsPipeline = sn_vk_pipeline_getGraphicsPipeline();
-    drawParams.renderPass = sn_vk_pipeline_getRenderPass();
-    drawParams.swapchainExtent = sn_vk_swap_getExtent();
-    drawParams.swapchainFramebuffers = sn_vk_swap_getFramebuffers();
-    drawParams.swapchain = sn_vk_swap_getSwapChain();
-    drawParams.surface = sn_vk_wsurf_getSurface();
-    drawParams.ctx = g_gl_ctx;
-    drawParams.vertexBuffer = g_gl_triangle->vertexBuffer;
-    drawParams.indexBuffer = g_gl_triangle->indexBuffer;
-    drawParams.indexCount = g_gl_triangle->indexCount;
+    params->graphicsPipeline = sn_vk_pipeline_getGraphicsPipeline();
+    params->renderPass = sn_vk_pipeline_getRenderPass();
+    params->swapchainExtent = sn_vk_swap_getExtent();
+    params->swapchainFramebuffers = sn_vk_swap_getFramebuffers();
+    params->swapchain = sn_vk_swap_getSwapChain();
+    params->surface = sn_vk_wsurf_getSurface();
+    params->ctx = g_gl_ctx;
+}
 
-    // actually draw the frame
-    sn_vk_draw_renderOneFrame(&drawParams);
+// ---------------------------------------------------------
+snError sn_gl_frameBegin(void) {
+    if (!g_gl_init) {
+        SN_RETURN_ERR(SN_ERR_GL_NOT_INITIALIZED,
+                      "gl: sn_gl_frameBegin called before sn_gl_init");
+    }
+    if (g_gl_frameStarted) {
+        SN_RETURN_ERR(SN_ERR_GL_FRAME_ALREADY_STARTED,
+                      "gl: sn_gl_frameBegin called with a frame already open");
+    }
+
+    snVkDrawFrameParams params = {0};
+    sn_gl_gatherFrameParams(&params);
+
+    snError err = sn_vk_draw_frameBegin(&params);
+    if (err != SN_OK) {
+        // the caller skips this frame; the last error is already set
+        return err;
+    }
+
+    g_gl_frameStarted = true;
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model) {
+    if (!g_gl_frameStarted) {
+        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
+                      "gl: sn_gl_draw called outside "
+                      "sn_gl_frameBegin/sn_gl_frameEnd");
+    }
+    if (mesh == NULL || model == NULL) {
+        SN_RETURN_ERR(SN_ERR_GL_MESH_INVALID,
+                      "gl: sn_gl_draw needs a mesh and a model matrix");
+    }
+
+    sn_vk_draw_recordDraw(&(snVkDrawCallParams){
+        .layout = sn_vk_pipeline_getLayout(),
+        .vertexBuffer = mesh->vertexBuffer,
+        .indexBuffer = mesh->indexBuffer,
+        .indexCount = mesh->indexCount,
+        .pushData = model,
+        .pushSize = sizeof(*model),
+    });
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_gl_frameEnd(void) {
+    if (!g_gl_frameStarted) {
+        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
+                      "gl: sn_gl_frameEnd called without sn_gl_frameBegin");
+    }
+
+    // The frame is closed even if ending it fails
+    g_gl_frameStarted = false;
+
+    snVkDrawFrameParams params = {0};
+    sn_gl_gatherFrameParams(&params);
+    return sn_vk_draw_frameEnd(&params);
 }
 
 // ---------------------------------------------------------

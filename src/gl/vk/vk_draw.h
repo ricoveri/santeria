@@ -61,30 +61,20 @@ typedef struct snVkDrawFrameParams {
     VkSwapchainKHR swapchain;              // Vulkan swapchain
     VkSurfaceKHR surface;                  // Vulkan surface
     snPALGraphicsContext* ctx;             // Graphics context
-    VkBuffer vertexBuffer;                 // Vertex buffer to draw (snGLVertex)
-    VkBuffer indexBuffer;                  // Index buffer to draw (uint16)
-    snUInt32 indexCount;                   // Number of indices to draw
 } snVkDrawFrameParams;
 
 /**
- * @struct snVkRecordCommandBufferParams
- * @brief Parameters for recording a Vulkan command buffer.
- *
- * This structure holds the necessary parameters for recording commands
- * into a Vulkan command buffer.
- * @see ap_vk_command_recordCommandBuffer
+ * @struct snVkDrawCallParams
+ * @brief Parameters for recording one indexed draw into the open frame.
  */
-typedef struct {
-    snUInt32 imageIndex;                   // Index of the swap chain image
-    VkRenderPass renderPass;               // The render pass to use
-    VkExtent2D swapChainExtent;            // The extent of the swap chain
-    VkFramebuffer* swapChainFramebuffers;  // The swap chain framebuffers
-    VkPipeline graphicsPipeline;           // The graphics pipeline to use
-    VkCommandBuffer commandBuffer;         // The command buffer to record into
-    VkBuffer vertexBuffer;                 // Vertex buffer to draw (snGLVertex)
-    VkBuffer indexBuffer;                  // Index buffer to draw (uint16)
-    snUInt32 indexCount;                   // Number of indices to draw
-} snVkRecordCommandBufferParams;
+typedef struct snVkDrawCallParams {
+    VkPipelineLayout layout;  // Pipeline layout holding the push range
+    VkBuffer vertexBuffer;    // Vertex buffer to draw (snGLVertex)
+    VkBuffer indexBuffer;     // Index buffer to draw (uint16)
+    snUInt32 indexCount;      // Number of indices to draw
+    const void* pushData;     // Push constant data (vertex stage, offset 0)
+    snUInt32 pushSize;        // Size of pushData in bytes
+} snVkDrawCallParams;
 
 /**
  * @brief Initializes the Vulkan drawing context.
@@ -121,14 +111,40 @@ void sn_vk_draw_shutDown(VkDevice device);
 snError sn_vk_draw_createSyncPrimitives(VkDevice device);
 
 /**
- * @brief Renders a single frame using Vulkan.
+ * @brief Begins a frame.
  *
- * This function is responsible for rendering one frame using the Vulkan API.
+ * Waits for the current frame slot, acquires a swapchain image (recreating
+ * the swapchain when needed), begins the command buffer and the render pass,
+ * binds the pipeline and sets the viewport and scissor.
  *
- * @param params A pointer to a structure containing the parameters required for
- * rendering the frame.
+ * @param params Handles gathered from the other submodules.
+ * @return SN_OK when the frame is open. SN_ERR_VK_DRAW_WINDOW_MINIMIZED,
+ * SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED or SN_ERR_VK_DRAW_FRAME mean no frame
+ * is open: skip drawing and do not call sn_vk_draw_frameEnd.
  */
-void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params);
+snError sn_vk_draw_frameBegin(const snVkDrawFrameParams* params);
+
+/**
+ * @brief Records one indexed draw into the open frame.
+ *
+ * Pushes the push constant data to the vertex stage, binds the vertex buffer
+ * at binding 0 and the 16-bit index buffer, and records vkCmdDrawIndexed.
+ *
+ * @param params The draw parameters.
+ */
+void sn_vk_draw_recordDraw(const snVkDrawCallParams* params);
+
+/**
+ * @brief Ends the open frame: ends the render pass and the command buffer,
+ * submits and presents, then advances to the next frame slot.
+ *
+ * The frame is closed even on failure.
+ *
+ * @param params Handles gathered from the other submodules.
+ * @return SN_OK on success, SN_ERR_VK_COMMAND_BUFFER_REC_END or
+ * SN_ERR_VK_DRAW_FRAME on failure.
+ */
+snError sn_vk_draw_frameEnd(const snVkDrawFrameParams* params);
 
 /**
  * @brief Creates command buffers for Vulkan drawing operations.
@@ -144,23 +160,5 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params);
  */
 snError sn_vk_draw_createCommandBuffers(VkDevice device,
                                         VkCommandPool commandPool);
-
-// FIXME: This function is likely very short-lived
-// FIXME: it is used to record commands that will be executed by the GPU
-// but I don't know at the time of writing whether recording command
-// buffers will be done in a more generic way like this one or whether
-// there will be more specific functions for recording specific commands
-/**
- * @brief Records a command buffer with the specified parameters.
- *
- * This function records a Vulkan command buffer using the parameters provided
- * in the `snVkRecordCommandBufferParams` structure.
- *
- * @param params A pointer to an `snVkRecordCommandBufferParams` structure that
- *               contains the parameters for recording the command buffer.
- *
- * @return An `snError` code indicating the success or failure of the operation.
- */
-snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params);
 
 #endif  // !SN_VK_DRAW_H

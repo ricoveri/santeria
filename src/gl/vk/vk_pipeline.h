@@ -101,4 +101,14 @@ VkRenderPass sn_vk_pipeline_getRenderPass(void);
  */
 VkPipeline sn_vk_pipeline_getGraphicsPipeline(void);
 
+/**
+ * @brief Retrieves the Vulkan pipeline layout.
+ *
+ * The layout holds one push constant range: an snMat4f (64 bytes) for the
+ * vertex stage at offset 0.
+ *
+ * @return VkPipelineLayout The pipeline layout.
+ */
+VkPipelineLayout sn_vk_pipeline_getLayout(void);
+
 #endif  // !SN_VK_PIPELINE_H
