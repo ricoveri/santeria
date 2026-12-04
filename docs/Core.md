@@ -6,7 +6,7 @@ Small, dependency-free building blocks used by every other module: fixed-width t
 |--------|--------|---------|
 | `santeria/types.h` | – | Fixed-width type aliases |
 | `santeria/limits.h` | – | Compile-time size limits |
-| `santeria/prereqs.h` | – | Common include, `SN_ASSERT`, warning-suppression macros, forward declarations |
+| `santeria/prereqs.h` | – | Common include, `SN_ASSERT`, `SN_STATIC_ASSERT`, warning-suppression macros, forward declarations |
 | `santeria/config.h` | generated | Platform, version and option macros (see [Building](Building.md)) |
 | `santeria/error.h` | `src/error.c` | `snError` codes and last-error message buffer |
 | `santeria/log.h` | `src/log.c` | Leveled logging |
@@ -58,6 +58,7 @@ Every translation unit includes it first, wrapped in `// clang-format off` / `on
    - `SANTERIA_CLANG_SUPPRESS_WARNING_POP`
    - `SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH(w)` – push + ignore `w` in one step. Typically paired with `_POP`, e.g. around a `switch` without `default` using `-Wswitch-default`.
 3. Defines `SN_ASSERT(x)` as `assert(x)`. Argument checks in engine code use it, so they vanish when `NDEBUG` is defined.
+   It also defines `SN_STATIC_ASSERT(cond, msg)` as `_Static_assert(cond, msg)`: a compile-time check (for example on struct sizes) that fails the build, costs nothing at runtime and ignores `NDEBUG`.
 4. Includes `types.h`.
 5. Forward-declares shared types: `snHashMap`, `snHashMapIterator`, `snQueue`, `apCVar` (legacy "Aperture" prefix), `snMemoryAllocator`, `snPALGraphicsContext`, `snFileBuffer`.
 
