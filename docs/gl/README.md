@@ -1,10 +1,11 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is three functions in `santeria/gl/gl_core.h`; everything under `src/gl/vk/` is internal. Today it renders **one hard-coded, vertex-colored triangle** to a window; there are no vertex/index buffers, textures, descriptors, depth buffer or scene API yet.
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Today it renders **one hard-coded, vertex-colored triangle** to a window. Meshes can be created and uploaded to the GPU, but not drawn yet; there are no textures, descriptors, depth buffer or scene API.
 
 | Page | Covers |
 |------|--------|
 | This page | Public API, architecture, lifecycle |
+| [mesh](mesh.md) | Meshes: vertex layout, creation, upload, destruction (`gl_mesh`, `vk_buffer`) |
 | [vulkan/instance](vulkan/instance.md) | `vk_core`, instance, layers, extensions, debug messenger, surface |
 | [vulkan/devices](vulkan/devices.md) | Physical device selection, logical device, queues |
 | [vulkan/swapchain](vulkan/swapchain.md) | Swapchain, image views, framebuffers, recreation |
@@ -37,7 +38,7 @@ On failure the caller should still call `sn_gl_shutDown`; every submodule tolera
 
 ### `sn_gl_shutDown`
 
-`sn_vk_shutDown()` first (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator.
+`sn_vk_shutDown()` first (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
 
 ### `sn_gl_renderOneFrame`
 
