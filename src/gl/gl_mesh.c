@@ -33,6 +33,7 @@
 #include "santeria/prereqs.h"  // IWYU pragma: keep
 
 #include "gl/gl_internal.h"
+#include "gl/gl_mesh_internal.h"
 #include "gl/vk/vk_buffer.h"
 #include "gl/vk/vk_command.h"
 #include "gl/vk/vk_devices.h"
@@ -42,16 +43,6 @@
 #include "santeria/memory/memory.h"
 #include "santeria/types.h"
 // clang-format on
-
-// A mesh: one device-local vertex buffer and one device-local index buffer
-struct snGLMesh {
-    VkBuffer vertexBuffer;        // vertex buffer (VERTEX_BUFFER)
-    VkDeviceMemory vertexMemory;  // memory bound to vertexBuffer
-    VkBuffer indexBuffer;         // index buffer (INDEX_BUFFER, uint16)
-    VkDeviceMemory indexMemory;   // memory bound to indexBuffer
-    snUInt32 vertexCount;         // number of vertices
-    snUInt32 indexCount;          // number of indices (3 per triangle)
-};
 
 // Checks the geometry. Returns SN_ERR_GL_MESH_INVALID with a message naming
 // the first problem found.

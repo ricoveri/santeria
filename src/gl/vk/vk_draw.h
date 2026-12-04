@@ -61,6 +61,9 @@ typedef struct snVkDrawFrameParams {
     VkSwapchainKHR swapchain;              // Vulkan swapchain
     VkSurfaceKHR surface;                  // Vulkan surface
     snPALGraphicsContext* ctx;             // Graphics context
+    VkBuffer vertexBuffer;                 // Vertex buffer to draw (snGLVertex)
+    VkBuffer indexBuffer;                  // Index buffer to draw (uint16)
+    snUInt32 indexCount;                   // Number of indices to draw
 } snVkDrawFrameParams;
 
 /**
@@ -78,6 +81,9 @@ typedef struct {
     VkFramebuffer* swapChainFramebuffers;  // The swap chain framebuffers
     VkPipeline graphicsPipeline;           // The graphics pipeline to use
     VkCommandBuffer commandBuffer;         // The command buffer to record into
+    VkBuffer vertexBuffer;                 // Vertex buffer to draw (snGLVertex)
+    VkBuffer indexBuffer;                  // Index buffer to draw (uint16)
+    snUInt32 indexCount;                   // Number of indices to draw
 } snVkRecordCommandBufferParams;
 
 /**

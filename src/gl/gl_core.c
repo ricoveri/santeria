@@ -29,6 +29,7 @@
 // clang-format off
 #include "santeria/log.h"
 #include "gl/gl_internal.h"
+#include "gl/gl_mesh_internal.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_draw.h"
@@ -36,6 +37,7 @@
 #include "gl/vk/vk_swapchain.h"
 #include "gl/vk/vk_window_surface.h"
 #include "santeria/gl/gl_core.h"
+#include "santeria/gl/gl_mesh.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_gfx.h"
@@ -44,6 +46,36 @@
 static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
 static snMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
 static snBool g_gl_init = false;  // sn_gl_init completed successfully
+
+// FIXME: temporary. The triangle ex_gl_triangle shows, as a built-in mesh.
+// It goes away once sn_gl_frameBegin/sn_gl_draw/sn_gl_frameEnd let callers
+// draw their own meshes.
+static snGLMesh* g_gl_triangle = NULL;
+
+/**
+ * @brief Creates the built-in triangle mesh drawn by sn_gl_renderOneFrame.
+ *
+ * Positions are in clip space (no transforms yet). With Vulkan's Y-down clip
+ * space the vertices wind clockwise on screen, matching the pipeline's front
+ * face.
+ *
+ * @return SN_OK, or the error from sn_gl_meshNew.
+ */
+static snError sn_gl_createBuiltinTriangle(void) {
+    static const snGLVertex vertices[] = {
+        {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+        {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+        {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
+    };
+    static const snUInt16 indices[] = {0, 1, 2};
+
+    return sn_gl_meshNew(&g_gl_triangle, &(snGLMeshNewParams){
+                                             .vertices = vertices,
+                                             .vertexCount = 3,
+                                             .indices = indices,
+                                             .indexCount = 3,
+                                         });
+}
 
 /**
  * @brief Initializes the graphics context for the application.
@@ -140,6 +172,14 @@ snError sn_gl_init(snGLInitParams* params) {
     }
 
     g_gl_init = true;
+
+    // Built-in triangle (temporary, see g_gl_triangle)
+    err = sn_gl_createBuiltinTriangle();
+    if (err != SN_OK) {
+        SN_RETURN_ERR(err, "gl: failed to create the built-in triangle: %s",
+                      sn_err_getLastError());
+    }
+
     return err;
 }
 
@@ -147,6 +187,10 @@ snError sn_gl_init(snGLInitParams* params) {
 void sn_gl_shutDown(void) {
     // Shutdown Vulkan first: the window surface must be destroyed
     // before the native window it belongs to
+    // Meshes must go while the device still exists
+    sn_gl_meshDestroy(g_gl_triangle);
+    g_gl_triangle = NULL;
+
     g_gl_init = false;
     sn_vk_shutDown();
 
@@ -159,6 +203,8 @@ void sn_gl_shutDown(void) {
 
 // ---------------------------------------------------------
 void sn_gl_renderOneFrame(void) {
+    SN_ASSERT(g_gl_triangle != NULL);
+
     // Compile all parameters for drawing a frame
     snVkDrawFrameParams drawParams = {0};
     drawParams.device = sn_vk_dev_getLogicalDevice();
@@ -176,6 +222,9 @@ void sn_gl_renderOneFrame(void) {
     drawParams.swapchain = sn_vk_swap_getSwapChain();
     drawParams.surface = sn_vk_wsurf_getSurface();
     drawParams.ctx = g_gl_ctx;
+    drawParams.vertexBuffer = g_gl_triangle->vertexBuffer;
+    drawParams.indexBuffer = g_gl_triangle->indexBuffer;
+    drawParams.indexCount = g_gl_triangle->indexCount;
 
     // actually draw the frame
     sn_vk_draw_renderOneFrame(&drawParams);

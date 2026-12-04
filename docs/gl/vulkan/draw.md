@@ -61,7 +61,7 @@ flowchart TD
 Details:
 - `currentFrame` is a function-local `static`; it only advances after a fully successful frame.
 - The fence is reset only **after** a successful acquire, so a skipped/recreated frame never leaves an unsignaled fence that nothing will signal.
-- Recorded commands (`sn_vk_draw_recordCommandBuffer`): begin → begin render pass (framebuffer for `imageIndex`, clear colour opaque black) → bind pipeline → set viewport and scissor to the swapchain extent → `vkCmdDraw(3, 1, 0, 0)` → end pass → end. Errors: `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN`, `SN_ERR_VK_COMMAND_BUFFER_REC_END`.
+- Recorded commands (`sn_vk_draw_recordCommandBuffer`): begin → begin render pass (framebuffer for `imageIndex`, clear colour opaque black) → bind pipeline → set viewport and scissor to the swapchain extent → bind `vertexBuffer` at binding 0 (offset 0) and `indexBuffer` as `VK_INDEX_TYPE_UINT16` → `vkCmdDrawIndexed(indexCount, 1, 0, 0, 0)` → end pass → end. The buffers and `indexCount` arrive in `snVkDrawFrameParams` / `snVkRecordCommandBufferParams` as raw handles, so `vk_draw` does not depend on `snGLMesh`. Errors: `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN`, `SN_ERR_VK_COMMAND_BUFFER_REC_END`.
 - Submit waits at `COLOR_ATTACHMENT_OUTPUT` stage. Error: `SN_ERR_VK_DRAW_FRAME`.
 - Present result: `OUT_OF_DATE` or `SUBOPTIMAL` set the resized flag (recreation happens next frame); other non-success results return `SN_ERR_VK_DRAW_FRAME` (logged).
 

@@ -21,13 +21,14 @@ flowchart LR
     E --> F[graphics pipeline]
 ```
 
-- **Build time.** `shaders/CMakeLists.txt` globs `shader*` sources, deletes stale `vk_shader*.h` headers at configure time, and registers a custom command per shader that runs `python3 glsl_header.py <src> <header>` (`python` on Windows). The `generate_shader_headers` target is part of `ALL`. The macro name is `SN_VK_<FILENAME_WITH_DOTS_AS_UNDERSCORES_UPPERCASE>`, e.g. `SN_VK_SHADER_VERT`.
+- **Build time.** `shaders/CMakeLists.txt` globs `shader*` sources, deletes stale `vk_shader*.h` headers at configure time, and registers a custom command per shader that runs `python3 glsl_header.py <src> <header>` (`python` on Windows). The command depends on the shader source and on `glsl_header.py`, so editing either regenerates the header on the next build. The `generate_shader_headers` target is part of `ALL`. The macro name is `SN_VK_<FILENAME_WITH_DOTS_AS_UNDERSCORES_UPPERCASE>`, e.g. `SN_VK_SHADER_VERT`.
 - **Run time.** Shaders are compiled with **shaderc at startup**; no precompiled SPIR-V is shipped. `libshaderc_combined` is a required dependency (`cmake/deps.cmake`).
 - To add a shader, drop `shader<name>.vert|frag` next to the others and re-run CMake configure (the glob needs it).
+- **Generator limitation:** `glsl_header.py` drops blank lines and full-line `//` comments, then joins the remaining lines **without newlines** (only `#version` keeps one). A `//` comment after code on the same line therefore comments out everything after it, and shaderc reports `Missing entry point`. Put comments on their own lines.
 
 ### Current shaders
 
-- `shader.vert` (`#version 450`): no vertex input. A hard-coded 3-vertex triangle (positions and RGB colours) indexed with `gl_VertexIndex`; passes colour on `location = 0`. Marked `FIXME`: temporary until vertex buffers exist.
+- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2, unused until lighting). Writes `gl_Position = vec4(inPosition, 1.0)`: no transforms yet, so positions are clip-space coordinates. Passes the colour on `location = 0`.
 - `shader.frag`: outputs `vec4(fragColor, 1.0)`.
 
 ## Shader module API (`vk_shader.h`)
@@ -76,7 +77,7 @@ VkPipeline   sn_vk_pipeline_getGraphicsPipeline(void);
 | State | Value |
 |-------|-------|
 | Dynamic state | `VIEWPORT`, `SCISSOR` (set per frame in [draw](draw.md); the viewport/scissor structs built here are unused) |
-| Vertex input | none (0 bindings, 0 attributes) |
+| Vertex input | 1 binding (0, stride `sizeof(snGLVertex)` = 36, per vertex); 3 attributes, all `VK_FORMAT_R32G32B32_SFLOAT` on binding 0: location 0 at `offsetof(snGLVertex, position)` (0), 1 at `color` (12), 2 at `normal` (24) |
 | Input assembly | triangle list, no primitive restart |
 | Rasterizer | fill, line width 1, **cull back faces**, front face **clockwise**, no depth clamp/bias |
 | Multisample | 1 sample, off |
@@ -90,4 +91,4 @@ VkPipeline   sn_vk_pipeline_getGraphicsPipeline(void);
 
 Consequences of the design:
 - The pipeline and render pass are built once and **not rebuilt on swapchain recreation**: only the extent changes (dynamic state) and the surface format is assumed stable. See [swapchain](swapchain.md#recreation).
-- Because there is no vertex input yet, "model data" cannot be drawn; adding vertex buffers requires vertex input state and a new shader.
+- The vertex input is built from `snGLVertex` ([mesh](../mesh.md)), so every draw must bind an interleaved buffer of that type at binding 0. Changing the vertex layout means changing the struct, these descriptions and `shader.vert` together.

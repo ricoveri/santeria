@@ -526,6 +526,9 @@ void sn_vk_draw_renderOneFrame(snVkDrawFrameParams* params) {
         .swapChainFramebuffers = params->swapchainFramebuffers,
         .graphicsPipeline = params->graphicsPipeline,
         .commandBuffer = g_vk_draw_commandBuffers[currentFrame],
+        .vertexBuffer = params->vertexBuffer,
+        .indexBuffer = params->indexBuffer,
+        .indexCount = params->indexCount,
     });
     if (err != SN_OK) {
         SN_LOG_ERROR("vk: failed to record command buffer");
@@ -643,6 +646,29 @@ void sn_vk_draw_shutDown(VkDevice device) {
     SN_LOG_DEBUG("vk: drawing submodule shut down");
 }
 
+/**
+ * @brief Binds the geometry and records an indexed draw.
+ *
+ * One interleaved snGLVertex buffer goes to binding 0, the index buffer holds
+ * 16-bit indices.
+ *
+ * @param params The recording parameters (buffers, index count, command
+ * buffer).
+ */
+static void sn_vk_draw_recordGeometry(
+    const snVkRecordCommandBufferParams* params) {
+    SN_ASSERT(params->vertexBuffer != VK_NULL_HANDLE);
+    SN_ASSERT(params->indexBuffer != VK_NULL_HANDLE);
+    SN_ASSERT(params->indexCount > 0);
+
+    VkDeviceSize vertexOffset = 0;
+    vkCmdBindVertexBuffers(params->commandBuffer, 0, 1, &params->vertexBuffer,
+                           &vertexOffset);
+    vkCmdBindIndexBuffer(params->commandBuffer, params->indexBuffer, 0,
+                         VK_INDEX_TYPE_UINT16);
+    vkCmdDrawIndexed(params->commandBuffer, params->indexCount, 1, 0, 0, 0);
+}
+
 // ---------------------------------------------------------
 snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
     // sanity checks
@@ -717,7 +743,7 @@ snError sn_vk_draw_recordCommandBuffer(snVkRecordCommandBufferParams* params) {
     vkCmdSetScissor(params->commandBuffer, 0, 1, &scissor);
 
     // Actually, draw!
-    vkCmdDraw(params->commandBuffer, 3, 1, 0, 0);
+    sn_vk_draw_recordGeometry(params);
 
     // End the render pass
     vkCmdEndRenderPass(params->commandBuffer);

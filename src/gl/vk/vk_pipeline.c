@@ -25,6 +25,7 @@
  * Vulkan: Graphics pipeline implementation
  */
 
+#include <stddef.h>
 #include <vulkan/vulkan.h>
 
 // clang-format off
@@ -32,6 +33,7 @@
 #include "santeria/memory/memory.h"
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_shader.h"
+#include "santeria/gl/gl_mesh.h"
 // clang-format on
 
 // Shader header files
@@ -413,14 +415,47 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // The next step is to specify the format of the vertex data that will be
     // passed to the vertex shader. This is done through the
     // VkPipelineVertexInputStateCreateInfo structure.
+    //
+    // Every vertex is an snGLVertex (see santeria/gl/gl_mesh.h), read from
+    // one interleaved buffer at binding 0. Its three vec3 fields map to the
+    // vertex shader inputs at locations 0 (position), 1 (color) and
+    // 2 (normal).
+
+    VkVertexInputBindingDescription bindingDescription = {
+        .binding = 0,
+        .stride = sizeof(snGLVertex),
+        .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
+    };
+
+    VkVertexInputAttributeDescription attributeDescriptions[] = {
+        {
+            .location = 0,
+            .binding = 0,
+            .format = VK_FORMAT_R32G32B32_SFLOAT,
+            .offset = offsetof(snGLVertex, position),
+        },
+        {
+            .location = 1,
+            .binding = 0,
+            .format = VK_FORMAT_R32G32B32_SFLOAT,
+            .offset = offsetof(snGLVertex, color),
+        },
+        {
+            .location = 2,
+            .binding = 0,
+            .format = VK_FORMAT_R32G32B32_SFLOAT,
+            .offset = offsetof(snGLVertex, normal),
+        },
+    };
 
     VkPipelineVertexInputStateCreateInfo vertexInputInfo = {0};
     vertexInputInfo.sType =
         VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-    vertexInputInfo.vertexBindingDescriptionCount = 0;
-    vertexInputInfo.pVertexBindingDescriptions = NULL;  // Optional
-    vertexInputInfo.vertexAttributeDescriptionCount = 0;
-    vertexInputInfo.pVertexAttributeDescriptions = NULL;  // Optional
+    vertexInputInfo.vertexBindingDescriptionCount = 1;
+    vertexInputInfo.pVertexBindingDescriptions = &bindingDescription;
+    vertexInputInfo.vertexAttributeDescriptionCount =
+        sizeof(attributeDescriptions) / sizeof(attributeDescriptions[0]);
+    vertexInputInfo.pVertexAttributeDescriptions = attributeDescriptions;
 
     // 6. Input assembly set up
     // --------------------------------

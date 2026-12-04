@@ -1,6 +1,6 @@
 # Meshes
 
-A mesh is static geometry on the GPU: one device-local vertex buffer and one device-local index buffer. The geometry is uploaded once, when the mesh is created, and never changes. Drawing meshes is not implemented yet (it arrives with `sn_gl_draw`).
+A mesh is static geometry on the GPU: one device-local vertex buffer and one device-local index buffer. The geometry is uploaded once, when the mesh is created, and never changes. The pipeline reads `snGLVertex` through its vertex input state and the renderer draws its built-in triangle as a mesh, but callers cannot draw their own meshes yet (that arrives with `sn_gl_draw`).
 
 | Header | Sources |
 |--------|---------|
@@ -59,7 +59,7 @@ Indices are `snUInt16` (`VK_INDEX_TYPE_UINT16`), so a mesh addresses at most 65 
    - `vertexCount` is 0 or above `SN_GL_MESH_MAX_VERTICES`;
    - `indexCount` is 0 or not a multiple of 3;
    - an index is `>= vertexCount` (the message gives its position and value). Every index is scanned.
-4. Allocates the `snGLMesh` struct with the allocator passed to `sn_gl_init`. Callers do not pass one.
+4. Allocates the `snGLMesh` struct with the allocator passed to `sn_gl_init`. Callers do not pass one. The struct is defined in `src/gl/gl_mesh_internal.h`, visible to the GL modules that draw; callers only ever hold the opaque handle.
 5. Uploads the geometry (below).
 
 The arrays are copied: the caller may free them as soon as the call returns. A failed call leaves nothing allocated and `*mesh` stays `NULL`.
