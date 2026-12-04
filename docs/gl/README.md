@@ -1,6 +1,6 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Today it renders **one hard-coded, vertex-colored triangle** to a window. Meshes can be created and uploaded to the GPU, but not drawn yet; there are no textures, descriptors, depth buffer or scene API.
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Today it renders **one vertex-colored triangle** to a window, from a built-in mesh. Callers can create meshes and upload them to the GPU, but cannot draw them yet; there are no textures, descriptors, depth buffer or scene API.
 
 | Page | Covers |
 |------|--------|
@@ -33,16 +33,17 @@ Asserts `params`, the allocator, and `sn_pal_wasInit()`. Then:
 
 1. Creates a PAL graphics context with `enable_gl = true` and shows it. **The window is fixed at 800×600 titled "Example Window"** (`FIXME` in `gl_core.c`). Errors are forwarded from PAL (`SN_ERR_PAL_GFX_CTX_NEW`, `SN_ERR_PAL_GFX_CTX_SHOW`).
 2. Calls `sn_vk_init` with the same allocator for all six submodule slots (see [instance](vulkan/instance.md#core-vk_core) for the sequence). Vulkan errors are `SN_ERR_VK_*` ([Core](../Core.md#errors-errorh-errorc)).
+3. Marks the renderer initialized, then creates the **built-in triangle mesh** (`g_gl_triangle` in `gl_core.c`) with `sn_gl_meshNew`: three clip-space vertices, red, green and blue, wound clockwise on screen to match the pipeline's front face. It is temporary: it goes away once the frame API (`sn_gl_frameBegin` / `sn_gl_draw` / `sn_gl_frameEnd`) lets callers draw their own meshes.
 
 On failure the caller should still call `sn_gl_shutDown`; every submodule tolerates partial initialization.
 
 ### `sn_gl_shutDown`
 
-`sn_vk_shutDown()` first (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
+Destroys the built-in triangle mesh first (while the device and the "initialized" flag still exist), then `sn_vk_shutDown()` (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
 
 ### `sn_gl_renderOneFrame`
 
-Gathers the current handles from the device, pipeline, swapchain and surface getters into an `snVkDrawFrameParams` and calls `sn_vk_draw_renderOneFrame`. It returns nothing: errors are logged and the frame is skipped. Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing is determined by the swapchain present mode (mailbox if available, else FIFO/vsync).
+Gathers the current handles from the device, pipeline, swapchain and surface getters, plus the built-in triangle's vertex buffer, index buffer and index count, into an `snVkDrawFrameParams` and calls `sn_vk_draw_renderOneFrame`. It returns nothing: errors are logged and the frame is skipped. Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing is determined by the swapchain present mode (mailbox if available, else FIFO/vsync).
 
 ## Architecture
 
