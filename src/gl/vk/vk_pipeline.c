@@ -42,6 +42,12 @@
 #include "gl/vk/shaders/vk_shader_frag.h"
 #include "gl/vk/shaders/vk_shader_vert.h"
 
+// The push constant block holds two snMat4f, back to back
+SN_STATIC_ASSERT(SN_VK_PUSH_VIEWPROJ_OFFSET == sizeof(snMat4f),
+                 "viewProj must follow model in the push constant block");
+SN_STATIC_ASSERT(SN_VK_PUSH_SIZE == 2 * sizeof(snMat4f),
+                 "the push constant block holds model and viewProj");
+
 static snMemoryAllocator* g_vk_pipeline_allocator = NULL;  // memory allocator
 static snBool g_vk_pipeline_init = false;  // submodule initialized flag
 static VkPipelineLayout g_vk_pipeline_layout =
@@ -587,12 +593,13 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     SN_LOG_DEBUG("vk: creating pipeline layout");
 
-    // One push constant range: the per-draw model matrix, read by the vertex
-    // shader. 64 bytes, within the 128 bytes every device guarantees.
+    // One push constant range for the vertex shader: the per-draw model
+    // matrix and the view-projection matrix (see SN_VK_PUSH_*). 128 bytes,
+    // the minimum every device guarantees.
     VkPushConstantRange pushConstantRange = {0};
     pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
     pushConstantRange.offset = 0;
-    pushConstantRange.size = sizeof(snMat4f);
+    pushConstantRange.size = SN_VK_PUSH_SIZE;
 
     VkPipelineLayoutCreateInfo pipelineLayoutInfo = {0};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;

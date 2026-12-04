@@ -33,6 +33,7 @@
 #include "santeria/limits.h"
 #include "pal/pal_internal.h"
 #include "gl/vk/vk_draw.h"
+#include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_swapchain.h"
 // clang-format on
 
@@ -729,10 +730,10 @@ void sn_vk_draw_recordDraw(const snVkDrawCallParams* params) {
     VkCommandBuffer commandBuffer =
         g_vk_draw_commandBuffers[g_vk_draw_currentFrame];
 
-    // Per-draw data (the model matrix) for the vertex shader
+    // Per-draw data (the model matrix) for the vertex shader, at offset 0
     vkCmdPushConstants(commandBuffer, params->layout,
-                       VK_SHADER_STAGE_VERTEX_BIT, 0, params->pushSize,
-                       params->pushData);
+                       VK_SHADER_STAGE_VERTEX_BIT, SN_VK_PUSH_MODEL_OFFSET,
+                       params->pushSize, params->pushData);
 
     // One interleaved snGLVertex buffer at binding 0, 16-bit indices
     VkDeviceSize vertexOffset = 0;
@@ -741,4 +742,20 @@ void sn_vk_draw_recordDraw(const snVkDrawCallParams* params) {
     vkCmdBindIndexBuffer(commandBuffer, params->indexBuffer, 0,
                          VK_INDEX_TYPE_UINT16);
     vkCmdDrawIndexed(commandBuffer, params->indexCount, 1, 0, 0, 0);
+}
+
+// ---------------------------------------------------------
+void sn_vk_draw_pushConstants(VkPipelineLayout layout, snUInt32 offset,
+                              snUInt32 size, const void* data) {
+    // sanity checks
+    SN_ASSERT(g_vk_draw_init);
+    SN_ASSERT(g_vk_draw_frameOpen);
+    SN_ASSERT(layout != VK_NULL_HANDLE);
+    SN_ASSERT(size > 0);
+    SN_ASSERT(data != NULL);
+
+    // Push constants stay in the command buffer until overwritten, so this
+    // applies to every later draw in the frame
+    vkCmdPushConstants(g_vk_draw_commandBuffers[g_vk_draw_currentFrame], layout,
+                       VK_SHADER_STAGE_VERTEX_BIT, offset, size, data);
 }

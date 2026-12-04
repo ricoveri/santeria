@@ -137,6 +137,7 @@ typedef enum {
     SN_ERR_GL_MESH_INVALID,              // Invalid mesh vertex or index data
     SN_ERR_GL_FRAME_NOT_STARTED,         // Draw or frame end outside a frame
     SN_ERR_GL_FRAME_ALREADY_STARTED,     // Frame begin while a frame is open
+    SN_ERR_GL_INVALID_ARGUMENT,          // Invalid argument to a GL function
 } snError;
 
 /**

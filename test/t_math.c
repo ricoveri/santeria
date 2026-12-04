@@ -230,6 +230,58 @@ static void test_math_mat4fLookAt(void) {
 }
 
 // ---------------------------------------------------------
+static void test_math_mat4fViewProjection(void) {
+    // Camera at z = 5 looking at the origin through a 90 degree lens
+    snMat4f view;
+    snMat4f proj;
+    sn_math_mat4fLookAt(&view, (snVector3f){0.0F, 0.0F, 5.0F},
+                        (snVector3f){0.0F, 0.0F, 0.0F},
+                        (snVector3f){0.0F, 1.0F, 0.0F});
+    sn_math_mat4fPerspective(&proj, sn_math_degToRad(90.0F), 1.0F, 0.1F,
+                             100.0F);
+
+    // Same as proj * view
+    snMat4f viewProj;
+    snMat4f expected;
+    sn_math_mat4fViewProjection(&viewProj, &view, &proj);
+    sn_math_mat4fMultiply(&expected, &proj, &view);
+    TEST_ASSERT_EQUAL_FLOAT_ARRAY(expected.m, viewProj.m, 16);
+
+    // The swapped product is a different matrix
+    snMat4f swapped;
+    sn_math_mat4fMultiply(&swapped, &view, &proj);
+    snBool differs = false;
+    for (int i = 0; i < 16; i++) {
+        snFloat32 diff = swapped.m[i] - viewProj.m[i];
+        if (diff > EPS || diff < -EPS) {
+            differs = true;
+        }
+    }
+    TEST_ASSERT_TRUE(differs);
+
+    // The look-at target lands in the middle of the screen, inside the depth
+    // range
+    snFloat32 out[4];
+    transform(&viewProj, 0.0F, 0.0F, 0.0F, 1.0F, out);
+    TEST_ASSERT_FLOAT_WITHIN(EPS, 5.0F, out[3]);
+    TEST_ASSERT_FLOAT_WITHIN(EPS, 0.0F, out[0] / out[3]);
+    TEST_ASSERT_FLOAT_WITHIN(EPS, 0.0F, out[1] / out[3]);
+    TEST_ASSERT_TRUE(out[2] / out[3] > 0.0F && out[2] / out[3] < 1.0F);
+
+    // Perspective: x = 1 at distance 5 lands at x = 1/5
+    transform(&viewProj, 1.0F, 0.0F, 0.0F, 1.0F, out);
+    TEST_ASSERT_FLOAT_WITHIN(EPS, 0.2F, out[0] / out[3]);
+
+    // out may alias view or proj
+    snMat4f aliased = view;
+    sn_math_mat4fViewProjection(&aliased, &aliased, &proj);
+    TEST_ASSERT_EQUAL_FLOAT_ARRAY(expected.m, aliased.m, 16);
+    aliased = proj;
+    sn_math_mat4fViewProjection(&aliased, &view, &aliased);
+    TEST_ASSERT_EQUAL_FLOAT_ARRAY(expected.m, aliased.m, 16);
+}
+
+// ---------------------------------------------------------
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_math_layout);
@@ -240,5 +292,6 @@ int main(void) {
     RUN_TEST(test_math_mat4fRotate);
     RUN_TEST(test_math_mat4fPerspective);
     RUN_TEST(test_math_mat4fLookAt);
+    RUN_TEST(test_math_mat4fViewProjection);
     return UNITY_END();
 }

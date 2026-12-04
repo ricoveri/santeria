@@ -127,12 +127,28 @@ snError sn_vk_draw_frameBegin(const snVkDrawFrameParams* params);
 /**
  * @brief Records one indexed draw into the open frame.
  *
- * Pushes the push constant data to the vertex stage, binds the vertex buffer
- * at binding 0 and the 16-bit index buffer, and records vkCmdDrawIndexed.
+ * Pushes the push constant data (the model matrix) to the vertex stage at
+ * offset 0, binds the vertex buffer at binding 0 and the 16-bit index
+ * buffer, and records vkCmdDrawIndexed.
  *
  * @param params The draw parameters.
  */
 void sn_vk_draw_recordDraw(const snVkDrawCallParams* params);
+
+/**
+ * @brief Records push constant data for the vertex stage into the open
+ * frame.
+ *
+ * The data stays in effect for every later draw in the frame until it is
+ * overwritten.
+ *
+ * @param layout The pipeline layout holding the push constant range.
+ * @param offset The byte offset in the push constant block.
+ * @param size The number of bytes to push.
+ * @param data The bytes to push.
+ */
+void sn_vk_draw_pushConstants(VkPipelineLayout layout, snUInt32 offset,
+                              snUInt32 size, const void* data);
 
 /**
  * @brief Ends the open frame: ends the render pass and the command buffer,
