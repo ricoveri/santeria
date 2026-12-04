@@ -8,6 +8,8 @@
 
 #include "santeria/error.h"
 #include "santeria/gl/gl_core.h"
+#include "santeria/gl/gl_mesh.h"
+#include "santeria/math/math_matrix.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
 
@@ -16,9 +18,25 @@
 #define GCTX_TITLE "Example Window"  // window title
 
 static snMemoryAllocator* allocator = NULL;
+static snGLMesh* triangle = NULL;
+
+// The triangle, in clip space (the model matrix is the identity and there is
+// no camera). With Vulkan's Y-down clip space the vertices wind clockwise on
+// screen, matching the pipeline's front face.
+static const snGLVertex k_vertices[] = {
+    // position, color, normal
+    {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+    {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+    {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
+};
+static const snUInt16 k_indices[] = {0, 1, 2};
 
 // ---------------------------------------------------------
 static void shutDown(snError err) {
+    // Destroy the mesh while the renderer is still up
+    sn_gl_meshDestroy(triangle);
+    triangle = NULL;
+
     // Destroy the renderer
     sn_gl_shutDown();
 
@@ -64,6 +82,22 @@ int main(void) {
         return -1;
     }
 
+    // Upload the triangle to the GPU
+    err = sn_gl_meshNew(&triangle, &(snGLMeshNewParams){
+                                       .vertices = k_vertices,
+                                       .vertexCount = 3,
+                                       .indices = k_indices,
+                                       .indexCount = 3,
+                                   });
+    if (err != SN_OK) {
+        shutDown(err);
+        return -1;
+    }
+
+    // No transform: the triangle is drawn where its vertices are
+    snMat4f model;
+    sn_math_mat4fIdentity(&model);
+
     // Poll events (this is mostly for input).
     while (true) {
         sn_pal_pollEvents(&event);
@@ -71,13 +105,12 @@ int main(void) {
             break;
         }
 
-        // render a triangle
-        // FIXME: at the moment of writing this, the triangle is
-        // being rendered within the Vulkan graphics pipeline.
-        // There's much work left to do here, but this is a good
-        // starting point.
-        // In any case, we need to render a frame here.
-        sn_gl_renderOneFrame();
+        // Render a frame. When sn_gl_frameBegin fails (window minimized,
+        // swap chain just recreated after a resize) the frame is skipped.
+        if (sn_gl_frameBegin() == SN_OK) {
+            sn_gl_draw(triangle, &model);
+            sn_gl_frameEnd();
+        }
     }
 
     // Shutdown the platform abstraction layer.
