@@ -1,6 +1,6 @@
 # Meshes
 
-A mesh is static geometry on the GPU: one device-local vertex buffer and one device-local index buffer. The geometry is uploaded once, when the mesh is created, and never changes. The pipeline reads `snGLVertex` through its vertex input state and the renderer draws its built-in triangle as a mesh, but callers cannot draw their own meshes yet (that arrives with `sn_gl_draw`).
+A mesh is static geometry on the GPU: one device-local vertex buffer and one device-local index buffer. The geometry is uploaded once, when the mesh is created, and never changes. The pipeline reads `snGLVertex` through its vertex input state. Draw a mesh with `sn_gl_draw` inside a frame ([frame submission](README.md#frame-submission)); the model matrix is passed per draw, so the mesh itself holds no transform.
 
 | Header | Sources |
 |--------|---------|

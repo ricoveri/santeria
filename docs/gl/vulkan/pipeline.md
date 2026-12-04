@@ -28,7 +28,7 @@ flowchart LR
 
 ### Current shaders
 
-- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2, unused until lighting). Writes `gl_Position = vec4(inPosition, 1.0)`: no transforms yet, so positions are clip-space coordinates. Passes the colour on `location = 0`.
+- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2, unused until lighting). Declares a `push_constant` block `{ mat4 model; } pc` and writes `gl_Position = pc.model * vec4(inPosition, 1.0)`. There is no view or projection yet, so the transformed positions are clip-space coordinates. Passes the colour on `location = 0`.
 - `shader.frag`: outputs `vec4(fragColor, 1.0)`.
 
 ## Shader module API (`vk_shader.h`)
@@ -67,6 +67,7 @@ snError      sn_vk_pipeline_createGraphicsPipeline(VkDevice device, VkExtent2D s
 void         sn_vk_pipeline_shutDown(VkDevice device);
 VkRenderPass sn_vk_pipeline_getRenderPass(void);
 VkPipeline   sn_vk_pipeline_getGraphicsPipeline(void);
+VkPipelineLayout sn_vk_pipeline_getLayout(void);   // needed by vkCmdPushConstants
 ```
 
 `createGraphicsPipeline` (asserts positive extent and a defined format):
@@ -82,7 +83,7 @@ VkPipeline   sn_vk_pipeline_getGraphicsPipeline(void);
 | Rasterizer | fill, line width 1, **cull back faces**, front face **clockwise**, no depth clamp/bias |
 | Multisample | 1 sample, off |
 | Colour blend | one attachment, write RGBA, blending off, no logic op |
-| Pipeline layout | empty: no descriptor sets, no push constants (`SN_ERR_VK_PIPELINE_LAYOUT_CREATE`) |
+| Pipeline layout | no descriptor sets; one push constant range: `VK_SHADER_STAGE_VERTEX_BIT`, offset 0, `sizeof(snMat4f)` = 64 bytes (the per-draw model matrix; every device guarantees at least 128) (`SN_ERR_VK_PIPELINE_LAYOUT_CREATE`) |
 
 3. Render pass (`SN_ERR_VK_PIPELINE_RENDERPASS_CREATE`): one colour attachment of the swapchain format, 1 sample, `LOAD_OP_CLEAR`, `STORE_OP_STORE`, `UNDEFINED → PRESENT_SRC_KHR`; one graphics subpass; one external dependency (colour-attachment-output stage → colour-attachment-output, write access) so the layout transition waits for the acquired image. No depth/stencil attachment.
 4. `vkCreateGraphicsPipelines` (`SN_ERR_VK_PIPELINE_CREATE`).

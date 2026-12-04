@@ -1,6 +1,6 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Today it renders **one vertex-colored triangle** to a window, from a built-in mesh. Callers can create meshes and upload them to the GPU, but cannot draw them yet; there are no textures, descriptors, depth buffer or scene API.
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, then draw them each frame between `sn_gl_frameBegin` and `sn_gl_frameEnd`, each draw with its own model matrix. There is no camera yet (positions after the model matrix are clip-space coordinates), and no textures, descriptors, depth buffer or scene API.
 
 | Page | Covers |
 |------|--------|
@@ -24,7 +24,10 @@ typedef struct snGLInitParams {
 
 snError sn_gl_init(snGLInitParams *params);
 void    sn_gl_shutDown(void);
-void    sn_gl_renderOneFrame(void);
+
+snError sn_gl_frameBegin(void);
+snError sn_gl_draw(const snGLMesh *mesh, const snMat4f *model);
+snError sn_gl_frameEnd(void);
 ```
 
 ### `sn_gl_init`
@@ -33,17 +36,42 @@ Asserts `params`, the allocator, and `sn_pal_wasInit()`. Then:
 
 1. Creates a PAL graphics context with `enable_gl = true` and shows it. **The window is fixed at 800×600 titled "Example Window"** (`FIXME` in `gl_core.c`). Errors are forwarded from PAL (`SN_ERR_PAL_GFX_CTX_NEW`, `SN_ERR_PAL_GFX_CTX_SHOW`).
 2. Calls `sn_vk_init` with the same allocator for all six submodule slots (see [instance](vulkan/instance.md#core-vk_core) for the sequence). Vulkan errors are `SN_ERR_VK_*` ([Core](../Core.md#errors-errorh-errorc)).
-3. Marks the renderer initialized, then creates the **built-in triangle mesh** (`g_gl_triangle` in `gl_core.c`) with `sn_gl_meshNew`: three clip-space vertices, red, green and blue, wound clockwise on screen to match the pipeline's front face. It is temporary: it goes away once the frame API (`sn_gl_frameBegin` / `sn_gl_draw` / `sn_gl_frameEnd`) lets callers draw their own meshes.
+3. Marks the renderer initialized. GL holds no geometry of its own: callers create [meshes](mesh.md).
 
 On failure the caller should still call `sn_gl_shutDown`; every submodule tolerates partial initialization.
 
 ### `sn_gl_shutDown`
 
-Destroys the built-in triangle mesh first (while the device and the "initialized" flag still exist), then `sn_vk_shutDown()` (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
+If a frame is still open, logs a warning and ends it with `sn_gl_frameEnd`. Then `sn_vk_shutDown()` (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
 
-### `sn_gl_renderOneFrame`
+### Frame submission
 
-Gathers the current handles from the device, pipeline, swapchain and surface getters, plus the built-in triangle's vertex buffer, index buffer and index count, into an `snVkDrawFrameParams` and calls `sn_vk_draw_renderOneFrame`. It returns nothing: errors are logged and the frame is skipped. Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing is determined by the swapchain present mode (mailbox if available, else FIFO/vsync).
+```c
+if (sn_gl_frameBegin() == SN_OK) {
+    sn_gl_draw(mesh, &model);   // any number of draws
+    sn_gl_frameEnd();
+}
+```
+
+Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing comes from the swapchain present mode (mailbox if available, else FIFO/vsync). Each call reads the current handles from the device, pipeline, swapchain and surface getters (they change when the swapchain is recreated) and hands them to [vk_draw](vulkan/draw.md#frame-algorithm).
+
+- **`sn_gl_frameBegin`** waits for the frame slot, acquires a swapchain image, begins the command buffer and the render pass, binds the pipeline and sets viewport and scissor. On anything but `SN_OK` no frame is open: skip the draws and do **not** call `sn_gl_frameEnd`.
+- **`sn_gl_draw`** records the draw at once (immediate recording): `vkCmdPushConstants` with the 64-byte model matrix, bind the mesh's vertex and index buffers, `vkCmdDrawIndexed`. Draws run in call order, and there is no cap on draws per frame. The model matrix belongs to the draw, not the mesh, so one mesh can be drawn many times per frame. Without a depth buffer, overlapping draws resolve in call order: the last one wins.
+- **`sn_gl_frameEnd`** ends the render pass and the command buffer, submits and presents. The frame is closed even when it fails.
+
+| Function | Result | When |
+|----------|--------|------|
+| `sn_gl_frameBegin` | `SN_ERR_GL_NOT_INITIALIZED` | before `sn_gl_init` |
+| | `SN_ERR_GL_FRAME_ALREADY_STARTED` | a frame is already open |
+| | `SN_ERR_VK_DRAW_WINDOW_MINIMIZED` | window minimized; skip the frame |
+| | `SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED` | swapchain rebuilt (resize); skip the frame |
+| | `SN_ERR_VK_DRAW_FRAME`, `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN` | acquire or recording failed |
+| `sn_gl_draw` | `SN_ERR_GL_FRAME_NOT_STARTED` | outside `frameBegin`/`frameEnd` |
+| | `SN_ERR_GL_MESH_INVALID` | `mesh` or `model` is `NULL` |
+| `sn_gl_frameEnd` | `SN_ERR_GL_FRAME_NOT_STARTED` | no open frame |
+| | `SN_ERR_VK_COMMAND_BUFFER_REC_END`, `SN_ERR_VK_DRAW_FRAME` | recording, submit or present failed |
+
+None of these log on their own (the acquire path logs a `WARN` when it recreates the swapchain); the message is in `sn_err_getLastError()`.
 
 ## Architecture
 
@@ -84,8 +112,12 @@ sequenceDiagram
     GL->>VK: window, instance, surface, device, swapchain, pipeline, command buffers, sync
     loop each frame
         App->>App: sn_pal_pollEvents
-        App->>GL: sn_gl_renderOneFrame
-        GL->>VK: wait fence, acquire, record, submit, present
+        App->>GL: sn_gl_frameBegin
+        GL->>VK: wait fence, acquire, begin command buffer and render pass
+        App->>GL: sn_gl_draw (per mesh)
+        GL->>VK: push model matrix, bind buffers, draw indexed
+        App->>GL: sn_gl_frameEnd
+        GL->>VK: end pass, submit, present
     end
     App->>GL: sn_gl_shutDown
     GL->>VK: vkDeviceWaitIdle, destroy in reverse order
@@ -99,13 +131,24 @@ From `examples/ex_gl_triangle.c` (`build/examples/ex_gl_triangle`):
 sn_pal_init(&(snPALInitParams){.core_allocator = a, .gfx_allocator = a});
 sn_gl_init(&(snGLInitParams){.allocator = a});
 
+snGLMesh *triangle = NULL;
+sn_gl_meshNew(&triangle, &(snGLMeshNewParams){
+    .vertices = vertices, .vertexCount = 3, .indices = indices, .indexCount = 3});
+
+snMat4f model;
+sn_math_mat4fIdentity(&model);
+
 snPALEvent ev;
 for (;;) {
     sn_pal_pollEvents(&ev);
     if (ev == SN_PAL_EVT_QUIT) break;
-    sn_gl_renderOneFrame();
+    if (sn_gl_frameBegin() == SN_OK) {
+        sn_gl_draw(triangle, &model);
+        sn_gl_frameEnd();
+    }
 }
 
+sn_gl_meshDestroy(triangle);
 sn_gl_shutDown();
 sn_pal_shutDown();
 ```
