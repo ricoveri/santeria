@@ -73,6 +73,22 @@ void sn_math_mat4fMultiply(snMat4f* out, const snMat4f* lhs,
                            const snMat4f* rhs);
 
 /**
+ * @brief Writes a view-projection matrix: `out = proj * view`.
+ *
+ * Applied to a vector, `view` acts first, then `proj`. Prefer this over
+ * sn_math_mat4fMultiply when building the matrix for
+ * sn_gl_setViewProjection: the swapped product compiles and runs but draws
+ * a wrong picture. `out` may point to the same matrix as `view` or `proj`.
+ *
+ * @param out The result.
+ * @param view The view matrix (for example from sn_math_mat4fLookAt).
+ * @param proj The projection matrix (for example from
+ * sn_math_mat4fPerspective).
+ */
+void sn_math_mat4fViewProjection(snMat4f* out, const snMat4f* view,
+                                 const snMat4f* proj);
+
+/**
  * @brief Writes a translation matrix.
  *
  * @param out The matrix to write.

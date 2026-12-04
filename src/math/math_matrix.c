@@ -62,6 +62,13 @@ void sn_math_mat4fMultiply(snMat4f* out, const snMat4f* lhs,
 }
 
 // ---------------------------------------------------------
+void sn_math_mat4fViewProjection(snMat4f* out, const snMat4f* view,
+                                 const snMat4f* proj) {
+    // view acts first, so it goes on the right
+    sn_math_mat4fMultiply(out, proj, view);
+}
+
+// ---------------------------------------------------------
 void sn_math_mat4fTranslate(snMat4f* out, snVector3f offset) {
     sn_math_mat4fIdentity(out);
     out->m[12] = offset.x;
