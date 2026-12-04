@@ -17,6 +17,7 @@ function(generate_shader_header_file SHADER_SOURCE SHADER_HEADER)
     add_custom_command(
         OUTPUT ${SHADER_HEADER}
         COMMAND ${S_PYTHON} ${GENHEADER_SCRIPT} ${SHADER_SOURCE} ${SHADER_HEADER}
+        DEPENDS ${SHADER_SOURCE} ${GENHEADER_SCRIPT}
         COMMENT "Generating GLSL shader header: ${SHADER_SOURCE} => ${SHADER_HEADER}")
 endfunction()
 
