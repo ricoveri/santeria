@@ -43,6 +43,13 @@ if(NOT SANTERIA_PLATFORM_WINDOWS)
     endforeach()
 endif()
 
+# libm: C math library (sinf, cosf, tanf, sqrtf)
+# Part of the C runtime on Windows; a separate library elsewhere.
+# -------------------------------------------------------
+if(NOT SANTERIA_PLATFORM_WINDOWS)
+    list(APPEND S_DEPS m)
+endif()
+
 # stdc++: C++ standard library (required for some platforms)
 # stdc++: this is required at least for libshaderc_combined.a in Linux
 # -------------------------------------------------------
