@@ -281,6 +281,60 @@ static void test_math_mat4fViewProjection(void) {
     TEST_ASSERT_EQUAL_FLOAT_ARRAY(expected.m, aliased.m, 16);
 }
 
+// Signed area of a triangle after the perspective divide:
+// sum of (x_i * y_{i+1} - x_{i+1} * y_i) over the 3 edges, in NDC.
+static snFloat32 ndcSignedArea(const snMat4f* viewProj,
+                               const snVector3f tri[3]) {
+    snFloat32 ndcX[3];
+    snFloat32 ndcY[3];
+    for (int i = 0; i < 3; i++) {
+        snFloat32 out[4];
+        transform(viewProj, tri[i].x, tri[i].y, tri[i].z, 1.0F, out);
+        ndcX[i] = out[0] / out[3];
+        ndcY[i] = out[1] / out[3];
+    }
+    snFloat32 area = 0.0F;
+    for (int i = 0; i < 3; i++) {
+        int next = (i + 1) % 3;
+        area += (ndcX[i] * ndcY[next]) - (ndcX[next] * ndcY[i]);
+    }
+    return area;
+}
+
+// ---------------------------------------------------------
+// Math-level guard for the pipeline's frontFace
+// (VK_FRONT_FACE_COUNTER_CLOCKWISE): a triangle wound counter-clockwise as
+// seen from the camera must stay counter-clockwise on screen. NDC Y points
+// down, so counter-clockwise on screen means a negative signed area here.
+static void test_math_windingThroughCamera(void) {
+    // Counter-clockwise seen from +Z
+    const snVector3f tri[3] = {
+        {0.0F, 0.0F, 0.0F},
+        {1.0F, 0.0F, 0.0F},
+        {0.0F, 1.0F, 0.0F},
+    };
+
+    snMat4f view;
+    snMat4f proj;
+    snMat4f viewProj;
+    sn_math_mat4fPerspective(&proj, sn_math_degToRad(60.0F), 1.0F, 0.1F,
+                             100.0F);
+
+    // Seen from the front (+Z): counter-clockwise on screen, front-facing
+    sn_math_mat4fLookAt(&view, (snVector3f){0.0F, 0.0F, 5.0F},
+                        (snVector3f){0.0F, 0.0F, 0.0F},
+                        (snVector3f){0.0F, 1.0F, 0.0F});
+    sn_math_mat4fViewProjection(&viewProj, &view, &proj);
+    TEST_ASSERT_TRUE(ndcSignedArea(&viewProj, tri) < 0.0F);
+
+    // Seen from the back (-Z): clockwise on screen, culled
+    sn_math_mat4fLookAt(&view, (snVector3f){0.0F, 0.0F, -5.0F},
+                        (snVector3f){0.0F, 0.0F, 0.0F},
+                        (snVector3f){0.0F, 1.0F, 0.0F});
+    sn_math_mat4fViewProjection(&viewProj, &view, &proj);
+    TEST_ASSERT_TRUE(ndcSignedArea(&viewProj, tri) > 0.0F);
+}
+
 // ---------------------------------------------------------
 int main(void) {
     UNITY_BEGIN();
@@ -293,5 +347,6 @@ int main(void) {
     RUN_TEST(test_math_mat4fPerspective);
     RUN_TEST(test_math_mat4fLookAt);
     RUN_TEST(test_math_mat4fViewProjection);
+    RUN_TEST(test_math_windingThroughCamera);
     return UNITY_END();
 }

@@ -20,6 +20,7 @@ Reference documentation for the Santería game engine (C17, clang, Linux/Windows
 | ↳ [job](pal/job.md) | Job queue | `pal/pal_job.h` |
 | ↳ [cpu-time](pal/cpu-time.md) | Core count, clocks | `pal/pal_cpu.h`, `pal/pal_time.h` |
 | [GL](gl/README.md) | Vulkan renderer: public API and architecture | `gl/gl_core.h` |
+| ↳ [transforms](gl/transforms.md) | Coordinate systems, model/view/projection, winding | `math/math_matrix.h`, `gl/gl_core.h` |
 | ↳ [instance](gl/vulkan/instance.md) | Bootstrap, instance, layers, extensions, debug, surface | internal |
 | ↳ [devices](gl/vulkan/devices.md) | GPU selection, logical device, queues | internal |
 | ↳ [swapchain](gl/vulkan/swapchain.md) | Swapchain and recreation | internal |

@@ -21,15 +21,15 @@ static snMemoryAllocator* allocator = NULL;
 static snGLMesh* triangle = NULL;
 
 // The triangle, in clip space (the model matrix is the identity and there is
-// no camera). With Vulkan's Y-down clip space the vertices wind clockwise on
-// screen, matching the pipeline's front face.
+// no camera), so Y points down. The indices go top, bottom-left,
+// bottom-right: counter-clockwise on screen, the pipeline's front face.
 static const snGLVertex k_vertices[] = {
     // position, color, normal
     {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
     {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
     {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
 };
-static const snUInt16 k_indices[] = {0, 1, 2};
+static const snUInt16 k_indices[] = {0, 2, 1};
 
 // ---------------------------------------------------------
 static void shutDown(snError err) {

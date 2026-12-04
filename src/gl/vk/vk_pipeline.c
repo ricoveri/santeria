@@ -524,7 +524,12 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     rasterizer.lineWidth = 1.0F;
     // The cullMode variable determines the type of face culling to use.
     rasterizer.cullMode = VK_CULL_MODE_BACK_BIT;
-    rasterizer.frontFace = VK_FRONT_FACE_CLOCKWISE;
+    // Engine convention: front faces are counter-clockwise as seen from
+    // outside the mesh (see snGLMeshNewParams). frontFace refers to the
+    // winding on screen; sn_math_mat4fPerspective flips Y, so the image is
+    // not mirrored and on-screen winding equals the winding seen from the
+    // camera.
+    rasterizer.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
 
     // The depthBiasEnable variable determines whether to add a constant value
     // to the depth of a fragment.

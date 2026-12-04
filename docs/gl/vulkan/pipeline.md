@@ -80,7 +80,7 @@ VkPipelineLayout sn_vk_pipeline_getLayout(void);   // needed by vkCmdPushConstan
 | Dynamic state | `VIEWPORT`, `SCISSOR` (set per frame in [draw](draw.md); the viewport/scissor structs built here are unused) |
 | Vertex input | 1 binding (0, stride `sizeof(snGLVertex)` = 36, per vertex); 3 attributes, all `VK_FORMAT_R32G32B32_SFLOAT` on binding 0: location 0 at `offsetof(snGLVertex, position)` (0), 1 at `color` (12), 2 at `normal` (24) |
 | Input assembly | triangle list, no primitive restart |
-| Rasterizer | fill, line width 1, **cull back faces**, front face **clockwise**, no depth clamp/bias |
+| Rasterizer | fill, line width 1, **cull back faces**, front face **counter-clockwise** (the [mesh winding convention](../mesh.md#indices); the Y-flipped projection keeps on-screen winding equal to the winding seen from the camera, see [Math](../../Math.md)), no depth clamp/bias |
 | Multisample | 1 sample, off |
 | Colour blend | one attachment, write RGBA, blending off, no logic op |
 | Pipeline layout | no descriptor sets; one push constant range: `VK_SHADER_STAGE_VERTEX_BIT`, offset 0, `SN_VK_PUSH_SIZE` = 128 bytes (the minimum every device guarantees). Layout, from `vk_pipeline.h`: `model` at `SN_VK_PUSH_MODEL_OFFSET` (0), `viewProj` at `SN_VK_PUSH_VIEWPROJ_OFFSET` (64). `SN_STATIC_ASSERT`s pin both to `sizeof(snMat4f)`; the shader block must match (`SN_ERR_VK_PIPELINE_LAYOUT_CREATE`) |

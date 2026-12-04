@@ -77,8 +77,11 @@ typedef struct snGLMesh snGLMesh;
  * @brief Geometry for sn_gl_meshNew.
  *
  * Every 3 indices form one triangle; their order sets the winding used by
- * back-face culling. The arrays are copied: the caller may free them once
- * sn_gl_meshNew returns.
+ * back-face culling. Front faces are counter-clockwise as seen from outside
+ * the mesh: for a triangle (a, b, c), cross(b - a, c - a) points outward
+ * (right-hand rule, in the right-handed Y-up world of the math module).
+ * Triangles seen from their back are not drawn. The arrays are copied: the
+ * caller may free them once sn_gl_meshNew returns.
  */
 typedef struct snGLMeshNewParams {
     const snGLVertex* vertices;  // vertex array

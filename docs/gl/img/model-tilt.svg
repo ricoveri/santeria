@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="340" viewBox="0 0 700 340">
+  <style>text{font-family:sans-serif;font-size:13px;fill:#222} .t{font-size:15px;font-weight:bold} .s{font-size:12px;fill:#555} .x{fill:#d03030} .y{fill:#2a9a3a} .z{fill:#2f5fd0}</style>
+  <defs>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d03030"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a9a3a"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5fd0"/></marker>
+    <marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect width="700" height="340" fill="#fff"/>
+  <text class="t" x="20" y="28">1. Ry(45°), seen from above (+Y)</text>
+  <polygon points="240.7,160 170,89.3 99.3,160 170,230.7" fill="#f4f4f4"/>
+  <line x1="240.7" y1="160" x2="170" y2="89.3" stroke="#d03030" stroke-width="5"/>
+  <line x1="170" y1="89.3" x2="99.3" y2="160" stroke="#c9b000" stroke-width="5"/>
+  <line x1="99.3" y1="160" x2="170" y2="230.7" stroke="#00a8b0" stroke-width="5"/>
+  <line x1="170" y1="230.7" x2="240.7" y2="160" stroke="#2f5fd0" stroke-width="5"/>
+  <text class="x" x="215" y="112">+X (faces away)</text>
+  <text x="38" y="112" style="fill:#9a8600">-Z</text>
+  <text x="20" y="215" style="fill:#008a90">-X (faces camera)</text>
+  <text class="z" x="215" y="215">+Z (faces camera)</text>
+  <polygon points="160,305 180,305 170,290" fill="#333"/>
+  <text class="s" x="120" y="325">camera, looking up the page</text>
+  <line x1="30" y1="290" x2="70" y2="290" stroke="#d03030" stroke-width="2" marker-end="url(#aR)"/>
+  <text class="x" x="74" y="294">X</text>
+  <line x1="30" y1="290" x2="30" y2="325" stroke="#2f5fd0" stroke-width="2" marker-end="url(#aB)"/>
+  <text class="z" x="36" y="330">Z</text>
+
+  <text class="t" x="370" y="28">2. then Rx(35°), seen from -X</text>
+  <polygon points="549.7,147.7 467.8,90.4 410.3,172.3 492.3,229.7" fill="#f4f4f4" stroke="#999" stroke-width="2"/>
+  <line x1="549.7" y1="147.7" x2="467.8" y2="90.4" stroke="#2a9a3a" stroke-width="5"/>
+  <line x1="549.7" y1="147.7" x2="492.3" y2="229.7" stroke="#555" stroke-width="5"/>
+  <text class="y" x="515" y="100">+Y (tips towards camera)</text>
+  <text class="s" x="530" y="210">front (+Z / -X side)</text>
+  <polygon points="665,150 665,170 650,160" fill="#333"/>
+  <text class="s" x="600" y="190">camera</text>
+  <line x1="390" y1="300" x2="430" y2="300" stroke="#2f5fd0" stroke-width="2" marker-end="url(#aB)"/>
+  <text class="z" x="434" y="304">Z</text>
+  <line x1="390" y1="300" x2="390" y2="265" stroke="#2a9a3a" stroke-width="2" marker-end="url(#aG)"/>
+  <text class="y" x="396" y="268">Y</text>
+  <text class="s" x="460" y="304">schematic cross-section</text>
+  <text class="s" x="370" y="330">visible: +Z (blue), -X (cyan), +Y (green)</text>
+</svg>
