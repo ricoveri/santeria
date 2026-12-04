@@ -34,7 +34,8 @@ jobs:
       # Toolchain and system dependencies
       # -----------------------------------------------------
       # Vulkan + shaderc come from the distro (libshaderc-dev ships
-      # libshaderc_combined.a). mesa-vulkan-drivers provides lavapipe, a
+      # libshaderc_combined.a). vulkan-validationlayers is needed because Debug
+      # builds enable them. mesa-vulkan-drivers provides lavapipe, a
       # software Vulkan driver, and xvfb a virtual display, so the tests that
       # open a window can run headless.
       - name: Install packages
@@ -44,9 +45,9 @@ jobs:
             clang-18 cmake ninja-build pkg-config python3 \
             libxxhash-dev \
             libvulkan-dev libshaderc-dev glslang-dev spirv-tools \
-            mesa-vulkan-drivers xvfb \
+            vulkan-validationlayers mesa-vulkan-drivers xvfb \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
-            libxi-dev libxss-dev libxfixes-dev libxkbcommon-dev \
+            libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev \
             libwayland-dev wayland-protocols libdecor-0-dev \
             libegl1-mesa-dev libgl1-mesa-dev
 
