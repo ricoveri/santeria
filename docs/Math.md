@@ -93,12 +93,13 @@ typedef struct snMat4f { snFloat32 m[16]; } snMat4f;  // column-major, 64 bytes
 |----------|--------|
 | `void sn_math_mat4fIdentity(snMat4f *out)` | The identity matrix. |
 | `void sn_math_mat4fMultiply(snMat4f *out, const snMat4f *lhs, const snMat4f *rhs)` | `lhs * rhs`: applied to a vector, `rhs` acts first. `out` may alias `lhs` or `rhs` (the product is computed into a local first). |
+| `void sn_math_mat4fViewProjection(snMat4f *out, const snMat4f *view, const snMat4f *proj)` | `proj * view`: applied to a vector, `view` acts first. A named `Multiply` whose parameter order fixes the one product that is easy to swap. `out` may alias `view` or `proj`. Use it to build the matrix for `sn_gl_setViewProjection`. |
 | `void sn_math_mat4fTranslate(snMat4f *out, snVector3f offset)` | A translation: identity with `m[12..14] = offset`. |
 | `void sn_math_mat4fRotateX/Y/Z(snMat4f *out, snFloat32 radians)` | A rotation about one axis. |
 | `void sn_math_mat4fPerspective(snMat4f *out, snFloat32 fovY, snFloat32 aspect, snFloat32 zNear, snFloat32 zFar)` | A Vulkan perspective projection. |
 | `void sn_math_mat4fLookAt(snMat4f *out, snVector3f eye, snVector3f center, snVector3f worldUp)` | A right-handed view matrix. |
 
-Every function except `Multiply` **builds** a complete matrix into `out`; none multiplies into an existing one. Compose with `sn_math_mat4fMultiply`. For example, a model matrix tilted about Y and then X: `model = Rx * Ry`.
+Every function except `Multiply` and `ViewProjection` **builds** a complete matrix into `out`; none multiplies into an existing one. Compose with `sn_math_mat4fMultiply`. For example, a model matrix tilted about Y and then X: `model = Rx * Ry`.
 
 ### Rotation
 
