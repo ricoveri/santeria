@@ -17,6 +17,9 @@ set(testCases
     cvar_args # Test case for the cvar argument system
     cvar_configfile # Test case for the cvar config file system
 
+    # Math
+    math # Test case for vectors, matrices and angle conversion
+
     # Frontend
     fe_main # Test case for the main entry point of the frontend
 )
