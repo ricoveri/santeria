@@ -17,6 +17,9 @@ set(testCases
     cvar_args # Test case for the cvar argument system
     cvar_configfile # Test case for the cvar config file system
 
+    # GL
+    gl_mesh # Test case for GL mesh creation and destruction (needs a display)
+
     # Math
     math # Test case for vectors, matrices and angle conversion
 

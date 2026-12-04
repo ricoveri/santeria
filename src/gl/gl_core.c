@@ -28,6 +28,7 @@
 
 // clang-format off
 #include "santeria/log.h"
+#include "gl/gl_internal.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_draw.h"
@@ -42,6 +43,7 @@
 
 static snPALGraphicsContext* g_gl_ctx = NULL;     // graphics context
 static snMemoryAllocator* g_gl_allocator = NULL;  // memory allocator
+static snBool g_gl_init = false;  // sn_gl_init completed successfully
 
 /**
  * @brief Initializes the graphics context for the application.
@@ -137,6 +139,7 @@ snError sn_gl_init(snGLInitParams* params) {
         return err;
     }
 
+    g_gl_init = true;
     return err;
 }
 
@@ -144,6 +147,7 @@ snError sn_gl_init(snGLInitParams* params) {
 void sn_gl_shutDown(void) {
     // Shutdown Vulkan first: the window surface must be destroyed
     // before the native window it belongs to
+    g_gl_init = false;
     sn_vk_shutDown();
 
     // Destroy the graphics context
@@ -175,4 +179,12 @@ void sn_gl_renderOneFrame(void) {
 
     // actually draw the frame
     sn_vk_draw_renderOneFrame(&drawParams);
+}
+
+// ---------------------------------------------------------
+snBool sn_gl_isInitialized(void) { return g_gl_init; }
+
+// ---------------------------------------------------------
+snMemoryAllocator* sn_gl_getAllocator(void) {
+    return g_gl_init ? g_gl_allocator : NULL;
 }

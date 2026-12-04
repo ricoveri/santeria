@@ -128,6 +128,12 @@ typedef enum {
                                          // primitive
     SN_ERR_VK_DRAW_FRAME,                // Failed to draw a frame
     SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED,  // Swap chain was recreated
+    SN_ERR_VK_BUFFER_CREATE,             // Failed to create a buffer
+    SN_ERR_VK_MEMORY_ALLOC,              // Failed to allocate or bind device
+                                         // memory (or no suitable type)
+    SN_ERR_VK_BUFFER_UPLOAD,             // Failed to upload data to a buffer
+    SN_ERR_GL_NOT_INITIALIZED,           // The renderer is not initialized
+    SN_ERR_GL_MESH_INVALID,              // Invalid mesh vertex or index data
 } snError;
 
 /**
