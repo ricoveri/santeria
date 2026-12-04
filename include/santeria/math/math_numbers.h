@@ -20,7 +20,7 @@
  */
 
 /*
- * math.h
+ * math_numbers.h
  * ---------------
  * Mathematics
  */
