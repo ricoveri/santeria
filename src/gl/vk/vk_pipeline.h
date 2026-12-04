@@ -43,6 +43,20 @@
 // clang-format on
 
 /**
+ * @brief Push constant block layout, shared by the pipeline layout, the draw
+ * code and `shader.vert` (`layout(push_constant) uniform PushConstants`).
+ *
+ * `model` (an snMat4f) sits at offset 0 and is pushed by every draw;
+ * `viewProj` sits at offset 64 and is pushed once per frame or camera
+ * change. 128 bytes in total, the minimum every device guarantees.
+ */
+enum {
+    SN_VK_PUSH_MODEL_OFFSET = 0,      // mat4 model
+    SN_VK_PUSH_VIEWPROJ_OFFSET = 64,  // mat4 viewProj
+    SN_VK_PUSH_SIZE = 128,            // size of the whole block
+};
+
+/**
  * @brief Initializes the Vulkan pipeline submodule.
  *
  * This function initializes the Vulkan pipeline submodule, setting up the

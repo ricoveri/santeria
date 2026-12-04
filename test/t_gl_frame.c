@@ -12,6 +12,8 @@
 #include "santeria/gl/gl_core.h"
 #include "santeria/gl/gl_mesh.h"
 #include "santeria/math/math_matrix.h"
+#include "santeria/math/math_numbers.h"
+#include "santeria/math/math_vector.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
 #include "santeria/types.h"
@@ -69,6 +71,8 @@ static void test_gl_frameOutsideFrame(void) {
     TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED,
                       sn_gl_draw(g_mesh, &g_identity));
     TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_frameEnd());
+    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED,
+                      sn_gl_setViewProjection(&g_identity));
 }
 
 // ---------------------------------------------------------
@@ -101,6 +105,32 @@ static void test_gl_frameDrawInvalid(void) {
     TEST_ASSERT_EQUAL(SN_OK, beginFrame());
     TEST_ASSERT_EQUAL(SN_ERR_GL_MESH_INVALID, sn_gl_draw(NULL, &g_identity));
     TEST_ASSERT_EQUAL(SN_ERR_GL_MESH_INVALID, sn_gl_draw(g_mesh, NULL));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_frameEnd());
+}
+
+// ---------------------------------------------------------
+static void test_gl_frameViewProjection(void) {
+    // A real camera: at z = 3 looking at the origin
+    snMat4f view;
+    snMat4f proj;
+    snMat4f viewProj;
+    sn_math_mat4fLookAt(&view, (snVector3f){0.0F, 0.0F, 3.0F},
+                        (snVector3f){0.0F, 0.0F, 0.0F},
+                        (snVector3f){0.0F, 1.0F, 0.0F});
+    sn_math_mat4fPerspective(&proj, sn_math_degToRad(60.0F), 800.0F / 600.0F,
+                             0.1F, 100.0F);
+    sn_math_mat4fViewProjection(&viewProj, &view, &proj);
+
+    TEST_ASSERT_EQUAL(SN_OK, beginFrame());
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_setViewProjection(&viewProj));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_draw(g_mesh, &g_identity));
+
+    // Switching cameras between draws (split screen, for example)
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_setViewProjection(&g_identity));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_draw(g_mesh, &g_identity));
+
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT,
+                      sn_gl_setViewProjection(NULL));
     TEST_ASSERT_EQUAL(SN_OK, sn_gl_frameEnd());
 }
 
@@ -138,6 +168,7 @@ int main(void) {
         RUN_TEST(test_gl_frameDraw);
         RUN_TEST(test_gl_frameEmpty);
         RUN_TEST(test_gl_frameBeginTwice);
+        RUN_TEST(test_gl_frameViewProjection);
         RUN_TEST(test_gl_frameDrawInvalid);
     } else {
         // Without a renderer the remaining tests cannot run: fail loudly

@@ -215,6 +215,32 @@ snError sn_gl_frameBegin(void) {
     }
 
     g_gl_frameStarted = true;
+
+    // Push constants do not carry over between command buffers: start every
+    // frame with the default camera (identity)
+    snMat4f identity;
+    sn_math_mat4fIdentity(&identity);
+    sn_vk_draw_pushConstants(sn_vk_pipeline_getLayout(),
+                             SN_VK_PUSH_VIEWPROJ_OFFSET, sizeof(identity),
+                             &identity);
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_gl_setViewProjection(const snMat4f* viewProj) {
+    if (!g_gl_frameStarted) {
+        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
+                      "gl: sn_gl_setViewProjection called outside "
+                      "sn_gl_frameBegin/sn_gl_frameEnd");
+    }
+    if (viewProj == NULL) {
+        SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
+                      "gl: sn_gl_setViewProjection needs a matrix");
+    }
+
+    sn_vk_draw_pushConstants(sn_vk_pipeline_getLayout(),
+                             SN_VK_PUSH_VIEWPROJ_OFFSET, sizeof(*viewProj),
+                             viewProj);
     return SN_OK;
 }
 

@@ -107,6 +107,24 @@ snError sn_gl_frameBegin(void);
 snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model);
 
 /**
+ * @brief Sets the view-projection matrix for the following draws.
+ *
+ * The matrix stays in effect for every later sn_gl_draw in the frame until it
+ * is set again, so the camera can change between draws (split screen, for
+ * example). Every sn_gl_frameBegin resets it to identity: draws without a
+ * camera treat the model-transformed positions as clip-space coordinates.
+ * Valid only between sn_gl_frameBegin and sn_gl_frameEnd.
+ *
+ * @note The matrix must be `proj * view` (view acts first). Build it with
+ * sn_math_mat4fViewProjection, which fixes the order.
+ *
+ * @param viewProj The view-projection matrix (world space to clip space).
+ * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED outside a frame;
+ * SN_ERR_GL_INVALID_ARGUMENT if viewProj is NULL.
+ */
+snError sn_gl_setViewProjection(const snMat4f* viewProj);
+
+/**
  * @brief Ends a frame: ends the render pass and the command buffer, submits
  * and presents.
  *
