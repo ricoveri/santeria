@@ -22,7 +22,7 @@
 /*
  * math_vector.h
  * ---------------
- * Error handling
+ * Vector types and operations
  */
 
 #ifndef SN_MATH_VECTOR_H
@@ -57,5 +57,56 @@ typedef struct {
     snUInt32 x;
     snUInt32 y;
 } snVector2u;
+
+/**
+ * @struct snVector3f
+ * @brief A 3D vector with floating-point components.
+ *
+ * Exactly 12 bytes with no padding, so it can be used directly in GPU vertex
+ * layouts (see `snGLVertex`).
+ */
+typedef struct {
+    snFloat32 x;
+    snFloat32 y;
+    snFloat32 z;
+} snVector3f;
+
+SN_STATIC_ASSERT(sizeof(snVector3f) == 12, "snVector3f must be 12 bytes");
+
+/**
+ * @brief Subtracts two 3D vectors.
+ *
+ * @param lhs The vector to subtract from.
+ * @param rhs The vector to subtract.
+ * @return `lhs - rhs`.
+ */
+snVector3f sn_math_vector3fSub(snVector3f lhs, snVector3f rhs);
+
+/**
+ * @brief Computes the dot product of two 3D vectors.
+ *
+ * @param lhs The first vector.
+ * @param rhs The second vector.
+ * @return `lhs . rhs`.
+ */
+snFloat32 sn_math_vector3fDot(snVector3f lhs, snVector3f rhs);
+
+/**
+ * @brief Computes the cross product of two 3D vectors (right-handed).
+ *
+ * @param lhs The first vector.
+ * @param rhs The second vector.
+ * @return `lhs x rhs`. For example, x cross y gives z.
+ */
+snVector3f sn_math_vector3fCross(snVector3f lhs, snVector3f rhs);
+
+/**
+ * @brief Scales a 3D vector to unit length.
+ *
+ * @param vec The vector to normalize.
+ * @return `vec` divided by its length. A zero-length vector is returned
+ * unchanged, so the result never contains NaN.
+ */
+snVector3f sn_math_vector3fNormalize(snVector3f vec);
 
 #endif  // SN_MATH_VECTOR_H
