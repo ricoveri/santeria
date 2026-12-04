@@ -44,7 +44,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             clang-18 cmake ninja-build pkg-config python3 \
             libxxhash-dev \
-            libvulkan-dev libshaderc-dev glslang-dev spirv-tools \
+            libvulkan-dev vulkan-utility-libraries-dev \
+            libshaderc-dev glslang-dev spirv-tools \
             vulkan-validationlayers mesa-vulkan-drivers xvfb \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
             libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev \
