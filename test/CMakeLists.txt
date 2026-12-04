@@ -19,6 +19,7 @@ set(testCases
 
     # GL
     gl_mesh # Test case for GL mesh creation and destruction (needs a display)
+    gl_frame # Test case for GL frame submission and drawing (needs a display)
 
     # Math
     math # Test case for vectors, matrices and angle conversion
