@@ -17,7 +17,7 @@ Trigonometry and square roots come from the C math library (`<math.h>`: `sinf`, 
 - Matrices are **column-major**: element (row `r`, column `c`) is `m[c * 4 + r]`. This is the layout GLSL's `mat4` expects, so an `snMat4f` can be copied to the GPU as is.
 - **Column vectors**: a point is transformed as `M * v`. In `M = T * R * S`, scale applies first and translation last.
 - **Right-handed** world. Positive rotation angles turn counter-clockwise when looking down the axis towards the origin. Cameras look down -Z.
-- Projection targets **Vulkan clip space**: depth 0..1, and Y pointing down.
+- Projection targets **Vulkan clip space**: depth 0..1, and Y pointing down. See [GL transforms](gl/transforms.md) for every coordinate space and how to build model, view and projection matrices.
 - Angles are in **radians**. Use `sn_math_degToRad` to convert.
 - Matrix results come back through an out-param first (`snMat4f *out`) and functions return `void`: none can fail. Vectors are small (12 bytes) and are passed and returned by value.
 
@@ -127,7 +127,7 @@ With `f = 1 / tanf(fovY / 2)`, every entry is 0 except:
 
 A point at `z = -zNear` gets depth 0 and a point at `z = -zFar` gets depth 1.
 
-The Y flip mirrors the image vertically, which reverses the screen-space winding of triangles: counter-clockwise model triangles end up clockwise on screen. The pipeline's front-face setting must account for it.
+The Y flip compensates for Vulkan's Y-down clip space: world +Y ends up at the top of the screen and +X on the right, so the image is **not** mirrored. A triangle wound counter-clockwise as seen from the camera stays counter-clockwise on screen. That is why the pipeline uses `VK_FRONT_FACE_COUNTER_CLOCKWISE`, the [mesh winding convention](gl/mesh.md#indices). (A projection without the flip would draw the image upside down, and that mirror is what reverses winding.) `test_math_windingThroughCamera` in `test/t_math.c` pins this.
 
 ### LookAt
 
