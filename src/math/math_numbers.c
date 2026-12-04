@@ -29,6 +29,7 @@
 
 // clang-format off
 #include "santeria/math/math_numbers.h"
+#include "santeria/types.h"
 // clang-format on
 
 // ---------------------------------------------------------
@@ -73,4 +74,9 @@ snUInt64 sn_math_getClosestPrime(snUInt64 n) {
         // Increment the number by 2
         n += 2;
     }
+}
+
+// ---------------------------------------------------------
+snFloat32 sn_math_degToRad(snFloat32 degrees) {
+    return degrees * (SN_MATH_PI / 180.0F);
 }

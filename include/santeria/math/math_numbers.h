@@ -20,7 +20,7 @@
  */
 
 /*
- * math.h
+ * math_numbers.h
  * ---------------
  * Mathematics
  */
@@ -71,5 +71,20 @@
  * @return The closest prime number to `n`.
  */
 snUInt64 sn_math_getClosestPrime(snUInt64 n);
+
+/**
+ * @brief The constant pi as a single-precision float.
+ *
+ * Defined here because `M_PI` is not part of standard C17.
+ */
+#define SN_MATH_PI 3.14159265358979323846F
+
+/**
+ * @brief Converts an angle from degrees to radians.
+ *
+ * @param degrees The angle in degrees.
+ * @return The angle in radians.
+ */
+snFloat32 sn_math_degToRad(snFloat32 degrees);
 
 #endif  // SN_MATH_NUM_H

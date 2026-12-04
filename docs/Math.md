@@ -1,11 +1,25 @@
 # Math
 
-Deliberately tiny. The module currently contains scalar helper macros, one number-theory function and two 2D vector types. There are no matrices, quaternions, trigonometry wrappers or SIMD types.
+Small and written in-house. The module contains scalar helper macros, angle conversion, one number-theory function, 2D and 3D vector types, an RGB color type and a 4x4 matrix with the transforms a 3D camera needs. There are no quaternions, no matrix inverse and no SIMD.
 
 | Header | Source |
 |--------|--------|
 | `santeria/math/math_numbers.h` | `src/math/math_numbers.c` |
-| `santeria/math/math_vector.h` | – (types only) |
+| `santeria/math/math_vector.h` | `src/math/math_vector.c` |
+| `santeria/math/math_color.h` | – (types only) |
+| `santeria/math/math_matrix.h` | `src/math/math_matrix.c` |
+
+Trigonometry and square roots come from the C math library (`<math.h>`: `sinf`, `cosf`, `tanf`, `sqrtf`). On Linux, `cmake/deps.cmake` links `m`; on Windows it is part of the C runtime.
+
+## Conventions
+
+- All vector, color and matrix components are `snFloat32`, matching GLSL's 32-bit `vec3` and `mat4`.
+- Matrices are **column-major**: element (row `r`, column `c`) is `m[c * 4 + r]`. This is the layout GLSL's `mat4` expects, so an `snMat4f` can be copied to the GPU as is.
+- **Column vectors**: a point is transformed as `M * v`. In `M = T * R * S`, scale applies first and translation last.
+- **Right-handed** world. Positive rotation angles turn counter-clockwise when looking down the axis towards the origin. Cameras look down -Z.
+- Projection targets **Vulkan clip space**: depth 0..1, and Y pointing down.
+- Angles are in **radians**. Use `sn_math_degToRad` to convert.
+- Matrix results come back through an out-param first (`snMat4f *out`) and functions return `void`: none can fail. Vectors are small (12 bytes) and are passed and returned by value.
 
 ## Macros (`math_numbers.h`)
 
@@ -16,8 +30,15 @@ Plain function-like macros. Arguments are evaluated more than once: do not pass 
 | `SN_MATH_MIN(x, y)` | `((x) < (y) ? (x) : (y))` |
 | `SN_MATH_MAX(x, y)` | `((x) > (y) ? (x) : (y))` |
 | `SN_MATH_CLAMP(x, lower, upper)` | `SN_MATH_MAX(lower, SN_MATH_MIN(x, upper))`. If `lower > upper`, `lower` wins. |
+| `SN_MATH_PI` | `3.14159265358979323846f`. Defined because `M_PI` is not standard C17. |
 
-## Functions
+## Functions (`math_numbers.h`)
+
+```c
+snFloat32 sn_math_degToRad(snFloat32 degrees);
+```
+
+Returns `degrees * (SN_MATH_PI / 180)`.
 
 ```c
 snUInt64 sn_math_getClosestPrime(snUInt64 n);
@@ -35,11 +56,78 @@ Consequences:
 - Complexity is O(√n) per candidate; fine for table sizes, not for very large `n`.
 - No overflow check near `UINT64_MAX`.
 
-## Types (`math_vector.h`)
+## Vectors (`math_vector.h`)
 
 ```c
 typedef struct { snFloat32 x; snFloat32 y; } snVector2f;
 typedef struct { snUInt32  x; snUInt32  y; } snVector2u;
+typedef struct { snFloat32 x; snFloat32 y; snFloat32 z; } snVector3f;
 ```
 
-No operations are defined on them yet. They are used only as members of `snInputActionState` ([input](pal/input.md)) for the unimplemented axis states.
+The 2D types have no operations. They are used only as members of `snInputActionState` ([input](pal/input.md)) for the unimplemented axis states.
+
+`snVector3f` is exactly 12 bytes with no padding (checked by `SN_STATIC_ASSERT`), so it can sit directly in a GPU vertex layout.
+
+| Function | Result |
+|----------|--------|
+| `snVector3f sn_math_vector3fSub(snVector3f lhs, snVector3f rhs)` | `lhs - rhs` |
+| `snFloat32 sn_math_vector3fDot(snVector3f lhs, snVector3f rhs)` | `lhs . rhs` |
+| `snVector3f sn_math_vector3fCross(snVector3f lhs, snVector3f rhs)` | `lhs x rhs`, right-handed: x cross y = z |
+| `snVector3f sn_math_vector3fNormalize(snVector3f vec)` | `vec / length(vec)`. A zero vector is returned unchanged, so the result never contains NaN. |
+
+## Color (`math_color.h`)
+
+```c
+typedef struct { snFloat32 r; snFloat32 g; snFloat32 b; } snColor3f;
+```
+
+A separate type from `snVector3f` so its fields read as color channels. Also exactly 12 bytes with no padding. No operations are defined.
+
+## Matrices (`math_matrix.h`)
+
+```c
+typedef struct snMat4f { snFloat32 m[16]; } snMat4f;  // column-major, 64 bytes
+```
+
+| Function | Writes |
+|----------|--------|
+| `void sn_math_mat4fIdentity(snMat4f *out)` | The identity matrix. |
+| `void sn_math_mat4fMultiply(snMat4f *out, const snMat4f *lhs, const snMat4f *rhs)` | `lhs * rhs`: applied to a vector, `rhs` acts first. `out` may alias `lhs` or `rhs` (the product is computed into a local first). |
+| `void sn_math_mat4fTranslate(snMat4f *out, snVector3f offset)` | A translation: identity with `m[12..14] = offset`. |
+| `void sn_math_mat4fRotateX/Y/Z(snMat4f *out, snFloat32 radians)` | A rotation about one axis. |
+| `void sn_math_mat4fPerspective(snMat4f *out, snFloat32 fovY, snFloat32 aspect, snFloat32 zNear, snFloat32 zFar)` | A Vulkan perspective projection. |
+| `void sn_math_mat4fLookAt(snMat4f *out, snVector3f eye, snVector3f center, snVector3f worldUp)` | A right-handed view matrix. |
+
+Every function except `Multiply` **builds** a complete matrix into `out`; none multiplies into an existing one. Compose with `sn_math_mat4fMultiply`. For example, a model matrix tilted about Y and then X: `model = Rx * Ry`.
+
+### Rotation
+
+With `c = cosf(a)` and `s = sinf(a)`, the non-identity entries are:
+
+| Axis | Entries |
+|------|---------|
+| X | `m[5] = c`, `m[6] = s`, `m[9] = -s`, `m[10] = c` |
+| Y | `m[0] = c`, `m[2] = -s`, `m[8] = s`, `m[10] = c` |
+| Z | `m[0] = c`, `m[1] = s`, `m[4] = -s`, `m[5] = c` |
+
+A 90° turn maps x to y about Z, y to z about X, and z to x about Y.
+
+### Perspective
+
+With `f = 1 / tanf(fovY / 2)`, every entry is 0 except:
+
+| Entry | Value | Why |
+|-------|-------|-----|
+| `m[0]` | `f / aspect` | |
+| `m[5]` | `-f` | Vulkan clip space Y points down; this keeps view-space +Y up on screen. |
+| `m[10]` | `zFar / (zNear - zFar)` | Depth range 0..1. |
+| `m[11]` | `-1` | `w = -z`: the camera looks down -Z. |
+| `m[14]` | `zNear * zFar / (zNear - zFar)` | |
+
+A point at `z = -zNear` gets depth 0 and a point at `z = -zFar` gets depth 1.
+
+The Y flip mirrors the image vertically, which reverses the screen-space winding of triangles: counter-clockwise model triangles end up clockwise on screen. The pipeline's front-face setting must account for it.
+
+### LookAt
+
+`f = normalize(center - eye)`, `s = normalize(cross(f, worldUp))`, `u = cross(s, f)`. Rows 0, 1 and 2 of the rotation part are `s`, `u` and `-f`; the translation column is `(-dot(s, eye), -dot(u, eye), dot(f, eye))`. `worldUp` must not be parallel to `center - eye`, otherwise `s` is zero and the matrix is degenerate.

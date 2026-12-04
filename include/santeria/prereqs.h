@@ -61,6 +61,20 @@
 #include <assert.h>
 #define SN_ASSERT(x) assert(x)
 
+/**
+ * @def SN_STATIC_ASSERT(cond, msg)
+ * @brief A compile-time assertion.
+ *
+ * Fails the build with `msg` when the constant expression `cond` is false.
+ * Unlike SN_ASSERT, it costs nothing at runtime and is not affected by
+ * `NDEBUG`. Usable wherever a declaration is allowed, including file scope.
+ *
+ * @param cond A constant expression (e.g. built from `sizeof` or `offsetof`).
+ * @param msg A string literal shown when the assertion fails.
+ */
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define SN_STATIC_ASSERT(cond, msg) _Static_assert(cond, msg)
+
 // Include all basic types
 #include "santeria/types.h"
 
