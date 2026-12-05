@@ -51,16 +51,16 @@ typedef struct snGLVertex {
 } snGLVertex;
 ```
 
-Without a camera (tutorial 4 adds one), positions are **normalized device coordinates** (NDC): the window spans -1 to +1 on both axes, and **Y points down**. Keep `z` at 0 for now. [Tutorial 2](gl-02-coordinates.md) explains this in depth.
+Positions use the same axes everywhere in GL: **+X right, +Y up, +Z towards you**. Without a camera (tutorial 4 adds one), GL shows the box from -1 to +1 on every axis, stretched to the window: `(-1, -1)` is the bottom-left corner and `(1, 1)` the top-right. Keep `z` at 0 for now. [Tutorial 2](gl-02-coordinates.md) explains this in depth.
 
-![The triangle in NDC: vertex 0 at (0, -0.5) red at the top, vertex 1 at (0.5, 0.5) green bottom-right, vertex 2 at (-0.5, 0.5) blue bottom-left; indices 0, 2, 1 go counter-clockwise on screen](img/ndc-triangle.svg)
+![The triangle in the default view: vertex 0 at (0, 0.5) red at the top, vertex 1 at (0.5, -0.5) green bottom-right, vertex 2 at (-0.5, -0.5) blue bottom-left; indices 0, 2, 1 go counter-clockwise](img/triangle.svg)
 
 ```c
 static const snGLVertex k_vertices[] = {
     // position              color                normal
-    {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},  // top, red
-    {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},   // bottom-right, green
-    {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},  // bottom-left, blue
+    {{0.0F, 0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},    // top, red
+    {{0.5F, -0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},   // bottom-right, green
+    {{-0.5F, -0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},  // bottom-left, blue
 };
 ```
 
@@ -74,7 +74,7 @@ Vertices are points; **indices** say which points form a triangle. Every 3 indic
 static const snUInt16 k_indices[] = {0, 2, 1};
 ```
 
-The order matters. GL draws only the **front** of a triangle, and the front is the side from which its vertices go **counter-clockwise**. Here: top (0), bottom-left (2), bottom-right (1) is counter-clockwise on screen. With `{0, 1, 2}` the triangle would face away from you and nothing would appear. This is called back-face culling: in a closed shape such as a cube, it skips the faces pointing away from the viewer, which are hidden anyway.
+The order matters. GL draws only the **front** of a triangle, and the front is the side from which its vertices go **counter-clockwise**. Here: top (0), bottom-left (2), bottom-right (1) is counter-clockwise as you look at it. With `{0, 1, 2}` the triangle would face away from you and nothing would appear. This is called back-face culling: in a closed shape such as a cube, it skips the faces pointing away from the viewer, which are hidden anyway.
 
 ## 4. Upload the mesh
 
@@ -134,13 +134,13 @@ Anything you draw is built from triangles. A quad is two:
 ![A quad split into triangles 0,1,2 and 2,3,0; a hexagon split into a fan of six triangles around a center vertex](img/polygon-fan.svg)
 
 ```c
-// A square, corners counter-clockwise on screen (Y down):
+// A square, corners counter-clockwise:
 // top-left, bottom-left, bottom-right, top-right
 static const snGLVertex k_quad[] = {
-    {{-0.5F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
-    {{-0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
-    {{0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
-    {{0.5F, -0.5F, 0.0F}, {1.0F, 1.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
+    {{-0.5F, 0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+    {{-0.5F, -0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+    {{0.5F, -0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
+    {{0.5F, 0.5F, 0.0F}, {1.0F, 1.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
 };
 static const snUInt16 k_quadIndices[] = {0, 1, 2, 2, 3, 0};
 ```
@@ -155,7 +155,7 @@ Any **convex** polygon (no dents) works the same way, as a **fan**: one center v
 enum { MAX_SIDES = 32 };
 
 // Fills vertices (1 + sides) and indices (3 * sides) for a regular polygon
-// of the given radius, centered on the origin, in NDC (Y down).
+// of the given radius, centered on the origin.
 static void makePolygon(int sides, snFloat32 radius,
                         snGLVertex vertices[MAX_SIDES + 1],
                         snUInt16 indices[3 * MAX_SIDES]) {
@@ -164,9 +164,9 @@ static void makePolygon(int sides, snFloat32 radius,
     vertices[0] = center;
     for (int k = 0; k < sides; k++) {
         snFloat32 angle = 2.0F * 3.14159265F * (snFloat32)k / (snFloat32)sides;
-        // -sinf: Y points down, so growing angles go counter-clockwise on screen
+        // Growing angles go counter-clockwise (+X towards +Y)
         vertices[1 + k] = (snGLVertex){
-            {radius * cosf(angle), -radius * sinf(angle), 0.0F},
+            {radius * cosf(angle), radius * sinf(angle), 0.0F},
             {0.5F + (0.5F * cosf(angle)), 0.5F + (0.5F * sinf(angle)), 0.5F},
             {0.0F, 0.0F, 1.0F}};
         indices[(3 * k) + 0] = 0;
@@ -184,6 +184,6 @@ A **concave** polygon (a star, an L shape) cannot always be drawn as a fan from 
 
 - Swap two indices and watch the triangle disappear: it now faces away.
 - Give every vertex the same color: the triangle becomes flat.
-- Draw the hexagon. Notice it is not round on screen: NDC stretches to the 800×600 window. [Tutorial 2](gl-02-coordinates.md) explains why, and [tutorial 4](gl-04-camera.md) fixes it with a camera.
+- Draw the hexagon. Notice it is not round on screen: the default view stretches to the 800×600 window. [Tutorial 2](gl-02-coordinates.md) explains why, and [tutorial 4](gl-04-camera.md) fixes it with a camera.
 
-Next: [Tutorial 2: The coordinate systems](gl-02-coordinates.md).
+Next: [Tutorial 2: The coordinate system](gl-02-coordinates.md).

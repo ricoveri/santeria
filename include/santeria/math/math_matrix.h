@@ -147,6 +147,32 @@ void sn_math_mat4fPerspective(snMat4f* out, snFloat32 fovY, snFloat32 aspect,
                               snFloat32 zNear, snFloat32 zFar);
 
 /**
+ * @brief Writes an orthographic projection matrix for Vulkan.
+ *
+ * The camera looks down -Z with no perspective: the box from
+ * `(left, bottom, -zNear)` to `(right, top, -zFar)` fills the viewport.
+ * Points at `z = -zNear` map to depth 0 and points at `z = -zFar` to depth
+ * 1. Y is flipped so that +Y in view space points up on screen. `zNear` and
+ * `zFar` may be negative, which puts the near plane behind the camera.
+ *
+ * GL starts every frame with
+ * `sn_math_mat4fOrthographic(out, -1, 1, -1, 1, -1, 1)` as its
+ * view-projection.
+ *
+ * @param out The matrix to write.
+ * @param left The X of the left edge.
+ * @param right The X of the right edge (!= left).
+ * @param bottom The Y of the bottom edge.
+ * @param top The Y of the top edge (!= bottom).
+ * @param zNear The distance to the near plane.
+ * @param zFar The distance to the far plane (!= zNear).
+ */
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+void sn_math_mat4fOrthographic(snMat4f* out, snFloat32 left, snFloat32 right,
+                               snFloat32 bottom, snFloat32 top, snFloat32 zNear,
+                               snFloat32 zFar);
+
+/**
  * @brief Writes a right-handed view matrix.
  *
  * The resulting camera sits at `eye`, looks towards `center` (down its own

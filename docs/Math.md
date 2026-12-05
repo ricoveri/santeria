@@ -97,6 +97,7 @@ typedef struct snMat4f { snFloat32 m[16]; } snMat4f;  // column-major, 64 bytes
 | `void sn_math_mat4fTranslate(snMat4f *out, snVector3f offset)` | A translation: identity with `m[12..14] = offset`. |
 | `void sn_math_mat4fRotateX/Y/Z(snMat4f *out, snFloat32 radians)` | A rotation about one axis. |
 | `void sn_math_mat4fPerspective(snMat4f *out, snFloat32 fovY, snFloat32 aspect, snFloat32 zNear, snFloat32 zFar)` | A Vulkan perspective projection. |
+| `void sn_math_mat4fOrthographic(snMat4f *out, snFloat32 left, snFloat32 right, snFloat32 bottom, snFloat32 top, snFloat32 zNear, snFloat32 zFar)` | A Vulkan orthographic projection (no perspective). GL's default view is `(-1, 1, -1, 1, -1, 1)`. |
 | `void sn_math_mat4fLookAt(snMat4f *out, snVector3f eye, snVector3f center, snVector3f worldUp)` | A right-handed view matrix. |
 
 Every function except `Multiply` and `ViewProjection` **builds** a complete matrix into `out`; none multiplies into an existing one. Compose with `sn_math_mat4fMultiply`. For example, a model matrix tilted about Y and then X: `model = Rx * Ry`.
@@ -128,6 +129,22 @@ With `f = 1 / tanf(fovY / 2)`, every entry is 0 except:
 A point at `z = -zNear` gets depth 0 and a point at `z = -zFar` gets depth 1.
 
 The Y flip compensates for Vulkan's Y-down clip space: world +Y ends up at the top of the screen and +X on the right, so the image is **not** mirrored. A triangle wound counter-clockwise as seen from the camera stays counter-clockwise on screen. That is why the pipeline uses `VK_FRONT_FACE_COUNTER_CLOCKWISE`, the [mesh winding convention](gl/mesh.md#indices). (A projection without the flip would draw the image upside down, and that mirror is what reverses winding.) `test_math_windingThroughCamera` in `test/t_math.c` pins this.
+
+### Orthographic
+
+Every entry is 0 except:
+
+| Entry | Value | Why |
+|-------|-------|-----|
+| `m[0]` | `2 / (right - left)` | |
+| `m[5]` | `-2 / (top - bottom)` | The same Y flip as the perspective. |
+| `m[10]` | `-1 / (zFar - zNear)` | Depth range 0..1, camera looking down -Z. |
+| `m[12]` | `-(right + left) / (right - left)` | |
+| `m[13]` | `(top + bottom) / (top - bottom)` | |
+| `m[14]` | `-zNear / (zFar - zNear)` | |
+| `m[15]` | `1` | `w = 1`: no perspective. |
+
+A point at `z = -zNear` gets depth 0 and a point at `z = -zFar` gets depth 1. `zNear` and `zFar` may be negative. With the Y flip, winding behaves as with the perspective: `test_math_windingDefaultView` pins it for GL's default view.
 
 ### LookAt
 

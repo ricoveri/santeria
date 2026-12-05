@@ -124,6 +124,21 @@ void sn_math_mat4fPerspective(snMat4f* out, snFloat32 fovY, snFloat32 aspect,
 
 // ---------------------------------------------------------
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+void sn_math_mat4fOrthographic(snMat4f* out, snFloat32 left, snFloat32 right,
+                               snFloat32 bottom, snFloat32 top, snFloat32 zNear,
+                               snFloat32 zFar) {
+    *out = (snMat4f){{0}};
+    out->m[0] = 2.0F / (right - left);
+    out->m[5] = -2.0F / (top - bottom);   // Vulkan: Y points down in clip space
+    out->m[10] = -1.0F / (zFar - zNear);  // Vulkan: depth range 0..1
+    out->m[12] = -(right + left) / (right - left);
+    out->m[13] = (top + bottom) / (top - bottom);
+    out->m[14] = -zNear / (zFar - zNear);
+    out->m[15] = 1.0F;
+}
+
+// ---------------------------------------------------------
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void sn_math_mat4fLookAt(snMat4f* out, snVector3f eye, snVector3f center,
                          snVector3f worldUp) {
     snVector3f forward =

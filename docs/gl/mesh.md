@@ -48,7 +48,7 @@ The layout is fixed; callers cannot describe their own. `SN_STATIC_ASSERT`s in t
 
 ### Indices
 
-Indices are `snUInt16` (`VK_INDEX_TYPE_UINT16`), so a mesh addresses at most 65 536 vertices. Every 3 indices form one triangle, and their order sets the winding used by back-face culling. **Winding convention:** front faces are counter-clockwise as seen from outside the mesh. For a triangle `(a, b, c)`, `cross(b - a, c - a)` points outward (right-hand rule, in the right-handed Y-up world of [Math](../Math.md)). This is the usual convention of OpenGL, glTF and Blender exports. The pipeline uses `VK_FRONT_FACE_COUNTER_CLOCKWISE` with back-face culling, so triangles seen from their back are not drawn. With the identity camera, positions are clip-space coordinates with Y pointing down, so "counter-clockwise" is judged on screen (see `ex_gl_triangle`, indices `{0, 2, 1}`).
+Indices are `snUInt16` (`VK_INDEX_TYPE_UINT16`), so a mesh addresses at most 65 536 vertices. Every 3 indices form one triangle, and their order sets the winding used by back-face culling. **Winding convention:** front faces are counter-clockwise as seen from outside the mesh. For a triangle `(a, b, c)`, `cross(b - a, c - a)` points outward (right-hand rule, in the right-handed Y-up world of [Math](../Math.md)). This is the usual convention of OpenGL, glTF and Blender exports. The pipeline uses `VK_FRONT_FACE_COUNTER_CLOCKWISE` with back-face culling, so triangles seen from their back are not drawn. The same holds without a camera: GL's default view uses the same axes (see `ex_gl_triangle`, indices `{0, 2, 1}`).
 
 ## `sn_gl_meshNew`
 

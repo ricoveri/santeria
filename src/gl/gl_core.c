@@ -217,12 +217,15 @@ snError sn_gl_frameBegin(void) {
     g_gl_frameStarted = true;
 
     // Push constants do not carry over between command buffers: start every
-    // frame with the default camera (identity)
-    snMat4f identity;
-    sn_math_mat4fIdentity(&identity);
+    // frame with the default camera. It sees the box from (-1, -1, -1) to
+    // (1, 1, 1) with +X right, +Y up and +Z towards the viewer, the same axes
+    // as a camera built with sn_math_mat4fLookAt.
+    snMat4f defaultViewProj;
+    sn_math_mat4fOrthographic(&defaultViewProj, -1.0F, 1.0F, -1.0F, 1.0F, -1.0F,
+                              1.0F);
     sn_vk_draw_pushConstants(sn_vk_pipeline_getLayout(),
-                             SN_VK_PUSH_VIEWPROJ_OFFSET, sizeof(identity),
-                             &identity);
+                             SN_VK_PUSH_VIEWPROJ_OFFSET,
+                             sizeof(defaultViewProj), &defaultViewProj);
     return SN_OK;
 }
 

@@ -20,7 +20,7 @@ Who does what:
 | Build `model` | you (CPU), `sn_math_*` | per object, whenever it moves |
 | Build `viewProj = proj * view` | you (CPU), `sn_math_mat4fLookAt`, `sn_math_mat4fPerspective`, `sn_math_mat4fViewProjection` | per camera, whenever it moves or the window aspect changes |
 | Push `model` | `sn_gl_draw` (offset 0 of the push constant block) | per draw |
-| Push `viewProj` | `sn_gl_setViewProjection` (offset 64); `sn_gl_frameBegin` pushes identity | per camera, inside a frame |
+| Push `viewProj` | `sn_gl_setViewProjection` (offset 64); `sn_gl_frameBegin` pushes the default view | per camera, inside a frame |
 | `clip = viewProj * model * position` | GPU, `shader.vert` | per vertex |
 | `ndc = clip.xyz / clip.w` | GPU, fixed hardware (perspective divide) | per vertex |
 | NDC to pixels | GPU, fixed hardware (viewport = swapchain extent) | per vertex |
@@ -136,7 +136,9 @@ In the shader this becomes `gl_Position = pc.viewProj * pc.model * vec4(inPositi
 
 ### Without a camera
 
-`sn_gl_frameBegin` resets `viewProj` to identity. Then `model * position` goes straight to clip space with `w = 1`: positions are **NDC**, Y points down, and there is no perspective. `ex_gl_triangle` works this way, which is why its top vertex has a negative Y.
+`sn_gl_frameBegin` resets `viewProj` to the **default view**, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`. It uses the same axes as a camera: +X right, **+Y up**, **+Z towards the viewer**. It shows the box from -1 to 1 on every axis, stretched to the window, with no perspective. `z = +1` is nearest and `z = -1` farthest. `ex_gl_triangle` works this way.
+
+So meshes are always written in the same right-handed, Y-up system, with or without a camera. Vulkan NDC (Y down, +Z into the screen) is internal to the projection: GL users never write positions in it.
 
 ## Winding
 
@@ -144,7 +146,7 @@ Back faces are culled. Front faces are **counter-clockwise as seen from outside 
 
 ![A front face wound counter-clockwise is drawn; the same triangle seen from behind is clockwise and culled](img/winding.svg)
 
-Without a camera, judge the winding on screen with Y pointing down. See [mesh](mesh.md#indices).
+The default view follows the same rule: counter-clockwise as seen from +Z (towards you) is a front face. See [mesh](mesh.md#indices).
 
 ## Common mistakes
 

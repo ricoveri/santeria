@@ -28,7 +28,7 @@ flowchart LR
 
 ### Current shaders
 
-- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2, unused until lighting). Declares a `push_constant` block `{ mat4 model; mat4 viewProj; } pc` and writes `gl_Position = pc.viewProj * pc.model * vec4(inPosition, 1.0)`. `viewProj` is identity unless the caller sets a camera. Passes the colour on `location = 0`.
+- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2, unused until lighting). Declares a `push_constant` block `{ mat4 model; mat4 viewProj; } pc` and writes `gl_Position = pc.viewProj * pc.model * vec4(inPosition, 1.0)`. `viewProj` is GL's default view (an orthographic matrix) unless the caller sets a camera. Passes the colour on `location = 0`.
 - `shader.frag`: outputs `vec4(fragColor, 1.0)`.
 
 ## Shader module API (`vk_shader.h`)

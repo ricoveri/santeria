@@ -44,7 +44,7 @@ if (sn_gl_frameBegin() == SN_OK) {
 }
 ```
 
-`sn_gl_setViewProjection` only works between `sn_gl_frameBegin` and `sn_gl_frameEnd` (`SN_ERR_GL_FRAME_NOT_STARTED` otherwise), and every `sn_gl_frameBegin` resets the camera to identity (no camera, NDC). So set it in every frame, even if it did not change. Building the matrix is the costly part, and you only need to redo that when the camera moves.
+`sn_gl_setViewProjection` only works between `sn_gl_frameBegin` and `sn_gl_frameEnd` (`SN_ERR_GL_FRAME_NOT_STARTED` otherwise), and every `sn_gl_frameBegin` resets the camera to the default view (no perspective, the box from -1 to 1). So set it in every frame, even if it did not change. Building the matrix is the costly part, and you only need to redo that when the camera moves.
 
 Use `sn_math_mat4fViewProjection` rather than multiplying by hand: the product must be `projection * view`, and the reversed one compiles, runs and draws garbage.
 
@@ -102,21 +102,24 @@ The camera sees a pyramid with its tip cut off, the **frustum**. Anything outsid
 
 Do not make `zNear` tiny (like 0.0001) just to avoid clipping: once a depth buffer arrives, depth precision is spread between near and far, mostly near the near plane, and distant surfaces would start to flicker against each other.
 
+**Without perspective.** `sn_math_mat4fOrthographic(&proj, left, right, bottom, top, zNear, zFar)` sees a box instead of a pyramid: far things keep their size. It suits 2D scenes, overlays and technical views. GL's default view is this projection with every bound at ±1. Set `right - left` over `top - bottom` to the window's aspect ratio to avoid stretching, for example `(-4, 4, -3, 3, ...)` for 800×600.
+
 The window is fixed at 800×600 today, so `aspect` can be a constant. If the window could be resized, `aspect` would have to follow it; GL does not yet tell you the window size.
 
 ## Several cameras in one frame
 
-The camera stays in effect until you set another, so you can switch between draws, for example to draw the scene and then something positioned directly in NDC:
+The camera stays in effect until you set another, so you can switch between draws, for example to draw the scene and then a flat overlay in the default view:
 
 ```c
-snMat4f identity;
-sn_math_mat4fIdentity(&identity);
+snMat4f defaultView;
+sn_math_mat4fOrthographic(&defaultView, -1.0F, 1.0F, -1.0F, 1.0F, -1.0F,
+                          1.0F);
 
 if (sn_gl_frameBegin() == SN_OK) {
-    sn_gl_setViewProjection(&viewProj);  // 3D camera
+    sn_gl_setViewProjection(&viewProj);     // 3D camera
     sn_gl_draw(cube, &cubeModel);
 
-    sn_gl_setViewProjection(&identity);  // back to NDC for an overlay
+    sn_gl_setViewProjection(&defaultView);  // back to the default view
     sn_gl_draw(marker, &markerModel);
     sn_gl_frameEnd();
 }

@@ -20,14 +20,16 @@
 static snMemoryAllocator* allocator = NULL;
 static snGLMesh* triangle = NULL;
 
-// The triangle, in clip space (the model matrix is the identity and there is
-// no camera), so Y points down. The indices go top, bottom-left,
-// bottom-right: counter-clockwise on screen, the pipeline's front face.
+// The triangle, with +X right, +Y up and +Z towards the viewer. The model
+// matrix is the identity and there is no camera, so GL's default view shows
+// the box from -1 to 1 on every axis, stretched to the window. The indices
+// go top, bottom-left, bottom-right: counter-clockwise as seen from +Z, the
+// pipeline's front face.
 static const snGLVertex k_vertices[] = {
     // position, color, normal
-    {{0.0F, -0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
-    {{0.5F, 0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
-    {{-0.5F, 0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
+    {{0.0F, 0.5F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+    {{0.5F, -0.5F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+    {{-0.5F, -0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
 };
 static const snUInt16 k_indices[] = {0, 2, 1};
 
