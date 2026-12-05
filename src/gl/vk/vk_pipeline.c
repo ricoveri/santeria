@@ -191,12 +191,14 @@ static snError sn_vk_pipeline_createShaderModule(
  * @param renderPass A pointer to a VkRenderPass handle where the created render
  * pass will be stored.
  * @param swapChainImageFormat The format of the swap chain images.
+ * @param depthFormat The format of the depth attachment.
  * @return snError An error code indicating the success or failure of the render
  * pass creation.
  */
 static snError sn_vk_pipeline_createRenderPass(VkDevice device,
                                                VkRenderPass* renderPass,
-                                               VkFormat swapChainImageFormat) {
+                                               VkFormat swapChainImageFormat,
+                                               VkFormat depthFormat) {
     // 1. set up framebuffer attachments
     // --------------------------------
     VkAttachmentDescription colorAttachment = {0};
@@ -223,6 +225,23 @@ static snError sn_vk_pipeline_createRenderPass(VkDevice device,
     colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
     colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
 
+    // The depth attachment is cleared to 1.0 (the far plane) at the start of
+    // the pass. Its contents are not needed once the pass ends, so they are
+    // not stored, and the old contents never matter (UNDEFINED initial
+    // layout).
+    VkAttachmentDescription depthAttachment = {0};
+    depthAttachment.format = depthFormat;
+    depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    depthAttachment.finalLayout =
+        VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+    VkAttachmentDescription attachments[] = {colorAttachment, depthAttachment};
+
     // 2. set up subpasses
     // --------------------------------
 
@@ -231,6 +250,11 @@ static snError sn_vk_pipeline_createRenderPass(VkDevice device,
     VkAttachmentReference colorAttachmentRef = {0};
     colorAttachmentRef.attachment = 0;
     colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+    VkAttachmentReference depthAttachmentRef = {0};
+    depthAttachmentRef.attachment = 1;
+    depthAttachmentRef.layout =
+        VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
     // The subpass itself is defined next.
     VkSubpassDescription subpass = {0};
@@ -241,6 +265,8 @@ static snError sn_vk_pipeline_createRenderPass(VkDevice device,
     // (see: shader.frag)
     subpass.colorAttachmentCount = 1;
     subpass.pColorAttachments = &colorAttachmentRef;
+    // A subpass has at most one depth/stencil attachment, so no count
+    subpass.pDepthStencilAttachment = &depthAttachmentRef;
 
     // 3. Create the render pass
     // --------------------------------
@@ -276,18 +302,26 @@ static snError sn_vk_pipeline_createRenderPass(VkDevice device,
     // The next two fields specify the operations to wait on and the stages
     // in which these operations occur. We need to wait for the swap chain
     // to finish reading from the image before we can access it.
-    dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    dependency.srcAccessMask = 0;
+    //
+    // The depth image is shared by every frame in flight, so this frame's
+    // depth clear and writes must also wait for the previous frame's depth
+    // writes (late fragment tests) to finish.
+    dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+                              VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    dependency.srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
-    // The operations that should wait on this are in the color attachment
-    // stage and involve the color attachment of the framebuffer
-    dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+    // The operations that should wait on this are the color attachment
+    // writes and the depth clear/test (early fragment tests).
+    dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+                              VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
+    dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+                               VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
     VkRenderPassCreateInfo renderPassInfo = {0};
     renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-    renderPassInfo.attachmentCount = 1;
-    renderPassInfo.pAttachments = &colorAttachment;
+    renderPassInfo.attachmentCount =
+        (snUInt32)(sizeof(attachments) / sizeof(attachments[0]));
+    renderPassInfo.pAttachments = attachments;
     renderPassInfo.subpassCount = 1;
     renderPassInfo.pSubpasses = &subpass;
     renderPassInfo.dependencyCount = 1;
@@ -305,13 +339,15 @@ static snError sn_vk_pipeline_createRenderPass(VkDevice device,
 // ---------------------------------------------------------
 snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
-                                              VkFormat swapChainImageFormat) {
+                                              VkFormat swapChainImageFormat,
+                                              VkFormat depthFormat) {
     SN_ASSERT(g_vk_pipeline_init);
     SN_ASSERT(g_vk_pipeline_allocator);
     SN_ASSERT(device != VK_NULL_HANDLE);
     SN_ASSERT(swapChainExtent.width > 0);
     SN_ASSERT(swapChainExtent.height > 0);
     SN_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
+    SN_ASSERT(depthFormat != VK_FORMAT_UNDEFINED);
 
     SN_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
@@ -556,6 +592,23 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     multisampling.alphaToCoverageEnable = VK_FALSE;  // Optional
     multisampling.alphaToOneEnable = VK_FALSE;       // Optional
 
+    // Depth testing
+    // --------------------------
+    // Each fragment's depth (0 at the near plane, 1 at the far plane) is
+    // compared with the value already in the depth attachment. A nearer
+    // fragment (LESS) is kept and its depth written; a farther one is
+    // discarded. Draw order then no longer decides which surface shows.
+    VkPipelineDepthStencilStateCreateInfo depthStencil = {0};
+    depthStencil.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    depthStencil.depthTestEnable = VK_TRUE;
+    depthStencil.depthWriteEnable = VK_TRUE;
+    depthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
+    depthStencil.depthBoundsTestEnable = VK_FALSE;
+    depthStencil.minDepthBounds = 0.0F;  // Optional
+    depthStencil.maxDepthBounds = 1.0F;  // Optional
+    depthStencil.stencilTestEnable = VK_FALSE;
+
     // 10. Color blending set up
     // --------------------------------
     // The next step is to set up color blending. This is done through the
@@ -627,7 +680,7 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // A render pass is a collection of attachments, subpasses, and dependencies
     // that describe how the rendering will be performed.
     err = sn_vk_pipeline_createRenderPass(device, &g_vk_pipeline_renderPass,
-                                          swapChainImageFormat);
+                                          swapChainImageFormat, depthFormat);
     if (err != SN_OK) {
         return err;
     }
@@ -675,6 +728,10 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     // Multisampling
     // --------------------------
     pipelineInfo.pMultisampleState = &multisampling;
+
+    // Depth testing
+    // --------------------------
+    pipelineInfo.pDepthStencilState = &depthStencil;
 
     // Color blending
     // --------------------------

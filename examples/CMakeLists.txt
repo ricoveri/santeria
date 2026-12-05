@@ -21,6 +21,7 @@ set(examples
     gl_triangle
     gl_cube
     gl_cube_rotation
+    gl_2cubes
 )
 
 # This function creates an example executable for the Santeria project.

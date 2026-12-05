@@ -100,7 +100,7 @@ The camera sees a pyramid with its tip cut off, the **frustum**. Anything outsid
 
 **Zoom** by changing `fovY` and rebuilding `proj`. **Moving closer** (a dolly) changes `eye` instead. The two look different: zoom flattens depth, moving closer exaggerates it.
 
-Do not make `zNear` tiny (like 0.0001) just to avoid clipping: once a depth buffer arrives, depth precision is spread between near and far, mostly near the near plane, and distant surfaces would start to flicker against each other.
+Do not make `zNear` tiny (like 0.0001) just to avoid clipping: depth precision is spread between near and far, mostly near the near plane, and distant surfaces would start to flicker against each other.
 
 **Without perspective.** `sn_math_mat4fOrthographic(&proj, left, right, bottom, top, zNear, zFar)` sees a box instead of a pyramid: far things keep their size. It suits 2D scenes, overlays and technical views. GL's default view is this projection with every bound at ±1. Set `right - left` over `top - bottom` to the window's aspect ratio to avoid stretching, for example `(-4, 4, -3, 3, ...)` for 800×600.
 

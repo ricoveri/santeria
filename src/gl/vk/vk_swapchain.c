@@ -33,6 +33,7 @@
 #include "santeria/log.h"
 #include "santeria/math/math_numbers.h"
 #include "santeria/pal/pal_gfx.h"
+#include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_swapchain.h"
 // clang-format on
 
@@ -71,6 +72,21 @@ static struct {
     VkExtent2D extent;  // the extent (resolution in pixels, width and height)
     VkFramebuffer* framebuffers;  // the framebuffers
 } g_vk_swapChainInfo = {0};
+
+/**
+ * @brief The depth attachment shared by every framebuffer.
+ *
+ * The image follows the swap chain extent, so it is destroyed and recreated
+ * with the swap chain. The format is picked once (it is baked into the render
+ * pass) and survives a recreate, which is why this is kept apart from
+ * g_vk_swapChainInfo (zeroed by the cleanup).
+ */
+static struct {
+    VkFormat format;        // depth format, chosen once per device
+    VkImage image;          // the depth image
+    VkDeviceMemory memory;  // memory bound to the depth image
+    VkImageView view;       // view used as framebuffer attachment
+} g_vk_swapDepth = {0};
 
 // ---------------------------------------------------------
 void sn_vk_swap_destroySwapChainSupportDetails(
@@ -266,6 +282,168 @@ static snError sn_vk_swap_chooseSwapExtent(
     return SN_OK;
 }
 
+// Destroys the depth view, image and memory. The format is kept. Safe to call
+// when they were never created or only partially created.
+static void sn_vk_swap_destroyDepthResources(VkDevice logicalDevice) {
+    if (g_vk_swapDepth.view != VK_NULL_HANDLE) {
+        vkDestroyImageView(logicalDevice, g_vk_swapDepth.view, NULL);
+        g_vk_swapDepth.view = VK_NULL_HANDLE;
+    }
+    if (g_vk_swapDepth.image != VK_NULL_HANDLE) {
+        vkDestroyImage(logicalDevice, g_vk_swapDepth.image, NULL);
+        g_vk_swapDepth.image = VK_NULL_HANDLE;
+    }
+    if (g_vk_swapDepth.memory != VK_NULL_HANDLE) {
+        vkFreeMemory(logicalDevice, g_vk_swapDepth.memory, NULL);
+        g_vk_swapDepth.memory = VK_NULL_HANDLE;
+    }
+}
+
+// ---------------------------------------------------------
+snError sn_vk_swap_chooseDepthFormat(VkPhysicalDevice physicalDevice) {
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(physicalDevice != VK_NULL_HANDLE);
+
+    // In order of preference. D32_SFLOAT has the best precision and no
+    // stencil; the other two are fallbacks every desktop GPU supports at
+    // least one of.
+    static const VkFormat k_candidates[] = {
+        VK_FORMAT_D32_SFLOAT,
+        VK_FORMAT_D32_SFLOAT_S8_UINT,
+        VK_FORMAT_D24_UNORM_S8_UINT,
+    };
+
+    for (size_t i = 0; i < sizeof(k_candidates) / sizeof(k_candidates[0]);
+         i++) {
+        VkFormatProperties props;
+        vkGetPhysicalDeviceFormatProperties(physicalDevice, k_candidates[i],
+                                            &props);
+        if ((props.optimalTilingFeatures &
+             VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0) {
+            g_vk_swapDepth.format = k_candidates[i];
+            SN_LOG_DEBUG("vk: depth format: %s",
+                         string_VkFormat(g_vk_swapDepth.format));
+            return SN_OK;
+        }
+    }
+
+    SN_RETURN_ERR(SN_ERR_VK_DEPTH_CREATE,
+                  "vk: no supported depth attachment format");
+}
+
+// ---------------------------------------------------------
+VkFormat sn_vk_swap_getDepthFormat(void) {
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(g_vk_swapDepth.format != VK_FORMAT_UNDEFINED);
+    return g_vk_swapDepth.format;
+}
+
+// ---------------------------------------------------------
+snError sn_vk_swap_createDepthResources(VkDevice logicalDevice,
+                                        VkPhysicalDevice physicalDevice) {
+    SN_ASSERT(g_vk_swap_init);
+    SN_ASSERT(logicalDevice != VK_NULL_HANDLE);
+    SN_ASSERT(physicalDevice != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swapDepth.format != VK_FORMAT_UNDEFINED);
+    SN_ASSERT(g_vk_swapDepth.image == VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swapChainInfo.extent.width > 0);
+    SN_ASSERT(g_vk_swapChainInfo.extent.height > 0);
+
+    // 1. The image: same size as the swap chain images, one sample, only
+    // ever used as the depth attachment (never sampled or copied).
+    VkImageCreateInfo imageInfo = {0};
+    imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    imageInfo.imageType = VK_IMAGE_TYPE_2D;
+    imageInfo.format = g_vk_swapDepth.format;
+    imageInfo.extent.width = g_vk_swapChainInfo.extent.width;
+    imageInfo.extent.height = g_vk_swapChainInfo.extent.height;
+    imageInfo.extent.depth = 1;
+    imageInfo.mipLevels = 1;
+    imageInfo.arrayLayers = 1;
+    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+    imageInfo.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+    imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+
+    VkResult res =
+        vkCreateImage(logicalDevice, &imageInfo, NULL, &g_vk_swapDepth.image);
+    if (res != VK_SUCCESS) {
+        g_vk_swapDepth.image = VK_NULL_HANDLE;
+        SN_RETURN_ERR(SN_ERR_VK_DEPTH_CREATE,
+                      "vk: failed to create depth image: %s",
+                      string_VkResult(res));
+    }
+
+    // 2. Device-local memory for it
+    VkMemoryRequirements memReqs;
+    vkGetImageMemoryRequirements(logicalDevice, g_vk_swapDepth.image, &memReqs);
+
+    snUInt32 typeIndex = 0;
+    if (!sn_vk_dev_findMemoryType(physicalDevice, memReqs.memoryTypeBits,
+                                  VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                                  &typeIndex)) {
+        sn_vk_swap_destroyDepthResources(logicalDevice);
+        SN_RETURN_ERR(SN_ERR_VK_MEMORY_ALLOC,
+                      "vk: no device-local memory type for the depth image");
+    }
+
+    VkMemoryAllocateInfo allocInfo = {0};
+    allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    allocInfo.allocationSize = memReqs.size;
+    allocInfo.memoryTypeIndex = typeIndex;
+
+    res = vkAllocateMemory(logicalDevice, &allocInfo, NULL,
+                           &g_vk_swapDepth.memory);
+    if (res != VK_SUCCESS) {
+        g_vk_swapDepth.memory = VK_NULL_HANDLE;
+        sn_vk_swap_destroyDepthResources(logicalDevice);
+        SN_RETURN_ERR(SN_ERR_VK_MEMORY_ALLOC,
+                      "vk: failed to allocate %llu bytes for the depth image: "
+                      "%s",
+                      (unsigned long long)memReqs.size, string_VkResult(res));
+    }
+
+    res = vkBindImageMemory(logicalDevice, g_vk_swapDepth.image,
+                            g_vk_swapDepth.memory, 0);
+    if (res != VK_SUCCESS) {
+        sn_vk_swap_destroyDepthResources(logicalDevice);
+        SN_RETURN_ERR(SN_ERR_VK_MEMORY_ALLOC,
+                      "vk: failed to bind depth image memory: %s",
+                      string_VkResult(res));
+    }
+
+    // 3. The view the framebuffers attach. Only the depth aspect is used,
+    // even when the format also carries stencil.
+    VkImageViewCreateInfo viewInfo = {0};
+    viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    viewInfo.image = g_vk_swapDepth.image;
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = g_vk_swapDepth.format;
+    viewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+    viewInfo.subresourceRange.baseMipLevel = 0;
+    viewInfo.subresourceRange.levelCount = 1;
+    viewInfo.subresourceRange.baseArrayLayer = 0;
+    viewInfo.subresourceRange.layerCount = 1;
+
+    res =
+        vkCreateImageView(logicalDevice, &viewInfo, NULL, &g_vk_swapDepth.view);
+    if (res != VK_SUCCESS) {
+        g_vk_swapDepth.view = VK_NULL_HANDLE;
+        sn_vk_swap_destroyDepthResources(logicalDevice);
+        SN_RETURN_ERR(SN_ERR_VK_DEPTH_CREATE,
+                      "vk: failed to create depth image view: %s",
+                      string_VkResult(res));
+    }
+
+    SN_LOG_DEBUG("vk: depth image created (%ux%u)",
+                 g_vk_swapChainInfo.extent.width,
+                 g_vk_swapChainInfo.extent.height);
+
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
 static snError sn_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
     SN_LOG_DEBUG("vk: cleaning up swap chain");
     // Free framebuffers
@@ -278,6 +456,10 @@ static snError sn_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
         SN_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.framebuffers);
     }
     SN_LOG_DEBUG("vk: framebuffers destroyed successfully");
+
+    // Free depth resources
+    // --------------------
+    sn_vk_swap_destroyDepthResources(logicalDevice);
 
     // Cleanup Vulkan swap chain
     // -------------------------
@@ -357,6 +539,14 @@ snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params) {
     }
 
     SN_LOG_DEBUG("vk: image views recreated successfully");
+
+    // recreate the depth image at the new extent
+    // ------------------------------------------
+    err =
+        sn_vk_swap_createDepthResources(params->device, params->physicalDevice);
+    if (err != SN_OK) {
+        return err;
+    }
 
     // recreate framebuffers
     // ---------------------
@@ -621,8 +811,11 @@ snError sn_vk_swap_init(snMemoryAllocator* allocator) {
 void sn_vk_swap_shutDown(VkDevice logicalDevice) {
     SN_LOG_DEBUG("vk: shutting down Vulkan swapchain submodule");
 
-    // Cleanup swap chain
+    // Cleanup swap chain (depth resources included)
     sn_vk_swap_cleanupSwapChain(logicalDevice);
+
+    // Forget the depth format: it belongs to this device
+    SN_MEM_ZERO(&g_vk_swapDepth, sizeof(g_vk_swapDepth));
 
     // Reset memory allocator
     g_vk_swap_allocator = NULL;
@@ -664,6 +857,7 @@ snError sn_vk_swap_createFramebuffers(
     SN_ASSERT(params);
     SN_ASSERT(params->device != VK_NULL_HANDLE);
     SN_ASSERT(params->renderPass != VK_NULL_HANDLE);
+    SN_ASSERT(g_vk_swapDepth.view != VK_NULL_HANDLE);
 
     // allocate memory for the framebuffers
     snError err = sn_mem_malloc(
@@ -678,12 +872,16 @@ snError sn_vk_swap_createFramebuffers(
     // The framebuffers are created for each image view in the swap chain.
     // The framebuffers are used to render the images to the screen.
     for (size_t i = 0; i < g_vk_swapChainInfo.imageCount; i++) {
-        VkImageView attachments[] = {g_vk_swapChainInfo.imageViews[i]};
+        // The order matches the render pass: 0 = color, 1 = depth. Every
+        // framebuffer shares the one depth image.
+        VkImageView attachments[] = {g_vk_swapChainInfo.imageViews[i],
+                                     g_vk_swapDepth.view};
 
         VkFramebufferCreateInfo framebufferInfo = {0};
         framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
         framebufferInfo.renderPass = params->renderPass;
-        framebufferInfo.attachmentCount = 1;
+        framebufferInfo.attachmentCount =
+            (snUInt32)(sizeof(attachments) / sizeof(attachments[0]));
         framebufferInfo.pAttachments = attachments;
         framebufferInfo.width = (g_vk_swapChainInfo.extent).width;
         framebufferInfo.height = (g_vk_swapChainInfo.extent).height;

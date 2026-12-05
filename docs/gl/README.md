@@ -1,6 +1,6 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, then draw them each frame between `sn_gl_frameBegin` and `sn_gl_frameEnd`, each draw with its own model matrix. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures, descriptors, depth buffer or scene API.
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, then draw them each frame between `sn_gl_frameBegin` and `sn_gl_frameEnd`, each draw with its own model matrix. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures, descriptors or scene API. A depth buffer is always on (see below).
 
 New to GL? Start with the [tutorials](../tutorials/README.md): drawing a triangle, the coordinate systems, transforms and the camera.
 
@@ -11,7 +11,7 @@ New to GL? Start with the [tutorials](../tutorials/README.md): drawing a triangl
 | [mesh](mesh.md) | Meshes: vertex layout, creation, upload, destruction (`gl_mesh`, `vk_buffer`) |
 | [vulkan/instance](vulkan/instance.md) | `vk_core`, instance, layers, extensions, debug messenger, surface |
 | [vulkan/devices](vulkan/devices.md) | Physical device selection, logical device, queues |
-| [vulkan/swapchain](vulkan/swapchain.md) | Swapchain, image views, framebuffers, recreation |
+| [vulkan/swapchain](vulkan/swapchain.md) | Swapchain, image views, depth image, framebuffers, recreation |
 | [vulkan/pipeline](vulkan/pipeline.md) | Render pass, graphics pipeline, shaders (shaderc) |
 | [vulkan/draw](vulkan/draw.md) | Command pool/buffers, frames in flight, sync, per-frame loop |
 
@@ -62,7 +62,7 @@ Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing comes from 
 
 - **`sn_gl_frameBegin`** waits for the frame slot, acquires a swapchain image, begins the command buffer and the render pass, binds the pipeline and sets viewport and scissor. On anything but `SN_OK` no frame is open: skip the draws and do **not** call `sn_gl_frameEnd`.
 - **`sn_gl_setViewProjection`** sets the camera: one matrix, `proj * view`, mapping world space to clip space. Build it with `sn_math_mat4fViewProjection` ([Math](../Math.md)), which fixes the multiplication order. It is pushed once (offset 64 of the push constant block) and stays in effect for every later draw in the frame until set again, so cameras can switch between draws. Every `sn_gl_frameBegin` resets it to the **default view**, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`: no perspective, the box from -1 to 1 stretched to the window, and the same axes as any camera (+X right, +Y up, +Z towards the viewer). GL has no camera object: a camera is a pose in the world and the view matrix is its inverse, so camera objects belong above GL.
-- **`sn_gl_draw`** records the draw at once (immediate recording): `vkCmdPushConstants` with the 64-byte model matrix, bind the mesh's vertex and index buffers, `vkCmdDrawIndexed`. Draws run in call order, and there is no cap on draws per frame. The model matrix belongs to the draw, not the mesh, so one mesh can be drawn many times per frame. Without a depth buffer, overlapping draws resolve in call order: the last one wins.
+- **`sn_gl_draw`** records the draw at once (immediate recording): `vkCmdPushConstants` with the 64-byte model matrix, bind the mesh's vertex and index buffers, `vkCmdDrawIndexed`. Draws run in call order, and there is no cap on draws per frame. The model matrix belongs to the draw, not the mesh, so one mesh can be drawn many times per frame. Overlapping draws resolve per pixel by depth (test `LESS`, cleared to the far plane each frame), so for opaque meshes draw order does not decide what shows. `ex_gl_2cubes` draws the far cube last to show it.
 - **`sn_gl_frameEnd`** ends the render pass and the command buffer, submits and presents. The frame is closed even when it fails.
 
 | Function | Result | When |

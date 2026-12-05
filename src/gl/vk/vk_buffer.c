@@ -32,32 +32,10 @@
 #include "santeria/prereqs.h"  // IWYU pragma: keep
 
 #include "gl/vk/vk_buffer.h"
+#include "gl/vk/vk_devices.h"
 #include "santeria/error.h"
 #include "santeria/types.h"
 // clang-format on
-
-// Finds the first memory type allowed by typeBits that has all the requested
-// properties. Returns false when there is none.
-// NOLINTBEGIN(bugprone-easily-swappable-parameters)
-static snBool sn_vk_buffer_findMemoryType(VkPhysicalDevice physicalDevice,
-                                          snUInt32 typeBits,
-                                          VkMemoryPropertyFlags properties,
-                                          snUInt32* typeIndex) {
-    VkPhysicalDeviceMemoryProperties memProps;
-    vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProps);
-
-    for (snUInt32 i = 0; i < memProps.memoryTypeCount; i++) {
-        snBool allowed = (typeBits & (1U << i)) != 0;
-        snBool hasProps =
-            (memProps.memoryTypes[i].propertyFlags & properties) == properties;
-        if (allowed && hasProps) {
-            *typeIndex = i;
-            return true;
-        }
-    }
-    return false;
-}
-// NOLINTEND(bugprone-easily-swappable-parameters)
 
 // Allocates memory for an existing buffer and binds it. On failure *memory
 // is VK_NULL_HANDLE and the buffer is left untouched.
@@ -68,9 +46,9 @@ static snError sn_vk_buffer_allocateMemory(const snVkBufferCreateParams* params,
     vkGetBufferMemoryRequirements(params->device, buffer, &memReqs);
 
     snUInt32 typeIndex = 0;
-    if (!sn_vk_buffer_findMemoryType(params->physicalDevice,
-                                     memReqs.memoryTypeBits,
-                                     params->memoryProperties, &typeIndex)) {
+    if (!sn_vk_dev_findMemoryType(params->physicalDevice,
+                                  memReqs.memoryTypeBits,
+                                  params->memoryProperties, &typeIndex)) {
         SN_RETURN_ERR(SN_ERR_VK_MEMORY_ALLOC,
                       "vk: no memory type with properties 0x%x for a buffer",
                       (unsigned)params->memoryProperties);

@@ -467,9 +467,14 @@ static snError sn_vk_draw_beginRecording(const snVkDrawFrameParams* params,
     renderPassInfo.renderArea.offset.y = 0;
     renderPassInfo.renderArea.extent = params->swapchainExtent;
 
-    VkClearValue clearColor = {{{0.0F, 0.0F, 0.0F, 1.0F}}};
-    renderPassInfo.clearValueCount = 1;
-    renderPassInfo.pClearValues = &clearColor;
+    // One clear value per render pass attachment, in attachment order:
+    // 0 = color (black), 1 = depth (1.0, the far plane; stencil unused)
+    VkClearValue clearValues[2] = {0};
+    clearValues[0].color = (VkClearColorValue){{0.0F, 0.0F, 0.0F, 1.0F}};
+    clearValues[1].depthStencil = (VkClearDepthStencilValue){1.0F, 0};
+    renderPassInfo.clearValueCount =
+        (snUInt32)(sizeof(clearValues) / sizeof(clearValues[0]));
+    renderPassInfo.pClearValues = clearValues;
 
     vkCmdBeginRenderPass(commandBuffer, &renderPassInfo,
                          VK_SUBPASS_CONTENTS_INLINE);

@@ -270,4 +270,37 @@ snError sn_vk_swap_createFramebuffers(
  */
 snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams* params);
 
+/**
+ * @brief Picks the depth attachment format for the physical device.
+ *
+ * Tries VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT and
+ * VK_FORMAT_D24_UNORM_S8_UINT in that order and keeps the first one usable as
+ * an optimal-tiling depth attachment. Call once, before creating the render
+ * pass; the format is kept across swap chain recreation.
+ *
+ * @param physicalDevice The Vulkan physical device.
+ * @return SN_OK, or SN_ERR_VK_DEPTH_CREATE when no candidate is supported.
+ */
+snError sn_vk_swap_chooseDepthFormat(VkPhysicalDevice physicalDevice);
+
+/**
+ * @brief Returns the depth format picked by sn_vk_swap_chooseDepthFormat.
+ */
+VkFormat sn_vk_swap_getDepthFormat(void);
+
+/**
+ * @brief Creates the depth image, its memory and its view.
+ *
+ * The image matches the current swap chain extent, so call it after
+ * sn_vk_swap_createSwapChain and before sn_vk_swap_createFramebuffers.
+ * sn_vk_swap_recreateSwapChain recreates it, and the swap chain cleanup
+ * destroys it. On failure nothing is left allocated.
+ *
+ * @param logicalDevice The Vulkan logical device.
+ * @param physicalDevice The physical device, used to pick a memory type.
+ * @return SN_OK, SN_ERR_VK_DEPTH_CREATE or SN_ERR_VK_MEMORY_ALLOC.
+ */
+snError sn_vk_swap_createDepthResources(VkDevice logicalDevice,
+                                        VkPhysicalDevice physicalDevice);
+
 #endif  // !SN_VK_SWAP_H

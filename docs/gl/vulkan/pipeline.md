@@ -63,14 +63,14 @@ snError sn_vk_shader_loadSpvFromFile(const char *path, snFileBuffer *buffer);
 
 ```c
 snError      sn_vk_pipeline_init(snMemoryAllocator *allocator);
-snError      sn_vk_pipeline_createGraphicsPipeline(VkDevice device, VkExtent2D swapChainExtent, VkFormat swapChainImageFormat);
+snError      sn_vk_pipeline_createGraphicsPipeline(VkDevice device, VkExtent2D swapChainExtent, VkFormat swapChainImageFormat, VkFormat depthFormat);
 void         sn_vk_pipeline_shutDown(VkDevice device);
 VkRenderPass sn_vk_pipeline_getRenderPass(void);
 VkPipeline   sn_vk_pipeline_getGraphicsPipeline(void);
 VkPipelineLayout sn_vk_pipeline_getLayout(void);   // needed by vkCmdPushConstants
 ```
 
-`createGraphicsPipeline` (asserts positive extent and a defined format):
+`createGraphicsPipeline` (asserts positive extent and defined colour and depth formats):
 
 1. Compile vertex then fragment shader; create `VkShaderModule`s (`SN_ERR_VK_SHADER_MODULE_CREATE`). Both SPIR-V buffers and modules are kept in file-static state until shutdown.
 2. Fixed-function state:
@@ -82,14 +82,23 @@ VkPipelineLayout sn_vk_pipeline_getLayout(void);   // needed by vkCmdPushConstan
 | Input assembly | triangle list, no primitive restart |
 | Rasterizer | fill, line width 1, **cull back faces**, front face **counter-clockwise** (the [mesh winding convention](../mesh.md#indices); the Y-flipped projection keeps on-screen winding equal to the winding seen from the camera, see [Math](../../Math.md)), no depth clamp/bias |
 | Multisample | 1 sample, off |
+| Depth/stencil | depth test **on**, depth write **on**, compare `VK_COMPARE_OP_LESS` (a nearer fragment wins; the attachment is cleared to 1.0, the far plane), no depth-bounds or stencil test |
 | Colour blend | one attachment, write RGBA, blending off, no logic op |
 | Pipeline layout | no descriptor sets; one push constant range: `VK_SHADER_STAGE_VERTEX_BIT`, offset 0, `SN_VK_PUSH_SIZE` = 128 bytes (the minimum every device guarantees). Layout, from `vk_pipeline.h`: `model` at `SN_VK_PUSH_MODEL_OFFSET` (0), `viewProj` at `SN_VK_PUSH_VIEWPROJ_OFFSET` (64). `SN_STATIC_ASSERT`s pin both to `sizeof(snMat4f)`; the shader block must match (`SN_ERR_VK_PIPELINE_LAYOUT_CREATE`) |
 
-3. Render pass (`SN_ERR_VK_PIPELINE_RENDERPASS_CREATE`): one colour attachment of the swapchain format, 1 sample, `LOAD_OP_CLEAR`, `STORE_OP_STORE`, `UNDEFINED → PRESENT_SRC_KHR`; one graphics subpass; one external dependency (colour-attachment-output stage → colour-attachment-output, write access) so the layout transition waits for the acquired image. No depth/stencil attachment.
+3. Render pass (`SN_ERR_VK_PIPELINE_RENDERPASS_CREATE`), two attachments:
+   - 0, colour: the swapchain format, 1 sample, `LOAD_OP_CLEAR`, `STORE_OP_STORE`, `UNDEFINED → PRESENT_SRC_KHR`.
+   - 1, depth: the `depthFormat` argument ([swapchain](swapchain.md#depth-image)), 1 sample, `LOAD_OP_CLEAR`, `STORE_OP_DONT_CARE` (depth is not needed after the pass), stencil `DONT_CARE`, `UNDEFINED → DEPTH_STENCIL_ATTACHMENT_OPTIMAL`.
+
+   One graphics subpass using both (colour reference, plus `pDepthStencilAttachment` → 1). One external dependency:
+   - src: colour-attachment-output and late-fragment-tests stages, depth-attachment write access.
+   - dst: colour-attachment-output and early-fragment-tests stages, colour and depth-attachment write access.
+
+   It makes the colour layout transition wait for the acquired image. It also orders this frame's depth clear and writes after the previous frame's depth writes, because one depth image is shared by every frame in flight.
 4. `vkCreateGraphicsPipelines` (`SN_ERR_VK_PIPELINE_CREATE`).
 
 `shutDown` destroys pipeline, layout, render pass, both shader modules, frees the SPIR-V buffers, and clears state. Everything checks for null handles first, so a partial init is safe.
 
 Consequences of the design:
-- The pipeline and render pass are built once and **not rebuilt on swapchain recreation**: only the extent changes (dynamic state) and the surface format is assumed stable. See [swapchain](swapchain.md#recreation).
+- The pipeline and render pass are built once and **not rebuilt on swapchain recreation**: only the extent changes (dynamic state), and the surface and depth formats are assumed stable. See [swapchain](swapchain.md#recreation).
 - The vertex input is built from `snGLVertex` ([mesh](../mesh.md)), so every draw must bind an interleaved buffer of that type at binding 0. Changing the vertex layout means changing the struct, these descriptions and `shader.vert` together.

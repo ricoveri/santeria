@@ -53,6 +53,12 @@ Getters (all assert the submodule is initialized and the needed handle exists, e
 | `snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void)` | Graphics family index |
 | `snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void)` | Presentation family index |
 
+```c
+snBool sn_vk_dev_findMemoryType(VkPhysicalDevice physicalDevice, snUInt32 typeBits,
+                                VkMemoryPropertyFlags properties, snUInt32 *typeIndex);
+```
+Writes the index of the first memory type allowed by `typeBits` (from `VkMemoryRequirements::memoryTypeBits`) that has every flag in `properties`, and returns true; returns false when there is none. Shared by [buffers](../mesh.md) and the [depth image](swapchain.md#depth-image).
+
 Private types: `snVkQueueFamilySupportDetails` (found flags + indices) and `snVkCheckQueFamilySupportParams` (device, properties, surface, out details).
 
 Allocator use: temporary arrays (physical devices, queue-family properties, extension properties, queue create infos) come from the device allocator and are freed before return.
