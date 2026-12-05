@@ -101,7 +101,7 @@ if (sn_gl_frameBegin() == SN_OK) {
 }
 ```
 
-There is no depth buffer yet, so overlapping objects are drawn in call order: the last one wins, even if it is farther away. Draw far objects first, or keep them apart.
+Draw order does not matter when objects overlap: GL keeps a depth buffer, so at each pixel the nearest surface wins. `ex_gl_2cubes` draws one cube behind another, and draws the far one last to show this.
 
 ## Animation: transforms over time
 
