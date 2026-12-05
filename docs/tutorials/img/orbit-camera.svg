@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330">
+  <style>text{font-family:sans-serif;font-size:13px;fill:#222} .t{font-size:15px;font-weight:bold} .s{font-size:12px;fill:#555} .x{fill:#d03030} .y{fill:#2a9a3a} .z{fill:#2f5fd0}</style>
+  <defs>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d03030"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a9a3a"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5fd0"/></marker>
+    <marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect width="680" height="330" fill="#fff"/>
+  <text class="t" x="20" y="28">Orbit camera, seen from above (+Y)</text>
+  <circle cx="340" cy="170" r="110" fill="none" stroke="#999" stroke-dasharray="5,4"/>
+  <rect x="325" y="155" width="30" height="30" fill="#8fa8e8" stroke="#2f5fd0"/>
+  <text x="300" y="148">target (center)</text>
+  <circle cx="340" cy="280" r="8" fill="#333"/>
+  <text x="352" y="300">eye at angle 0: (0, h, r)</text>
+  <line x1="340" y1="272" x2="340" y2="192" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#aK)"/>
+  <circle cx="417.8" cy="247.8" r="8" fill="#555"/>
+  <text x="430" y="262">eye at angle a:</text>
+  <text x="430" y="278">(r·sin a, h, r·cos a)</text>
+  <line x1="412" y1="242" x2="360" y2="190" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#aK)"/>
+  <path d="M 340 290 A 120 120 0 0 0 425 255" fill="none" stroke="#2a9a3a" stroke-width="2" marker-end="url(#aG)"/>
+  <text class="y" x="372" y="318">a grows: counter-clockwise from above</text>
+  <line x1="340" y1="170" x2="450" y2="170" stroke="#999" stroke-width="1"/>
+  <text class="s" x="390" y="164">r</text>
+  <line x1="40" y1="250" x2="90" y2="250" stroke="#d03030" stroke-width="2" marker-end="url(#aR)"/><text class="x" x="94" y="254">+X</text>
+  <line x1="40" y1="250" x2="40" y2="300" stroke="#2f5fd0" stroke-width="2" marker-end="url(#aB)"/><text class="z" x="46" y="312">+Z</text>
+  <text class="s" x="20" y="60">eye height h above the target;</text>
+  <text class="s" x="20" y="76">lookAt(eye, target, up) every time</text>
+  <text class="s" x="20" y="92">the angle changes</text>
+</svg>

@@ -27,6 +27,15 @@ Reference documentation for the Santería game engine (C17, clang, Linux/Windows
 | ↳ [pipeline](gl/vulkan/pipeline.md) | Render pass, pipeline, shaders | internal |
 | ↳ [draw](gl/vulkan/draw.md) | Commands, sync, per-frame loop | internal |
 
+## Tutorials
+
+Step-by-step guides to the GL API, for readers new to 3D graphics: see [tutorials](tutorials/README.md).
+
+1. [Drawing polygons: a triangle](tutorials/gl-01-triangle.md)
+2. [The coordinate systems](tutorials/gl-02-coordinates.md)
+3. [Transforming meshes](tutorials/gl-03-transforms.md)
+4. [The camera](tutorials/gl-04-camera.md)
+
 ## Dependencies between modules
 
 ```mermaid
