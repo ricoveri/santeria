@@ -77,8 +77,9 @@ void sn_gl_shutDown(void);
  *
  * Waits for the frame slot to be free, acquires a swapchain image, begins the
  * command buffer and the render pass, binds the pipeline and sets the
- * viewport and scissor. Draw with sn_gl_draw, then close the frame with
- * sn_gl_frameEnd.
+ * viewport and scissor, and resets the view-projection to the default view
+ * (see sn_gl_setViewProjection). Draw with sn_gl_draw, then close the frame
+ * with sn_gl_frameEnd.
  *
  * Three results mean "skip this frame" (no draws, no sn_gl_frameEnd):
  * SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED after a resize,
@@ -110,10 +111,14 @@ snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model);
  * @brief Sets the view-projection matrix for the following draws.
  *
  * The matrix stays in effect for every later sn_gl_draw in the frame until it
- * is set again, so the camera can change between draws (split screen, for
- * example). Every sn_gl_frameBegin resets it to identity: draws without a
- * camera treat the model-transformed positions as clip-space coordinates.
- * Valid only between sn_gl_frameBegin and sn_gl_frameEnd.
+ * is set again, so the camera can change between draws (an overlay, for
+ * example). Valid only between sn_gl_frameBegin and sn_gl_frameEnd.
+ *
+ * Every sn_gl_frameBegin resets it to the default view,
+ * `sn_math_mat4fOrthographic(m, -1, 1, -1, 1, -1, 1)`: a camera without
+ * perspective that sees the box from -1 to 1 on every axis, stretched to
+ * the window. It uses the same axes as any camera: +X right, +Y up, +Z
+ * towards the viewer.
  *
  * @note The matrix must be `proj * view` (view acts first). Build it with
  * sn_math_mat4fViewProjection, which fixes the order.

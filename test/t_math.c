@@ -199,6 +199,31 @@ static void test_math_mat4fPerspective(void) {
 }
 
 // ---------------------------------------------------------
+static void test_math_mat4fOrthographic(void) {
+    snMat4f proj;
+    snFloat32 out[4];
+
+    // An off-center box, to check the offsets
+    sn_math_mat4fOrthographic(&proj, 0.0F, 4.0F, -1.0F, 3.0F, 2.0F, 10.0F);
+
+    // Bottom-left on the near plane -> left edge, bottom edge (y = +1 in
+    // Vulkan, which points Y down), depth 0, no perspective (w = 1)
+    transform(&proj, 0.0F, -1.0F, -2.0F, 1.0F, out);
+    assertVec4(-1.0F, 1.0F, 0.0F, 1.0F, out);
+
+    // Top-right on the far plane -> right edge, top edge (y = -1), depth 1
+    transform(&proj, 4.0F, 3.0F, -10.0F, 1.0F, out);
+    assertVec4(1.0F, -1.0F, 1.0F, 1.0F, out);
+
+    // GL's default view: the box from -1 to 1, +Z towards the viewer
+    sn_math_mat4fOrthographic(&proj, -1.0F, 1.0F, -1.0F, 1.0F, -1.0F, 1.0F);
+    transform(&proj, 0.5F, 0.5F, 1.0F, 1.0F, out);
+    assertVec4(0.5F, -0.5F, 0.0F, 1.0F, out);  // nearest: z = +1
+    transform(&proj, -0.5F, -0.5F, -1.0F, 1.0F, out);
+    assertVec4(-0.5F, 0.5F, 1.0F, 1.0F, out);  // farthest: z = -1
+}
+
+// ---------------------------------------------------------
 static void test_math_mat4fLookAt(void) {
     snMat4f view;
     snFloat32 out[4];
@@ -336,6 +361,20 @@ static void test_math_windingThroughCamera(void) {
 }
 
 // ---------------------------------------------------------
+// The default view (no camera) must follow the same winding rule as a real
+// camera: counter-clockwise seen from +Z is front-facing.
+static void test_math_windingDefaultView(void) {
+    const snVector3f tri[3] = {
+        {0.0F, 0.0F, 0.0F},
+        {1.0F, 0.0F, 0.0F},
+        {0.0F, 1.0F, 0.0F},
+    };
+    snMat4f viewProj;
+    sn_math_mat4fOrthographic(&viewProj, -1.0F, 1.0F, -1.0F, 1.0F, -1.0F, 1.0F);
+    TEST_ASSERT_TRUE(ndcSignedArea(&viewProj, tri) < 0.0F);
+}
+
+// ---------------------------------------------------------
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_math_layout);
@@ -345,8 +384,10 @@ int main(void) {
     RUN_TEST(test_math_mat4fTranslate);
     RUN_TEST(test_math_mat4fRotate);
     RUN_TEST(test_math_mat4fPerspective);
+    RUN_TEST(test_math_mat4fOrthographic);
     RUN_TEST(test_math_mat4fLookAt);
     RUN_TEST(test_math_mat4fViewProjection);
     RUN_TEST(test_math_windingThroughCamera);
+    RUN_TEST(test_math_windingDefaultView);
     return UNITY_END();
 }

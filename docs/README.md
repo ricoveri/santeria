@@ -32,7 +32,7 @@ Reference documentation for the Santería game engine (C17, clang, Linux/Windows
 Step-by-step guides to the GL API, for readers new to 3D graphics: see [tutorials](tutorials/README.md).
 
 1. [Drawing polygons: a triangle](tutorials/gl-01-triangle.md)
-2. [The coordinate systems](tutorials/gl-02-coordinates.md)
+2. [The coordinate system](tutorials/gl-02-coordinates.md)
 3. [Transforming meshes](tutorials/gl-03-transforms.md)
 4. [The camera](tutorials/gl-04-camera.md)
 
