@@ -819,3 +819,28 @@ snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void) {
 
     return g_vk_dev_physicalDeviceInfo.presentationQueueFamilyIndex;
 }
+
+// ---------------------------------------------------------
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
+snBool sn_vk_dev_findMemoryType(VkPhysicalDevice physicalDevice,
+                                snUInt32 typeBits,
+                                VkMemoryPropertyFlags properties,
+                                snUInt32* typeIndex) {
+    SN_ASSERT(physicalDevice != VK_NULL_HANDLE);
+    SN_ASSERT(typeIndex);
+
+    VkPhysicalDeviceMemoryProperties memProps;
+    vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProps);
+
+    for (snUInt32 i = 0; i < memProps.memoryTypeCount; i++) {
+        snBool allowed = (typeBits & (1U << i)) != 0;
+        snBool hasProps =
+            (memProps.memoryTypes[i].propertyFlags & properties) == properties;
+        if (allowed && hasProps) {
+            *typeIndex = i;
+            return true;
+        }
+    }
+    return false;
+}
+// NOLINTEND(bugprone-easily-swappable-parameters)

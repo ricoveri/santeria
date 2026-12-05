@@ -152,4 +152,22 @@ snUInt32 sn_vk_dev_getGraphicsQueueFamilyIndex(void);
  */
 snUInt32 sn_vk_dev_getPresentationQueueFamilyIndex(void);
 
+/**
+ * @brief Finds a device memory type.
+ *
+ * Returns the index of the first memory type allowed by @p typeBits (as
+ * reported in VkMemoryRequirements::memoryTypeBits) that has every flag in
+ * @p properties.
+ *
+ * @param physicalDevice The physical device to query.
+ * @param typeBits Bit mask of the allowed memory type indices.
+ * @param properties The required memory property flags.
+ * @param typeIndex Receives the memory type index on success.
+ * @return true when a matching type exists, false otherwise.
+ */
+snBool sn_vk_dev_findMemoryType(VkPhysicalDevice physicalDevice,
+                                snUInt32 typeBits,
+                                VkMemoryPropertyFlags properties,
+                                snUInt32* typeIndex);
+
 #endif  // !SN_VK_DEV_H
