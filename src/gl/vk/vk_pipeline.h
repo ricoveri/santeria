@@ -71,19 +71,25 @@ snError sn_vk_pipeline_init(snMemoryAllocator* allocator);
  * @brief Creates a Vulkan graphics pipeline.
  *
  * This function initializes and creates a Vulkan graphics pipeline using the
- * specified device, swap chain extent, and swap chain image format.
+ * specified device, swap chain extent, swap chain image format and depth
+ * format. The render pass it creates has two attachments: 0 = color (swap
+ * chain format), 1 = depth (depthFormat), and the pipeline depth-tests with
+ * VK_COMPARE_OP_LESS and writes depth.
  *
  * @param device The Vulkan device to use for creating the graphics pipeline.
  * @param swapChainExtent The extent (width and height) of the swap chain
  * images.
  * @param swapChainImageFormat The format of the swap chain images.
+ * @param depthFormat The depth attachment format (see
+ * sn_vk_swap_chooseDepthFormat).
  *
  * @return An error code of type snError indicating the success or failure of
  * the pipeline creation.
  */
 snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
-                                              VkFormat swapChainImageFormat);
+                                              VkFormat swapChainImageFormat,
+                                              VkFormat depthFormat);
 
 /**
  * @brief Shuts down the Vulkan pipeline.

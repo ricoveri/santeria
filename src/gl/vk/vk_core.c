@@ -397,9 +397,21 @@ snError sn_vk_init(snVkInitParams* params) {
         return err;
     }
 
-    // Step #7: Create the image views
+    // Step #7: Create the image views and the depth image
     // --------------------------
     err = sn_vk_swap_createImageViews(device);
+    if (err != SN_OK) {
+        return err;
+    }
+
+    // ...and the depth image. Its format is picked once here, since the
+    // render pass below bakes it in; the image itself follows the swapchain
+    // extent and is recreated with it.
+    err = sn_vk_swap_chooseDepthFormat(physicalDevice);
+    if (err != SN_OK) {
+        return err;
+    }
+    err = sn_vk_swap_createDepthResources(device, physicalDevice);
     if (err != SN_OK) {
         return err;
     }
@@ -415,7 +427,8 @@ snError sn_vk_init(snVkInitParams* params) {
 
     // Create the graphics pipeline
     err = sn_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
-                                                swapChainImageFormat);
+                                                swapChainImageFormat,
+                                                sn_vk_swap_getDepthFormat());
     if (err != SN_OK) {
         return err;
     }

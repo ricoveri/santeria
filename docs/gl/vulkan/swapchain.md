@@ -2,7 +2,7 @@
 
 Files: `src/gl/vk/vk_swapchain.h`, `src/gl/vk/vk_swapchain.c`. Internal; singleton state.
 
-Owns the `VkSwapchainKHR`, its images, image views and one framebuffer per image. Also answers "what does this surface support" for [device selection](devices.md#physical-device-selection). Related limit: `SN_GL_MAX_SWAPCHAIN_IMAGES` (8) in `limits.h` (the swapchain arrays themselves are heap allocated by actual image count).
+Owns the `VkSwapchainKHR`, its images, image views, the [depth image](#depth-image) and one framebuffer per image. Also answers "what does this surface support" for [device selection](devices.md#physical-device-selection). Related limit: `SN_GL_MAX_SWAPCHAIN_IMAGES` (8) in `limits.h` (the swapchain arrays themselves are heap allocated by actual image count).
 
 ## State
 
@@ -19,6 +19,17 @@ static struct {
 ```
 
 Arrays are allocated from the swapchain allocator; handles are destroyed in `cleanupSwapChain`, which also zeroes the struct.
+
+```c
+static struct {
+    VkFormat       format;   // chosen once per device
+    VkImage        image;
+    VkDeviceMemory memory;
+    VkImageView    view;
+} g_vk_swapDepth;
+```
+
+Kept apart from `g_vk_swapChainInfo` so the depth format survives the zeroing in `cleanupSwapChain`. `sn_vk_swap_shutDown` zeroes it.
 
 ## Creation policy (`sn_vk_swap_createSwapChain`)
 
@@ -37,7 +48,15 @@ After creation it fetches the actual image handles (the driver may return more i
 
 `sn_vk_swap_createImageViews`: one 2D colour view per image with identity swizzle, mip 0, layer 0. Error: `SN_ERR_VK_IMAGE_VIEW_CREATE`.
 
-`sn_vk_swap_createFramebuffers`: one framebuffer per image view for the given render pass, sized to the swapchain extent, one attachment. Error: `SN_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS`. Depends on the render pass created by the [pipeline](pipeline.md), hence it runs after pipeline creation in `sn_vk_init`.
+`sn_vk_swap_createFramebuffers`: one framebuffer per image view for the given render pass, sized to the swapchain extent, two attachments in render pass order: the image view (0, colour) and the shared depth view (1). Asserts the depth image exists. Error: `SN_ERR_VK_SWAPCHAIN_CREATE_FRAMEBUFFERS`. Depends on the render pass created by the [pipeline](pipeline.md), hence it runs after pipeline creation in `sn_vk_init`.
+
+## Depth image
+
+One depth image, shared by every framebuffer and every frame in flight. Sharing is safe because the render pass dependency orders each frame's depth writes after the previous frame's (see [pipeline](pipeline.md)).
+
+- `sn_vk_swap_chooseDepthFormat(physicalDevice)` keeps the first of `VK_FORMAT_D32_SFLOAT`, `VK_FORMAT_D32_SFLOAT_S8_UINT`, `VK_FORMAT_D24_UNORM_S8_UINT` whose optimal-tiling features include `DEPTH_STENCIL_ATTACHMENT`. It runs once in `sn_vk_init`, before the render pass is built, because the render pass bakes the format in. Error: `SN_ERR_VK_DEPTH_CREATE` when none qualifies.
+- `sn_vk_swap_createDepthResources(device, physicalDevice)` creates the image at the current swapchain extent: 2D, 1 mip, 1 layer, 1 sample, optimal tiling, usage `DEPTH_STENCIL_ATTACHMENT` only. Memory is `DEVICE_LOCAL`, picked with `sn_vk_dev_findMemoryType` ([devices](devices.md)). The view uses `ASPECT_DEPTH` only, even for a format with stencil. Errors: `SN_ERR_VK_DEPTH_CREATE` (image or view) and `SN_ERR_VK_MEMORY_ALLOC`. On failure nothing is left allocated.
+- `cleanupSwapChain` destroys the view, image and memory right after the framebuffers. The format is kept.
 
 ## Recreation
 
@@ -46,14 +65,15 @@ Triggered by the draw loop when the surface is out of date, suboptimal, or the w
 ```mermaid
 flowchart TD
     A[sn_vk_swap_recreateSwapChain] --> B[vkDeviceWaitIdle]
-    B --> C[cleanupSwapChain: destroy framebuffers, swapchain, image views; free arrays; zero state]
+    B --> C[cleanupSwapChain: destroy framebuffers, depth image, swapchain, image views; free arrays; zero state]
     C --> D[createSwapChain]
     D --> E[createImageViews]
-    E --> F[createFramebuffers with the existing render pass]
+    E --> G[createDepthResources at the new extent]
+    G --> F[createFramebuffers with the existing render pass]
 ```
 
 Notes:
-- The render pass and pipeline are **reused**: the pipeline uses the swapchain extent only through dynamic state/viewport at record time (see [pipeline](pipeline.md)); the surface format is assumed unchanged.
+- The render pass and pipeline are **reused**: the pipeline uses the swapchain extent only through dynamic state/viewport at record time (see [pipeline](pipeline.md)); the surface format is assumed unchanged, and the depth format does not change.
 - Because the old swapchain is destroyed before the new one is built, `oldSwapchain` is not used and the recreation briefly stalls the GPU (`vkDeviceWaitIdle`). This is deliberate simplicity.
 - The semaphore/fence fallout of recreating is handled in `vk_draw`, not here. Recent fixes: "resolve swapchain semaphore reuse validation errors" and "log a recreated swapchain as a warning".
 - Failure mid-way returns the error immediately with the state partially rebuilt.
@@ -99,12 +119,15 @@ typedef struct snVkSwapChainCreateFramebuffersParams {
 | Function | Notes |
 |----------|-------|
 | `snError sn_vk_swap_init(snMemoryAllocator *allocator)` | Store allocator, set flag. |
-| `void sn_vk_swap_shutDown(VkDevice logicalDevice)` | Destroys framebuffers, swapchain, views and arrays; clears allocator and flag. |
+| `void sn_vk_swap_shutDown(VkDevice logicalDevice)` | Destroys framebuffers, depth image, swapchain, views and arrays; forgets the depth format; clears allocator and flag. |
 | `snError sn_vk_swap_querySwapChainSupport(snVkSwapChainSupportDetails **details, VkPhysicalDevice device, VkSurfaceKHR surface)` | Allocates and fills capabilities, formats, present modes. Free with `sn_vk_swap_destroySwapChainSupportDetails`. |
 | `void sn_vk_swap_destroySwapChainSupportDetails(snVkSwapChainSupportDetails *details)` | Frees the arrays and the struct. |
 | `snError sn_vk_swap_createSwapChain(snVkCreateSwapChainParams *params)` | See policy above. |
 | `snError sn_vk_swap_createImageViews(VkDevice logicalDevice)` | Requires a created swapchain. |
-| `snError sn_vk_swap_createFramebuffers(snVkSwapChainCreateFramebuffersParams *params)` | Requires image views. |
+| `snError sn_vk_swap_chooseDepthFormat(VkPhysicalDevice physicalDevice)` | Once per device, before the render pass. See [depth image](#depth-image). |
+| `VkFormat sn_vk_swap_getDepthFormat(void)` | Asserts a format was chosen. |
+| `snError sn_vk_swap_createDepthResources(VkDevice logicalDevice, VkPhysicalDevice physicalDevice)` | Requires a created swapchain and a chosen format. |
+| `snError sn_vk_swap_createFramebuffers(snVkSwapChainCreateFramebuffersParams *params)` | Requires image views and the depth image. |
 | `snError sn_vk_swap_recreateSwapChain(snVkSwapChainRecreateParams *params)` | See flow above. |
 | `VkExtent2D sn_vk_swap_getExtent(void)` | Current extent. |
 | `VkFormat sn_vk_swap_getImageFormat(void)` | Asserts a format was set. |

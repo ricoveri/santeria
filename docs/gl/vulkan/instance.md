@@ -44,8 +44,8 @@ void    sn_vk_shutDown(void);
 5. Pick physical device ([devices](devices.md)).
 6. Create logical device.
 7. Create swapchain ([swapchain](swapchain.md)).
-8. Create image views.
-9. Create graphics pipeline and render pass ([pipeline](pipeline.md)).
+8. Create image views; choose the depth format and create the depth image ([swapchain](swapchain.md#depth-image)).
+9. Create graphics pipeline and render pass with the depth format ([pipeline](pipeline.md)).
 10. Create framebuffers.
 11. Create command pool ([draw](draw.md)).
 12. Allocate command buffers.

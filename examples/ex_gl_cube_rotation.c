@@ -235,8 +235,6 @@ int main(void) {
 
         // Render a frame. When sn_gl_frameBegin fails (window minimized,
         // swap chain just recreated after a resize) the frame is skipped.
-        // There is no depth buffer: back-face culling alone draws a single
-        // convex cube correctly.
         if (sn_gl_frameBegin() == SN_OK) {
             sn_gl_setViewProjection(&viewProj);
             sn_gl_draw(cube, &model);
