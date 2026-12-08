@@ -130,6 +130,23 @@ void sn_math_mat4fRotateY(snMat4f* out, snFloat32 radians);
 void sn_math_mat4fRotateZ(snMat4f* out, snFloat32 radians);
 
 /**
+ * @brief Writes a scale matrix.
+ *
+ * @param out The matrix to write.
+ * @param scale The scale factors.
+ */
+void sn_math_mat4Scale(snMat4f* out, snVector3f scale);
+
+/**
+ * @brief Writes a scale matrix.
+ *
+ * @param out The matrix to write.
+ * @param scale The scale factors.
+ */
+#define SN_MATH_MAT4_SCALE_UNIFORM(out, scale) \
+    sn_math_mat4Scale(out, (snVector3f){scale, scale, scale})
+
+/**
  * @brief Writes a perspective projection matrix for Vulkan.
  *
  * The camera looks down -Z. Points at `z = -zNear` map to depth 0 and points

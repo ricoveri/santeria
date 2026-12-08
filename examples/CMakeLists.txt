@@ -21,6 +21,7 @@ set(examples
     gl_triangle
     gl_cube
     gl_cube_rotation
+    gl_cube_scale
     gl_2cubes
 )
 
