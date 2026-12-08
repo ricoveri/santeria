@@ -1,6 +1,6 @@
 # Tutorial 3: Transforming meshes
 
-A mesh's vertices never change after `sn_gl_meshNew`. To move, turn or resize it, you give each draw a **model matrix**: `sn_gl_draw(mesh, &model)`. The GPU multiplies every vertex by it. This tutorial shows how to build model matrices, why their order matters, and how to animate them. The examples are `ex_gl_cube` (a fixed tilt) and `ex_gl_cube_rotation` (a spin over time).
+A mesh's vertices never change after `sn_gl_meshNew`. To move, turn or resize it, you give each draw a **model matrix**: `sn_gl_draw(mesh, &model)`. The GPU multiplies every vertex by it. This tutorial shows how to build model matrices, why their order matters, and how to animate them. The examples are `ex_gl_cube` (a fixed tilt), `ex_gl_cube_rotation` (a spin over time) and `ex_gl_cube_scale` (a pulsing size).
 
 Transforms are easiest to see with a camera, so the snippets assume one is set as in `ex_gl_cube` ([tutorial 4](gl-04-camera.md) explains it). All positions are in the right-handed, Y-up world of [tutorial 2](gl-02-coordinates.md).
 
@@ -22,14 +22,12 @@ snMat4f rotate;
 sn_math_mat4fRotateY(&rotate, sn_math_degToRad(30.0F));  // also RotateX, RotateZ
 ```
 
-**Scale** stretches along each axis. There is no helper yet, but a scale matrix is the identity with the factors on the diagonal:
+**Scale** stretches along each axis, with one factor per axis:
 
 ```c
 snMat4f scale;
-sn_math_mat4fIdentity(&scale);
-scale.m[0] = 2.0F;   // X
-scale.m[5] = 0.5F;   // Y
-scale.m[10] = 1.0F;  // Z
+sn_math_mat4Scale(&scale, (snVector3f){2.0F, 0.5F, 1.0F});  // X, Y, Z
+SN_MATH_MAT4_SCALE_UNIFORM(&scale, 2.0F);                   // same factor on all three
 ```
 
 The identity matrix (`sn_math_mat4fIdentity`) is "no transform": the mesh is drawn exactly where its vertices are.
@@ -122,10 +120,25 @@ sn_math_mat4fMultiply(&model, &rotX, &rotY);
 
 The spin goes into the Y rotation, which acts **before** the tilt, so the cube turns about its own vertical axis and keeps its top in view. Putting it after the tilt (`Ry(spin) * Rx * Ry`) would spin the tilted cube about the world's vertical axis instead, which wobbles.
 
+### Scaling over time
+
+Any transform can be animated the same way. `ex_gl_cube_scale` keeps the tilt fixed and grows the cube from 1x to 2x and back, with the factor following a sine wave. A cosine, shifted and scaled to the range, starts at the minimum, peaks at half a period and returns:
+
+```c
+// every frame:
+snFloat32 phase = 2.0F * SN_MATH_PI * seconds / 4.0F;  // 4 s per cycle
+snFloat32 factor = 1.5F - (0.5F * cosf(phase));        // 1x -> 2x -> 1x
+SN_MATH_MAT4_SCALE_UNIFORM(&scale, factor);
+sn_math_mat4fMultiply(&model, &rot, &scale);           // rot = Rx * Ry, built once
+```
+
+The scale is the rightmost matrix, so it acts first: the cube grows about its own center, then is turned and tilted. Scaling last (`S * R`) would stretch along the world axes instead, which only matters for non-uniform factors.
+
 ## Things to try
 
 - In `ex_gl_cube`, swap the operands of the final multiply (`Ry * Rx`) and see a different face come forward.
 - Make the cube orbit the origin instead of spinning: `model = Ry(angle) * T(2, 0, 0)`.
-- Scale the cube to a flat tile (`m[5] = 0.1F`) and lay several side by side.
+- Scale the cube to a flat tile (`sn_math_mat4Scale` with `{1.0F, 0.1F, 1.0F}`) and lay several side by side.
+- In `ex_gl_cube_scale`, make the scale non-uniform (for example, only Y pulses).
 
 Next: [Tutorial 4: The camera](gl-04-camera.md).
