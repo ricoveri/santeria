@@ -96,6 +96,8 @@ typedef struct snMat4f { snFloat32 m[16]; } snMat4f;  // column-major, 64 bytes
 | `void sn_math_mat4fViewProjection(snMat4f *out, const snMat4f *view, const snMat4f *proj)` | `proj * view`: applied to a vector, `view` acts first. A named `Multiply` whose parameter order fixes the one product that is easy to swap. `out` may alias `view` or `proj`. Use it to build the matrix for `sn_gl_setViewProjection`. |
 | `void sn_math_mat4fTranslate(snMat4f *out, snVector3f offset)` | A translation: identity with `m[12..14] = offset`. |
 | `void sn_math_mat4fRotateX/Y/Z(snMat4f *out, snFloat32 radians)` | A rotation about one axis. |
+| `void sn_math_mat4Scale(snMat4f *out, snVector3f scale)` | A scale: identity with `m[0]`, `m[5]`, `m[10]` set to the factors on X, Y and Z. |
+| `SN_MATH_MAT4_SCALE_UNIFORM(out, factor)` | Macro: `sn_math_mat4Scale` with the same factor on all three axes. |
 | `void sn_math_mat4fPerspective(snMat4f *out, snFloat32 fovY, snFloat32 aspect, snFloat32 zNear, snFloat32 zFar)` | A Vulkan perspective projection. |
 | `void sn_math_mat4fOrthographic(snMat4f *out, snFloat32 left, snFloat32 right, snFloat32 bottom, snFloat32 top, snFloat32 zNear, snFloat32 zFar)` | A Vulkan orthographic projection (no perspective). GL's default view is `(-1, 1, -1, 1, -1, 1)`. |
 | `void sn_math_mat4fLookAt(snMat4f *out, snVector3f eye, snVector3f center, snVector3f worldUp)` | A right-handed view matrix. |
@@ -113,6 +115,23 @@ With `c = cosf(a)` and `s = sinf(a)`, the non-identity entries are:
 | Z | `m[0] = c`, `m[1] = s`, `m[4] = -s`, `m[5] = c` |
 
 A 90° turn maps x to y about Z, y to z about X, and z to x about Y.
+
+### Scale
+
+`sn_math_mat4Scale(&out, (snVector3f){sx, sy, sz})` writes the identity with `m[0] = sx`, `m[5] = sy` and `m[10] = sz`. Scale lives entirely in the model matrix; GL does nothing extra for it. It scales about the **origin of the space the matrix is applied in**, so scale first (rightmost in `T * R * S`) to grow an object about its own center, before it is turned and moved.
+
+```c
+snMat4f scale;
+SN_MATH_MAT4_SCALE_UNIFORM(&scale, 2.0F);                       // twice as big
+sn_math_mat4Scale(&scale, (snVector3f){1.0F, 0.1F, 1.0F});      // a flat tile
+```
+
+Notes:
+- A factor of 0 on an axis flattens the object to a plane and makes the matrix singular (not invertible). A negative factor mirrors the object along that axis and flips the winding of its triangles, so back-face culling hides the wrong side.
+- The macro evaluates `factor` three times: pass a variable or constant, not an expression with side effects.
+- Non-uniform scale (different factors per axis) bends normals if they are multiplied by the model matrix. Lighting needs the inverse transpose of the model's upper 3x3 instead (the *normal matrix*). Uniform scale and plain `T * R * S` models are fine for position-only work.
+
+`ex_gl_cube_scale` animates a uniform scale: the factor follows a cosine of elapsed time between 1x and 2x.
 
 ### Perspective
 

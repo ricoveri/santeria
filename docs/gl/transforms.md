@@ -62,8 +62,7 @@ Compose it from translation, rotation and scale. Points are column vectors (`M *
 snMat4f translate, rotate, scale, model;
 sn_math_mat4fTranslate(&translate, (snVector3f){2.0F, 0.0F, -1.0F});
 sn_math_mat4fRotateY(&rotate, sn_math_degToRad(30.0F));
-// (no scale helper yet: identity)
-sn_math_mat4fIdentity(&scale);
+sn_math_mat4Scale(&scale, (snVector3f){1.0F, 1.0F, 1.0F});
 sn_math_mat4fMultiply(&model, &rotate, &scale);
 sn_math_mat4fMultiply(&model, &translate, &model);
 ```
