@@ -6,6 +6,8 @@ A mesh is static geometry on the GPU: one device-local vertex buffer and one dev
 |--------|---------|
 | `santeria/gl/gl_mesh.h` | `src/gl/gl_mesh.c`, `src/gl/vk/vk_buffer.{h,c}` |
 
+Normals (`snGLVertex.normal`) are model-space and should be unit length. The lighting shader transforms them to world space and normalizes the result; a zero or wrong normal lights the surface wrongly (see [lighting](lighting.md)).
+
 ## API
 
 ```c
