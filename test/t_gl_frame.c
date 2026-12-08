@@ -10,6 +10,7 @@
 
 #include "santeria/error.h"
 #include "santeria/gl/gl_core.h"
+#include "santeria/gl/gl_light.h"
 #include "santeria/gl/gl_mesh.h"
 #include "santeria/math/math_matrix.h"
 #include "santeria/math/math_numbers.h"
@@ -33,6 +34,19 @@ static const snGLVertex k_vertices[] = {
     {{-0.5F, -0.5F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, 1.0F}},
 };
 static const snUInt16 k_indices[] = {0, 2, 1};
+
+// A valid spot light, 3 units above the origin pointing down
+static const snGLLight k_spot = {
+    .type = SN_GL_LIGHT_SPOT,
+    .position = {0.0F, 3.0F, 0.0F},
+    .direction = {0.0F, -2.0F, 0.0F},
+    .color = {1.0F, 1.0F, 1.0F},
+    .intensity = 1.0F,
+    .range = 10.0F,
+    .innerCone = 0.2F,
+    .outerCone = 0.4F,
+    .ambient = {0.1F, 0.1F, 0.1F},
+};
 
 // Number of sn_gl_frameBegin attempts before giving up on a skipped frame
 enum { MAX_BEGIN_ATTEMPTS = 5 };
@@ -74,6 +88,8 @@ static void test_gl_frameOutsideFrame(void) {
     TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_frameEnd());
     TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED,
                       sn_gl_setViewProjection(&g_identity));
+    snGLLight light = k_spot;
+    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_setLight(&light));
 }
 
 // ---------------------------------------------------------
@@ -135,6 +151,56 @@ static void test_gl_frameViewProjection(void) {
     TEST_ASSERT_EQUAL(SN_OK, sn_gl_frameEnd());
 }
 
+// ---------------------------------------------------------
+static void test_gl_frameLight(void) {
+    // A few frames, so every frame slot gets a light and is reused
+    for (int frame = 0; frame < 4; frame++) {
+        TEST_ASSERT_EQUAL(SN_OK, beginFrame());
+        snGLLight light = k_spot;
+        TEST_ASSERT_EQUAL(SN_OK, sn_gl_setLight(&light));
+        TEST_ASSERT_EQUAL(SN_OK, sn_gl_draw(g_mesh, &g_identity));
+        // The last call of the frame wins: setting it again is allowed
+        light.intensity = 2.0F;
+        TEST_ASSERT_EQUAL(SN_OK, sn_gl_setLight(&light));
+        TEST_ASSERT_EQUAL(SN_OK, sn_gl_frameEnd());
+    }
+}
+
+// ---------------------------------------------------------
+static void test_gl_frameLightInvalid(void) {
+    TEST_ASSERT_EQUAL(SN_OK, beginFrame());
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(NULL));
+
+    snGLLight light = k_spot;
+    light.type = SN_GL_LIGHT_NONE;
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(&light));
+
+    light = k_spot;
+    light.direction = (snVector3f){0.0F, 0.0F, 0.0F};
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(&light));
+
+    light = k_spot;
+    light.range = 0.0F;
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(&light));
+
+    light = k_spot;
+    light.intensity = -1.0F;
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(&light));
+
+    // inner above outer
+    light = k_spot;
+    light.innerCone = 0.5F;
+    light.outerCone = 0.4F;
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(&light));
+
+    // outer at or above 90 degrees
+    light = k_spot;
+    light.outerCone = SN_MATH_PI / 2.0F;
+    TEST_ASSERT_EQUAL(SN_ERR_GL_INVALID_ARGUMENT, sn_gl_setLight(&light));
+
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_frameEnd());
+}
+
 // Brings up PAL, the renderer and the test mesh. Returns false on failure.
 static snBool initRenderer(void) {
     if (sn_pal_init(&(snPALInitParams){
@@ -171,6 +237,8 @@ int main(void) {
         RUN_TEST(test_gl_frameBeginTwice);
         RUN_TEST(test_gl_frameViewProjection);
         RUN_TEST(test_gl_frameDrawInvalid);
+        RUN_TEST(test_gl_frameLight);
+        RUN_TEST(test_gl_frameLightInvalid);
     } else {
         // Without a renderer the remaining tests cannot run: fail loudly
         (void)fprintf(stderr, "t_gl_frame: renderer init failed: %s\n",

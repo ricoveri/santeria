@@ -135,6 +135,8 @@ typedef enum {
     SN_ERR_VK_BUFFER_UPLOAD,             // Failed to upload data to a buffer
     SN_ERR_VK_DEPTH_CREATE,              // Failed to pick a depth format or
                                          // create the depth image or view
+    SN_ERR_VK_DESCRIPTOR_CREATE,         // Failed to create a descriptor set
+                                         // layout, pool or set (or the UBO)
     SN_ERR_GL_NOT_INITIALIZED,           // The renderer is not initialized
     SN_ERR_GL_MESH_INVALID,              // Invalid mesh vertex or index data
     SN_ERR_GL_FRAME_NOT_STARTED,         // Draw or frame end outside a frame

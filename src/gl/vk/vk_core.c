@@ -40,6 +40,7 @@
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_shader.h"
 #include "gl/vk/vk_swapchain.h"
+#include "gl/vk/vk_uniform.h"
 #include "gl/vk/vk_window_surface.h"
 // clang-format on
 
@@ -416,6 +417,14 @@ snError sn_vk_init(snVkInitParams* params) {
         return err;
     }
 
+    // Step #7b: Create the uniform buffers and descriptor sets
+    // --------------------------
+    // Before the pipeline: its layout is built from the set layout
+    err = sn_vk_uniform_init(device, physicalDevice);
+    if (err != SN_OK) {
+        return err;
+    }
+
     // Step #8: Create the graphics pipeline
     // --------------------------
 
@@ -426,9 +435,9 @@ snError sn_vk_init(snVkInitParams* params) {
     VkFormat swapChainImageFormat = sn_vk_swap_getImageFormat();
 
     // Create the graphics pipeline
-    err = sn_vk_pipeline_createGraphicsPipeline(device, swapChainExtent,
-                                                swapChainImageFormat,
-                                                sn_vk_swap_getDepthFormat());
+    err = sn_vk_pipeline_createGraphicsPipeline(
+        device, swapChainExtent, swapChainImageFormat,
+        sn_vk_swap_getDepthFormat(), sn_vk_uniform_getSetLayout());
     if (err != SN_OK) {
         return err;
     }
@@ -508,6 +517,10 @@ void sn_vk_shutDown(void) {
 
     // Shutdown Vulkan pipeline submodule
     sn_vk_pipeline_shutDown(device);
+
+    // Shutdown the uniform submodule: after the pipeline, whose layout
+    // references the set layout
+    sn_vk_uniform_shutDown(device);
 
     // Shutdown Vulkan swapchain submodule
     sn_vk_swap_shutDown(device);

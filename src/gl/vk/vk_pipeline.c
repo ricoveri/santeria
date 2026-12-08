@@ -340,7 +340,8 @@ static snError sn_vk_pipeline_createRenderPass(VkDevice device,
 snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat,
-                                              VkFormat depthFormat) {
+                                              VkFormat depthFormat,
+                                              VkDescriptorSetLayout setLayout) {
     SN_ASSERT(g_vk_pipeline_init);
     SN_ASSERT(g_vk_pipeline_allocator);
     SN_ASSERT(device != VK_NULL_HANDLE);
@@ -348,6 +349,7 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
     SN_ASSERT(swapChainExtent.height > 0);
     SN_ASSERT(swapChainImageFormat != VK_FORMAT_UNDEFINED);
     SN_ASSERT(depthFormat != VK_FORMAT_UNDEFINED);
+    SN_ASSERT(setLayout != VK_NULL_HANDLE);
 
     SN_LOG_DEBUG("vk: creating Vulkan graphics pipeline");
 
@@ -661,8 +663,9 @@ snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
 
     VkPipelineLayoutCreateInfo pipelineLayoutInfo = {0};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    pipelineLayoutInfo.setLayoutCount = 0;  // Optional
-    pipelineLayoutInfo.pSetLayouts = NULL;  // Optional
+    // Set 0: the light UBO (see vk_uniform.h)
+    pipelineLayoutInfo.setLayoutCount = 1;
+    pipelineLayoutInfo.pSetLayouts = &setLayout;
     pipelineLayoutInfo.pushConstantRangeCount = 1;
     pipelineLayoutInfo.pPushConstantRanges = &pushConstantRange;
 
