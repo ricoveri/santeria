@@ -87,6 +87,14 @@ void sn_math_mat4fRotateX(snMat4f* out, snFloat32 radians) {
     out->m[10] = cosA;
 }
 
+//---------------------------------------------------------
+void sn_math_mat4Scale(snMat4f* out, snVector3f scale) {
+    sn_math_mat4fIdentity(out);
+    out->m[0] = scale.x;
+    out->m[5] = scale.y;
+    out->m[10] = scale.z;
+}
+
 // ---------------------------------------------------------
 void sn_math_mat4fRotateY(snMat4f* out, snFloat32 radians) {
     snFloat32 cosA = cosf(radians);
