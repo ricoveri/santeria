@@ -82,6 +82,8 @@ snError sn_vk_pipeline_init(snMemoryAllocator* allocator);
  * @param swapChainImageFormat The format of the swap chain images.
  * @param depthFormat The depth attachment format (see
  * sn_vk_swap_chooseDepthFormat).
+ * @param setLayout The layout of descriptor set 0 (see
+ * sn_vk_uniform_getSetLayout); the pipeline layout is built from it.
  *
  * @return An error code of type snError indicating the success or failure of
  * the pipeline creation.
@@ -89,7 +91,8 @@ snError sn_vk_pipeline_init(snMemoryAllocator* allocator);
 snError sn_vk_pipeline_createGraphicsPipeline(VkDevice device,
                                               VkExtent2D swapChainExtent,
                                               VkFormat swapChainImageFormat,
-                                              VkFormat depthFormat);
+                                              VkFormat depthFormat,
+                                              VkDescriptorSetLayout setLayout);
 
 /**
  * @brief Shuts down the Vulkan pipeline.
@@ -124,8 +127,9 @@ VkPipeline sn_vk_pipeline_getGraphicsPipeline(void);
 /**
  * @brief Retrieves the Vulkan pipeline layout.
  *
- * The layout holds one push constant range: an snMat4f (64 bytes) for the
- * vertex stage at offset 0.
+ * The layout holds descriptor set 0 (the light UBO, fragment stage) and one
+ * push constant range of SN_VK_PUSH_SIZE bytes for the vertex stage (see
+ * SN_VK_PUSH_*).
  *
  * @return VkPipelineLayout The pipeline layout.
  */

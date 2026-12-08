@@ -27,6 +27,8 @@
  */
 
 // clang-format off
+#include <math.h>
+
 #include "santeria/log.h"
 #include "gl/gl_internal.h"
 #include "gl/gl_mesh_internal.h"
@@ -35,10 +37,14 @@
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_swapchain.h"
+#include "gl/vk/vk_uniform.h"
 #include "gl/vk/vk_window_surface.h"
 #include "santeria/gl/gl_core.h"
+#include "santeria/gl/gl_light.h"
 #include "santeria/gl/gl_mesh.h"
 #include "santeria/math/math_matrix.h"
+#include "santeria/math/math_numbers.h"
+#include "santeria/math/math_vector.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_gfx.h"
@@ -186,6 +192,7 @@ static void sn_gl_gatherFrameParams(snVkDrawFrameParams* params) {
     params->presentQueueFamilyIndex =
         sn_vk_dev_getPresentationQueueFamilyIndex();
     params->graphicsPipeline = sn_vk_pipeline_getGraphicsPipeline();
+    params->pipelineLayout = sn_vk_pipeline_getLayout();
     params->renderPass = sn_vk_pipeline_getRenderPass();
     params->swapchainExtent = sn_vk_swap_getExtent();
     params->swapchainFramebuffers = sn_vk_swap_getFramebuffers();
@@ -226,6 +233,74 @@ snError sn_gl_frameBegin(void) {
     sn_vk_draw_pushConstants(sn_vk_pipeline_getLayout(),
                              SN_VK_PUSH_VIEWPROJ_OFFSET,
                              sizeof(defaultViewProj), &defaultViewProj);
+
+    // Start every frame with no light: the slot's UBO still holds the light
+    // of the frame that used it before. Ambient 1 leaves vertex colors as
+    // they are.
+    snVkLightUBO noLight = {0};
+    noLight.ambient[0] = 1.0F;
+    noLight.ambient[1] = 1.0F;
+    noLight.ambient[2] = 1.0F;
+    sn_vk_uniform_writeLight(sn_vk_draw_getCurrentFrame(), &noLight);
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_gl_setLight(const snGLLight* light) {
+    if (!g_gl_frameStarted) {
+        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
+                      "gl: sn_gl_setLight called outside "
+                      "sn_gl_frameBegin/sn_gl_frameEnd");
+    }
+    if (light == NULL) {
+        SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
+                      "gl: sn_gl_setLight needs a light");
+    }
+    if (light->type != SN_GL_LIGHT_SPOT) {
+        SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
+                      "gl: sn_gl_setLight: unsupported light type %d",
+                      (int)light->type);
+    }
+    snFloat32 dirLength =
+        sqrtf(sn_math_vector3fDot(light->direction, light->direction));
+    if (!(dirLength > 0.0F)) {
+        SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
+                      "gl: sn_gl_setLight: direction has zero length");
+    }
+    if (!(light->range > 0.0F) || !(light->intensity >= 0.0F)) {
+        SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
+                      "gl: sn_gl_setLight: range must be above 0 and "
+                      "intensity must not be negative");
+    }
+    // The upper bound keeps cos(outerCone) above 0
+    if (!(light->innerCone >= 0.0F) ||
+        !(light->innerCone <= light->outerCone) ||
+        !(light->outerCone < SN_MATH_PI / 2.0F)) {
+        SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
+                      "gl: sn_gl_setLight: cone angles must satisfy "
+                      "0 <= inner <= outer < pi/2");
+    }
+
+    snVector3f dir = sn_math_vector3fNormalize(light->direction);
+    snVkLightUBO ubo = {0};
+    ubo.position[0] = light->position.x;
+    ubo.position[1] = light->position.y;
+    ubo.position[2] = light->position.z;
+    ubo.type = (snInt32)light->type;
+    ubo.direction[0] = dir.x;
+    ubo.direction[1] = dir.y;
+    ubo.direction[2] = dir.z;
+    ubo.range = light->range;
+    ubo.color[0] = light->color.r;
+    ubo.color[1] = light->color.g;
+    ubo.color[2] = light->color.b;
+    ubo.intensity = light->intensity;
+    ubo.ambient[0] = light->ambient.r;
+    ubo.ambient[1] = light->ambient.g;
+    ubo.ambient[2] = light->ambient.b;
+    ubo.cosInner = cosf(light->innerCone);
+    ubo.cosOuter = cosf(light->outerCone);
+    sn_vk_uniform_writeLight(sn_vk_draw_getCurrentFrame(), &ubo);
     return SN_OK;
 }
 

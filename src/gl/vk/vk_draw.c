@@ -35,6 +35,7 @@
 #include "gl/vk/vk_draw.h"
 #include "gl/vk/vk_pipeline.h"
 #include "gl/vk/vk_swapchain.h"
+#include "gl/vk/vk_uniform.h"
 // clang-format on
 
 // Drawing submodule initialization flag
@@ -483,6 +484,11 @@ static snError sn_vk_draw_beginRecording(const snVkDrawFrameParams* params,
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
                       params->graphicsPipeline);
 
+    // Bind this frame slot's descriptor set (set 0: the light UBO)
+    VkDescriptorSet lightSet = sn_vk_uniform_getSet(g_vk_draw_currentFrame);
+    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                            params->pipelineLayout, 0, 1, &lightSet, 0, NULL);
+
     // Set the viewport
     VkViewport viewport = {0};
     viewport.x = 0.0F;
@@ -718,6 +724,9 @@ void sn_vk_draw_shutDown(VkDevice device) {
     g_vk_draw_init = false;
     SN_LOG_DEBUG("vk: drawing submodule shut down");
 }
+
+// ---------------------------------------------------------
+snUInt32 sn_vk_draw_getCurrentFrame(void) { return g_vk_draw_currentFrame; }
 
 // ---------------------------------------------------------
 void sn_vk_draw_recordDraw(const snVkDrawCallParams* params) {

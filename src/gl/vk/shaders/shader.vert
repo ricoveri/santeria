@@ -13,7 +13,7 @@
 layout(location = 0) in vec3 inPosition;
 // snGLVertex.color
 layout(location = 1) in vec3 inColor;
-// snGLVertex.normal (unused until lighting)
+// snGLVertex.normal
 layout(location = 2) in vec3 inNormal;
 
 // Push constants (see SN_VK_PUSH_* in vk_pipeline.h).
@@ -27,12 +27,22 @@ layout(push_constant) uniform PushConstants {
 
 // Passed to the fragment shader
 layout(location = 0) out vec3 fragColor;
+layout(location = 1) out vec3 fragWorldPos;
+layout(location = 2) out vec3 fragWorldNormal;
 
 // The entry point for the vertex shader
 void main() {
-    // model first, then view and projection
-    gl_Position = pc.viewProj * pc.model * vec4(inPosition, 1.0);
+    vec4 worldPos = pc.model * vec4(inPosition, 1.0);
 
-    // Pass the color to the fragment shader
+    // world first, then view and projection
+    gl_Position = pc.viewProj * worldPos;
+
+    // Pass the color and the world-space position to the fragment shader
     fragColor = inColor;
+    fragWorldPos = worldPos.xyz;
+
+    // Normals use the inverse transpose of the model matrix so they stay
+    // perpendicular to the surface under non-uniform scale. It is the same for
+    // the whole draw; it moves to the CPU once per-object data exists.
+    fragWorldNormal = transpose(inverse(mat3(pc.model))) * inNormal;
 }

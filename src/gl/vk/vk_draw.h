@@ -55,6 +55,7 @@ typedef struct snVkDrawFrameParams {
     snUInt32 graphicsQueueFamilyIndex;     // Graphics queue family index
     snUInt32 presentQueueFamilyIndex;      // Presentation queue family index
     VkPipeline graphicsPipeline;           // Vulkan graphics pipeline
+    VkPipelineLayout pipelineLayout;       // Layout of graphicsPipeline
     VkRenderPass renderPass;               // Vulkan render pass
     VkExtent2D swapchainExtent;            // Vulkan swapchain extent
     VkFramebuffer* swapchainFramebuffers;  // Vulkan swapchain framebuffers
@@ -115,7 +116,8 @@ snError sn_vk_draw_createSyncPrimitives(VkDevice device);
  *
  * Waits for the current frame slot, acquires a swapchain image (recreating
  * the swapchain when needed), begins the command buffer and the render pass,
- * binds the pipeline and sets the viewport and scissor.
+ * binds the pipeline and the frame slot's descriptor set (set 0), and sets the
+ * viewport and scissor.
  *
  * @param params Handles gathered from the other submodules.
  * @return SN_OK when the frame is open. SN_ERR_VK_DRAW_WINDOW_MINIMIZED,
@@ -123,6 +125,17 @@ snError sn_vk_draw_createSyncPrimitives(VkDevice device);
  * is open: skip drawing and do not call sn_vk_draw_frameEnd.
  */
 snError sn_vk_draw_frameBegin(const snVkDrawFrameParams* params);
+
+/**
+ * @brief Gets the frame slot of the open frame.
+ *
+ * Index into the per-frame resources, such as the light UBOs (see
+ * sn_vk_uniform_writeLight). Valid between sn_vk_draw_frameBegin and
+ * sn_vk_draw_frameEnd.
+ *
+ * @return The slot, below SN_GL_MAX_FRAMES_IN_FLIGHT.
+ */
+snUInt32 sn_vk_draw_getCurrentFrame(void);
 
 /**
  * @brief Records one indexed draw into the open frame.

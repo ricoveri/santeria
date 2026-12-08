@@ -22,6 +22,7 @@ set(examples
     gl_cube
     gl_cube_rotation
     gl_cube_scale
+    gl_cube_spotlight
     gl_2cubes
 )
 

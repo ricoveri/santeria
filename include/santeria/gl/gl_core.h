@@ -31,6 +31,7 @@
 // clang-format off
 #include "santeria/prereqs.h"
 #include "santeria/error.h"
+#include "santeria/gl/gl_light.h"
 #include "santeria/gl/gl_mesh.h"
 #include "santeria/math/math_matrix.h"
 // clang-format on
@@ -128,6 +129,32 @@ snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model);
  * SN_ERR_GL_INVALID_ARGUMENT if viewProj is NULL.
  */
 snError sn_gl_setViewProjection(const snMat4f* viewProj);
+
+/**
+ * @brief Sets the light for the frame.
+ *
+ * Valid only between sn_gl_frameBegin and sn_gl_frameEnd. Unlike the camera
+ * (sn_gl_setViewProjection), the light is not recorded per draw: it goes to a
+ * uniform buffer the GPU reads when the frame runs. So the **last call in a
+ * frame applies to every draw of that frame**, including draws made before
+ * it. Call it once, before the draws.
+ *
+ * Every sn_gl_frameBegin resets to no light: surfaces show their vertex color
+ * unchanged. Direction is normalized by GL, and the cone angles are converted
+ * to cosines on the CPU.
+ *
+ * Lighting needs the mesh normals (`snGLVertex.normal`, unit length, model
+ * space). GL transforms them with the inverse transpose of the model matrix,
+ * so non-uniform scale is safe.
+ *
+ * @param light The light (see snGLLight).
+ * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED outside a frame;
+ * SN_ERR_GL_INVALID_ARGUMENT if light is NULL, its type is not
+ * SN_GL_LIGHT_SPOT, direction has zero length, range is not above 0,
+ * intensity is negative, or the cone angles do not satisfy
+ * 0 <= innerCone <= outerCone < pi / 2.
+ */
+snError sn_gl_setLight(const snGLLight* light);
 
 /**
  * @brief Ends a frame: ends the render pass and the command buffer, submits
