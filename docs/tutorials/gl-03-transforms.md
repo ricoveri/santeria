@@ -22,14 +22,12 @@ snMat4f rotate;
 sn_math_mat4fRotateY(&rotate, sn_math_degToRad(30.0F));  // also RotateX, RotateZ
 ```
 
-**Scale** stretches along each axis. There is no helper yet, but a scale matrix is the identity with the factors on the diagonal:
+**Scale** stretches along each axis. A scale matrix is the identity with the factors on the diagonal, and `sn_math_mat4Scale` builds it:
 
 ```c
 snMat4f scale;
-sn_math_mat4fIdentity(&scale);
-scale.m[0] = 2.0F;   // X
-scale.m[5] = 0.5F;   // Y
-scale.m[10] = 1.0F;  // Z
+sn_math_mat4Scale(&scale, (snVector3f){2.0F, 0.5F, 1.0F});  // X, Y, Z
+SN_MATH_MAT4_SCALE_UNIFORM(&scale, 2.0F);                    // same factor on all axes
 ```
 
 The identity matrix (`sn_math_mat4fIdentity`) is "no transform": the mesh is drawn exactly where its vertices are.
@@ -126,6 +124,6 @@ The spin goes into the Y rotation, which acts **before** the tilt, so the cube t
 
 - In `ex_gl_cube`, swap the operands of the final multiply (`Ry * Rx`) and see a different face come forward.
 - Make the cube orbit the origin instead of spinning: `model = Ry(angle) * T(2, 0, 0)`.
-- Scale the cube to a flat tile (`m[5] = 0.1F`) and lay several side by side.
+- Scale the cube to a flat tile (`sn_math_mat4Scale` with Y = 0.1) and lay several side by side.
 
 Next: [Tutorial 4: The camera](gl-04-camera.md).
