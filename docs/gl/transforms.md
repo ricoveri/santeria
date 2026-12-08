@@ -62,8 +62,7 @@ Compose it from translation, rotation and scale. Points are column vectors (`M *
 snMat4f translate, rotate, scale, model;
 sn_math_mat4fTranslate(&translate, (snVector3f){2.0F, 0.0F, -1.0F});
 sn_math_mat4fRotateY(&rotate, sn_math_degToRad(30.0F));
-// (no scale helper yet: identity)
-sn_math_mat4fIdentity(&scale);
+sn_math_mat4Scale(&scale, (snVector3f){1.0F, 1.0F, 1.0F});
 sn_math_mat4fMultiply(&model, &rotate, &scale);
 sn_math_mat4fMultiply(&model, &translate, &model);
 ```
@@ -111,6 +110,12 @@ What it does to a view-space point `(x, y, z)` at distance `d = -z`, with `f = 1
 | `w` | `d` | the divisor |
 
 The window is fixed at 800×600 today, so `aspect` is a constant; how callers learn the viewport size after a resize is still open.
+
+## Normals: the normal matrix
+
+Lighting needs each surface normal in world space. Multiplying a normal by the model matrix is wrong when the model has a non-uniform scale: a plane stretched along Y gets a normal that no longer points away from it. The right matrix is the **inverse transpose** of the model's upper 3x3, the *normal matrix*. For a rotation plus uniform scale it equals the model's 3x3 up to a scale factor, which is why the mistake goes unnoticed until a mesh is stretched.
+
+GL computes it in `shader.vert` (`transpose(inverse(mat3(pc.model))) * inNormal`), so callers pass only the model matrix and normals stay correct under any scale. The result is normalized in `shader.frag`. The matrix is identical for every vertex of a draw, so it is wasted work per vertex; it moves to the CPU, once per object, when per-object data exists (see [lighting](lighting.md#normals)).
 
 ## Putting it together
 

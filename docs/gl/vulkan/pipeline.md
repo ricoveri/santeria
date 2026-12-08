@@ -28,8 +28,8 @@ flowchart LR
 
 ### Current shaders
 
-- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2, unused until lighting). Declares a `push_constant` block `{ mat4 model; mat4 viewProj; } pc` and writes `gl_Position = pc.viewProj * pc.model * vec4(inPosition, 1.0)`. `viewProj` is GL's default view (an orthographic matrix) unless the caller sets a camera. Passes the colour on `location = 0`.
-- `shader.frag`: outputs `vec4(fragColor, 1.0)`.
+- `shader.vert` (`#version 450`): reads one `snGLVertex` per vertex: `inPosition` (location 0), `inColor` (1) and `inNormal` (2). Declares a `push_constant` block `{ mat4 model; mat4 viewProj; } pc` and writes `gl_Position = pc.viewProj * (pc.model * vec4(inPosition, 1.0))`. `viewProj` is GL's default view (an orthographic matrix) unless the caller sets a camera. Passes the colour (`location = 0`), the world-space position (1) and the world-space normal (2). The normal is `transpose(inverse(mat3(pc.model))) * inNormal`, so it stays perpendicular to the surface under non-uniform scale. The matrix is the same for the whole draw; it can move to the CPU once per-object data exists.
+- `shader.frag`: reads the `Light` uniform block (`set = 0, binding = 0`, std140, see [uniform](uniform.md) and [lighting](../lighting.md)) and outputs `vec4(fragColor * lit, 1.0)`. `lit` starts as the light's ambient term (1 when no light is set, so the colour is unchanged) and, for a spot light (`type == 1`), adds `color * intensity * diffuse * cone * falloff`.
 
 ## Shader module API (`vk_shader.h`)
 
@@ -63,11 +63,11 @@ snError sn_vk_shader_loadSpvFromFile(const char *path, snFileBuffer *buffer);
 
 ```c
 snError      sn_vk_pipeline_init(snMemoryAllocator *allocator);
-snError      sn_vk_pipeline_createGraphicsPipeline(VkDevice device, VkExtent2D swapChainExtent, VkFormat swapChainImageFormat, VkFormat depthFormat);
+snError      sn_vk_pipeline_createGraphicsPipeline(VkDevice device, VkExtent2D swapChainExtent, VkFormat swapChainImageFormat, VkFormat depthFormat, VkDescriptorSetLayout setLayout);
 void         sn_vk_pipeline_shutDown(VkDevice device);
 VkRenderPass sn_vk_pipeline_getRenderPass(void);
 VkPipeline   sn_vk_pipeline_getGraphicsPipeline(void);
-VkPipelineLayout sn_vk_pipeline_getLayout(void);   // needed by vkCmdPushConstants
+VkPipelineLayout sn_vk_pipeline_getLayout(void);   // for vkCmdPushConstants and vkCmdBindDescriptorSets
 ```
 
 `createGraphicsPipeline` (asserts positive extent and defined colour and depth formats):
@@ -84,7 +84,7 @@ VkPipelineLayout sn_vk_pipeline_getLayout(void);   // needed by vkCmdPushConstan
 | Multisample | 1 sample, off |
 | Depth/stencil | depth test **on**, depth write **on**, compare `VK_COMPARE_OP_LESS` (a nearer fragment wins; the attachment is cleared to 1.0, the far plane), no depth-bounds or stencil test |
 | Colour blend | one attachment, write RGBA, blending off, no logic op |
-| Pipeline layout | no descriptor sets; one push constant range: `VK_SHADER_STAGE_VERTEX_BIT`, offset 0, `SN_VK_PUSH_SIZE` = 128 bytes (the minimum every device guarantees). Layout, from `vk_pipeline.h`: `model` at `SN_VK_PUSH_MODEL_OFFSET` (0), `viewProj` at `SN_VK_PUSH_VIEWPROJ_OFFSET` (64). `SN_STATIC_ASSERT`s pin both to `sizeof(snMat4f)`; the shader block must match (`SN_ERR_VK_PIPELINE_LAYOUT_CREATE`) |
+| Pipeline layout | one descriptor set layout, set 0 from `sn_vk_uniform_getSetLayout()` (binding 0: uniform buffer, fragment stage; see [uniform](uniform.md)), so `sn_vk_uniform_init` must run first; and one push constant range: `VK_SHADER_STAGE_VERTEX_BIT`, offset 0, `SN_VK_PUSH_SIZE` = 128 bytes (the minimum every device guarantees). Layout, from `vk_pipeline.h`: `model` at `SN_VK_PUSH_MODEL_OFFSET` (0), `viewProj` at `SN_VK_PUSH_VIEWPROJ_OFFSET` (64). `SN_STATIC_ASSERT`s pin both to `sizeof(snMat4f)`; the shader block must match (`SN_ERR_VK_PIPELINE_LAYOUT_CREATE`) |
 
 3. Render pass (`SN_ERR_VK_PIPELINE_RENDERPASS_CREATE`), two attachments:
    - 0, colour: the swapchain format, 1 sample, `LOAD_OP_CLEAR`, `STORE_OP_STORE`, `UNDEFINED → PRESENT_SRC_KHR`.

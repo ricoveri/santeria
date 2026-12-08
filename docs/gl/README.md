@@ -1,6 +1,6 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, then draw them each frame between `sn_gl_frameBegin` and `sn_gl_frameEnd`, each draw with its own model matrix. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures, descriptors or scene API. A depth buffer is always on (see below).
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, then draw them each frame between `sn_gl_frameBegin` and `sn_gl_frameEnd`, each draw with its own model matrix. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. One light is set per frame with `sn_gl_setLight` (see [lighting](lighting.md)). There are no textures or scene API. A depth buffer is always on (see below).
 
 New to GL? Start with the [tutorials](../tutorials/README.md): drawing a triangle, the coordinate systems, transforms and the camera.
 
@@ -8,11 +8,13 @@ New to GL? Start with the [tutorials](../tutorials/README.md): drawing a triangl
 |------|--------|
 | This page | Public API, architecture, lifecycle |
 | [transforms](transforms.md) | Coordinate systems (model, world, view, clip, NDC), building the model, view and projection matrices, winding |
+| [lighting](lighting.md) | `sn_gl_setLight`: the spot light, its UBO, the shader math, per-frame semantics |
 | [mesh](mesh.md) | Meshes: vertex layout, creation, upload, destruction (`gl_mesh`, `vk_buffer`) |
 | [vulkan/instance](vulkan/instance.md) | `vk_core`, instance, layers, extensions, debug messenger, surface |
 | [vulkan/devices](vulkan/devices.md) | Physical device selection, logical device, queues |
 | [vulkan/swapchain](vulkan/swapchain.md) | Swapchain, image views, depth image, framebuffers, recreation |
 | [vulkan/pipeline](vulkan/pipeline.md) | Render pass, graphics pipeline, shaders (shaderc) |
+| [vulkan/uniform](vulkan/uniform.md) | Descriptor set layout, pool and sets, per-frame light UBOs (`vk_uniform`) |
 | [vulkan/draw](vulkan/draw.md) | Command pool/buffers, frames in flight, sync, per-frame loop |
 
 Sources: `include/santeria/gl/gl_core.h`, `src/gl/gl_core.c`, `src/gl/vk/*`.
@@ -53,6 +55,7 @@ If a frame is still open, logs a warning and ends it with `sn_gl_frameEnd`. Then
 ```c
 if (sn_gl_frameBegin() == SN_OK) {
     sn_gl_setViewProjection(&viewProj);   // optional: default view otherwise
+    sn_gl_setLight(&light);               // optional: no light otherwise
     sn_gl_draw(mesh, &model);             // any number of draws
     sn_gl_frameEnd();
 }
@@ -60,8 +63,9 @@ if (sn_gl_frameBegin() == SN_OK) {
 
 Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing comes from the swapchain present mode (mailbox if available, else FIFO/vsync). Each call reads the current handles from the device, pipeline, swapchain and surface getters (they change when the swapchain is recreated) and hands them to [vk_draw](vulkan/draw.md#frame-algorithm).
 
-- **`sn_gl_frameBegin`** waits for the frame slot, acquires a swapchain image, begins the command buffer and the render pass, binds the pipeline and sets viewport and scissor. On anything but `SN_OK` no frame is open: skip the draws and do **not** call `sn_gl_frameEnd`.
+- **`sn_gl_frameBegin`** waits for the frame slot, acquires a swapchain image, begins the command buffer and the render pass, binds the pipeline and the frame slot's descriptor set, sets viewport and scissor, and resets the light to none (see `sn_gl_setLight`). On anything but `SN_OK` no frame is open: skip the draws and do **not** call `sn_gl_frameEnd`.
 - **`sn_gl_setViewProjection`** sets the camera: one matrix, `proj * view`, mapping world space to clip space. Build it with `sn_math_mat4fViewProjection` ([Math](../Math.md)), which fixes the multiplication order. It is pushed once (offset 64 of the push constant block) and stays in effect for every later draw in the frame until set again, so cameras can switch between draws. Every `sn_gl_frameBegin` resets it to the **default view**, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`: no perspective, the box from -1 to 1 stretched to the window, and the same axes as any camera (+X right, +Y up, +Z towards the viewer). GL has no camera object: a camera is a pose in the world and the view matrix is its inverse, so camera objects belong above GL.
+- **`sn_gl_setLight`** sets the frame's light (a spot light for now): position, direction, cone angles, range, color, intensity and an ambient term, all in world space. It copies the light into this frame slot's uniform buffer. **Unlike the camera, it is not recorded per draw**: the GPU reads the buffer when the frame runs, so the last call in a frame applies to every draw of that frame, including draws made before it. Call it once, before the draws. Every `sn_gl_frameBegin` resets it to no light (surfaces show their vertex color unchanged), so existing code renders as before. See [lighting](lighting.md).
 - **`sn_gl_draw`** records the draw at once (immediate recording): `vkCmdPushConstants` with the 64-byte model matrix, bind the mesh's vertex and index buffers, `vkCmdDrawIndexed`. Draws run in call order, and there is no cap on draws per frame. The model matrix belongs to the draw, not the mesh, so one mesh can be drawn many times per frame. Overlapping draws resolve per pixel by depth (test `LESS`, cleared to the far plane each frame), so for opaque meshes draw order does not decide what shows. `ex_gl_2cubes` draws the far cube last to show it.
 - **`sn_gl_frameEnd`** ends the render pass and the command buffer, submits and presents. The frame is closed even when it fails.
 
@@ -74,6 +78,8 @@ Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing comes from 
 | | `SN_ERR_VK_DRAW_FRAME`, `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN` | acquire or recording failed |
 | `sn_gl_setViewProjection` | `SN_ERR_GL_FRAME_NOT_STARTED` | outside `frameBegin`/`frameEnd` |
 | | `SN_ERR_GL_INVALID_ARGUMENT` | `viewProj` is `NULL` |
+| `sn_gl_setLight` | `SN_ERR_GL_FRAME_NOT_STARTED` | outside `frameBegin`/`frameEnd` |
+| | `SN_ERR_GL_INVALID_ARGUMENT` | `light` is `NULL`, type is not spot, zero-length direction, `range <= 0`, negative intensity, or cones not `0 <= inner <= outer < pi/2` |
 | `sn_gl_draw` | `SN_ERR_GL_FRAME_NOT_STARTED` | outside `frameBegin`/`frameEnd` |
 | | `SN_ERR_GL_MESH_INVALID` | `mesh` or `model` is `NULL` |
 | `sn_gl_frameEnd` | `SN_ERR_GL_FRAME_NOT_STARTED` | no open frame |
@@ -91,12 +97,15 @@ flowchart TD
     CORE --> DEV[vk_devices]
     CORE --> SWAP[vk_swapchain]
     CORE --> PIPE[vk_pipeline + vk_shader]
+    CORE --> UNI[vk_uniform]
     CORE --> CMD[vk_command]
     CORE --> DRAW[vk_draw]
     SURF -. SDL surface .-> PALV[pal_vulkan]
     EXT -. SDL extensions .-> PALV
     DEV --> SWAP
     PIPE --> SWAP
+    PIPE -. set layout .-> UNI
+    DRAW -. descriptor set .-> UNI
     DRAW --> SWAP
     DRAW -. resize / minimize callbacks .-> PALC[pal_core]
 ```

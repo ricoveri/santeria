@@ -51,7 +51,7 @@ flowchart TD
     Q -- no --> AC[vkAcquireNextImageKHR signal imageAvailable of currentFrame]
     Q -- yes --> RC
     AC -- OUT_OF_DATE --> RC[recreate swapchain, warn, return SWAPCHAIN_RECREATED]
-    AC -- ok / SUBOPTIMAL --> R[vkResetCommandBuffer, begin, begin render pass clearing colour and depth, bind pipeline, viewport, scissor]
+    AC -- ok / SUBOPTIMAL --> R[vkResetCommandBuffer, begin, begin render pass clearing colour and depth, bind pipeline, bind descriptor set 0 of currentFrame, viewport, scissor]
     R --> O[frame open; GL pushes the default viewProj at offset 64]
     O --> V[pushConstants: viewProj at offset 64]
     V --> D
@@ -68,6 +68,8 @@ Details:
 - The render pass begins with two clear values, in attachment order: black `(0, 0, 0, 1)` for colour and depth `1.0` (the far plane; stencil 0, unused).
 - `sn_vk_draw_frameBegin` returns `SN_OK` only when the frame is open. `SN_ERR_VK_DRAW_WINDOW_MINIMIZED`, `SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED`, `SN_ERR_VK_DRAW_FRAME` (acquire failed, or `imageIndex >= 8`) and `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN` leave no frame open.
 - The in-flight fence is reset in `sn_vk_draw_frameEnd`, right before the submit that signals it again. A frame that fails before submitting (or is skipped) never leaves an unsignaled fence that the next wait would hang on.
+- Right after binding the pipeline, `sn_vk_draw_frameBegin` binds the descriptor set of `currentFrame` (`vkCmdBindDescriptorSets`, set 0, from `sn_vk_uniform_getSet`, layout from `snVkDrawFrameParams::pipelineLayout`). Each frame slot has its own light UBO, and the fence wait above guarantees the GPU is done with that slot's buffer, so GL can write it with `sn_vk_uniform_writeLight(sn_vk_draw_getCurrentFrame(), ...)` while the frame is open. See [uniform](uniform.md).
+- `sn_vk_draw_getCurrentFrame()` returns the open frame's slot. `currentFrame` only advances in `sn_vk_draw_frameEnd`, so during a frame it is the slot that frame owns.
 - `sn_vk_draw_pushConstants(layout, offset, size, data)` records `vkCmdPushConstants` (vertex stage) into the open frame's command buffer. Push constants stay in the command buffer until overwritten, so one push covers every later draw; they do not carry over to the next frame's command buffer. GL uses it for `viewProj` (offset 64): the default view (`sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`) right after `sn_gl_frameBegin`, then whatever `sn_gl_setViewProjection` sets.
 - `sn_vk_draw_recordDraw(const snVkDrawCallParams *)` records `vkCmdPushConstants` (vertex stage, offset `SN_VK_PUSH_MODEL_OFFSET` = 0, `pushSize` bytes from `pushData`), binds `vertexBuffer` at binding 0 (offset 0) and `indexBuffer` as `VK_INDEX_TYPE_UINT16`, then `vkCmdDrawIndexed(indexCount, 1, 0, 0, 0)`. It takes raw handles and the pipeline layout, so `vk_draw` does not depend on `snGLMesh`.
 - `sn_vk_draw_frameEnd` closes the frame and advances `currentFrame` (mod 2) before anything can fail, so a failed end does not wedge the next frame. Errors: `SN_ERR_VK_COMMAND_BUFFER_REC_END`; submit and present failures are `SN_ERR_VK_DRAW_FRAME`.
@@ -101,6 +103,7 @@ typedef struct snVkDrawFrameParams {
     snUInt32 graphicsQueueFamilyIndex;
     snUInt32 presentQueueFamilyIndex;
     VkPipeline graphicsPipeline;
+    VkPipelineLayout pipelineLayout;   // bound with descriptor set 0
     VkRenderPass renderPass;
     VkExtent2D swapchainExtent;
     VkFramebuffer *swapchainFramebuffers;
@@ -123,6 +126,7 @@ void    sn_vk_draw_shutDown(VkDevice device);        // destroys semaphores and 
 snError sn_vk_draw_createCommandBuffers(VkDevice device, VkCommandPool commandPool);
 snError sn_vk_draw_createSyncPrimitives(VkDevice device);
 snError sn_vk_draw_frameBegin(const snVkDrawFrameParams *params);
+snUInt32 sn_vk_draw_getCurrentFrame(void);           // slot of the open frame
 void    sn_vk_draw_recordDraw(const snVkDrawCallParams *params);
 void    sn_vk_draw_pushConstants(VkPipelineLayout layout, snUInt32 offset, snUInt32 size, const void *data);
 snError sn_vk_draw_frameEnd(const snVkDrawFrameParams *params);
