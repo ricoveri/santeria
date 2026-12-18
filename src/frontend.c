@@ -36,6 +36,8 @@
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_cpu.h"
 #include "santeria/pal/pal_job.h"
+#include "santeria/pal/pal_time.h"
+#include "santeria/scene.h"
 // clang-format on
 
 #define AP_FE_HELP_MSG                                      \
@@ -50,14 +52,15 @@
 // FIXME: This will change for a better allocator hierarchy
 // including a stack allocator as the root one and subsequent
 // "child" object pool allocators for each subsystem (e.g. rendering,)
-static snMemoryAllocator *g_malloc_root = NULL;  // root memory allocator
-static snMemoryAllocator *g_malloc_cvar = NULL;  // memory allocator for cvars
-static snMemoryAllocator *g_malloc_pal_core = NULL;  // memory allocator for PAL
-static snMemoryAllocator *g_malloc_pal_gfx =
+static snMemoryAllocator* g_malloc_root = NULL;  // root memory allocator
+static snMemoryAllocator* g_malloc_cvar = NULL;  // memory allocator for cvars
+static snMemoryAllocator* g_malloc_pal_core = NULL;  // memory allocator for PAL
+static snMemoryAllocator* g_malloc_pal_gfx =
     NULL;  // memory allocator for PAL (graphics)
-static snMemoryAllocator *g_malloc_job = NULL;  // memory allocator for jobs
-static snMemoryAllocator *g_malloc_threadpool =
+static snMemoryAllocator* g_malloc_job = NULL;  // memory allocator for jobs
+static snMemoryAllocator* g_malloc_threadpool =
     NULL;  // memory allocator for thread pool
+static snMemoryAllocator* g_malloc_scene = NULL;  // memory allocator for scene
 
 /**
  * @brief Initializes the memory for the engine.
@@ -107,6 +110,12 @@ static snError sn_fe_initMemory() {
         return err;
     }
 
+    // Initialize the memory allocator for scene
+    err = sn_mem_allocatorNew(&g_malloc_scene, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
+        return err;
+    }
+
     return err;
 }
 
@@ -136,6 +145,9 @@ static void sn_fe_shutDownMemory(void) {
 
     // Shutdown the root memory allocator
     sn_mem_allocatorDestroy(g_malloc_root);
+
+    // Shutdown the scene memory allocator
+    sn_mem_allocatorDestroy(g_malloc_scene);
 }
 
 /**
@@ -150,7 +162,7 @@ static void sn_fe_shutDownMemory(void) {
  * @return An error code of type snError indicating the success or failure of
  * the initialization.
  */
-static snError sn_fe_init(int argc, char *argv[]) {
+static snError sn_fe_init(int argc, char* argv[]) {
     snError err = SN_OK;
 
     // FIXME: init renderer
@@ -204,6 +216,15 @@ static snError sn_fe_init(int argc, char *argv[]) {
         return err;
     }
 
+    // Initialize scene subsystem
+    SN_LOG_INFO("Initializing scene subsystem...");
+    err = sn_scene_init(&(snSceneInitParams){
+        .allocator = g_malloc_scene,
+    });
+    if (err != SN_OK) {
+        return err;
+    }
+
     return SN_OK;
 }
 
@@ -229,6 +250,25 @@ static snError sn_fe_jobStart() {
 }
 
 /**
+ * @brief Halts the job system and waits for all jobs to finish.
+ *
+ * Does nothing if the job system was never initialized.
+ */
+static void sn_fe_jobShutdown(void) {
+    if (!sn_job_wasInit()) {
+        return;
+    }
+
+    // in the meantime: we'll have to halt the job system here
+    // otherwise, the main thread will be blocked by the job system
+    // FIXME: remove me
+    sn_job_halt();  // halt the job system
+
+    // wait for jobs to finish
+    sn_job_join();
+}
+
+/**
  * @brief Runs the main engine loop.
  *
  * This function is responsible for executing the frontend process
@@ -245,20 +285,53 @@ static snError sn_fe_run() {
         return err;
     }
 
-    // poll for platform events? (e.g. input, window events)
-    // (depends: what is the main thread's responsibilities?)
-    // ok, so this thread is the main thread, so it should be responsible for
-    // one of these two things:
-    // 1. polling for platform events (a.k.a. input subsystem)
-    // 2. running the main game loop (a.k.a. game logic)
+    // FIXME: temporary: create new scene and run it
+    snScene* scene = NULL;
+    err = sn_scene_createScene(&scene,
+                               &(snSceneCreateParams){
+                                   .userData = NULL,
+                                   .on_update = NULL,    // FIXME: implement me
+                                   .on_start = NULL,     // FIXME: implement me
+                                   .on_shutDown = NULL,  // FIXME: implement me
+                               });
+    if (err != SN_OK) {
+        return err;
+    }
 
-    // in the meantime: we'll have to halt the job system here
-    // otherwise, the main thread will be blocked by the job system
-    // FIXME: remove me
-    sn_job_halt();  // halt the job system
+    snUInt64 lastNS = sn_time_getTicksNS();  // initialize lastNS to the current
+                                             // time in nanoseconds
+
+    // The big loop
+    //
+    // Runs on the main thread until the platform reports a quit event. Each
+    // iteration:
+    // 1. measures the time elapsed since the previous iteration (deltaTime,
+    //    in seconds). The subtraction is done in integer nanoseconds and
+    //    converted afterwards, so precision does not degrade with uptime.
+    // 2. polls platform events (input, window); a quit event ends the loop.
+    // 3. updates the scene with deltaTime.
+    //
+    // Note: deltaTime is not clamped, so a long stall (e.g. the window being
+    // dragged) produces one large step.
+    while (true) {
+        // measure deltaTime
+        snUInt64 now = sn_time_getTicksNS();
+        snFloat32 deltaTime = (snFloat32)((double)(now - lastNS) / 1e9);
+        lastNS = now;
+
+        // 1. process platform events (e.g. input, window events)
+        snPALEvent event;
+        sn_pal_pollEvents(&event);
+        if (event == SN_PAL_EVT_QUIT) {
+            break;
+        }
+
+        // 2. update the scene
+        sn_scene_updateScene(scene, deltaTime);
+    }
 
     // wait for jobs to finish
-    sn_job_join();
+    sn_fe_jobShutdown();
 
     return err;
 }
@@ -273,8 +346,13 @@ static snError sn_fe_run() {
 static void sn_fe_shutDown() {
     SN_LOG_WARN("Shutting down...");
 
+    // shutdown scene subsystem
+    SN_LOG_INFO("Shutting down scene subsystem...");
+    sn_scene_shutDown();
+
     // shutdown job system
     SN_LOG_INFO("Shutting down job system...");
+    sn_fe_jobShutdown();
     sn_job_shutDown();
 
     // shutdown PAL
@@ -296,7 +374,7 @@ static void sn_fe_shutDown() {
 static void sn_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
 
 // ---------------------------------------------------------
-snError sn_fe_main(int argc, char *argv[]) {
+snError sn_fe_main(int argc, char* argv[]) {
     snError err = SN_OK;
 
     // check for invalid arguments
