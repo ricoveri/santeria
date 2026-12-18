@@ -25,6 +25,9 @@
 // Include the configuration file
 #include "santeria/config.h"
 
+// NULL, size_t, ptrdiff_t
+#include <stddef.h>
+
 //////////////////////////////////////////////
 // Compiler helpers
 //////////////////////////////////////////////
