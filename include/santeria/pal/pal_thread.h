@@ -42,7 +42,6 @@
 
 // FIXME: implement me when the time comes
 // typedef struct apSpinLock apSpinLock;
-// typedef struct apAtomicInt apAtomicInt;
 
 /**
  * @struct snThreadInitParams
@@ -107,6 +106,98 @@ void sn_thread_mutexLock(snMutex *mutex);
 void sn_thread_mutexUnlock(snMutex *mutex);
 
 /**
+ * @struct snAtomicInt
+ * @brief An integer that can be read and written from several threads
+ * without a lock.
+ *
+ * Unlike snMutex and snCondition this is a plain value type: it needs no
+ * allocation, no free, and no initialized thread pool, so it can live in a
+ * static or inside another struct. Zero-initialize it (`= {0}`). Only touch
+ * it through the sn_thread_atomicInt* functions, never directly.
+ */
+typedef struct snAtomicInt {
+    snInt32 value;
+} snAtomicInt;
+
+/**
+ * @brief Atomically reads the value.
+ *
+ * @param atomic The atomic integer.
+ * @return The current value.
+ */
+snInt32 sn_thread_atomicIntGet(snAtomicInt *atomic);
+
+/**
+ * @brief Atomically writes the value.
+ *
+ * @param atomic The atomic integer.
+ * @param value The new value.
+ * @return The previous value.
+ */
+snInt32 sn_thread_atomicIntSet(snAtomicInt *atomic, snInt32 value);
+
+/**
+ * @brief Atomically adds to the value.
+ *
+ * @param atomic The atomic integer.
+ * @param delta The amount to add (may be negative).
+ * @return The value before the addition.
+ */
+snInt32 sn_thread_atomicIntAdd(snAtomicInt *atomic, snInt32 delta);
+
+/**
+ * @typedef snCondition
+ * @brief A condition variable, always used together with an snMutex.
+ *
+ * A thread holding the mutex can sleep on the condition until another thread
+ * signals it. The condition stores no state: the predicate being waited for
+ * lives in the caller's data and must be rechecked in a loop after every
+ * wakeup (wakeups can be spurious).
+ */
+typedef struct snCondition snCondition;
+
+/**
+ * @brief Creates a new condition variable.
+ *
+ * @param[out] condition Receives the newly created condition.
+ * @return SN_OK on success, SN_ERR_PAL_THREAD_COND_INIT on failure.
+ */
+snError sn_thread_conditionNew(snCondition **condition);
+
+/**
+ * @brief Frees a condition variable. No thread may be waiting on it.
+ *
+ * @param condition The condition to free. NULL is allowed.
+ */
+void sn_thread_conditionFree(snCondition *condition);
+
+/**
+ * @brief Atomically unlocks `mutex` and sleeps until the condition is
+ * signaled, then relocks `mutex` before returning.
+ *
+ * The calling thread must hold `mutex`. Call it inside a loop that rechecks
+ * the predicate.
+ *
+ * @param condition The condition to wait on.
+ * @param mutex The mutex held by the caller.
+ */
+void sn_thread_conditionWait(snCondition *condition, snMutex *mutex);
+
+/**
+ * @brief Wakes one thread waiting on the condition, if any.
+ *
+ * @param condition The condition to signal.
+ */
+void sn_thread_conditionSignal(snCondition *condition);
+
+/**
+ * @brief Wakes all threads waiting on the condition.
+ *
+ * @param condition The condition to broadcast.
+ */
+void sn_thread_conditionBroadcast(snCondition *condition);
+
+/**
  * @brief Initializes the thread pool subsystem with the specified parameters.
  *
  * This function sets up a thread pool based on the initialization parameters
@@ -135,11 +226,28 @@ snBool sn_threadpool_hasHalted(void);
 /**
  * @brief Halts the entire worker thread pool.
  *
- * This function stops the execution of all threads in the worker thread pool.
- * It is typically used to pause or terminate the operation of the entire pool.
- * The exact behavior may depend on the underlying platform and implementation.
+ * Clears the active flag and wakes every worker sleeping in
+ * sn_threadpool_waitForWork(), so they can exit after their current job. To
+ * avoid a lost wakeup the caller should hold the job queue mutex (see
+ * sn_job_halt).
  */
 void sn_threadpool_halt(void);
+
+/**
+ * @brief Puts the calling worker to sleep until work may be available.
+ *
+ * Waits on the pool's work condition. The caller must hold `queueMutex` (the
+ * mutex guarding the job queue) and must recheck its predicate in a loop,
+ * since the wakeup may be spurious or caused by a halt.
+ *
+ * @param queueMutex The job queue mutex held by the caller.
+ */
+void sn_threadpool_waitForWork(snMutex *queueMutex);
+
+/**
+ * @brief Wakes one worker waiting for work. Call after enqueueing a job.
+ */
+void sn_threadpool_notifyWork(void);
 
 /**
  * @brief Starts all worker threads.

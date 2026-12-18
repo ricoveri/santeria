@@ -102,8 +102,16 @@ snJob *sn_job_dequeue(void) {
     // ------------------
     sn_thread_mutexLock(g_jobqueue_mutex);
 
-    // dequeue a job
-    sn_cl_queueDequeue(g_job_queue, (void **)&job);
+    // sleep until there is a job or the worker pool is halted; the predicate
+    // is rechecked after every wakeup (wakeups can be spurious)
+    while (sn_cl_queueIsEmpty(g_job_queue) && !sn_threadpool_hasHalted()) {
+        sn_threadpool_waitForWork(g_jobqueue_mutex);
+    }
+
+    // dequeue a job (job stays NULL if we were woken by a halt)
+    if (!sn_cl_queueIsEmpty(g_job_queue)) {
+        sn_cl_queueDequeue(g_job_queue, (void **)&job);
+    }
 
     // ------------------
     // mutex unlock
@@ -222,6 +230,9 @@ snError sn_job_schedule(snJobScheduleParams *params) {
         return err;
     }
 
+    // wake a worker sleeping for work
+    sn_threadpool_notifyWork();
+
     // success
     return SN_OK;
 }
@@ -249,7 +260,11 @@ void sn_job_halt(void) {
     SN_ASSERT(g_jobqueue_mutex != NULL);
     SN_ASSERT(sn_pal_wasInit());
 
+    // clear the active flag under the queue mutex: workers check it under
+    // the same mutex before sleeping, so none can miss the wakeup
+    sn_thread_mutexLock(g_jobqueue_mutex);
     sn_threadpool_halt();
+    sn_thread_mutexUnlock(g_jobqueue_mutex);
 }
 
 // ---------------------------------------------------------

@@ -6,6 +6,7 @@ set(testCases
 
     # PAL
     job_basic # Very basic test case for the job system.
+    job_wake # Idle workers sleep on a condition and wake on schedule/halt.
 
     # Collections
     cl_queue # Test case for the queue collection

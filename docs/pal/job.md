@@ -15,7 +15,7 @@ sequenceDiagram
     Main->>Queue: sn_job_schedule (malloc snJob, enqueue)
     Main->>W: sn_job_start (starts pool if halted)
     loop while active
-        W->>Queue: sn_job_dequeue (lock, dequeue, unlock)
+        W->>Queue: sn_job_dequeue (lock, sleep while empty, dequeue, unlock)
         W->>W: job->func(&snJobContext)
         W->>W: sn_job_destroy(job)
     end
@@ -39,8 +39,8 @@ static snBool g_job_init;
 ```
 
 - `sn_job_init` stores the job allocator, calls `sn_threadpool_init` (with `threadpool_malloc`), creates the queue mutex (from the threadpool allocator) and the queue (from the job allocator). No threads run yet.
-- `sn_job_schedule` mallocs an `snJob`, copies the name with `snprintf` (truncated to `SN_JOB_NAME_MAX_LEN` = 32 including NUL), then enqueues under the mutex. On failure the job is freed.
-- `sn_job_dequeue` is public because workers (in `pal_thread.c`) call it. It returns `NULL` when the queue is empty (an empty dequeue is `SN_OK` + `NULL` in `snQueue`).
+- `sn_job_schedule` mallocs an `snJob`, copies the name with `snprintf` (truncated to `SN_JOB_NAME_MAX_LEN` = 32 including NUL), then enqueues under the mutex and, after unlocking, signals one sleeping worker (`sn_threadpool_notifyWork`). On failure the job is freed.
+- `sn_job_dequeue` is public because workers (in `pal_thread.c`) call it. It **blocks**: while the queue is empty and the pool is active the worker sleeps on the pool's work condition (waited on with the queue mutex, predicate rechecked in a loop). It returns `NULL` only when woken by a halt.
 - `snJobContext.job_name` points into the `snJob` and is valid only during the call: the job is freed right after `func` returns.
 - `sn_job_shutDown`: frees the mutex, calls `sn_threadpool_shutDown`, then dequeues and frees every pending job and destroys the queue. The mutex is freed **before** workers are waited on, so workers must already be halted and (preferably) joined; otherwise workers may touch a freed mutex. Jobs that were never run are discarded silently.
 - Job ids are caller-chosen `snUInt16`s; uniqueness is not checked.
@@ -48,7 +48,7 @@ static snBool g_job_init;
 
 Sizing: the frontend uses `sn_cpu_getNumCores()` workers (see [Frontend](../Frontend.md)); the pool max is 32.
 
-Known limits: `snQueue` counts are 16-bit (65535 pending jobs max); the enqueue path in `snQueue` does not check allocation failure; workers spin when idle (see [thread](thread.md)).
+Known limits: `snQueue` counts are 16-bit (65535 pending jobs max); the enqueue path in `snQueue` does not check allocation failure.
 
 ## API reference
 
@@ -89,9 +89,9 @@ typedef struct snJobInitParams {
 | `snBool sn_job_wasInit(void)` | Init flag. |
 | `snError sn_job_schedule(snJobScheduleParams *params)` | Enqueue a job. Thread-safe against workers. |
 | `snError sn_job_start(void)` | Starts the pool if it is halted (`SN_ERR_PAL_THREAD_INIT` on failure). No-op if already running. |
-| `snJob *sn_job_dequeue(void)` | Pop next job or `NULL`. Used by workers; the caller owns the job and must `sn_job_destroy` it. |
+| `snJob *sn_job_dequeue(void)` | Pop next job, sleeping while the queue is empty; `NULL` only after a halt. Used by workers; the caller owns the job and must `sn_job_destroy` it. |
 | `void sn_job_destroy(snJob *job)` | Free a job from the job allocator. |
-| `void sn_job_halt(void)` | Tell workers to stop after their current job (`sn_threadpool_halt`). Callable from inside a job. |
+| `void sn_job_halt(void)` | Tell workers to stop after their current job and wake sleeping ones (`sn_threadpool_halt`, called under the queue mutex to avoid a lost wakeup). Callable from inside a job. |
 | `void sn_job_join(void)` | Block until all worker threads exit. Call after `sn_job_halt` (or from the thread while a job will halt). |
 | `void sn_job_shutDown(void)` | Tear down; see above. Call after `halt` + `join`. |
 
@@ -112,4 +112,4 @@ sn_job_shutDown();
 sn_pal_shutDown();
 ```
 
-Build and run: `build/examples/ex_job_basic`. Test: `test/t_job_basic.c` (mostly commented out).
+Build and run: `build/examples/ex_job_basic`. Tests: `test/t_job_basic.c` (mostly commented out), `test/t_job_wake.c` (idle workers wake on schedule and on halt).

@@ -144,11 +144,12 @@ snError sn_job_schedule(snJobScheduleParams *params);
 void sn_job_destroy(snJob *job);
 
 /**
- * @brief Dequeues a job from the job queue.
+ * @brief Dequeues a job from the job queue, sleeping while it is empty.
  *
- * This function removes and returns a job from the front of the job queue.
+ * Blocks the calling worker until a job is available or the worker thread
+ * pool is halted (see sn_job_halt). Meant to be called by workers only.
  *
- * @return A pointer to the dequeued job, or NULL if the queue is empty.
+ * @return A pointer to the dequeued job, or NULL if the pool was halted.
  */
 snJob *sn_job_dequeue(void);
 
