@@ -59,7 +59,7 @@ Consequences:
 - A worker re-checks `g_threadpool_isActive` only between jobs; a running job is never interrupted. A job may itself call `sn_job_halt()` (the example does).
 - `g_threadpool_isActive` is an `snAtomicInt`, safe to read from any thread.
 - The mutexes (`snMutex`) and worker records are allocated from the pool allocator passed in `snThreadInitParams.malloc`. That allocator must be set up by `sn_threadpool_init` before `sn_thread_mutexNew` works, so the mutex API is only usable after pool init (`SN_ASSERT(g_threadpool_malloc != NULL)`).
-- `sn_threadpool_shutDown` does **not** clear the active flag before waiting on threads: halt (and normally join) first, otherwise it waits forever on workers that never exit.
+- `sn_threadpool_shutDown` clears the active flag and broadcasts before waiting on threads, so it no longer blocks forever on a pool that was never halted. That is only a fallback: it does not hold the job-queue mutex, so a worker could still miss the wakeup. `sn_job_shutDown` halts under the mutex and joins first, which is the race-free path.
 - `sn_threadpool_start` asserts `num_workers > 0`; on a thread-creation failure it clears the active flag and returns `SN_ERR_PAL_THREAD_INIT`, but threads already created keep running until they observe the flag.
 
 ## API reference
@@ -141,7 +141,7 @@ void    sn_threadpool_shutDown(void);
 | `sn_threadpool_waitForWork` | Waits on the pool work condition. The caller must hold `queueMutex` and recheck its predicate in a loop. |
 | `sn_threadpool_notifyWork` | Signals one worker waiting for work. Call after enqueueing a job. |
 | `sn_threadpool_join` | `SDL_WaitThread` on every worker, then NULLs the thread handle. Blocks until all workers exit, so call after `halt`. |
-| `sn_threadpool_shutDown` | Waits for any still-unjoined thread, frees the worker records and the work condition, zeroes all globals. |
+| `sn_threadpool_shutDown` | Stops the pool (clears the flag, broadcasts), waits for any still-unjoined thread, frees the worker records and the work condition, zeroes all globals. |
 
 Declared in the header but not implemented: spin lock (`apSpinLock`, commented out with `FIXME`).
 

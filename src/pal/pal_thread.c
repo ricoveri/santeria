@@ -444,6 +444,12 @@ void sn_threadpool_notifyWork(void) {
 void sn_threadpool_shutDown(void) {
     SN_LOG_DEBUG("shutting down worker thread pool");
 
+    // fallback for callers that did not halt the pool: without this the wait
+    // below would block forever on workers that never exit. The job system
+    // (sn_job_shutDown) has already halted and joined under the queue mutex,
+    // which is the race-free way.
+    sn_threadpool_stop();
+
     // free the worker pool
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         if (g_worker_pool[i] != NULL) {

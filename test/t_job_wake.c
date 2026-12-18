@@ -105,9 +105,55 @@ void test_HaltWakesIdlePool(void) {
 }
 
 // ---------------------------------------------------------
+// shutting down a running, idle pool without halt/join must not hang or
+// touch a freed mutex (issue #55)
+void test_ShutDownWithoutHalt(void) {
+    initAndStart();
+    SDL_Delay(50);  // let both workers go to sleep on the empty queue
+
+    sn_job_shutDown();  // no halt, no join
+
+    TEST_ASSERT_FALSE(sn_job_wasInit());
+}
+
+// ---------------------------------------------------------
+// same, after the workers have actually run a job
+void test_ShutDownAfterJobWithoutHalt(void) {
+    initAndStart();
+
+    TEST_ASSERT_EQUAL_INT(SN_OK, sn_job_schedule(&(snJobScheduleParams){
+                                     .func = f_bump, .id = 1, .name = "bump"}));
+    for (int i = 0; i < 2000 && sn_thread_atomicIntGet(&g_counter) == 0; i++) {
+        SDL_Delay(1);
+    }
+    TEST_ASSERT_EQUAL_INT(1, sn_thread_atomicIntGet(&g_counter));
+
+    sn_job_shutDown();  // no halt, no join
+
+    TEST_ASSERT_FALSE(sn_job_wasInit());
+}
+
+// ---------------------------------------------------------
+// shutting down a subsystem whose workers were never started
+void test_ShutDownNeverStarted(void) {
+    TEST_ASSERT_EQUAL_INT(SN_OK, sn_job_init(&(snJobInitParams){
+                                     .num_workers = 2,
+                                     .job_malloc = mem_allocator,
+                                     .threadpool_malloc = mem_allocator,
+                                 }));
+
+    sn_job_shutDown();
+
+    TEST_ASSERT_FALSE(sn_job_wasInit());
+}
+
+// ---------------------------------------------------------
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_ScheduleWakesSleepingWorker);
     RUN_TEST(test_HaltWakesIdlePool);
+    RUN_TEST(test_ShutDownWithoutHalt);
+    RUN_TEST(test_ShutDownAfterJobWithoutHalt);
+    RUN_TEST(test_ShutDownNeverStarted);
     return UNITY_END();
 }

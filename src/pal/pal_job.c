@@ -170,6 +170,20 @@ static void sn_job_purgeJobQueue(void) {
 void sn_job_shutDown(void) {
     SN_LOG_INFO("job: shutting down job subsystem");
 
+    // stop and join the workers before freeing anything they use. Workers
+    // can only have been started if init succeeded (see sn_job_start). The
+    // flag is cleared under the queue mutex, which is the one workers sleep
+    // on, so none of them can miss the wakeup.
+    if (g_job_init) {
+        sn_thread_mutexLock(g_jobqueue_mutex);
+        if (!sn_threadpool_hasHalted()) {
+            sn_threadpool_halt();
+        }
+        sn_thread_mutexUnlock(g_jobqueue_mutex);
+
+        sn_threadpool_join();
+    }
+
     // destroy the job queue mutex
     if (g_jobqueue_mutex) {
         sn_thread_mutexFree(g_jobqueue_mutex);

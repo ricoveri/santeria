@@ -71,3 +71,6 @@ foreach(testCaseName IN LISTS testCases)
     set(testCaseSourceFile "t_${testCaseName}.c")
     S_TEST_CreateTest(${testCaseName} ${testCaseExeName} ${testCaseSourceFile})
 endforeach()
+
+# A regression in job shutdown/wakeup hangs instead of failing: fail fast.
+set_tests_properties(job_wake PROPERTIES TIMEOUT 30)
