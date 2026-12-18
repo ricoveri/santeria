@@ -46,11 +46,14 @@ Not started by the frontend (all marked `FIXME`): renderer ([GL](gl/README.md)),
 
 ### Run (`sn_fe_run`)
 
-Currently a stub: start the job system (`sn_job_start`; nothing is scheduled), immediately `sn_job_halt()` and `sn_job_join()`. The real main loop (event polling, game logic) is not written; the comments note the main thread's role is undecided.
+1. Start the job system (`sn_job_start`; nothing is scheduled).
+2. Create a temporary scene (`sn_scene_createScene`, all callbacks `NULL`; `FIXME`).
+3. Run the main loop on the main thread until the platform reports `SN_PAL_EVT_QUIT`. Each iteration computes `deltaTime` in seconds from `sn_time_getTicksNS` (integer nanosecond subtraction, then converted; not clamped), polls platform events, then calls `sn_scene_updateScene(scene, deltaTime)`.
+4. `sn_fe_jobShutdown`: `sn_job_halt()` then `sn_job_join()` (skipped if the job system was never initialized). The halt is a stopgap (`FIXME`) so the main thread is not blocked by the job system.
 
 ### Shutdown order (`sn_fe_shutDown`, always runs, even after a failed init)
 
-1. `sn_job_shutDown`
+1. `sn_fe_jobShutdown` (halt and join jobs), then `sn_job_shutDown`
 2. `sn_pal_shutDown`
 3. `sn_cvar_shutDown`
 4. Destroy allocators in reverse creation order (threadpool, job, pal_gfx, pal_core, cvar, root).

@@ -51,7 +51,7 @@ Small, dependency-free building blocks used by every other module: fixed-width t
 
 Every translation unit includes it first, wrapped in `// clang-format off` / `on` so include order is kept. It:
 
-1. Includes the generated `config.h`.
+1. Includes the generated `config.h` and `<stddef.h>` (`NULL`, `size_t`, `ptrdiff_t`).
 2. Defines the warning-suppression helpers (clang only; empty otherwise):
    - `SANTERIA_CLANG_SUPPRESS_WARNING_PUSH`
    - `SANTERIA_CLANG_SUPPRESS_WARNING(w)`
