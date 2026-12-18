@@ -36,9 +36,12 @@
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_cpu.h"
 #include "santeria/pal/pal_job.h"
+#include "santeria/pal/pal_thread.h"
 #include "santeria/pal/pal_time.h"
 #include "santeria/scene.h"
 // clang-format on
+
+static snAtomicInt g_fe_breakRequested = {0};  // main loop break request
 
 #define AP_FE_HELP_MSG                                      \
     "--------------------------------------------------\n"  \
@@ -303,8 +306,8 @@ static snError sn_fe_run() {
 
     // The big loop
     //
-    // Runs on the main thread until the platform reports a quit event. Each
-    // iteration:
+    // Runs on the main thread until the platform reports a quit event or
+    // sn_fe_break() is called. Each iteration:
     // 1. measures the time elapsed since the previous iteration (deltaTime,
     //    in seconds). The subtraction is done in integer nanoseconds and
     //    converted afterwards, so precision does not degrade with uptime.
@@ -313,7 +316,7 @@ static snError sn_fe_run() {
     //
     // Note: deltaTime is not clamped, so a long stall (e.g. the window being
     // dragged) produces one large step.
-    while (true) {
+    while (sn_thread_atomicIntGet(&g_fe_breakRequested) == 0) {
         // measure deltaTime
         snUInt64 now = sn_time_getTicksNS();
         snFloat32 deltaTime = (snFloat32)((double)(now - lastNS) / 1e9);
@@ -329,6 +332,9 @@ static snError sn_fe_run() {
         // 2. update the scene
         sn_scene_updateScene(scene, deltaTime);
     }
+
+    // consume the break request so a later sn_fe_main() runs normally
+    sn_thread_atomicIntSet(&g_fe_breakRequested, 0);
 
     // wait for jobs to finish
     sn_fe_jobShutdown();
@@ -372,6 +378,9 @@ static void sn_fe_shutDown() {
  * @brief Displays the help message for the frontend.
  */
 static void sn_fe_help(void) { (void)fprintf(stderr, AP_FE_HELP_MSG); }
+
+// ---------------------------------------------------------
+void sn_fe_break(void) { sn_thread_atomicIntSet(&g_fe_breakRequested, 1); }
 
 // ---------------------------------------------------------
 snError sn_fe_main(int argc, char* argv[]) {

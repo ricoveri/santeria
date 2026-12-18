@@ -44,4 +44,15 @@
  */
 snError sn_fe_main(int argc, char *argv[]);
 
+/**
+ * @brief Requests the main loop to stop.
+ *
+ * Ends the loop in sn_fe_main() at the start of its next iteration, after
+ * which the engine shuts down normally. Safe to call from any thread (for
+ * example from a job or a scene callback). A request made before the loop
+ * starts takes effect immediately. The request is consumed when the loop
+ * exits, so a later sn_fe_main() call runs normally.
+ */
+void sn_fe_break(void);
+
 #endif  // AP_FRONTEND_H

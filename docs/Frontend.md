@@ -14,6 +14,7 @@ The two `main.c` files are compiled only into the `santeria` executable; the sta
 
 ```c
 snError sn_fe_main(int argc, char *argv[]);   // header guard is the legacy AP_FRONTEND_H
+void    sn_fe_break(void);                    // ask the main loop to stop
 ```
 
 - **Unix** (`src/sys/unix/main.c`): `int main(argc, argv) { return sn_fe_main(argc, argv); }`. The `snError` value is the process exit status.
@@ -48,7 +49,7 @@ Not started by the frontend (all marked `FIXME`): renderer ([GL](gl/README.md)),
 
 1. Start the job system (`sn_job_start`; nothing is scheduled).
 2. Create a temporary scene (`sn_scene_createScene`, all callbacks `NULL`; `FIXME`).
-3. Run the main loop on the main thread until the platform reports `SN_PAL_EVT_QUIT`. Each iteration computes `deltaTime` in seconds from `sn_time_getTicksNS` (integer nanosecond subtraction, then converted; not clamped), polls platform events, then calls `sn_scene_updateScene(scene, deltaTime)`.
+3. Run the main loop on the main thread until the platform reports `SN_PAL_EVT_QUIT` or `sn_fe_break()` was called (checked at the top of each iteration). Each iteration computes `deltaTime` in seconds from `sn_time_getTicksNS` (integer nanosecond subtraction, then converted; not clamped), polls platform events, then calls `sn_scene_updateScene(scene, deltaTime)`.
 4. `sn_fe_jobShutdown`: `sn_job_halt()` then `sn_job_join()` (skipped if the job system was never initialized). The halt is a stopgap (`FIXME`) so the main thread is not blocked by the job system.
 
 ### Shutdown order (`sn_fe_shutDown`, always runs, even after a failed init)
