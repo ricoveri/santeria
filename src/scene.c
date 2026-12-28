@@ -30,6 +30,7 @@
 #include "santeria/log.h"
 #include "santeria/memory/memory.h"
 #include "santeria/math/math_matrix.h"
+#include "santeria/collection/cl_list.h"
 #include "santeria/gl/gl_mesh.h"
 // clang-format on
 
@@ -51,6 +52,7 @@ typedef struct snScene {
     snSceneStartFunc on_start;    // Callback invoked to start the scene.
     snSceneShutDownFunc
         on_shutDown;  // Callback invoked to shut down the scene.
+    snList* objects;  // List of objects in the scene.
 } snScene;
 
 static snMemoryAllocator* g_scene_malloc = NULL;  // scene memory allocator
