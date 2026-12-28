@@ -481,6 +481,7 @@ static snError sn_vk_swap_cleanupSwapChain(VkDevice logicalDevice) {
     // Free swap chain image views
     // ---------------------------
     SN_MEM_FREE(g_vk_swap_allocator, g_vk_swapChainInfo.imageViews);
+    g_vk_swapChainInfo.imageCount = 0;
 
     // Free swap chain images
     // ----------------------

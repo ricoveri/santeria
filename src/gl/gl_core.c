@@ -157,6 +157,11 @@ snError sn_gl_init(snGLInitParams* params) {
 
 // ---------------------------------------------------------
 void sn_gl_shutDown(void) {
+    // Nothing to do if sn_gl_init never got as far as creating the window
+    if (g_gl_ctx == NULL) {
+        return;
+    }
+
     // An open frame is closed first, so its command buffer is not left
     // recording when the device goes away
     if (g_gl_frameStarted) {
