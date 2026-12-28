@@ -12,6 +12,7 @@ Reference documentation for the Santería game engine (C17, clang, Linux/Windows
 | [Memory](Memory.md) | Allocator handles | `memory/memory.h` |
 | [Collections](Collections.md) | Queue, list, hash map | `collection/cl_*.h` |
 | [CVars](CVars.md) | Config variables, CLI args, TOML config | `cvar/*.h` |
+| [Scene](Scene.md) | Scenes, scene objects, lifecycle | `scene.h` |
 | [Math](Math.md) | Scalar macros, prime search, vectors, color, 4x4 matrices and camera transforms | `math/*.h` |
 | [PAL](pal/README.md) | Platform layer on SDL3: init, events | `pal/pal_core.h` |
 | ↳ [gfx](pal/gfx.md) | Window and Vulkan surface glue | `pal/pal_gfx.h` |
@@ -47,6 +48,7 @@ flowchart BT
     cvar[CVars]
     pal[PAL]
     gl[GL]
+    scene[Scene]
     fe[Frontend]
     mem --> core
     cl --> mem
@@ -57,6 +59,11 @@ flowchart BT
     pal --> mem
     gl --> pal
     gl --> mem
+    scene --> cl
+    scene --> mem
+    scene --> math
+    scene --> gl
+    fe --> scene
     fe --> cvar
     fe --> pal
     fe --> mem

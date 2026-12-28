@@ -25,6 +25,9 @@ set(testCases
     # Math
     math # Test case for vectors, matrices and angle conversion
 
+    # Scene
+    scene # Test case for scene and scene object lifecycle
+
     # Frontend
     fe_main # Test case for the main entry point of the frontend
 )

@@ -31,12 +31,21 @@
 // clang-format off
 #include "santeria/prereqs.h"
 #include "santeria/error.h"
+#include "santeria/gl/gl_mesh.h"
+#include "santeria/math/math_matrix.h"
 // clang-format on
 
 /**
  * @brief Opaque scene handle. Created with sn_scene_createScene().
  */
 typedef struct snScene snScene;
+
+/**
+ * @brief Opaque scene object handle. Created with sn_scene_createObject().
+ *
+ * An object belongs to one scene, which frees it.
+ */
+typedef struct snSceneObject snSceneObject;
 
 /**
  * @brief Callback invoked to update a scene.
@@ -86,6 +95,18 @@ typedef struct snSceneCreateParams {
 } snSceneCreateParams;
 
 /**
+ * @brief Parameters for creating a scene object.
+ */
+typedef struct snSceneObjectCreateParams {
+    /** Mesh of the object. Must not be NULL. Borrowed: the scene never
+     * destroys it, so it must outlive the object. */
+    const snGLMesh* mesh;
+    /** Model matrix (model space to world space). Copied. NULL means
+     * identity. */
+    const snMat4f* model;
+} snSceneObjectCreateParams;
+
+/**
  * @brief Initializes the scene subsystem.
  *
  * Stores the allocator for later use. Must be called once, and not again
@@ -100,11 +121,14 @@ snError sn_scene_init(snSceneInitParams* params);
 /**
  * @brief Creates a scene from the given callbacks.
  *
- * The scene subsystem must be initialized first.
+ * The scene subsystem must be initialized first. The scene starts with no
+ * objects; `on_start` runs before this returns and may create some. If it
+ * fails, the scene and its objects are freed.
  *
- * @param[out] outScene Receives the new scene handle.
+ * @param[out] outScene Receives the new scene handle. Set to NULL on failure.
  * @param params Scene creation parameters.
- * @return SN_OK on success.
+ * @return SN_OK on success, SN_ERR_MEM_NULL or SN_ERR_CL_LIST_NEW when
+ * allocation fails, or the error returned by `on_start`.
  */
 snError sn_scene_createScene(snScene** outScene, snSceneCreateParams* params);
 
@@ -118,12 +142,37 @@ snError sn_scene_createScene(snScene** outScene, snSceneCreateParams* params);
 snError sn_scene_updateScene(snScene* scene, snFloat32 deltaTime);
 
 /**
- * @brief Starts a scene by invoking its `on_start` callback.
+ * @brief Destroys a scene and every object left in it.
  *
- * @param scene Scene to start.
- * @return The result of `on_start`.
+ * Invokes `on_shutDown` first, while the objects are still valid. Meshes are
+ * not destroyed.
+ *
+ * @param scene Scene to destroy. Must not be NULL.
  */
 void sn_scene_destroyScene(snScene* scene);
+
+/**
+ * @brief Creates an object in a scene.
+ *
+ * @param[out] outObject Receives the new object. Set to NULL on failure.
+ * @param scene Scene that owns the object.
+ * @param params Object creation parameters.
+ * @return SN_OK on success, SN_ERR_MEM_NULL when allocation fails, or
+ * SN_ERR_CL_LIST_INSERT when the object cannot be added to the scene (which
+ * holds at most 65535 objects).
+ */
+snError sn_scene_createObject(snSceneObject** outObject, snScene* scene,
+                              const snSceneObjectCreateParams* params);
+
+/**
+ * @brief Removes an object from its scene and frees it.
+ *
+ * @param scene Scene that owns the object.
+ * @param object Object to destroy.
+ * @return SN_OK on success, or SN_ERR_CL_LIST_REMOVE if the object is not in
+ * this scene, in which case nothing is freed.
+ */
+snError sn_scene_destroyObject(snScene* scene, snSceneObject* object);
 
 /**
  * @brief Shuts down the scene subsystem.

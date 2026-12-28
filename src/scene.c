@@ -32,17 +32,18 @@
 #include "santeria/math/math_matrix.h"
 #include "santeria/collection/cl_list.h"
 #include "santeria/gl/gl_mesh.h"
+#include <stdint.h>
 // clang-format on
 
 /**
  * @brief An object placed in a scene.
  *
- * Nothing in the engine creates or reads it yet.
+ * Nothing in the engine draws it yet.
  */
-typedef struct snSceneObject {
+struct snSceneObject {
     const snGLMesh* mesh;  // Mesh to draw. Not owned by the object.
     snMat4f model;         // Model matrix: model space to world space.
-} snSceneObject;
+};
 
 /**
  * @brief Scene lifecycle callbacks.
@@ -78,6 +79,27 @@ snError sn_scene_init(snSceneInitParams* params) {
 }
 
 // ---------------------------------------------------------
+// Frees every object, the object list and the scene itself.
+static void sn_scene_freeScene(snScene* scene) {
+    // the list does not free its items, so free the objects first
+    if (!sn_cl_listIsEmpty(scene->objects)) {
+        snListIterator* iter = sn_cl_listIterBegin(scene->objects);
+        if (iter == NULL) {
+            SN_LOG_ERROR("Scene: no memory to free objects, leaking them");
+        } else {
+            for (; !sn_cl_listIterEnd(iter); sn_cl_listIterNext(iter)) {
+                snSceneObject* object = sn_cl_listIterGet(iter);
+                SN_MEM_FREE(g_scene_malloc, object);
+            }
+            SN_MEM_FREE(g_scene_malloc, iter);
+        }
+    }
+
+    sn_cl_listDestroy(scene->objects);
+    SN_MEM_FREE(g_scene_malloc, scene);
+}
+
+// ---------------------------------------------------------
 snError sn_scene_createScene(snScene** outScene, snSceneCreateParams* params) {
     snError err;  // error code
 
@@ -85,6 +107,8 @@ snError sn_scene_createScene(snScene** outScene, snSceneCreateParams* params) {
     SN_ASSERT(outScene != NULL);
     SN_ASSERT(params != NULL);
     SN_ASSERT(g_scene_init == true);
+
+    *outScene = NULL;
 
     // allocate memory for the scene
     snScene* scene;
@@ -101,18 +125,25 @@ snError sn_scene_createScene(snScene** outScene, snSceneCreateParams* params) {
     scene->on_start = params->on_start;
     scene->on_shutDown = params->on_shutDown;
 
-    // return the scene handle
-    *outScene = scene;
+    // create the object list before on_start, which may add objects
+    err = sn_cl_listNew(&scene->objects, g_scene_malloc);
+    if (err != SN_OK) {
+        SN_MEM_FREE(g_scene_malloc, scene);
+        return err;
+    }
 
     // execute on_start callback if provided
     if (scene->on_start != NULL) {
         err = scene->on_start(scene);
         if (err != SN_OK) {
             // free the scene memory if on_start fails
-            SN_MEM_FREE(g_scene_malloc, scene);
+            sn_scene_freeScene(scene);
             return err;
         }
     }
+
+    // return the scene handle
+    *outScene = scene;
 
     return SN_OK;
 }
@@ -140,8 +171,68 @@ void sn_scene_destroyScene(snScene* scene) {
         scene->on_shutDown(scene);
     }
 
-    // free the scene memory
-    SN_MEM_FREE(g_scene_malloc, scene);
+    // free the objects and the scene memory
+    sn_scene_freeScene(scene);
+}
+
+// ---------------------------------------------------------
+snError sn_scene_createObject(snSceneObject** outObject, snScene* scene,
+                              const snSceneObjectCreateParams* params) {
+    // sanity checks
+    SN_ASSERT(outObject != NULL);
+    SN_ASSERT(scene != NULL);
+    SN_ASSERT(params != NULL);
+    SN_ASSERT(params->mesh != NULL);
+
+    *outObject = NULL;
+
+    // the list counts its items in 16 bits and does not check for overflow
+    if (sn_cl_listGetSize(scene->objects) == UINT16_MAX) {
+        SN_RETURN_ERR(SN_ERR_CL_LIST_INSERT, "Scene: too many objects");
+    }
+
+    snSceneObject* object;
+    snError err =
+        sn_mem_malloc(g_scene_malloc, (void**)&object, sizeof(snSceneObject));
+    if (err != SN_OK) {
+        return err;
+    }
+
+    // The mesh is borrowed (only the pointer is kept), while the model matrix
+    // is copied, so the caller's matrix need not outlive this call. Without one
+    // the object gets identity: a zeroed matrix would collapse the mesh and
+    // nothing would be drawn.
+    object->mesh = params->mesh;
+    if (params->model != NULL) {
+        object->model = *params->model;
+    } else {
+        sn_math_mat4fIdentity(&object->model);
+    }
+
+    err = sn_cl_listInsert(scene->objects, object);
+    if (err != SN_OK) {
+        SN_MEM_FREE(g_scene_malloc, object);
+        return err;
+    }
+
+    *outObject = object;
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+snError sn_scene_destroyObject(snScene* scene, snSceneObject* object) {
+    // sanity checks
+    SN_ASSERT(scene != NULL);
+    SN_ASSERT(object != NULL);
+
+    // only free an object that belongs to this scene
+    snError err = sn_cl_listRemove(scene->objects, object);
+    if (err != SN_OK) {
+        SN_RETURN_ERR(err, "Scene: object is not in this scene");
+    }
+
+    SN_MEM_FREE(g_scene_malloc, object);
+    return SN_OK;
 }
 
 // ---------------------------------------------------------
