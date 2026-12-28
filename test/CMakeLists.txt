@@ -77,3 +77,7 @@ endforeach()
 
 # A regression in job shutdown/wakeup hangs instead of failing: fail fast.
 set_tests_properties(job_wake PROPERTIES TIMEOUT 30)
+
+# t_job_wake calls SDL itself; the library links SDL privately, so the test
+# needs it too to find the headers
+target_link_libraries(t_job_wake SDL3::SDL3)
