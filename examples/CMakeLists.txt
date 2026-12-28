@@ -24,6 +24,9 @@ set(examples
     gl_cube_scale
     gl_cube_spotlight
     gl_2cubes
+
+    # scene
+    scene_2cubes
 )
 
 # This function creates an example executable for the Santeria project.
