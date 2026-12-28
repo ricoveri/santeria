@@ -33,6 +33,7 @@
 #include "santeria/error.h"
 #include "santeria/gl/gl_mesh.h"
 #include "santeria/math/math_matrix.h"
+#include "santeria/math/math_vector.h"
 // clang-format on
 
 /**
@@ -173,6 +174,62 @@ snError sn_scene_createObject(snSceneObject** outObject, snScene* scene,
  * this scene, in which case nothing is freed.
  */
 snError sn_scene_destroyObject(snScene* scene, snSceneObject* object);
+
+/*
+ * Object transforms.
+ *
+ * The model matrix is the only transform state of an object, and changes to
+ * it show up at the next sn_scene_submitScene(). Two consequences: scaling
+ * unevenly and then rotating shears the object (rotate first, scale last), and
+ * many small incremental rotations accumulate rounding error (for long
+ * animations, rebuild the matrix and use sn_scene_setObjectModel()).
+ */
+
+/**
+ * @brief Moves an object along the world axes: `model = T * model`.
+ *
+ * @param object Object to move. Must not be NULL.
+ * @param offset World-space offset.
+ */
+void sn_scene_translateObject(snSceneObject* object, snVector3f offset);
+
+/**
+ * @brief Turns an object in place about its own X axis: `model = model * R`.
+ *
+ * @param object Object to rotate. Must not be NULL.
+ * @param radians Angle, with the sign convention of sn_math_mat4fRotateX().
+ */
+void sn_scene_rotateObjectX(snSceneObject* object, snFloat32 radians);
+
+/** @brief Like sn_scene_rotateObjectX(), about the object's own Y axis. */
+void sn_scene_rotateObjectY(snSceneObject* object, snFloat32 radians);
+
+/** @brief Like sn_scene_rotateObjectX(), about the object's own Z axis. */
+void sn_scene_rotateObjectZ(snSceneObject* object, snFloat32 radians);
+
+/**
+ * @brief Scales an object in place along its own axes: `model = model * S`.
+ *
+ * @param object Object to scale. Must not be NULL.
+ * @param factors Scale factor per axis.
+ */
+void sn_scene_scaleObject(snSceneObject* object, snVector3f factors);
+
+/**
+ * @brief Replaces the model matrix of an object.
+ *
+ * @param object Object to change. Must not be NULL.
+ * @param model Model matrix. Copied. NULL means identity.
+ */
+void sn_scene_setObjectModel(snSceneObject* object, const snMat4f* model);
+
+/**
+ * @brief Reads the model matrix of an object.
+ *
+ * @param object Object to read. Must not be NULL.
+ * @param[out] outModel Receives a copy of the matrix. Must not be NULL.
+ */
+void sn_scene_getObjectModel(const snSceneObject* object, snMat4f* outModel);
 
 /**
  * @brief Sets the camera of a scene.

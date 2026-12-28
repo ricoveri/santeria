@@ -238,6 +238,76 @@ snError sn_scene_destroyObject(snScene* scene, snSceneObject* object) {
     return SN_OK;
 }
 
+// Applies `op` in the object's own space, before its current transform
+static void sn_scene_applyLocal(snSceneObject* object, const snMat4f* op) {
+    sn_math_mat4fMultiply(&object->model, &object->model, op);
+}
+
+// ---------------------------------------------------------
+void sn_scene_translateObject(snSceneObject* object, snVector3f offset) {
+    SN_ASSERT(object != NULL);
+
+    // world axes: the translation goes on the left
+    snMat4f op;
+    sn_math_mat4fTranslate(&op, offset);
+    sn_math_mat4fMultiply(&object->model, &op, &object->model);
+}
+
+// ---------------------------------------------------------
+void sn_scene_rotateObjectX(snSceneObject* object, snFloat32 radians) {
+    SN_ASSERT(object != NULL);
+
+    snMat4f op;
+    sn_math_mat4fRotateX(&op, radians);
+    sn_scene_applyLocal(object, &op);
+}
+
+// ---------------------------------------------------------
+void sn_scene_rotateObjectY(snSceneObject* object, snFloat32 radians) {
+    SN_ASSERT(object != NULL);
+
+    snMat4f op;
+    sn_math_mat4fRotateY(&op, radians);
+    sn_scene_applyLocal(object, &op);
+}
+
+// ---------------------------------------------------------
+void sn_scene_rotateObjectZ(snSceneObject* object, snFloat32 radians) {
+    SN_ASSERT(object != NULL);
+
+    snMat4f op;
+    sn_math_mat4fRotateZ(&op, radians);
+    sn_scene_applyLocal(object, &op);
+}
+
+// ---------------------------------------------------------
+void sn_scene_scaleObject(snSceneObject* object, snVector3f factors) {
+    SN_ASSERT(object != NULL);
+
+    snMat4f op;
+    sn_math_mat4Scale(&op, factors);
+    sn_scene_applyLocal(object, &op);
+}
+
+// ---------------------------------------------------------
+void sn_scene_setObjectModel(snSceneObject* object, const snMat4f* model) {
+    SN_ASSERT(object != NULL);
+
+    if (model != NULL) {
+        object->model = *model;
+    } else {
+        sn_math_mat4fIdentity(&object->model);
+    }
+}
+
+// ---------------------------------------------------------
+void sn_scene_getObjectModel(const snSceneObject* object, snMat4f* outModel) {
+    SN_ASSERT(object != NULL);
+    SN_ASSERT(outModel != NULL);
+
+    *outModel = object->model;
+}
+
 // ---------------------------------------------------------
 void sn_scene_setViewProjection(snScene* scene, const snMat4f* viewProj) {
     // sanity checks
