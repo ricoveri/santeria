@@ -175,6 +175,27 @@ snError sn_scene_createObject(snSceneObject** outObject, snScene* scene,
 snError sn_scene_destroyObject(snScene* scene, snSceneObject* object);
 
 /**
+ * @brief Sets the camera of a scene.
+ *
+ * @param scene Scene to change.
+ * @param viewProj View-projection matrix (see sn_gl_setViewProjection()).
+ * Copied. NULL goes back to the renderer's default view.
+ */
+void sn_scene_setViewProjection(snScene* scene, const snMat4f* viewProj);
+
+/**
+ * @brief Queues the camera and every object of a scene for the next frame.
+ *
+ * Call it after sn_scene_updateScene() and before sn_gl_renderOneFrame(). The
+ * meshes must stay alive until that frame has ended.
+ *
+ * @param scene Scene to submit.
+ * @return SN_OK on success, SN_ERR_MEM_NULL when allocation fails, or the
+ * error of the first renderer call that fails.
+ */
+snError sn_scene_submitScene(const snScene* scene);
+
+/**
  * @brief Shuts down the scene subsystem.
  *
  * Releases the stored allocator reference, which allows sn_scene_init() to be

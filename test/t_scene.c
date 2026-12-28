@@ -125,6 +125,17 @@ void test_destroy_object_wrong_scene(void) {
 }
 
 // ---------------------------------------------------------
+void test_submit_without_renderer(void) {
+    snScene* scene = create_scene((snSceneCreateParams){0});
+    TEST_ASSERT_EQUAL(SN_OK, sn_scene_submitScene(scene));
+
+    TEST_ASSERT_EQUAL(SN_OK, create_object(scene));
+    TEST_ASSERT_EQUAL(SN_ERR_GL_NOT_INITIALIZED, sn_scene_submitScene(scene));
+
+    sn_scene_destroyScene(scene);
+}
+
+// ---------------------------------------------------------
 void test_allocation_failure(void) {
     snMemoryAllocator* null_malloc = NULL;
     TEST_ASSERT_EQUAL(SN_OK,
@@ -149,6 +160,7 @@ int main(void) {
     RUN_TEST(test_failing_start);
     RUN_TEST(test_destroy_object_on_shutDown);
     RUN_TEST(test_destroy_object_wrong_scene);
+    RUN_TEST(test_submit_without_renderer);
     RUN_TEST(test_allocation_failure);
     return UNITY_END();
 }

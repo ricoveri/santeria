@@ -1,6 +1,6 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, queue draws each frame (each with its own model matrix), and render the queue with `sn_gl_renderOneFrame`. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures. A depth buffer is always on (see below).
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, queue draws each frame (each with its own model matrix), and render the queue with `sn_gl_renderOneFrame`. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures. Scenes live above GL ([Scene](../Scene.md)): GL never sees scene types. A depth buffer is always on (see below).
 
 New to GL? Start with the [tutorials](../tutorials/README.md): drawing a triangle, the coordinate systems, transforms and the camera.
 

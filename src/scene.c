@@ -31,6 +31,7 @@
 #include "santeria/memory/memory.h"
 #include "santeria/math/math_matrix.h"
 #include "santeria/collection/cl_list.h"
+#include "santeria/gl/gl_core.h"
 #include "santeria/gl/gl_mesh.h"
 #include <stdint.h>
 // clang-format on
@@ -38,7 +39,7 @@
 /**
  * @brief An object placed in a scene.
  *
- * Nothing in the engine draws it yet.
+ * Drawn by sn_scene_submitScene().
  */
 struct snSceneObject {
     const snGLMesh* mesh;  // Mesh to draw. Not owned by the object.
@@ -52,8 +53,10 @@ typedef struct snScene {
     snSceneUpdateFunc on_update;  // Callback invoked to update the scene.
     snSceneStartFunc on_start;    // Callback invoked to start the scene.
     snSceneShutDownFunc
-        on_shutDown;  // Callback invoked to shut down the scene.
-    snList* objects;  // List of objects in the scene.
+        on_shutDown;     // Callback invoked to shut down the scene.
+    snList* objects;     // List of objects in the scene.
+    snMat4f viewProj;    // Camera, only used when hasViewProj is set.
+    snBool hasViewProj;  // Whether a camera was set.
 } snScene;
 
 static snMemoryAllocator* g_scene_malloc = NULL;  // scene memory allocator
@@ -233,6 +236,45 @@ snError sn_scene_destroyObject(snScene* scene, snSceneObject* object) {
 
     SN_MEM_FREE(g_scene_malloc, object);
     return SN_OK;
+}
+
+// ---------------------------------------------------------
+void sn_scene_setViewProjection(snScene* scene, const snMat4f* viewProj) {
+    // sanity checks
+    SN_ASSERT(scene != NULL);
+
+    scene->hasViewProj = viewProj != NULL;
+    if (viewProj != NULL) {
+        scene->viewProj = *viewProj;
+    }
+}
+
+// ---------------------------------------------------------
+snError sn_scene_submitScene(const snScene* scene) {
+    // sanity checks
+    SN_ASSERT(scene != NULL);
+
+    snError err = SN_OK;
+    if (scene->hasViewProj) {
+        err = sn_gl_setViewProjection(&scene->viewProj);
+        if (err != SN_OK) {
+            return err;
+        }
+    }
+    if (sn_cl_listIsEmpty(scene->objects)) {
+        return SN_OK;
+    }
+
+    snListIterator* iter = sn_cl_listIterBegin(scene->objects);
+    if (iter == NULL) {
+        SN_RETURN_ERR(SN_ERR_MEM_NULL, "Scene: no memory to submit objects");
+    }
+    for (; !sn_cl_listIterEnd(iter) && err == SN_OK; sn_cl_listIterNext(iter)) {
+        const snSceneObject* object = sn_cl_listIterGet(iter);
+        err = sn_gl_draw(object->mesh, &object->model);
+    }
+    SN_MEM_FREE(g_scene_malloc, iter);
+    return err;
 }
 
 // ---------------------------------------------------------
