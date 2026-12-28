@@ -32,6 +32,8 @@
 #include "santeria/prereqs.h"
 #include "santeria/error.h"
 #include "santeria/limits.h"
+
+#include <stddef.h>
 // clang-format on
 
 // Forward declarations
@@ -47,7 +49,7 @@ struct snJob;
  *
  * @param snJobContext* A pointer to the job context structure.
  */
-typedef void (*snJobFunc)(struct snJobContext *);
+typedef void (*snJobFunc)(struct snJobContext*);
 
 /**
  * @typedef snJobID
@@ -65,7 +67,7 @@ typedef struct snJob {
     snJobID id;                      // job id
     char name[SN_JOB_NAME_MAX_LEN];  // job name
     snJobFunc func;                  // job function
-    void *data;                      // data to be passed to the job function
+    void* data;                      // data to be passed to the job function
 } snJob;
 
 /**
@@ -75,8 +77,8 @@ typedef struct snJob {
  */
 typedef struct snJobContext {
     snJobID job_id;  // job id
-    char *job_name;  // job name
-    void *data;      // data to be passed to the job function (see: snJobFunc)
+    char* job_name;  // job name
+    void* data;      // data to be passed to the job function (see: snJobFunc)
 } snJobContext;
 
 /**
@@ -86,8 +88,8 @@ typedef struct snJobContext {
 typedef struct snJobScheduleParams {
     snJobFunc func;  // job function
     snJobID id;      // job id
-    char *name;      // job name
-    void *data;      // data to be passed to the job function
+    char* name;      // job name
+    void* data;      // data to be passed to the job function
 } snJobScheduleParams;
 
 /**
@@ -101,8 +103,8 @@ typedef struct snJobScheduleParams {
  */
 typedef struct snJobInitParams {
     snUInt8 num_workers;                   // number of worker threads
-    snMemoryAllocator *job_malloc;         // job memory allocator
-    snMemoryAllocator *threadpool_malloc;  // thread pool memory allocator
+    snMemoryAllocator* job_malloc;         // job memory allocator
+    snMemoryAllocator* threadpool_malloc;  // thread pool memory allocator
 } snJobInitParams;
 
 /**
@@ -112,7 +114,7 @@ typedef struct snJobInitParams {
  * initialization parameters.
  * @return An snError indicating the success or failure of the initialization.
  */
-snError sn_job_init(snJobInitParams *params);
+snError sn_job_init(snJobInitParams* params);
 
 /**
  * @brief Checks if the job system was initialized.
@@ -132,7 +134,7 @@ snBool sn_job_wasInit(void);
  *
  * @return An snError code indicating the success or failure of the operation.
  */
-snError sn_job_schedule(snJobScheduleParams *params);
+snError sn_job_schedule(snJobScheduleParams* params);
 
 /**
  * @brief Destroys the specified job.
@@ -141,7 +143,7 @@ snError sn_job_schedule(snJobScheduleParams *params);
  *
  * @param job A pointer to the job to be destroyed.
  */
-void sn_job_destroy(snJob *job);
+void sn_job_destroy(snJob* job);
 
 /**
  * @brief Dequeues a job from the job queue, sleeping while it is empty.
@@ -151,7 +153,7 @@ void sn_job_destroy(snJob *job);
  *
  * @return A pointer to the dequeued job, or NULL if the pool was halted.
  */
-snJob *sn_job_dequeue(void);
+snJob* sn_job_dequeue(void);
 
 /**
  * @brief Waits for all jobs to complete.
@@ -160,6 +162,25 @@ snJob *sn_job_dequeue(void);
  * executing and the job system has been halted (see: sn_job_halt).
  */
 void sn_job_join(void);
+
+/**
+ * @brief Waits until every job with one of the given IDs has finished.
+ *
+ * Returns when no job with any of the IDs is queued or running. IDs are not
+ * unique, so this covers every job that shares an ID. An ID that was never
+ * scheduled counts as finished, so schedule before waiting.
+ *
+ * A job cannot wait for other jobs. Do not call sn_job_shutDown() while a
+ * thread is waiting.
+ *
+ * @param count Number of IDs that follow. It must match: the compiler cannot
+ * check it.
+ * @param ... The snJobID values, for example `sn_job_waitFor(3, 1, 2, 7)`.
+ * @return SN_OK when they have finished; SN_ERR_PAL_JOB_WAIT if one is still
+ * queued and the pool is halted or not started, so it would never run;
+ * SN_ERR_PAL_JOB_WAIT_IN_JOB when called from a job.
+ */
+snError sn_job_waitFor(size_t count, ...);
 
 /**
  * @brief Halts the entire job system.

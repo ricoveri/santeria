@@ -49,7 +49,7 @@ Worker loop (`sn_threadpool_worker_fn`):
 ```c
 while (sn_thread_atomicIntGet(&g_threadpool_isActive) != 0) {
     job = sn_job_dequeue();          // sleeps while the queue is empty
-    if (job) { build snJobContext; job->func(&ctx); sn_job_destroy(job); }
+    if (job) { sn_job_execute(job); }   // calls job->func, then destroys it
 }
 ```
 

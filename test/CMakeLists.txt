@@ -7,6 +7,7 @@ set(testCases
     # PAL
     job_basic # Very basic test case for the job system.
     job_wake # Idle workers sleep on a condition and wake on schedule/halt.
+    job_wait # Waiting for specific jobs, from the main thread and from jobs.
 
     # Collections
     cl_queue # Test case for the queue collection
@@ -78,6 +79,8 @@ endforeach()
 # A regression in job shutdown/wakeup hangs instead of failing: fail fast.
 set_tests_properties(job_wake PROPERTIES TIMEOUT 30)
 
-# t_job_wake calls SDL itself; the library links SDL privately, so the test
-# needs it too to find the headers
+# Some job tests call SDL themselves; the library links SDL privately, so they
+# need it too to find the headers
 target_link_libraries(t_job_wake SDL3::SDL3)
+target_link_libraries(t_job_wait SDL3::SDL3)
+set_tests_properties(job_wait PROPERTIES TIMEOUT 30)
