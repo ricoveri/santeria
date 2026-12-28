@@ -1,6 +1,6 @@
 # Graphics Library (GL, the renderer)
 
-A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, then draw them each frame between `sn_gl_frameBegin` and `sn_gl_frameEnd`, each draw with its own model matrix. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures, descriptors or scene API. A depth buffer is always on (see below).
+A Vulkan renderer. Its public surface is `santeria/gl/gl_core.h` (init, shutdown, frame) and `santeria/gl/gl_mesh.h` (meshes); everything under `src/gl/` other than those headers is internal. Callers create meshes, queue draws each frame (each with its own model matrix), and render the queue with `sn_gl_renderOneFrame`. A camera is one view-projection matrix set per frame (or per pass) with `sn_gl_setViewProjection`; GL has no camera object. See [transforms](transforms.md) for the coordinate systems and how to build each matrix. There are no textures. A depth buffer is always on (see below).
 
 New to GL? Start with the [tutorials](../tutorials/README.md): drawing a triangle, the coordinate systems, transforms and the camera.
 
@@ -32,6 +32,7 @@ snError sn_gl_frameBegin(void);
 snError sn_gl_setViewProjection(const snMat4f *viewProj);
 snError sn_gl_draw(const snGLMesh *mesh, const snMat4f *model);
 snError sn_gl_frameEnd(void);
+snError sn_gl_renderOneFrame(void);
 ```
 
 ### `sn_gl_init`
@@ -46,24 +47,26 @@ On failure the caller should still call `sn_gl_shutDown`; every submodule tolera
 
 ### `sn_gl_shutDown`
 
-If a frame is still open, logs a warning and ends it with `sn_gl_frameEnd`. Then `sn_vk_shutDown()` (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
+Does nothing if `sn_gl_init` never created the window. Otherwise it drops the queue (its meshes are already destroyed). If a frame is still open, it logs a warning and ends it. Then `sn_vk_shutDown()` (the Vulkan surface must be destroyed before the native window), then destroys the PAL context, then clears the allocator. Destroy every [mesh](mesh.md) before calling it: mesh buffers belong to the logical device that shutdown destroys.
 
 ### Frame submission
 
 ```c
-if (sn_gl_frameBegin() == SN_OK) {
-    sn_gl_setViewProjection(&viewProj);   // optional: default view otherwise
-    sn_gl_draw(mesh, &model);             // any number of draws
-    sn_gl_frameEnd();
-}
+sn_gl_setViewProjection(&viewProj);   // optional: default view otherwise
+sn_gl_draw(mesh, &model);             // any number of draws
+sn_gl_renderOneFrame();               // record, submit, present
 ```
+
+`sn_gl_renderOneFrame` is `sn_gl_frameBegin` plus `sn_gl_frameEnd`, and returns `SN_OK` for a skipped frame (minimized window, swapchain just recreated). The two steps can also be called directly, with the draws before or between them.
+
+The draw, camera and light calls only write to a queue, at any time after `sn_gl_init`. `sn_gl_frameEnd` records the queue and empties it. A skipped or failed `sn_gl_frameBegin` empties it too, so queue again every frame.
 
 Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing comes from the swapchain present mode (mailbox if available, else FIFO/vsync). Each call reads the current handles from the device, pipeline, swapchain and surface getters (they change when the swapchain is recreated) and hands them to [vk_draw](vulkan/draw.md#frame-algorithm).
 
-- **`sn_gl_frameBegin`** waits for the frame slot, acquires a swapchain image, begins the command buffer and the render pass, binds the pipeline and sets viewport and scissor. On anything but `SN_OK` no frame is open: skip the draws and do **not** call `sn_gl_frameEnd`.
-- **`sn_gl_setViewProjection`** sets the camera: one matrix, `proj * view`, mapping world space to clip space. Build it with `sn_math_mat4fViewProjection` ([Math](../Math.md)), which fixes the multiplication order. It is pushed once (offset 64 of the push constant block) and stays in effect for every later draw in the frame until set again, so cameras can switch between draws. Every `sn_gl_frameBegin` resets it to the **default view**, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`: no perspective, the box from -1 to 1 stretched to the window, and the same axes as any camera (+X right, +Y up, +Z towards the viewer). GL has no camera object: a camera is a pose in the world and the view matrix is its inverse, so camera objects belong above GL.
-- **`sn_gl_draw`** records the draw at once (immediate recording): `vkCmdPushConstants` with the 64-byte model matrix, bind the mesh's vertex and index buffers, `vkCmdDrawIndexed`. Draws run in call order, and there is no cap on draws per frame. The model matrix belongs to the draw, not the mesh, so one mesh can be drawn many times per frame. Overlapping draws resolve per pixel by depth (test `LESS`, cleared to the far plane each frame), so for opaque meshes draw order does not decide what shows. `ex_gl_2cubes` draws the far cube last to show it.
-- **`sn_gl_frameEnd`** ends the render pass and the command buffer, submits and presents. The frame is closed even when it fails.
+- **`sn_gl_frameBegin`** waits for the frame slot, acquires a swapchain image, begins the command buffer and the render pass, binds the pipeline and sets viewport and scissor. On anything but `SN_OK` no frame is open: do **not** call `sn_gl_frameEnd`.
+- **`sn_gl_setViewProjection`** sets the camera: one matrix, `proj * view`, mapping world space to clip space. Build it with `sn_math_mat4fViewProjection` ([Math](../Math.md)), which fixes the multiplication order. It stays in effect for every later draw of the frame until set again, so cameras can switch between draws. It is pushed (offset 64 of the push constant block) only when it changes. Every frame starts with it reset to the **default view**, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`: no perspective, the box from -1 to 1 stretched to the window, and the same axes as any camera (+X right, +Y up, +Z towards the viewer). GL has no camera object: a camera is a pose in the world and the view matrix is its inverse, so camera objects belong above GL.
+- **`sn_gl_draw`** appends the mesh pointer and a copy of the model matrix to the queue. **The mesh must stay alive until the frame has ended.** The queue grows as needed, so there is no cap on draws per frame. The model matrix belongs to the draw, not the mesh, so one mesh can be drawn many times per frame. Overlapping draws resolve per pixel by depth (test `LESS`, cleared to the far plane each frame), so for opaque meshes draw order does not decide what shows. `ex_gl_2cubes` draws the far cube last to show it.
+- **`sn_gl_frameEnd`** writes the light, records the queued draws in call order (`vkCmdPushConstants` with the 64-byte model matrix, bind the mesh buffers, `vkCmdDrawIndexed`), ends the render pass and the command buffer, submits and presents. The frame is closed and the queue emptied even when it fails.
 
 | Function | Result | When |
 |----------|--------|------|
@@ -72,10 +75,12 @@ Call once per loop iteration after `sn_pal_pollEvents`. Frame pacing comes from 
 | | `SN_ERR_VK_DRAW_WINDOW_MINIMIZED` | window minimized; skip the frame |
 | | `SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED` | swapchain rebuilt (resize); skip the frame |
 | | `SN_ERR_VK_DRAW_FRAME`, `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN` | acquire or recording failed |
-| `sn_gl_setViewProjection` | `SN_ERR_GL_FRAME_NOT_STARTED` | outside `frameBegin`/`frameEnd` |
+| `sn_gl_setViewProjection` | `SN_ERR_GL_NOT_INITIALIZED` | before `sn_gl_init` |
 | | `SN_ERR_GL_INVALID_ARGUMENT` | `viewProj` is `NULL` |
-| `sn_gl_draw` | `SN_ERR_GL_FRAME_NOT_STARTED` | outside `frameBegin`/`frameEnd` |
+| | `SN_ERR_MEM_NULL` | the queue cannot grow |
+| `sn_gl_draw` | `SN_ERR_GL_NOT_INITIALIZED` | before `sn_gl_init` |
 | | `SN_ERR_GL_MESH_INVALID` | `mesh` or `model` is `NULL` |
+| | `SN_ERR_MEM_NULL` | the queue cannot grow |
 | `sn_gl_frameEnd` | `SN_ERR_GL_FRAME_NOT_STARTED` | no open frame |
 | | `SN_ERR_VK_COMMAND_BUFFER_REC_END`, `SN_ERR_VK_DRAW_FRAME` | recording, submit or present failed |
 
@@ -121,13 +126,13 @@ sequenceDiagram
     loop each frame
         App->>App: sn_pal_pollEvents
         App->>GL: sn_gl_frameBegin
-        GL->>VK: wait fence, acquire, begin command buffer and render pass, push default viewProj
+        GL->>VK: wait fence, acquire, begin command buffer and render pass, bind pipeline
         App->>GL: sn_gl_setViewProjection (per camera)
-        GL->>VK: push viewProj
+        GL->>GL: queue camera
         App->>GL: sn_gl_draw (per mesh)
-        GL->>VK: push model matrix, bind buffers, draw indexed
+        GL->>GL: queue draw
         App->>GL: sn_gl_frameEnd
-        GL->>VK: end pass, submit, present
+        GL->>VK: record queue, end pass, submit, present
     end
     App->>GL: sn_gl_shutDown
     GL->>VK: vkDeviceWaitIdle, destroy in reverse order

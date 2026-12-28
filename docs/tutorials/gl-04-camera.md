@@ -44,7 +44,7 @@ if (sn_gl_frameBegin() == SN_OK) {
 }
 ```
 
-`sn_gl_setViewProjection` only works between `sn_gl_frameBegin` and `sn_gl_frameEnd` (`SN_ERR_GL_FRAME_NOT_STARTED` otherwise), and every `sn_gl_frameBegin` resets the camera to the default view (no perspective, the box from -1 to 1). So set it in every frame, even if it did not change. Building the matrix is the costly part, and you only need to redo that when the camera moves.
+`sn_gl_setViewProjection` applies to the frame being queued, and every frame starts with the default view again (no perspective, the box from -1 to 1). So set it in every frame, even if it did not change. Building the matrix is the costly part, and you only need to redo that when the camera moves.
 
 Use `sn_math_mat4fViewProjection` rather than multiplying by hand: the product must be `projection * view`, and the reversed one compiles, runs and draws garbage.
 
@@ -131,7 +131,7 @@ Both draws share the whole window: there is no per-camera viewport yet, so true 
 
 | Symptom | Check |
 |---------|-------|
-| Nothing visible | Is the object in front of the eye, and between `zNear` and `zFar`? Is `center` actually where the object is? Did you set the camera inside the frame? |
+| Nothing visible | Is the object in front of the eye, and between `zNear` and `zFar`? Is `center` actually where the object is? Did you set the camera in this frame? |
 | Upside down or mirrored | Did you build the projection with `sn_math_mat4fPerspective` (and not an OpenGL-style matrix from elsewhere)? |
 | Squashed or stretched | `aspect` does not match the window |
 | Everything tiny or huge | `fovY` passed in degrees instead of radians, or the eye too far or too close |

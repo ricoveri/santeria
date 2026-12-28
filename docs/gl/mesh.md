@@ -76,7 +76,7 @@ The staging buffer holds the vertices followed by the indices. Both copies are r
 
 ## `sn_gl_meshDestroy`
 
-`NULL` is ignored. Otherwise it calls `vkDeviceWaitIdle` (a frame in flight may still read the buffers), destroys both buffers, frees their memory and frees the struct. Deferring deletion until the frames using a mesh have finished is a later optimization.
+`NULL` is ignored. Otherwise it calls `vkDeviceWaitIdle` (a frame in flight may still read the buffers), destroys both buffers, frees their memory and frees the struct. A mesh queued with `sn_gl_draw` must not be destroyed until that frame has ended: the queue holds only the pointer. Deferring deletion until the frames using a mesh have finished is a later optimization.
 
 ## Rules
 

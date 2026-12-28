@@ -34,7 +34,7 @@ The camera does not change the axes. It only changes **what part of the world yo
 | Units | fractions of the visible box | yours: pick one (meters is a good choice) and stick to it |
 | Used by | `ex_gl_triangle`, quick 2D tests | `ex_gl_cube`, any 3D scene |
 
-You are **without a camera** until you call `sn_gl_setViewProjection` in a frame: every `sn_gl_frameBegin` resets to the default view, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`. It is a camera like any other, just a fixed one without perspective.
+You are **without a camera** until you call `sn_gl_setViewProjection` for a frame: every frame resets to the default view, `sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`. It is a camera like any other, just a fixed one without perspective.
 
 So the same mesh data works in both: a triangle written for `ex_gl_triangle` shows the same way up, with the same winding, once you add a camera. Only its size and position on screen change.
 
