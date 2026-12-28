@@ -64,12 +64,13 @@ flowchart BT
     scene --> math
     scene --> gl
     fe --> scene
+    fe --> gl
     fe --> cvar
     fe --> pal
     fe --> mem
 ```
 
-(Arrows point from a module to what it uses. The frontend does not use GL yet.)
+(Arrows point from a module to what it uses.)
 
 ## Conventions used in these pages
 

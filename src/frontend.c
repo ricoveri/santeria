@@ -31,6 +31,7 @@
 #include "santeria/frontend.h"
 #include "santeria/cvar/cvar_core.h"
 #include "santeria/error.h"
+#include "santeria/gl/gl_core.h"
 #include "santeria/log.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
@@ -64,6 +65,7 @@ static snMemoryAllocator* g_malloc_job = NULL;  // memory allocator for jobs
 static snMemoryAllocator* g_malloc_threadpool =
     NULL;  // memory allocator for thread pool
 static snMemoryAllocator* g_malloc_scene = NULL;  // memory allocator for scene
+static snMemoryAllocator* g_malloc_gl = NULL;     // memory allocator for GL
 
 /**
  * @brief Initializes the memory for the engine.
@@ -119,6 +121,12 @@ static snError sn_fe_initMemory() {
         return err;
     }
 
+    // Initialize the memory allocator for the renderer
+    err = sn_mem_allocatorNew(&g_malloc_gl, SN_MALLOC_TYPE_STDC);
+    if (err != SN_OK) {
+        return err;
+    }
+
     return err;
 }
 
@@ -151,6 +159,9 @@ static void sn_fe_shutDownMemory(void) {
 
     // Shutdown the scene memory allocator
     sn_mem_allocatorDestroy(g_malloc_scene);
+
+    // Shutdown the renderer memory allocator
+    sn_mem_allocatorDestroy(g_malloc_gl);
 }
 
 /**
@@ -168,7 +179,6 @@ static void sn_fe_shutDownMemory(void) {
 static snError sn_fe_init(int argc, char* argv[]) {
     snError err = SN_OK;
 
-    // FIXME: init renderer
     // FIXME: init input subsystem
     // FIXME: init audio subsystem
 
@@ -204,6 +214,13 @@ static snError sn_fe_init(int argc, char* argv[]) {
         .core_allocator = g_malloc_pal_core,
         .gfx_allocator = g_malloc_pal_gfx,
     });
+    if (err != SN_OK) {
+        return err;
+    }
+
+    // Initialize the renderer: before any scene, so on_start can create meshes
+    SN_LOG_INFO("Initializing renderer...");
+    err = sn_gl_init(&(snGLInitParams){.allocator = g_malloc_gl});
     if (err != SN_OK) {
         return err;
     }
@@ -312,6 +329,8 @@ static snError sn_fe_run() {
     //    converted afterwards, so precision does not degrade with uptime.
     // 2. polls platform events (input, window); a quit event ends the loop.
     // 3. updates the scene with deltaTime.
+    // 4. queues the scene and renders one frame; a render failure ends the
+    //    loop.
     //
     // Note: deltaTime is not clamped, so a long stall (e.g. the window being
     // dragged) produces one large step.
@@ -330,6 +349,16 @@ static snError sn_fe_run() {
 
         // 2. update the scene
         sn_scene_updateScene(scene, deltaTime);
+
+        // 3. queue the scene and render one frame
+        snError submitErr = sn_scene_submitScene(scene);
+        if (submitErr != SN_OK) {
+            SN_LOG_ERROR("Scene submit failed: %s", sn_err_getLastError());
+        }
+        err = sn_gl_renderOneFrame();
+        if (err != SN_OK) {
+            break;
+        }
     }
 
     // consume the break request so a later sn_fe_main() runs normally
@@ -362,6 +391,10 @@ static void sn_fe_shutDown() {
     SN_LOG_INFO("Shutting down job system...");
     sn_fe_jobShutdown();
     sn_job_shutDown();
+
+    // shutdown renderer: before PAL, which its window belongs to
+    SN_LOG_INFO("Shutting down renderer...");
+    sn_gl_shutDown();
 
     // shutdown PAL
     SN_LOG_INFO("Shutting down PAL...");

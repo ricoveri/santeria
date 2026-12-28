@@ -168,7 +168,7 @@ sn_gl_shutDown();
 sn_pal_shutDown();
 ```
 
-Note: the main `santeria` executable does not start the renderer yet (`sn_fe_init` has a `FIXME: init renderer`; see [Frontend](../Frontend.md)).
+The `santeria` executable starts the renderer and calls `sn_gl_renderOneFrame` once per loop iteration ([Frontend](../Frontend.md)).
 
 ## Vulkan mental model
 
