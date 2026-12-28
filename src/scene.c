@@ -35,7 +35,6 @@
  * @brief Scene lifecycle callbacks.
  */
 typedef struct snScene {
-    void* userData; /**< User-defined data associated with the scene. */
     snSceneUpdateFunc on_update;  // Callback invoked to update the scene.
     snSceneStartFunc on_start;    // Callback invoked to start the scene.
     snSceneShutDownFunc
@@ -84,7 +83,6 @@ snError sn_scene_createScene(snScene** outScene, snSceneCreateParams* params) {
     SN_MEM_ZERO(scene, sizeof(snScene));
 
     // initialize the scene
-    scene->userData = params->userData;
     scene->on_update = params->on_update;
     scene->on_start = params->on_start;
     scene->on_shutDown = params->on_shutDown;

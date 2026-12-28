@@ -76,8 +76,6 @@ typedef struct snSceneInitParams {
  * @brief Parameters for creating a scene.
  */
 typedef struct snSceneCreateParams {
-    /** User-defined data associated with the scene. Opaque to the engine. */
-    void* userData;
     /** Callback invoked to update the scene (see sn_scene_updateScene()). */
     snSceneUpdateFunc on_update;
     /** Callback invoked to start the scene (see sn_scene_startScene()). */
@@ -100,7 +98,7 @@ typedef struct snSceneCreateParams {
 snError sn_scene_init(snSceneInitParams* params);
 
 /**
- * @brief Creates a scene from the given callbacks and user data.
+ * @brief Creates a scene from the given callbacks.
  *
  * The scene subsystem must be initialized first.
  *

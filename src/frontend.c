@@ -292,7 +292,6 @@ static snError sn_fe_run() {
     snScene* scene = NULL;
     err = sn_scene_createScene(&scene,
                                &(snSceneCreateParams){
-                                   .userData = NULL,
                                    .on_update = NULL,    // FIXME: implement me
                                    .on_start = NULL,     // FIXME: implement me
                                    .on_shutDown = NULL,  // FIXME: implement me
