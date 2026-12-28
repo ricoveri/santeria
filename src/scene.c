@@ -29,7 +29,19 @@
 #include "santeria/scene.h"
 #include "santeria/log.h"
 #include "santeria/memory/memory.h"
+#include "santeria/math/math_matrix.h"
+#include "santeria/gl/gl_mesh.h"
 // clang-format on
+
+/**
+ * @brief An object placed in a scene.
+ *
+ * Nothing in the engine creates or reads it yet.
+ */
+typedef struct snSceneObject {
+    const snGLMesh* mesh;  // Mesh to draw. Not owned by the object.
+    snMat4f model;         // Model matrix: model space to world space.
+} snSceneObject;
 
 /**
  * @brief Scene lifecycle callbacks.
