@@ -5,6 +5,10 @@
  * objects, one behind the other, spinning in opposite directions. The objects
  * are placed and rotated with the sn_scene_* transform calls, and each frame
  * the scene is updated, submitted and rendered.
+ *
+ * The two rotations of each update run as parallel jobs. That is far more
+ * machinery than two matrix multiplications need: it is here to show how an
+ * update can fan work out to jobs and wait for it.
  */
 
 #include <stdio.h>
@@ -12,12 +16,14 @@
 #include "santeria/error.h"
 #include "santeria/gl/gl_core.h"
 #include "santeria/gl/gl_mesh.h"
+#include "santeria/log.h"
 #include "santeria/math/math_color.h"
 #include "santeria/math/math_matrix.h"
 #include "santeria/math/math_numbers.h"
 #include "santeria/math/math_vector.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
+#include "santeria/pal/pal_job.h"
 #include "santeria/pal/pal_time.h"
 #include "santeria/scene.h"
 #include "santeria/types.h"
@@ -106,6 +112,19 @@ static snGLMesh* cube = NULL;
 static snSceneObject* nearCube = NULL;
 static snSceneObject* farCube = NULL;
 
+// One job per cube. Each job touches only its own object, so they can run at
+// the same time without locking
+enum { JOB_ROTATE_NEAR = 1, JOB_ROTATE_FAR = 2, JOB_WORKERS = 2 };
+
+typedef struct {
+    snSceneObject* object;
+    snFloat32 radians;
+} rotateArgs;
+
+// Job data must outlive the job, so it is not on a stack
+static rotateArgs nearRotation;
+static rotateArgs farRotation;
+
 // ---------------------------------------------------------
 // Expands the face table into 24 vertices (4 per face, so each face keeps its
 // own normal and color) and 36 indices (2 triangles per face, both keeping
@@ -187,14 +206,40 @@ static snError onStart(snScene* scene) {
 }
 
 // ---------------------------------------------------------
-// The same spin in opposite directions, each cube about its own vertical axis
+static void rotateJob(snJobContext* context) {
+    const rotateArgs* args = context->data;
+    sn_scene_rotateObjectY(args->object, args->radians);
+}
+
+// ---------------------------------------------------------
+// The same spin in opposite directions, each cube about its own vertical axis.
+// Both rotations are done when this returns, so the objects are safe to submit
 static snError onUpdate(snScene* scene, snFloat32 deltaTime) {
     (void)scene;
 
     snFloat32 step = sn_math_degToRad(SPIN_DEGREES_PER_SECOND) * deltaTime;
-    sn_scene_rotateObjectY(nearCube, step);
-    sn_scene_rotateObjectY(farCube, -step);
-    return SN_OK;
+    nearRotation = (rotateArgs){.object = nearCube, .radians = step};
+    farRotation = (rotateArgs){.object = farCube, .radians = -step};
+
+    snError err = sn_job_schedule(&(snJobScheduleParams){
+        .func = rotateJob,
+        .id = JOB_ROTATE_NEAR,
+        .name = "rotate near",
+        .data = &nearRotation,
+    });
+    if (err == SN_OK) {
+        err = sn_job_schedule(&(snJobScheduleParams){
+            .func = rotateJob,
+            .id = JOB_ROTATE_FAR,
+            .name = "rotate far",
+            .data = &farRotation,
+        });
+    }
+
+    // Wait even if scheduling failed: the first job may be running. An ID that
+    // was never scheduled counts as finished
+    snError waitErr = sn_job_waitFor(2, JOB_ROTATE_NEAR, JOB_ROTATE_FAR);
+    return err != SN_OK ? err : waitErr;
 }
 
 // ---------------------------------------------------------
@@ -236,6 +281,9 @@ static void shutDown(snError err) {
 
     sn_scene_shutDown();
 
+    // Stops and joins the workers. Safe even if the job system never started
+    sn_job_shutDown();
+
     // Destroy the mesh while the renderer is still up
     sn_gl_meshDestroy(cube);
     cube = NULL;
@@ -256,6 +304,9 @@ static void shutDown(snError err) {
 int main(void) {
     snError err;
 
+    // The workers log every job at debug level, twice per frame here
+    sn_log_setLevel(SN_LOG_LEVEL_INFO);
+
     // Initialize the memory allocator.
     err = sn_mem_allocatorNew(&allocator, SN_MALLOC_TYPE_STDC);
     if (err != SN_OK) {
@@ -267,6 +318,20 @@ int main(void) {
         .core_allocator = allocator,
         .gfx_allocator = allocator,
     });
+    if (err != SN_OK) {
+        shutDown(err);
+        return -1;
+    }
+
+    // Start the job system: the workers sleep until onUpdate gives them work
+    err = sn_job_init(&(snJobInitParams){
+        .num_workers = JOB_WORKERS,
+        .job_malloc = allocator,
+        .threadpool_malloc = allocator,
+    });
+    if (err == SN_OK) {
+        err = sn_job_start();
+    }
     if (err != SN_OK) {
         shutDown(err);
         return -1;

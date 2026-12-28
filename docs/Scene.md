@@ -25,7 +25,7 @@ A scene is a set of lifecycle callbacks and the objects it owns. An object is a 
 | `snError sn_scene_submitScene(const snScene *scene)` | Queue the camera and every object for the next frame. Stops at the first renderer error. `SN_ERR_GL_NOT_INITIALIZED` without a renderer, if there is anything to queue. |
 | `void sn_scene_shutDown(void)` | Release the allocator reference. |
 
-`examples/ex_scene_2cubes.c` shows the whole flow: two objects sharing one mesh, rotated every update.
+`examples/ex_scene_2cubes.c` shows the whole flow: two objects sharing one mesh, rotated every update by two parallel [jobs](pal/job.md).
 
 ## Ownership
 
