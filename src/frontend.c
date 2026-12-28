@@ -338,6 +338,9 @@ static snError sn_fe_run() {
     // wait for jobs to finish
     sn_fe_jobShutdown();
 
+    // no job can use the scene anymore
+    sn_scene_destroyScene(scene);
+
     return err;
 }
 
