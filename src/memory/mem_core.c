@@ -40,21 +40,21 @@
 // ---------------------------------------------------------
 typedef struct snMemoryAllocator {
 #ifdef SN_MEM_DEBUG_MALLOC
-    snInt64 malloc_count;  // number of malloc calls
+    _Atomic snInt64 malloc_count;  // live allocations, shared by all threads
 #endif
-    void *buffer;                  // memory buffer
-    void *(*malloc)(size_t size);  // malloc function
-    void (*free)(void *ptr);       // free function
+    void* buffer;                  // memory buffer
+    void* (*malloc)(size_t size);  // malloc function
+    void (*free)(void* ptr);       // free function
 } snMemoryAllocator;
 
 // ---------------------------------------------------------
-snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
+snError sn_mem_allocatorNew(snMemoryAllocator** mem_allocator,
                             snMemoryAllocatorType type) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
 
     // Allocate memory for the memory allocator
-    *mem_allocator = (snMemoryAllocator *)malloc(sizeof(snMemoryAllocator));
+    *mem_allocator = (snMemoryAllocator*)malloc(sizeof(snMemoryAllocator));
 
     // Check if memory allocation was successful
     if (*mem_allocator == NULL) {
@@ -86,7 +86,7 @@ snError sn_mem_allocatorNew(snMemoryAllocator **mem_allocator,
 }
 
 // ---------------------------------------------------------
-snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
+snError sn_mem_calloc(snMemoryAllocator* mem_allocator, void** ptr, size_t num,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
@@ -118,7 +118,7 @@ snError sn_mem_calloc(snMemoryAllocator *mem_allocator, void **ptr, size_t num,
 }
 
 // ---------------------------------------------------------
-snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
+snError sn_mem_malloc(snMemoryAllocator* mem_allocator, void** ptr,
                       size_t size) {
     // sanity check
     SN_ASSERT(mem_allocator != NULL);
@@ -144,7 +144,7 @@ snError sn_mem_malloc(snMemoryAllocator *mem_allocator, void **ptr,
 }
 
 // ---------------------------------------------------------
-void sn_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
+void sn_mem_free(snMemoryAllocator* mem_allocator, void* ptr) {
     // sanity checks
     SN_ASSERT(mem_allocator != NULL);
     SN_ASSERT(mem_allocator->free != NULL);
@@ -160,7 +160,7 @@ void sn_mem_free(snMemoryAllocator *mem_allocator, void *ptr) {
 }
 
 // ---------------------------------------------------------
-void sn_mem_allocatorDestroy(snMemoryAllocator *mem_allocator) {
+void sn_mem_allocatorDestroy(snMemoryAllocator* mem_allocator) {
     if (mem_allocator) {
         free(mem_allocator);
     }
