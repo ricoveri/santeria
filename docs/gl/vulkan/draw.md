@@ -40,7 +40,7 @@ snError sn_vk_draw_createSyncPrimitives(VkDevice device);                       
 
 ## Frame algorithm
 
-A frame is three calls, driven by `sn_gl_frameBegin` / `sn_gl_draw` / `sn_gl_frameEnd` ([GL](../README.md#frame-submission)). The GL side gathers every handle from the submodule getters on each begin and end and passes them in `snVkDrawFrameParams`. Frame state lives in file statics: `g_vk_draw_currentFrame` (frame slot), `g_vk_draw_imageIndex` (acquired image) and `g_vk_draw_frameOpen`.
+A frame is opened by `sn_gl_frameBegin` and recorded and closed by `sn_gl_frameEnd`, which replays the GL draw queue ([GL](../README.md#frame-submission)). The GL side gathers every handle from the submodule getters on each begin and end and passes them in `snVkDrawFrameParams`. Frame state lives in file statics: `g_vk_draw_currentFrame` (frame slot), `g_vk_draw_imageIndex` (acquired image) and `g_vk_draw_frameOpen`.
 
 ```mermaid
 flowchart TD
@@ -52,7 +52,7 @@ flowchart TD
     Q -- yes --> RC
     AC -- OUT_OF_DATE --> RC[recreate swapchain, warn, return SWAPCHAIN_RECREATED]
     AC -- ok / SUBOPTIMAL --> R[vkResetCommandBuffer, begin, begin render pass clearing colour and depth, bind pipeline, viewport, scissor]
-    R --> O[frame open; GL pushes the default viewProj at offset 64]
+    R --> O[frame open; GL sn_gl_frameEnd replays its queue]
     O --> V[pushConstants: viewProj at offset 64]
     V --> D
     O --> D[recordDraw: vkCmdPushConstants model at offset 0, bind VB and IB, vkCmdDrawIndexed]
@@ -68,7 +68,7 @@ Details:
 - The render pass begins with two clear values, in attachment order: black `(0, 0, 0, 1)` for colour and depth `1.0` (the far plane; stencil 0, unused).
 - `sn_vk_draw_frameBegin` returns `SN_OK` only when the frame is open. `SN_ERR_VK_DRAW_WINDOW_MINIMIZED`, `SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED`, `SN_ERR_VK_DRAW_FRAME` (acquire failed, or `imageIndex >= 8`) and `SN_ERR_VK_COMMAND_BUFFER_REC_BEGIN` leave no frame open.
 - The in-flight fence is reset in `sn_vk_draw_frameEnd`, right before the submit that signals it again. A frame that fails before submitting (or is skipped) never leaves an unsignaled fence that the next wait would hang on.
-- `sn_vk_draw_pushConstants(layout, offset, size, data)` records `vkCmdPushConstants` (vertex stage) into the open frame's command buffer. Push constants stay in the command buffer until overwritten, so one push covers every later draw; they do not carry over to the next frame's command buffer. GL uses it for `viewProj` (offset 64): the default view (`sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`) right after `sn_gl_frameBegin`, then whatever `sn_gl_setViewProjection` sets.
+- `sn_vk_draw_pushConstants(layout, offset, size, data)` records `vkCmdPushConstants` (vertex stage) into the open frame's command buffer. Push constants stay in the command buffer until overwritten, so one push covers every later draw; they do not carry over to the next frame's command buffer. GL uses it for `viewProj` (offset 64): `sn_gl_frameEnd` pushes the view of the first queued draw, then again whenever it changes. Draws queued before any `sn_gl_setViewProjection` use the default view (`sn_math_mat4fOrthographic(&m, -1, 1, -1, 1, -1, 1)`).
 - `sn_vk_draw_recordDraw(const snVkDrawCallParams *)` records `vkCmdPushConstants` (vertex stage, offset `SN_VK_PUSH_MODEL_OFFSET` = 0, `pushSize` bytes from `pushData`), binds `vertexBuffer` at binding 0 (offset 0) and `indexBuffer` as `VK_INDEX_TYPE_UINT16`, then `vkCmdDrawIndexed(indexCount, 1, 0, 0, 0)`. It takes raw handles and the pipeline layout, so `vk_draw` does not depend on `snGLMesh`.
 - `sn_vk_draw_frameEnd` closes the frame and advances `currentFrame` (mod 2) before anything can fail, so a failed end does not wedge the next frame. Errors: `SN_ERR_VK_COMMAND_BUFFER_REC_END`; submit and present failures are `SN_ERR_VK_DRAW_FRAME`.
 - Submit waits at `COLOR_ATTACHMENT_OUTPUT` stage.

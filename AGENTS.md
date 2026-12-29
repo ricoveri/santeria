@@ -38,7 +38,7 @@ build/examples/ex_gl_triangle         # examples are ex_<name>
 | Path | Purpose |
 |------|---------|
 | `include/santeria/` | Public headers, mirrored by module subdirs |
-| `src/frontend.c` | `sn_fe_main`: init order is log, allocators, cvar, PAL, jobs; then game loop; shutdown in reverse |
+| `src/frontend.c` | `sn_fe_main`: init order is log, allocators, cvar, PAL, GL, jobs, scene; then game loop (update, submit, render); shutdown in reverse |
 | `src/sys/{unix,win32}/main.c` | Executable entry points; excluded from the library |
 | `src/pal/` | Platform abstraction on SDL3: window/gfx ctx, input, threads, jobs, cpu, time, Vulkan surface |
 | `src/gl/`, `src/gl/vk/` | Renderer. Vulkan: instance, devices, swapchain (recreation), pipeline, command buffers, frames in flight |

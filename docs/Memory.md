@@ -21,7 +21,7 @@ This indirection exists so modules can be tested against allocation failure and 
 ```c
 typedef struct snMemoryAllocator {
 #ifdef SN_MEM_DEBUG_MALLOC           // defined when SN_CONFIG_DEBUG
-    snInt64 malloc_count;            // +1 per successful alloc, -1 per free
+    _Atomic snInt64 malloc_count;    // +1 per successful alloc, -1 per free
 #endif
     void *buffer;                    // reserved for future allocators; NULL today
     void *(*malloc)(size_t size);
@@ -30,7 +30,7 @@ typedef struct snMemoryAllocator {
 ```
 
 - The allocator object itself is created with libc `malloc` and zeroed with `SN_MEM_ZERO`; it is destroyed with libc `free`.
-- `malloc_count` exists only in debug builds. Nothing reads it yet (no leak report); it is a debugging hook.
+- `malloc_count` is atomic, so threads can share an allocator. It exists only in debug builds. Nothing reads it yet (no leak report); it is a debugging hook.
 - `sn_mem_calloc` calls the allocator's `malloc` for `num * size` bytes and then `memset`s. The multiplication is **not** overflow-checked.
 - Allocation failure sets the last error ("Memory: Failed to allocate memory") and returns `SN_ERR_MEM_NULL`; the out pointer is left `NULL`.
 - Argument checks use `SN_ASSERT` and disappear in release builds.

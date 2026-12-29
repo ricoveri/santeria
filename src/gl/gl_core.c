@@ -28,10 +28,12 @@
 
 // clang-format off
 #include <math.h>
+#include <stdint.h>
 
 #include "santeria/log.h"
 #include "gl/gl_internal.h"
 #include "gl/gl_mesh_internal.h"
+#include "gl/gl_queue.h"
 #include "gl/vk/vk_core.h"
 #include "gl/vk/vk_devices.h"
 #include "gl/vk/vk_draw.h"
@@ -150,6 +152,7 @@ snError sn_gl_init(snGLInitParams* params) {
         return err;
     }
 
+    sn_gl_queue_init(g_gl_allocator);
     g_gl_init = true;
 
     return err;
@@ -157,6 +160,15 @@ snError sn_gl_init(snGLInitParams* params) {
 
 // ---------------------------------------------------------
 void sn_gl_shutDown(void) {
+    // Nothing to do if sn_gl_init never got as far as creating the window
+    if (g_gl_ctx == NULL) {
+        return;
+    }
+
+    // Drop the queue before anything else: its meshes are destroyed by now, so
+    // they must not be recorded
+    sn_gl_queue_shutDown();
+
     // An open frame is closed first, so its command buffer is not left
     // recording when the device goes away
     if (g_gl_frameStarted) {
@@ -217,40 +229,22 @@ snError sn_gl_frameBegin(void) {
 
     snError err = sn_vk_draw_frameBegin(&params);
     if (err != SN_OK) {
-        // the caller skips this frame; the last error is already set
+        // the caller skips this frame; the last error is already set. What was
+        // queued for it is dropped
+        sn_gl_queue_reset();
         return err;
     }
 
     g_gl_frameStarted = true;
 
-    // Push constants do not carry over between command buffers: start every
-    // frame with the default camera. It sees the box from (-1, -1, -1) to
-    // (1, 1, 1) with +X right, +Y up and +Z towards the viewer, the same axes
-    // as a camera built with sn_math_mat4fLookAt.
-    snMat4f defaultViewProj;
-    sn_math_mat4fOrthographic(&defaultViewProj, -1.0F, 1.0F, -1.0F, 1.0F, -1.0F,
-                              1.0F);
-    sn_vk_draw_pushConstants(sn_vk_pipeline_getLayout(),
-                             SN_VK_PUSH_VIEWPROJ_OFFSET,
-                             sizeof(defaultViewProj), &defaultViewProj);
-
-    // Start every frame with no light: the slot's UBO still holds the light
-    // of the frame that used it before. Ambient 1 leaves vertex colors as
-    // they are.
-    snVkLightUBO noLight = {0};
-    noLight.ambient[0] = 1.0F;
-    noLight.ambient[1] = 1.0F;
-    noLight.ambient[2] = 1.0F;
-    sn_vk_uniform_writeLight(sn_vk_draw_getCurrentFrame(), &noLight);
     return SN_OK;
 }
 
 // ---------------------------------------------------------
 snError sn_gl_setLight(const snGLLight* light) {
-    if (!g_gl_frameStarted) {
-        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
-                      "gl: sn_gl_setLight called outside "
-                      "sn_gl_frameBegin/sn_gl_frameEnd");
+    if (!g_gl_init) {
+        SN_RETURN_ERR(SN_ERR_GL_NOT_INITIALIZED,
+                      "gl: sn_gl_setLight called before sn_gl_init");
     }
     if (light == NULL) {
         SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
@@ -300,49 +294,76 @@ snError sn_gl_setLight(const snGLLight* light) {
     ubo.ambient[2] = light->ambient.b;
     ubo.cosInner = cosf(light->innerCone);
     ubo.cosOuter = cosf(light->outerCone);
-    sn_vk_uniform_writeLight(sn_vk_draw_getCurrentFrame(), &ubo);
+    sn_gl_queue_setLight(&ubo);
     return SN_OK;
 }
 
 // ---------------------------------------------------------
 snError sn_gl_setViewProjection(const snMat4f* viewProj) {
-    if (!g_gl_frameStarted) {
-        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
-                      "gl: sn_gl_setViewProjection called outside "
-                      "sn_gl_frameBegin/sn_gl_frameEnd");
+    if (!g_gl_init) {
+        SN_RETURN_ERR(SN_ERR_GL_NOT_INITIALIZED,
+                      "gl: sn_gl_setViewProjection called before sn_gl_init");
     }
     if (viewProj == NULL) {
         SN_RETURN_ERR(SN_ERR_GL_INVALID_ARGUMENT,
                       "gl: sn_gl_setViewProjection needs a matrix");
     }
 
-    sn_vk_draw_pushConstants(sn_vk_pipeline_getLayout(),
-                             SN_VK_PUSH_VIEWPROJ_OFFSET, sizeof(*viewProj),
-                             viewProj);
-    return SN_OK;
+    return sn_gl_queue_pushView(viewProj);
 }
 
 // ---------------------------------------------------------
 snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model) {
-    if (!g_gl_frameStarted) {
-        SN_RETURN_ERR(SN_ERR_GL_FRAME_NOT_STARTED,
-                      "gl: sn_gl_draw called outside "
-                      "sn_gl_frameBegin/sn_gl_frameEnd");
+    if (!g_gl_init) {
+        SN_RETURN_ERR(SN_ERR_GL_NOT_INITIALIZED,
+                      "gl: sn_gl_draw called before sn_gl_init");
     }
     if (mesh == NULL || model == NULL) {
         SN_RETURN_ERR(SN_ERR_GL_MESH_INVALID,
                       "gl: sn_gl_draw needs a mesh and a model matrix");
     }
 
-    sn_vk_draw_recordDraw(&(snVkDrawCallParams){
-        .layout = sn_vk_pipeline_getLayout(),
-        .vertexBuffer = mesh->vertexBuffer,
-        .indexBuffer = mesh->indexBuffer,
-        .indexCount = mesh->indexCount,
-        .pushData = model,
-        .pushSize = sizeof(*model),
-    });
-    return SN_OK;
+    return sn_gl_queue_pushDraw(mesh, model);
+}
+
+// Records the queued light and draws into the open frame, in call order
+static void sn_gl_recordQueue(void) {
+    const snGLQueue* queue = sn_gl_queue_get();
+    VkPipelineLayout layout = sn_vk_pipeline_getLayout();
+
+    // The slot's UBO still holds the light of the frame that used it before,
+    // so it is written every frame
+    sn_vk_uniform_writeLight(sn_vk_draw_getCurrentFrame(), &queue->light);
+
+    // Camera of draws queued before any sn_gl_setViewProjection. It sees the
+    // box from (-1, -1, -1) to (1, 1, 1) with +X right, +Y up and +Z towards
+    // the viewer, the same axes as a camera built with sn_math_mat4fLookAt.
+    snMat4f defaultViewProj;
+    sn_math_mat4fOrthographic(&defaultViewProj, -1.0F, 1.0F, -1.0F, 1.0F, -1.0F,
+                              1.0F);
+
+    // Push constants do not carry over between command buffers: the first
+    // draw always pushes its view
+    snUInt32 pushedView = UINT32_MAX;
+    for (snUInt32 i = 0; i < queue->drawCount; i++) {
+        const snGLQueuedDraw* draw = &queue->draws[i];
+        if (draw->view != pushedView) {
+            pushedView = draw->view;
+            const snMat4f* viewProj = pushedView == 0
+                                          ? &defaultViewProj
+                                          : &queue->views[pushedView - 1];
+            sn_vk_draw_pushConstants(layout, SN_VK_PUSH_VIEWPROJ_OFFSET,
+                                     sizeof(*viewProj), viewProj);
+        }
+        sn_vk_draw_recordDraw(&(snVkDrawCallParams){
+            .layout = layout,
+            .vertexBuffer = draw->mesh->vertexBuffer,
+            .indexBuffer = draw->mesh->indexBuffer,
+            .indexCount = draw->mesh->indexCount,
+            .pushData = &draw->model,
+            .pushSize = sizeof(draw->model),
+        });
+    }
 }
 
 // ---------------------------------------------------------
@@ -352,12 +373,28 @@ snError sn_gl_frameEnd(void) {
                       "gl: sn_gl_frameEnd called without sn_gl_frameBegin");
     }
 
+    sn_gl_recordQueue();
+    sn_gl_queue_reset();
+
     // The frame is closed even if ending it fails
     g_gl_frameStarted = false;
 
     snVkDrawFrameParams params = {0};
     sn_gl_gatherFrameParams(&params);
     return sn_vk_draw_frameEnd(&params);
+}
+
+// ---------------------------------------------------------
+snError sn_gl_renderOneFrame(void) {
+    snError err = sn_gl_frameBegin();
+    if (err == SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED ||
+        err == SN_ERR_VK_DRAW_WINDOW_MINIMIZED) {
+        return SN_OK;  // nothing to draw on this time, not a failure
+    }
+    if (err != SN_OK) {
+        return err;
+    }
+    return sn_gl_frameEnd();
 }
 
 // ---------------------------------------------------------

@@ -15,7 +15,7 @@ sequenceDiagram
     Main->>Queue: sn_job_schedule (malloc snJob, enqueue)
     Main->>W: sn_job_start (starts pool if halted)
     loop while active
-        W->>Queue: sn_job_dequeue (lock, dequeue, unlock)
+        W->>Queue: sn_job_dequeue (lock, sleep while empty, dequeue, unlock)
         W->>W: job->func(&snJobContext)
         W->>W: sn_job_destroy(job)
     end
@@ -27,7 +27,7 @@ sequenceDiagram
 - Jobs can be scheduled **before or after** `sn_job_start`; before start they just wait in the queue.
 - Execution order is FIFO *dequeue* order, but with several workers completion order is undefined.
 - A job is `void func(snJobContext *)`. `data` is an opaque pointer: the system never copies or frees it, so it must outlive the job.
-- The system has no completion tracking, futures or dependencies. `sn_job_join` only waits for the **worker threads to exit**, which happens after `sn_job_halt`.
+- `sn_job_waitFor` waits for particular job IDs. `sn_job_join` only waits for the **worker threads to exit**, which happens after `sn_job_halt`. There are no futures or declared dependencies.
 
 ## Implementation
 
@@ -39,16 +39,38 @@ static snBool g_job_init;
 ```
 
 - `sn_job_init` stores the job allocator, calls `sn_threadpool_init` (with `threadpool_malloc`), creates the queue mutex (from the threadpool allocator) and the queue (from the job allocator). No threads run yet.
-- `sn_job_schedule` mallocs an `snJob`, copies the name with `snprintf` (truncated to `SN_JOB_NAME_MAX_LEN` = 32 including NUL), then enqueues under the mutex. On failure the job is freed.
-- `sn_job_dequeue` is public because workers (in `pal_thread.c`) call it. It returns `NULL` when the queue is empty (an empty dequeue is `SN_OK` + `NULL` in `snQueue`).
+- `sn_job_schedule` mallocs an `snJob`, copies the name with `snprintf` (truncated to `SN_JOB_NAME_MAX_LEN` = 32 including NUL), then enqueues under the mutex and, after unlocking, signals one sleeping worker (`sn_threadpool_notifyWork`). On failure the job is freed.
+- `sn_job_dequeue` is public because workers (in `pal_thread.c`) call it. It **blocks**: while the queue is empty and the pool is active the worker sleeps on the pool's work condition (waited on with the queue mutex, predicate rechecked in a loop). It returns `NULL` only when woken by a halt.
 - `snJobContext.job_name` points into the `snJob` and is valid only during the call: the job is freed right after `func` returns.
-- `sn_job_shutDown`: frees the mutex, calls `sn_threadpool_shutDown`, then dequeues and frees every pending job and destroys the queue. The mutex is freed **before** workers are waited on, so workers must already be halted and (preferably) joined; otherwise workers may touch a freed mutex. Jobs that were never run are discarded silently.
+- `sn_job_shutDown`: first halts the workers (clearing the flag under the queue mutex, so sleeping workers cannot miss the wakeup) and joins them; then frees the mutex, calls `sn_threadpool_shutDown`, dequeues and frees every pending job and destroys the queue. Workers are gone before the mutex is freed, so none can touch freed memory. No prior `sn_job_halt` / `sn_job_join` is required, and it is safe if the workers were never started or init failed. Jobs that were never run are discarded silently.
 - Job ids are caller-chosen `snUInt16`s; uniqueness is not checked.
 - Every public call asserts `g_job_init`, the queue, allocator, mutex and PAL init.
 
 Sizing: the frontend uses `sn_cpu_getNumCores()` workers (see [Frontend](../Frontend.md)); the pool max is 32.
 
-Known limits: `snQueue` counts are 16-bit (65535 pending jobs max); the enqueue path in `snQueue` does not check allocation failure; workers spin when idle (see [thread](thread.md)).
+Known limits: `snQueue` counts are 16-bit (65535 pending jobs max); the enqueue path in `snQueue` does not check allocation failure.
+
+## Waiting for jobs
+
+```c
+sn_job_waitFor(3, 1, 2, 7);   // count, then that many IDs
+```
+
+It returns when no job with any of the IDs is queued or running. The job system counts both per ID (two `snUInt16` arrays, 256 KB, under the queue mutex) and broadcasts one condition when a job finishes and when the pool halts.
+
+The calling thread sleeps until then. A job cannot wait for other jobs.
+
+| Result | When |
+|--------|------|
+| `SN_OK` | All finished. Also for `count == 0` and for IDs never scheduled |
+| `SN_ERR_PAL_JOB_WAIT` | An awaited job is queued and the pool is halted or not started |
+| `SN_ERR_PAL_JOB_WAIT_IN_JOB` | Called from a job |
+
+Limits:
+
+- `count` must match the number of IDs. The compiler cannot check it.
+- Rescheduling an awaited ID during the wait extends it.
+- Do not call `sn_job_shutDown` while a thread is waiting.
 
 ## API reference
 
@@ -89,11 +111,12 @@ typedef struct snJobInitParams {
 | `snBool sn_job_wasInit(void)` | Init flag. |
 | `snError sn_job_schedule(snJobScheduleParams *params)` | Enqueue a job. Thread-safe against workers. |
 | `snError sn_job_start(void)` | Starts the pool if it is halted (`SN_ERR_PAL_THREAD_INIT` on failure). No-op if already running. |
-| `snJob *sn_job_dequeue(void)` | Pop next job or `NULL`. Used by workers; the caller owns the job and must `sn_job_destroy` it. |
+| `snJob *sn_job_dequeue(void)` | Pop next job, sleeping while the queue is empty; `NULL` only after a halt. Used by workers; the caller owns the job and must `sn_job_destroy` it. |
 | `void sn_job_destroy(snJob *job)` | Free a job from the job allocator. |
-| `void sn_job_halt(void)` | Tell workers to stop after their current job (`sn_threadpool_halt`). Callable from inside a job. |
+| `snError sn_job_waitFor(size_t count, ...)` | Wait for the jobs with these IDs; see [Waiting for jobs](#waiting-for-jobs). |
+| `void sn_job_halt(void)` | Tell workers to stop after their current job and wake sleeping ones (`sn_threadpool_halt`, called under the queue mutex to avoid a lost wakeup). Callable from inside a job. |
 | `void sn_job_join(void)` | Block until all worker threads exit. Call after `sn_job_halt` (or from the thread while a job will halt). |
-| `void sn_job_shutDown(void)` | Tear down; see above. Call after `halt` + `join`. |
+| `void sn_job_shutDown(void)` | Tear down; see above. Halts and joins the workers itself, so it never hangs and is safe from any state. |
 
 ## Usage
 
@@ -112,4 +135,4 @@ sn_job_shutDown();
 sn_pal_shutDown();
 ```
 
-Build and run: `build/examples/ex_job_basic`. Test: `test/t_job_basic.c` (mostly commented out).
+Build and run: `build/examples/ex_job_basic`. Tests: `test/t_job_basic.c` (mostly commented out), `test/t_job_wake.c` (idle workers wake on schedule and on halt), `test/t_job_wait.c` (waiting for jobs).

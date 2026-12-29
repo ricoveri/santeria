@@ -780,27 +780,32 @@ void sn_vk_pipeline_shutDown(VkDevice device) {
     // Destroy the graphics pipeline
     if (g_vk_pipeline != VK_NULL_HANDLE) {
         vkDestroyPipeline(device, g_vk_pipeline, NULL);
+        g_vk_pipeline = VK_NULL_HANDLE;
     }
 
     // Destroy the pipeline layout
     if (g_vk_pipeline_layout != VK_NULL_HANDLE) {
         vkDestroyPipelineLayout(device, g_vk_pipeline_layout, NULL);
+        g_vk_pipeline_layout = VK_NULL_HANDLE;
     }
 
     // Destroy the render pass
     if (g_vk_pipeline_renderPass != VK_NULL_HANDLE) {
         vkDestroyRenderPass(device, g_vk_pipeline_renderPass, NULL);
+        g_vk_pipeline_renderPass = VK_NULL_HANDLE;
     }
 
     // Destroy the shader modules
     if (g_vk_pipeline_shader_info.vert_module != VK_NULL_HANDLE) {
         vkDestroyShaderModule(device, g_vk_pipeline_shader_info.vert_module,
                               NULL);
+        g_vk_pipeline_shader_info.vert_module = VK_NULL_HANDLE;
     }
 
     if (g_vk_pipeline_shader_info.frag_module != VK_NULL_HANDLE) {
         vkDestroyShaderModule(device, g_vk_pipeline_shader_info.frag_module,
                               NULL);
+        g_vk_pipeline_shader_info.frag_module = VK_NULL_HANDLE;
     }
 
     // Free the shader buffers

@@ -83,7 +83,7 @@ Both land inside the source tree, so a stale or missing one usually means "re-ru
 ## Tests
 
 - Framework: vendored Unity (`test/unity/`). Each test file must define `setUp` and `tearDown` and include `test.h`.
-- `test/CMakeLists.txt` lists cases in `testCases`: `job_basic`, `cl_queue`, `cl_hashmap`, `cl_list`, `cvar_core`, `cvar_args`, `cvar_configfile`, `fe_main`.
+- `test/CMakeLists.txt` lists cases in `testCases`: `job_basic`, `job_wake`, `cl_queue`, `cl_hashmap`, `cl_list`, `cvar_core`, `cvar_args`, `cvar_configfile`, `fe_main`.
 - Tests run with working directory `test/`; `test/files/` fixtures are also copied to the build tree.
 - Test targets are compiled with `SN_TEST` (silences logs: see [Core](Core.md#logging-logh-logc)).
 - **New test:** create `test/t_<name>.c`, add `<name>` to `testCases`.

@@ -78,44 +78,44 @@ void sn_gl_shutDown(void);
  *
  * Waits for the frame slot to be free, acquires a swapchain image, begins the
  * command buffer and the render pass, binds the pipeline and sets the
- * viewport and scissor, and resets the view-projection to the default view
- * (see sn_gl_setViewProjection). Draw with sn_gl_draw, then close the frame
- * with sn_gl_frameEnd.
+ * viewport and scissor. Close the frame with sn_gl_frameEnd, which records
+ * what was queued.
  *
- * Three results mean "skip this frame" (no draws, no sn_gl_frameEnd):
+ * Three results mean "skip this frame" (no sn_gl_frameEnd):
  * SN_ERR_VK_DRAW_SWAPCHAIN_RECREATED after a resize,
  * SN_ERR_VK_DRAW_WINDOW_MINIMIZED while the window is minimized, and
- * SN_ERR_VK_DRAW_FRAME on a real failure.
+ * SN_ERR_VK_DRAW_FRAME on a real failure. A skipped or failed begin empties
+ * the queue.
  *
  * @return SN_OK when a frame is open; SN_ERR_GL_NOT_INITIALIZED before
- * sn_gl_init; SN_ERR_GL_FRAME_ALREADY_STARTED if a frame is already open;
- * otherwise one of the skip codes above.
+ * sn_gl_init; SN_ERR_GL_FRAME_ALREADY_STARTED if a frame is already open
+ * (the queue is kept); otherwise one of the skip codes above.
  */
 snError sn_gl_frameBegin(void);
 
 /**
- * @brief Draws a mesh with a model matrix.
+ * @brief Queues a draw of a mesh with a model matrix.
  *
- * Records the draw immediately: the model matrix goes to the vertex shader
- * as a push constant, then the mesh's buffers are bound and drawn. Draws
- * execute in call order. Valid only between sn_gl_frameBegin and
- * sn_gl_frameEnd.
+ * Nothing is recorded until sn_gl_frameEnd, which draws in call order. The
+ * matrix is copied. The mesh is not: **it must stay alive until that frame
+ * has ended**.
  *
  * @param mesh The mesh to draw.
  * @param model The model matrix (model space to world space).
- * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED outside a frame;
- * SN_ERR_GL_MESH_INVALID if mesh or model is NULL.
+ * @return SN_OK on success; SN_ERR_GL_NOT_INITIALIZED before sn_gl_init;
+ * SN_ERR_GL_MESH_INVALID if mesh or model is NULL; SN_ERR_MEM_NULL if the
+ * queue cannot grow.
  */
 snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model);
 
 /**
  * @brief Sets the view-projection matrix for the following draws.
  *
- * The matrix stays in effect for every later sn_gl_draw in the frame until it
+ * The matrix stays in effect for every later sn_gl_draw of the frame until it
  * is set again, so the camera can change between draws (an overlay, for
- * example). Valid only between sn_gl_frameBegin and sn_gl_frameEnd.
+ * example). It is copied.
  *
- * Every sn_gl_frameBegin resets it to the default view,
+ * Every frame starts with the default view,
  * `sn_math_mat4fOrthographic(m, -1, 1, -1, 1, -1, 1)`: a camera without
  * perspective that sees the box from -1 to 1 on every axis, stretched to
  * the window. It uses the same axes as any camera: +X right, +Y up, +Z
@@ -125,21 +125,21 @@ snError sn_gl_draw(const snGLMesh* mesh, const snMat4f* model);
  * sn_math_mat4fViewProjection, which fixes the order.
  *
  * @param viewProj The view-projection matrix (world space to clip space).
- * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED outside a frame;
- * SN_ERR_GL_INVALID_ARGUMENT if viewProj is NULL.
+ * @return SN_OK on success; SN_ERR_GL_NOT_INITIALIZED before sn_gl_init;
+ * SN_ERR_GL_INVALID_ARGUMENT if viewProj is NULL; SN_ERR_MEM_NULL if the
+ * queue cannot grow.
  */
 snError sn_gl_setViewProjection(const snMat4f* viewProj);
 
 /**
  * @brief Sets the light for the frame.
  *
- * Valid only between sn_gl_frameBegin and sn_gl_frameEnd. Unlike the camera
- * (sn_gl_setViewProjection), the light is not recorded per draw: it goes to a
- * uniform buffer the GPU reads when the frame runs. So the **last call in a
- * frame applies to every draw of that frame**, including draws made before
- * it. Call it once, before the draws.
+ * Unlike the camera (sn_gl_setViewProjection), the light is not recorded per
+ * draw: it goes to a uniform buffer the GPU reads when the frame runs. So the
+ * **last call in a frame applies to every draw of that frame**, including draws
+ * made before it. Call it once, before the draws.
  *
- * Every sn_gl_frameBegin resets to no light: surfaces show their vertex color
+ * Every frame starts with no light: surfaces show their vertex color
  * unchanged. Direction is normalized by GL, and the cone angles are converted
  * to cosines on the CPU.
  *
@@ -148,7 +148,7 @@ snError sn_gl_setViewProjection(const snMat4f* viewProj);
  * so non-uniform scale is safe.
  *
  * @param light The light (see snGLLight).
- * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED outside a frame;
+ * @return SN_OK on success; SN_ERR_GL_NOT_INITIALIZED before sn_gl_init;
  * SN_ERR_GL_INVALID_ARGUMENT if light is NULL, its type is not
  * SN_GL_LIGHT_SPOT, direction has zero length, range is not above 0,
  * intensity is negative, or the cone angles do not satisfy
@@ -157,15 +157,28 @@ snError sn_gl_setViewProjection(const snMat4f* viewProj);
 snError sn_gl_setLight(const snGLLight* light);
 
 /**
- * @brief Ends a frame: ends the render pass and the command buffer, submits
- * and presents.
+ * @brief Ends a frame: records the queued draws, ends the render pass and the
+ * command buffer, submits and presents.
  *
- * The frame is closed even when this fails.
+ * The frame is closed and the queue emptied even when this fails.
  *
  * @return SN_OK on success; SN_ERR_GL_FRAME_NOT_STARTED without a successful
  * sn_gl_frameBegin; SN_ERR_VK_COMMAND_BUFFER_REC_END or SN_ERR_VK_DRAW_FRAME
  * on failure.
  */
 snError sn_gl_frameEnd(void);
+
+/**
+ * @brief Renders what was queued as one frame: sn_gl_frameBegin followed by
+ * sn_gl_frameEnd.
+ *
+ * A skipped frame (window minimized, swapchain just recreated) drops the
+ * queue and is not an error.
+ *
+ * @return SN_OK on success or on a skipped frame; SN_ERR_GL_NOT_INITIALIZED
+ * before sn_gl_init; SN_ERR_GL_FRAME_ALREADY_STARTED with a frame open;
+ * otherwise the error of the begin or end step.
+ */
+snError sn_gl_renderOneFrame(void);
 
 #endif  // SN_GL_CORE_H

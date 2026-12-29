@@ -17,6 +17,7 @@
 #include "santeria/math/math_vector.h"
 #include "santeria/memory/memory.h"
 #include "santeria/pal/pal_core.h"
+#include "santeria/scene.h"
 #include "santeria/types.h"
 #include "test.h"  // IWYU pragma: keep
 #include "unity/unity.h"
@@ -78,18 +79,74 @@ static snError beginFrame(void) {
 
 // ---------------------------------------------------------
 static void test_gl_frameBeginBeforeInit(void) {
+    snGLLight light = k_spot;
     TEST_ASSERT_EQUAL(SN_ERR_GL_NOT_INITIALIZED, sn_gl_frameBegin());
+    TEST_ASSERT_EQUAL(SN_ERR_GL_NOT_INITIALIZED, sn_gl_renderOneFrame());
+    TEST_ASSERT_EQUAL(SN_ERR_GL_NOT_INITIALIZED,
+                      sn_gl_draw(g_mesh, &g_identity));
+    TEST_ASSERT_EQUAL(SN_ERR_GL_NOT_INITIALIZED,
+                      sn_gl_setViewProjection(&g_identity));
+    TEST_ASSERT_EQUAL(SN_ERR_GL_NOT_INITIALIZED, sn_gl_setLight(&light));
 }
 
 // ---------------------------------------------------------
 static void test_gl_frameOutsideFrame(void) {
-    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED,
-                      sn_gl_draw(g_mesh, &g_identity));
-    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_frameEnd());
-    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED,
-                      sn_gl_setViewProjection(&g_identity));
     snGLLight light = k_spot;
-    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_setLight(&light));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_setViewProjection(&g_identity));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_setLight(&light));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_draw(g_mesh, &g_identity));
+    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_frameEnd());
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_renderOneFrame());
+}
+
+// ---------------------------------------------------------
+static void test_gl_renderOneFrame(void) {
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_renderOneFrame());
+
+    // enough draws and views to grow the queue several times
+    for (int i = 0; i < 1000; i++) {
+        TEST_ASSERT_EQUAL(SN_OK, sn_gl_setViewProjection(&g_identity));
+        TEST_ASSERT_EQUAL(SN_OK, sn_gl_draw(g_mesh, &g_identity));
+    }
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_renderOneFrame());
+}
+
+// ---------------------------------------------------------
+static void test_gl_submitScene(void) {
+    TEST_ASSERT_EQUAL(
+        SN_OK, sn_scene_init(&(snSceneInitParams){.allocator = g_allocator}));
+    snScene* scene = NULL;
+    TEST_ASSERT_EQUAL(SN_OK,
+                      sn_scene_createScene(&scene, &(snSceneCreateParams){0}));
+    sn_scene_setViewProjection(scene, &g_identity);
+    for (int i = 0; i < 2; i++) {
+        snSceneObject* object = NULL;
+        TEST_ASSERT_EQUAL(
+            SN_OK,
+            sn_scene_createObject(
+                &object, scene, &(snSceneObjectCreateParams){.mesh = g_mesh}));
+    }
+
+    TEST_ASSERT_EQUAL(SN_OK, sn_scene_submitScene(scene));
+    TEST_ASSERT_EQUAL(SN_OK, sn_gl_renderOneFrame());
+
+    sn_scene_destroyScene(scene);
+    sn_scene_shutDown();
+}
+
+// Leaves a frame open with a destroyed mesh in the queue: shutting down must
+// not record it
+static void leaveQueuedMeshBehind(void) {
+    snGLMesh* mesh = NULL;
+    if (beginFrame() != SN_OK ||
+        sn_gl_meshNew(&mesh, &(snGLMeshNewParams){.vertices = k_vertices,
+                                                  .vertexCount = 3,
+                                                  .indices = k_indices,
+                                                  .indexCount = 3}) != SN_OK) {
+        return;
+    }
+    (void)sn_gl_draw(mesh, &g_identity);
+    sn_gl_meshDestroy(mesh);
 }
 
 // ---------------------------------------------------------
@@ -113,6 +170,7 @@ static void test_gl_frameEmpty(void) {
 static void test_gl_frameBeginTwice(void) {
     TEST_ASSERT_EQUAL(SN_OK, beginFrame());
     TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_ALREADY_STARTED, sn_gl_frameBegin());
+    TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_ALREADY_STARTED, sn_gl_renderOneFrame());
     TEST_ASSERT_EQUAL(SN_OK, sn_gl_frameEnd());
     TEST_ASSERT_EQUAL(SN_ERR_GL_FRAME_NOT_STARTED, sn_gl_frameEnd());
 }
@@ -239,6 +297,9 @@ int main(void) {
         RUN_TEST(test_gl_frameDrawInvalid);
         RUN_TEST(test_gl_frameLight);
         RUN_TEST(test_gl_frameLightInvalid);
+        RUN_TEST(test_gl_renderOneFrame);
+        RUN_TEST(test_gl_submitScene);
+        leaveQueuedMeshBehind();
     } else {
         // Without a renderer the remaining tests cannot run: fail loudly
         (void)fprintf(stderr, "t_gl_frame: renderer init failed: %s\n",

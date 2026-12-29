@@ -36,6 +36,7 @@
 #include "santeria/pal/pal_core.h"
 #include "santeria/pal/pal_job.h"
 #include "santeria/pal/pal_thread.h"
+#include "pal/pal_job_internal.h"
 // clang-format on
 
 /**
@@ -49,40 +50,77 @@
  * A pointer to an SDL_Mutex that is used for mutual exclusion.
  */
 typedef struct snMutex {
-    SDL_Mutex *mutex;
+    SDL_Mutex* mutex;
 } snMutex;
+
+// snAtomicInt is a value type that is used through SDL_AtomicInt, so the two
+// must have the same layout
+SN_STATIC_ASSERT(sizeof(snAtomicInt) == sizeof(SDL_AtomicInt),
+                 "snAtomicInt must match SDL_AtomicInt in size");
+SN_STATIC_ASSERT(offsetof(snAtomicInt, value) == offsetof(SDL_AtomicInt, value),
+                 "snAtomicInt must match SDL_AtomicInt in layout");
+
+/**
+ * @struct snCondition
+ * @brief A structure that encapsulates an SDL_Condition.
+ */
+typedef struct snCondition {
+    SDL_Condition* condition;
+} snCondition;
 
 /**
  * @typedef apWorkerThread
  * @brief A structure representing a worker thread in the Santería library.
  */
 typedef struct {
-    SDL_Thread *thread;                        // thread implementation
+    SDL_Thread* thread;                        // thread implementation
     SDL_ThreadID thread_id;                    // thread id
     snUInt64 id;                               // worker id
     char name[SN_THREAD_WORKER_NAME_MAX_LEN];  // thread name
 } snWorkerThread;
 
 // worker pool
-static snWorkerThread *g_worker_pool[SN_THREAD_MAX_WORKERS] = {0};
+static snWorkerThread* g_worker_pool[SN_THREAD_MAX_WORKERS] = {0};
 
 static snUInt8 g_threadpool_num_workers = 0;           // number of workers
-static snMemoryAllocator *g_threadpool_malloc = NULL;  // PAL memory allocator
+static snMemoryAllocator* g_threadpool_malloc = NULL;  // PAL memory allocator
 
-static snBool g_threadpool_isActive = false;  // active flag
+static snAtomicInt g_threadpool_isActive;          // active flag (0 = halted)
+static snCondition* g_threadpool_workCond = NULL;  // workers sleep here
 
 // ---------------------------------------------------------
-snError sn_thread_mutexNew(snMutex **mutex) {
+snInt32 sn_thread_atomicIntGet(snAtomicInt* atomic) {
+    SN_ASSERT(atomic != NULL);
+
+    return SDL_GetAtomicInt((SDL_AtomicInt*)atomic);
+}
+
+// ---------------------------------------------------------
+snInt32 sn_thread_atomicIntSet(snAtomicInt* atomic, snInt32 value) {
+    SN_ASSERT(atomic != NULL);
+
+    return SDL_SetAtomicInt((SDL_AtomicInt*)atomic, value);
+}
+
+// ---------------------------------------------------------
+snInt32 sn_thread_atomicIntAdd(snAtomicInt* atomic, snInt32 delta) {
+    SN_ASSERT(atomic != NULL);
+
+    return SDL_AddAtomicInt((SDL_AtomicInt*)atomic, delta);
+}
+
+// ---------------------------------------------------------
+snError sn_thread_mutexNew(snMutex** mutex) {
     snError err;
-    snMutex *new_mutex = NULL;
+    snMutex* new_mutex = NULL;
 
     // sanity checks
     SN_ASSERT(mutex != NULL);
     SN_ASSERT(g_threadpool_malloc != NULL);
 
     // allocate memory for the mutex
-    err = sn_mem_malloc(g_threadpool_malloc, (void **)&new_mutex,
-                        sizeof(snMutex));
+    err =
+        sn_mem_malloc(g_threadpool_malloc, (void**)&new_mutex, sizeof(snMutex));
     if (err != SN_OK) {
         return err;
     }
@@ -102,7 +140,7 @@ snError sn_thread_mutexNew(snMutex **mutex) {
 }
 
 // ---------------------------------------------------------
-void sn_thread_mutexFree(snMutex *mutex) {
+void sn_thread_mutexFree(snMutex* mutex) {
     if (!mutex || !mutex->mutex) {
         SN_LOG_DEBUG("thread: mutex is NULL, nothing to free");
         return;
@@ -119,7 +157,7 @@ void sn_thread_mutexFree(snMutex *mutex) {
 }
 
 // ---------------------------------------------------------
-void sn_thread_mutexLock(snMutex *mutex) {
+void sn_thread_mutexLock(snMutex* mutex) {
     // sanity checks
     SN_ASSERT(mutex != NULL);
 
@@ -127,7 +165,73 @@ void sn_thread_mutexLock(snMutex *mutex) {
 }
 
 // ---------------------------------------------------------
-void sn_thread_mutexUnlock(snMutex *mutex) { SDL_UnlockMutex(mutex->mutex); }
+void sn_thread_mutexUnlock(snMutex* mutex) { SDL_UnlockMutex(mutex->mutex); }
+
+// ---------------------------------------------------------
+snError sn_thread_conditionNew(snCondition** condition) {
+    snError err;
+    snCondition* new_cond = NULL;
+
+    // sanity checks
+    SN_ASSERT(condition != NULL);
+    SN_ASSERT(g_threadpool_malloc != NULL);
+
+    // allocate memory for the condition
+    err = sn_mem_malloc(g_threadpool_malloc, (void**)&new_cond,
+                        sizeof(snCondition));
+    if (err != SN_OK) {
+        return err;
+    }
+
+    // create the condition
+    new_cond->condition = SDL_CreateCondition();
+    if (new_cond->condition == NULL) {
+        SN_MEM_FREE(g_threadpool_malloc, new_cond);
+        SN_RETURN_ERR(SN_ERR_PAL_THREAD_COND_INIT,
+                      "failed to create condition: %s", SDL_GetError());
+    }
+
+    *condition = new_cond;
+
+    return SN_OK;
+}
+
+// ---------------------------------------------------------
+void sn_thread_conditionFree(snCondition* condition) {
+    if (!condition || !condition->condition) {
+        SN_LOG_DEBUG("thread: condition is NULL, nothing to free");
+        return;
+    }
+
+    // sanity checks
+    SN_ASSERT(g_threadpool_malloc != NULL);
+
+    SDL_DestroyCondition(condition->condition);
+    SN_MEM_FREE(g_threadpool_malloc, condition);
+}
+
+// ---------------------------------------------------------
+void sn_thread_conditionWait(snCondition* condition, snMutex* mutex) {
+    // sanity checks
+    SN_ASSERT(condition != NULL);
+    SN_ASSERT(mutex != NULL);
+
+    SDL_WaitCondition(condition->condition, mutex->mutex);
+}
+
+// ---------------------------------------------------------
+void sn_thread_conditionSignal(snCondition* condition) {
+    SN_ASSERT(condition != NULL);
+
+    SDL_SignalCondition(condition->condition);
+}
+
+// ---------------------------------------------------------
+void sn_thread_conditionBroadcast(snCondition* condition) {
+    SN_ASSERT(condition != NULL);
+
+    SDL_BroadcastCondition(condition->condition);
+}
 
 SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
 // NOLINTBEGIN(misc-unused-parameters)
@@ -144,22 +248,21 @@ SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-parameter")
  * execution. Typically, 0 indicates success, while non-zero values indicate
  * failure.
  */
-static int sn_threadpool_worker_fn(void *data) {
-    snJob *new_job = NULL;  // new job to be executed
-    snJobContext job_ctx;   // context to be passed to the job function
+static int sn_threadpool_worker_fn(void* data) {
+    snJob* new_job = NULL;  // new job to be executed
 
     // sanity checks
     SN_ASSERT(data != NULL);
 
     // get the worker thread itself
     SANTERIA_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wunused-variable")
-    snWorkerThread *this_worker =
-        (snWorkerThread *)data;  // workers are self-aware
+    snWorkerThread* this_worker =
+        (snWorkerThread*)data;  // workers are self-aware
     SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
     // worker loop
-    while (g_threadpool_isActive) {
-        // get a job from the queue
+    while (sn_thread_atomicIntGet(&g_threadpool_isActive) != 0) {
+        // get a job from the queue (sleeps while the queue is empty)
         new_job = sn_job_dequeue();
 
         if (new_job) {
@@ -167,16 +270,8 @@ static int sn_threadpool_worker_fn(void *data) {
                 "worker_id=%s: job_id=%d: job_name=%s: executing job ...",
                 this_worker->name, new_job->id, new_job->name);
 
-            // set the job context and data
-            job_ctx.job_id = new_job->id;
-            job_ctx.job_name = new_job->name;
-            job_ctx.data = new_job->data;
-
-            // execute the job
-            new_job->func(&job_ctx);
-
-            // free the job
-            sn_job_destroy(new_job);
+            // execute and free the job
+            sn_job_execute(new_job);
         }
     }
 
@@ -187,7 +282,7 @@ static int sn_threadpool_worker_fn(void *data) {
 SANTERIA_CLANG_SUPPRESS_WARNING_POP
 
 // ---------------------------------------------------------
-static inline snError sn_threadpool_createWorkerThread(snWorkerThread *worker,
+static inline snError sn_threadpool_createWorkerThread(snWorkerThread* worker,
                                                        snUInt8 worker_id) {
     // sanity checks
     SN_ASSERT(worker != NULL);
@@ -198,7 +293,7 @@ static inline snError sn_threadpool_createWorkerThread(snWorkerThread *worker,
     // create the worker thread
     (void)snprintf(worker->name, 32, "worker-%d", worker_id);
     worker->thread =
-        SDL_CreateThread(sn_threadpool_worker_fn, worker->name, (void *)worker);
+        SDL_CreateThread(sn_threadpool_worker_fn, worker->name, (void*)worker);
 
     // check if the thread was created
     if (worker->thread == NULL) {
@@ -222,7 +317,16 @@ static inline snError sn_threadpool_createWorkerThread(snWorkerThread *worker,
 }
 
 // ---------------------------------------------------------
-snError sn_threadpool_init(snThreadInitParams *params) {
+// Clears the active flag and wakes every worker sleeping for work
+static void sn_threadpool_stop(void) {
+    sn_thread_atomicIntSet(&g_threadpool_isActive, 0);
+    if (g_threadpool_workCond != NULL) {
+        sn_thread_conditionBroadcast(g_threadpool_workCond);
+    }
+}
+
+// ---------------------------------------------------------
+snError sn_threadpool_init(snThreadInitParams* params) {
     snError err;
 
     // sanity checks
@@ -244,12 +348,18 @@ snError sn_threadpool_init(snThreadInitParams *params) {
     // Set up the number of workers
     g_threadpool_num_workers = params->num_workers;
 
+    // create the condition workers sleep on while there is no work
+    err = sn_thread_conditionNew(&g_threadpool_workCond);
+    if (err != SN_OK) {
+        return err;
+    }
+
     // initialize the worker pool
     SN_LOG_DEBUG("initializing worker thread pool with %d workers",
                  g_threadpool_num_workers);
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
-        snWorkerThread *worker = NULL;
-        err = sn_mem_malloc(g_threadpool_malloc, (void **)&worker,
+        snWorkerThread* worker = NULL;
+        err = sn_mem_malloc(g_threadpool_malloc, (void**)&worker,
                             sizeof(snWorkerThread));
         SN_MEM_ZERO(worker, sizeof(snWorkerThread));
         if (err != SN_OK) {
@@ -275,15 +385,15 @@ snError sn_threadpool_start(void) {
     SN_LOG_DEBUG("starting worker thread(s) ...");
 
     // set the active flag
-    g_threadpool_isActive = true;
+    sn_thread_atomicIntSet(&g_threadpool_isActive, 1);
 
     // create the worker threads
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
         // get the worker threads to run
         err = sn_threadpool_createWorkerThread(g_worker_pool[i], i);
         if (err != SN_OK) {
-            // set the active flag to false
-            g_threadpool_isActive = false;
+            // set the active flag to false and wake any started worker
+            sn_threadpool_stop();
 
             // return the error
             return err;
@@ -295,17 +405,42 @@ snError sn_threadpool_start(void) {
 }
 
 // ---------------------------------------------------------
-snBool sn_threadpool_hasHalted(void) { return !g_threadpool_isActive; }
+snBool sn_threadpool_hasHalted(void) {
+    return sn_thread_atomicIntGet(&g_threadpool_isActive) == 0;
+}
 
 // ---------------------------------------------------------
 void sn_threadpool_halt(void) {
     SN_LOG_WARN("worker thread pool has been halted!");
-    g_threadpool_isActive = false;
+    sn_threadpool_stop();
+}
+
+// ---------------------------------------------------------
+void sn_threadpool_waitForWork(snMutex* queueMutex) {
+    // sanity checks
+    SN_ASSERT(queueMutex != NULL);
+    SN_ASSERT(g_threadpool_workCond != NULL);
+
+    sn_thread_conditionWait(g_threadpool_workCond, queueMutex);
+}
+
+// ---------------------------------------------------------
+void sn_threadpool_notifyWork(void) {
+    // sanity checks
+    SN_ASSERT(g_threadpool_workCond != NULL);
+
+    sn_thread_conditionSignal(g_threadpool_workCond);
 }
 
 // ---------------------------------------------------------
 void sn_threadpool_shutDown(void) {
     SN_LOG_DEBUG("shutting down worker thread pool");
+
+    // fallback for callers that did not halt the pool: without this the wait
+    // below would block forever on workers that never exit. The job system
+    // (sn_job_shutDown) has already halted and joined under the queue mutex,
+    // which is the race-free way.
+    sn_threadpool_stop();
 
     // free the worker pool
     for (snUInt8 i = 0; i < g_threadpool_num_workers; i++) {
@@ -326,9 +461,13 @@ void sn_threadpool_shutDown(void) {
     // reset all global variables
     // --------------------------------
 
-    g_threadpool_num_workers = 0;   // reset the number of workers
-    g_threadpool_isActive = false;  // reset the active flag
-    g_threadpool_malloc = NULL;     // reset the memory allocator
+    // free the work condition (all workers have been waited on)
+    sn_thread_conditionFree(g_threadpool_workCond);
+    g_threadpool_workCond = NULL;
+
+    g_threadpool_num_workers = 0;  // reset the number of workers
+    sn_thread_atomicIntSet(&g_threadpool_isActive, 0);  // reset active flag
+    g_threadpool_malloc = NULL;  // reset the memory allocator
 
     // zero out the worker pool (just in case)
     SN_MEM_ZERO(g_worker_pool, sizeof(g_worker_pool));

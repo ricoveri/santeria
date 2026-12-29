@@ -110,7 +110,8 @@ snError sn_gl_meshNew(snGLMesh** mesh, const snGLMeshNewParams* params);
  * @brief Destroys a mesh and frees its GPU memory.
  *
  * Waits for the GPU to go idle first, so the mesh may still be referenced by
- * frames in flight. Every mesh must be destroyed before sn_gl_shutDown.
+ * frames in flight. A mesh queued with sn_gl_draw must not be destroyed until
+ * that frame has ended. Every mesh must be destroyed before sn_gl_shutDown.
  *
  * @param mesh The mesh to destroy. NULL is ignored.
  */
